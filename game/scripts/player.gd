@@ -30,6 +30,9 @@ var audio: Node
 var fx_parent: Node3D
 var on_player_hit: Callable  # func(info: Dictionary)
 var on_feedback: Callable    # func(text: String, sub: String, deny: bool)
+var on_perfect_dodge: Callable  # func(info: Dictionary)
+## 关卡行走区域约束：func(pos: Vector3) -> Vector3。为空时退回到圆形平台约束。
+var level_clamp: Callable
 
 var max_hp := 100.0
 var hp := 100.0
@@ -91,6 +94,8 @@ var hurt_t := 0.0
 var hurt_iframe := 0.0
 var knock_vel := Vector3.ZERO
 var _hurt_flash := 0.0
+var dead := false
+var dodge_elapsed := 0.0
 
 var _visual: Node3D
 var _capsule_mesh: CapsuleMesh
@@ -249,11 +254,15 @@ func reset(pos: Vector3, yaw_deg: float) -> void:
 	lock_active = false
 	lock_target = null
 	_hurt_flash = 0.0
+	dead = false
+	dodge_elapsed = 0.0
 
 
 # ---------------------------------------------------------------- 输入
 
 func _unhandled_input(event: InputEvent) -> void:
+	if dead:
+		return
 	if event.is_action_pressed("attack"):
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and event is InputEventMouseButton:
 			# 鼠标被 Esc 释放后，点击窗口只重新捕获鼠标，不出招。
@@ -446,6 +455,7 @@ func _try_dodge() -> void:
 	dodge_iframe_left = float(d_params.get("iframe_sec", 0.25))
 	_afterimage_t = 0.0
 	_face_dir(dir)
+	dodge_elapsed = 0.0
 	if audio:
 		audio.play("dodge")
 	_spawn_afterimage()
@@ -522,7 +532,7 @@ func _target_in_sector(rng: float, arc_deg: float) -> bool:
 	var to: Vector3 = dummy.global_position - global_position
 	to.y = 0.0
 	var dist := to.length()
-	if dist > rng + DUMMY_RADIUS:
+	if dist > rng + _target_radius():
 		return false
 	if dist > 0.25:
 		var ang := _dir_from_yaw(facing_yaw).angle_to(to.normalized())
@@ -744,7 +754,7 @@ func _find_xizhang_target(cfg: Dictionary) -> bool:
 	var to: Vector3 = dummy.global_position - global_position
 	to.y = 0.0
 	var dist := to.length()
-	if dist > float(cfg.get("range_m", 8.0)) + DUMMY_RADIUS:
+	if dist > float(cfg.get("range_m", 8.0)) + _target_radius():
 		return false
 	var locked_on_dummy := lock_active and lock_target == dummy
 	if not locked_on_dummy and dist > 0.25:
@@ -795,7 +805,15 @@ func _target_within(center: Vector3, radius: float) -> bool:
 		return false
 	var to: Vector3 = dummy.global_position - center
 	to.y = 0.0
-	return to.length() <= radius + DUMMY_RADIUS
+	return to.length() <= radius + _target_radius()
+
+
+func _target_radius() -> float:
+	if is_instance_valid(dummy):
+		var r = dummy.get("body_radius")
+		if r != null:
+			return float(r)
+	return DUMMY_RADIUS
 
 
 # 斗技 2 · 八极崩：近身蓄劲重击，高削韧；青莲版引爆全部灼烧。
@@ -863,7 +881,7 @@ func _launch_wave(cfg: Dictionary) -> void:
 	wave.width = float(v.get("width_m", 3.5))
 	wave.color = c
 	wave.target = dummy
-	wave.target_radius = DUMMY_RADIUS
+	wave.target_radius = _target_radius()
 	wave.on_hit = _emit_hit
 	wave.hit_info = {
 		"source": "yanfen",
@@ -1023,14 +1041,41 @@ func _spawn_ground_ring(center: Vector3, radius: float, color: Color, duration: 
 # ---------------------------------------------------------------- 受击
 
 func take_hit(damage: float, from_pos: Vector3) -> Dictionary:
+	return take_hit_knock(damage, from_pos, KNOCKBACK_SPEED)
+
+
+## knock_speed 为击退初速（衰减 12/s，位移 ≈ 初速/12 米）。
+func take_hit_knock(damage: float, from_pos: Vector3, knock_speed: float) -> Dictionary:
+	if dead:
+		return {"result": "ignored"}
 	if burst_invuln > 0.0:
 		return {"result": "armored"}
 	if state == "dodge" and dodge_iframe_left > 0.0:
+		var d_params: Dictionary = p_params.get("dodge", {})
+		var win := float(d_params.get("perfect_window_sec", 0.2))
+		if dodge_elapsed <= win:
+			add_douqi(float(d_params.get("perfect_douqi_gain", 25.0)))
+			add_flame(float(d_params.get("perfect_flame_gain", 15.0)))
+			var info := {"slowmo_scale": float(d_params.get("perfect_slowmo_scale", 0.35)), "slowmo_sec": float(d_params.get("perfect_slowmo_sec", 0.15))}
+			if on_perfect_dodge.is_valid():
+				on_perfect_dodge.call(info)
+			return {"result": "dodged", "perfect": true}
 		return {"result": "dodged"}
 	if hurt_iframe > 0.0:
 		return {"result": "ignored"}
 	var dmg := damage
 	hp = maxf(0.0, hp - dmg)
+	if hp <= 0.0:
+		dead = true
+		state = "dead"
+		knock_vel = Vector3.ZERO
+		combo_step = 0
+		atk_phase = ""
+		skill_idx = -1
+		skill_phase = ""
+		if audio:
+			audio.play("hit_3", 0.1)
+		return {"result": "hit", "damage": dmg, "dead": true}
 	state = "hurt"
 	hurt_t = 0.35
 	hurt_iframe = HURT_IFRAME
@@ -1043,7 +1088,7 @@ func take_hit(damage: float, from_pos: Vector3) -> Dictionary:
 	away.y = 0.0
 	if away.length() < 0.01:
 		away = -_dir_from_yaw(facing_yaw)
-	knock_vel = away.normalized() * KNOCKBACK_SPEED
+	knock_vel = away.normalized() * knock_speed
 	if audio:
 		audio.play("hit_1", 0.12)
 	return {"result": "hit", "damage": dmg}
@@ -1053,6 +1098,8 @@ func take_hit(damage: float, from_pos: Vector3) -> Dictionary:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	if dead:
+		return
 	dodge_cd = maxf(0.0, dodge_cd - delta)
 	hurt_iframe = maxf(0.0, hurt_iframe - delta)
 	burst_invuln = maxf(0.0, burst_invuln - delta)
@@ -1118,6 +1165,7 @@ func _tick_dodge(delta: float) -> void:
 	var d_params: Dictionary = p_params.get("dodge", {})
 	var dist := float(d_params.get("distance_m", 4.5))
 	var dur := float(d_params.get("duration_sec", 0.28))
+	dodge_elapsed += delta
 	dodge_iframe_left = maxf(0.0, dodge_iframe_left - delta)
 	global_position += dodge_dir * (dist / dur) * delta
 	dodge_t -= delta
@@ -1143,16 +1191,27 @@ func _tick_hurt(delta: float, move_dir: Vector3) -> void:
 func _clamp_to_arena() -> void:
 	var p := global_position
 	p.y = 0.0
+	if level_clamp.is_valid():
+		p = level_clamp.call(p)
+		global_position = Vector3(p.x, 0.0, p.z)
+		_push_out_of_target()
+		return
 	var flat := Vector2(p.x, p.z)
 	if flat.length() > ARENA_RADIUS:
 		flat = flat.normalized() * ARENA_RADIUS
 		p.x = flat.x
 		p.z = flat.y
+	global_position = p
+	_push_out_of_target()
+
+
+func _push_out_of_target() -> void:
+	var p := global_position
 	# 与木桩的软碰撞
-	if is_instance_valid(dummy) and dummy.is_targetable():
+	if is_instance_valid(dummy) and dummy.is_targetable() and not bool(dummy.get("block_push")):
 		var dp: Vector3 = dummy.global_position
 		var to := Vector2(p.x - dp.x, p.z - dp.z)
-		var min_d := DUMMY_RADIUS + float(p_params.get("radius_m", 0.4))
+		var min_d := _target_radius() + float(p_params.get("radius_m", 0.4))
 		if to.length() < min_d and to.length() > 0.001:
 			to = to.normalized() * min_d
 			p.x = dp.x + to.x

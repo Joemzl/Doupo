@@ -30,6 +30,15 @@ func _ready() -> void:
 	_streams["burn_tick"] = _make_hiss(0.11, 0.35)
 	_streams["detonate"] = _make_thud(0.6, 85.0, 22.0, 1.0, 1.0)
 	_streams["deny"] = _make_blip(0.09, 180.0)
+	# Boss 与关卡
+	_streams["boss_roar"] = _make_roar(1.1)
+	_streams["boss_swing"] = _make_swing(0.34, 220.0, 80.0, 0.8)
+	_streams["boss_charge"] = _make_charge(0.85, 70.0, 180.0, 0.55)
+	_streams["boss_breath"] = _make_hiss(1.2, 0.5)
+	_streams["boss_stagger"] = _make_thud(0.5, 70.0, 26.0, 1.0, 0.75)
+	_streams["boss_death"] = _make_roar(1.6)
+	_streams["meteor_warn"] = _make_sweep(0.5, 300.0, 900.0, 0.5)
+	_streams["meteor"] = _make_thud(0.55, 110.0, 30.0, 1.0, 0.9)
 	for i in 8:
 		var p := AudioStreamPlayer.new()
 		add_child(p)

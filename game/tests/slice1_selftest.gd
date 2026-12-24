@@ -25,6 +25,7 @@ func wait(sec: float) -> void:
 func _run() -> void:
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	main = packed.instantiate()
+	main.test_mode = true
 	root.add_child(main)
 	await wait(0.1)
 	main.player.lock_active = false

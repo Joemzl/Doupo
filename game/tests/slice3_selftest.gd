@@ -60,6 +60,7 @@ func count_hits(source: String) -> int:
 func _run() -> void:
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	main = packed.instantiate()
+	main.test_mode = true
 	root.add_child(main)
 	await wait(0.1)
 	# 记录每次命中的来源，再交给正常的命中处理

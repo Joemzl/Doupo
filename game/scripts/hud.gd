@@ -28,8 +28,14 @@ var _center_sub: Label
 var _skill_boxes: Array[Dictionary] = []
 var _flame_timer_label: Label
 var _combo_label: Label
+var _target_name_label: Label
+var _prompt_label: Label
+var _overlay: Control
+var _overlay_title: Label
+var _overlay_body: Label
 var _time := 0.0
 var _msg_timer := 0.0
+var _center_hidden := false
 
 const BAR_W := 300.0
 const BAR_H := 16.0
@@ -47,7 +53,9 @@ func _ready() -> void:
 	_build_target_panel()
 	_build_skill_panel()
 	_build_center()
+	_build_prompt()
 	_build_help()
+	_build_overlay()
 
 
 func _mk_label(text: String, size: int, color: Color = Color.WHITE) -> Label:
@@ -115,7 +123,7 @@ func _build_target_panel() -> void:
 	_target_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_target_box)
 	var bg := ColorRect.new(); bg.color = Color(0.03, 0.04, 0.06, 0.5); bg.size = Vector2(400, 92); _target_box.add_child(bg)
-	var name_l := _mk_label("试炼木桩", 17, Color(0.95, 0.9, 0.85)); name_l.position = Vector2(12, 4); _target_box.add_child(name_l)
+	_target_name_label = _mk_label("试炼木桩", 17, Color(0.95, 0.9, 0.85)); _target_name_label.position = Vector2(12, 4); _target_box.add_child(_target_name_label)
 	_target_state_label = _mk_label("", 14, Color(1.0, 0.85, 0.4)); _target_state_label.position = Vector2(250, 6); _target_box.add_child(_target_state_label)
 	var hp_bg := ColorRect.new(); hp_bg.color = Color(0.1, 0.1, 0.12, 0.9); hp_bg.position = Vector2(12, 34); hp_bg.size = Vector2(376, 16); _target_box.add_child(hp_bg)
 	_target_hp_fill = ColorRect.new(); _target_hp_fill.color = Color(0.86, 0.24, 0.26); _target_hp_fill.size = Vector2(376, 16); hp_bg.add_child(_target_hp_fill)
@@ -165,19 +173,84 @@ func _build_center() -> void:
 
 func _build_help() -> void:
 	var help := _mk_label(
-		"WASD 移动 · 鼠标 视角 · 左键 普攻 · Shift 爆步闪避 · Tab 锁定\n1/2/3 斗技 · R 青莲焚身 · F5 重置 · F8 回满资源(调试) · Esc 释放鼠标",
+		"WASD 移动 · 鼠标 视角 · 左键 普攻 · Shift 爆步闪避 · Tab 锁定 · E 交互\n1/2/3 斗技 · R 青莲焚身 · F5 重置 · F8 回满资源(调试) · Esc 释放鼠标",
 		13, Color(0.82, 0.84, 0.88))
 	help.position = Vector2(28, 548)
 	help.size = Vector2(440, 40)
 	_root.add_child(help)
-	var tag := _mk_label("切片 3 · 斗技与青莲焚身", 13, Color(0.6, 0.65, 0.72))
+	var tag := _mk_label("切片 4 · 紫晶翼狮王", 13, Color(0.6, 0.65, 0.72))
 	tag.position = Vector2(24, 18)
 	_root.add_child(tag)
+
+
+func _build_prompt() -> void:
+	_prompt_label = _mk_label("", 20, Color(0.55, 1.0, 0.82))
+	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt_label.position = Vector2(340, 512)
+	_prompt_label.size = Vector2(600, 30)
+	_root.add_child(_prompt_label)
+
+
+func _build_overlay() -> void:
+	_overlay = Control.new()
+	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.visible = false
+	_root.add_child(_overlay)
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.02, 0.04, 0.72)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.add_child(dim)
+	_overlay_title = _mk_label("", 46, Color(0.55, 1.0, 0.82))
+	_overlay_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_overlay_title.position = Vector2(240, 230)
+	_overlay_title.size = Vector2(800, 64)
+	_overlay.add_child(_overlay_title)
+	_overlay_body = _mk_label("", 20, Color(0.92, 0.92, 0.95))
+	_overlay_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_overlay_body.position = Vector2(240, 320)
+	_overlay_body.size = Vector2(800, 140)
+	_overlay.add_child(_overlay_body)
+
+
+func hide_overlay() -> void:
+	if _overlay:
+		_overlay.visible = false
+	_center_hidden = false
+
+
+func _clear_center() -> void:
+	_center_hidden = true
+	_msg_timer = 0.0
+	_center_msg.text = ""
+	_center_sub.text = ""
+	_center_msg.modulate.a = 0.0
+	_center_sub.modulate.a = 0.0
+	_prompt_label.text = ""
+	_target_box.visible = false
+
+
+func show_victory(stats: Dictionary) -> void:
+	_clear_center()
+	_overlay_title.text = "试炼通过 · 异火核心已炼化"
+	_overlay_title.add_theme_color_override("font_color", Color(0.55, 1.0, 0.82))
+	_overlay_body.text = "用时  %.1f 秒\n受伤  %d 次  ·  极限闪避  %d 次\n\n按 F5 再来一局" % [float(stats.get("time", 0.0)), int(stats.get("hits", 0)), int(stats.get("perfect", 0))]
+	_overlay.visible = true
+
+
+func show_defeat(stats: Dictionary) -> void:
+	_clear_center()
+	_overlay_title.text = "试炼失败"
+	_overlay_title.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
+	_overlay_body.text = "坚持 %.1f 秒  ·  极限闪避 %d 次\n\n按 F5 从平台入口重新挑战" % [float(stats.get("time", 0.0)), int(stats.get("perfect", 0))]
+	_overlay.visible = true
 
 
 func flash_message(text: String, sub: String = "", duration: float = 1.1, color: Color = MSG_COLOR) -> void:
 	_center_msg.text = text
 	_center_sub.text = sub
+	_center_hidden = false
 	_center_msg.add_theme_color_override("font_color", color)
 	_center_msg.modulate.a = 1.0
 	_center_sub.modulate.a = 1.0
@@ -204,7 +277,13 @@ func update_state(s: Dictionary) -> void:
 	var fl := float(s.flame)
 	var flame_active := bool(s.get("flame_active", false))
 	_flame_fill.size.x = BAR_W * clampf(fl / float(s.flame_max), 0.0, 1.0)
-	_flame_label.text = ("青莲 %.1fs" % float(s.get("flame_time_left", 0.0))) if flame_active else ("异火 %d" % int(floor(fl)))
+	var flame_unlocked := bool(s.get("flame_unlocked", false))
+	if not flame_unlocked:
+		_flame_label.text = "异火 未解锁"
+	elif flame_active:
+		_flame_label.text = "青莲 %.1fs" % float(s.get("flame_time_left", 0.0))
+	else:
+		_flame_label.text = "异火 %d" % int(floor(fl))
 	_flame_fill.color = COLOR_FLAME if (flame_active or fl >= float(s.flame_max)) else Color(0.25, 0.55, 0.5)
 	if flame_active:
 		_flame_pulse.color.a = 0.0
@@ -242,16 +321,28 @@ func update_state(s: Dictionary) -> void:
 	# 目标
 	if s.has("target"):
 		var t: Dictionary = s.target
+		_target_box.visible = bool(t.get("show", true)) and not _overlay.visible
+		if t.has("name"):
+			_target_name_label.text = String(t.name)
 		_target_hp_fill.size.x = 376.0 * clampf(float(t.hp) / float(t.hp_max), 0.0, 1.0)
 		_target_hp_label.text = "%d / %d" % [int(ceil(float(t.hp))), int(t.hp_max)]
 		_target_stagger_fill.size.x = 376.0 * clampf(float(t.stagger) / float(t.stagger_max), 0.0, 1.0)
 		_target_stagger_fill.color = Color(1.0, 0.6, 0.25) if bool(t.broken) else Color(0.95, 0.88, 0.55)
-		_target_state_label.text = ("破韧易伤 +30%%  %.1fs" % float(t.stagger_left)) if bool(t.broken) else ("灼烧 x%d" % int(t.burn) if int(t.burn) > 0 else "")
+		if bool(t.broken):
+			_target_state_label.text = "破韧易伤 +30%%  %.1fs" % float(t.stagger_left)
+		elif bool(t.get("enraged", false)):
+			_target_state_label.text = "紫晶狂化" + ("  ·  灼烧 x%d" % int(t.burn) if int(t.burn) > 0 else "")
+		else:
+			_target_state_label.text = ("灼烧 x%d" % int(t.burn) if int(t.burn) > 0 else "")
 		_combo_label.text = t.get("combo_text", "")
 		_target_box.modulate.a = 1.0
+	_prompt_label.text = "" if _overlay.visible else String(s.get("prompt", ""))
 	# 动作状态
 	var phase_txt: String = s.get("phase_text", "")
-	if _msg_timer <= 0.0:
+	if _center_hidden:
+		_center_msg.text = ""
+		_center_sub.text = ""
+	elif _msg_timer <= 0.0:
 		_center_msg.text = ""
 		_center_sub.text = phase_txt
 		_center_sub.modulate.a = 1.0
