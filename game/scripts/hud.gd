@@ -205,6 +205,8 @@ func update_state(s: Dictionary) -> void:
 		_combo_label.text = t.get("combo_text", "")
 		_target_box.modulate.a = 1.0
 	# 动作状态
-	var action_name: String = s.get("action", "idle")
 	var phase_txt: String = s.get("phase_text", "")
-	_center_sub.text = phase_txt if _msg_timer <= 0.0 else _center_sub.text
+	if _msg_timer <= 0.0:
+		_center_msg.text = ""
+		_center_sub.text = phase_txt
+		_center_sub.modulate.a = 1.0

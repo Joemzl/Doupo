@@ -265,6 +265,7 @@ Dormant（平台上待机）
     "flame_max": 100,
     "flame_init_after_altar": 25,
     "flame_duration_sec": 10.0,
+    "combo_chain_recovery_ratio": 0.5,
     "dodge": {
       "distance_m": 4.5,
       "duration_sec": 0.28,

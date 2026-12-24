@@ -171,6 +171,10 @@ func _build_arena() -> void:
 	arena.name = "Arena"
 	add_child(arena)
 	var radius := float(params.get("level_dimensions_m", {}).get("boss_arena_diameter", 28.0)) * 0.5
+	# 场景碰撞只给镜头弹簧臂用（防穿墙），角色移动仍由平台半径约束。
+	var collision := StaticBody3D.new()
+	collision.name = "CameraCollision"
+	arena.add_child(collision)
 
 	# 地面：灰岩圆盘
 	var floor_mi := MeshInstance3D.new()
@@ -183,6 +187,10 @@ func _build_arena() -> void:
 	floor_mi.position = Vector3(0, -0.6, 0)
 	floor_mi.material_override = _mat(Color(0.30, 0.30, 0.34), Color(0, 0, 0), 0.0, 0.92)
 	arena.add_child(floor_mi)
+	var floor_shape := CylinderShape3D.new()
+	floor_shape.radius = radius + 1.5
+	floor_shape.height = 1.2
+	_add_collider(collision, floor_shape, Transform3D(Basis(), Vector3(0, -0.6, 0)))
 
 	# 平台石纹环
 	for ring_r in [3.6, 7.2, 10.8]:
@@ -214,6 +222,9 @@ func _build_arena() -> void:
 		wall.rotation.y = a
 		wall.material_override = rim_mat if i % 3 != 0 else rock_mat
 		arena.add_child(wall)
+		var wall_shape := BoxShape3D.new()
+		wall_shape.size = bm.size
+		_add_collider(collision, wall_shape, Transform3D(Basis(Vector3.UP, a), wall.position))
 
 	# 外圈紫晶簇
 	var crystal_mat := _mat(Color(0.55, 0.20, 0.85), Color(0.62, 0.25, 1.0), 2.2, 0.35)
@@ -260,6 +271,16 @@ func _build_arena() -> void:
 		pillar.rotation.y = a
 		pillar.material_override = rock_mat
 		arena.add_child(pillar)
+		var pillar_shape := BoxShape3D.new()
+		pillar_shape.size = pm.size
+		_add_collider(collision, pillar_shape, Transform3D(Basis(Vector3.UP, a), pillar.position))
+
+
+func _add_collider(body: StaticBody3D, shape: Shape3D, xform: Transform3D) -> void:
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	cs.transform = xform
+	body.add_child(cs)
 
 
 func _build_lock_marker() -> void:
@@ -323,7 +344,9 @@ func _debug_strike_once() -> void:
 		return
 	var from_pos: Vector3 = (player.global_position as Vector3) + (player._dir_from_yaw(player.facing_yaw) as Vector3) * -2.5
 	var res: Dictionary = player.take_hit(16.0, from_pos)
-	if res.get("result") == "hit":
+	if res.get("result") == "dodged":
+		hud.flash_message("闪避成功", "爆步无敌帧躲过了这次砸击", 0.8)
+	elif res.get("result") == "hit":
 		audio.play("hit_3", 0.1)
 		cam_rig.add_trauma(0.35)
 		if player.hp <= 0.0:

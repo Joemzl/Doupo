@@ -6,6 +6,8 @@ const ARENA_RADIUS := 13.1
 const DUMMY_RADIUS := 0.55
 const HURT_IFRAME := 0.5
 const KNOCKBACK_SPEED := 9.0
+## 普攻输入缓冲时长：提前按下的左键在这段时间内有效，过期作废，避免很早以前的点击突然出招。
+const ATTACK_BUFFER_SEC := 0.4
 
 var params: Dictionary
 var p_params: Dictionary
@@ -41,6 +43,9 @@ var atk_t := 0.0
 var atk_phase := ""          # windup / active / recovery
 var atk_did_hit := false
 var buffered_attack := false
+var buffer_t := 0.0
+## 后摇进行到这个比例后，缓冲的下一段普攻才能打断剩余后摇（来自 combat_params.json）。
+var chain_recovery_ratio := 0.5
 var combo_grace := 0.0
 
 # 闪避
@@ -85,6 +90,7 @@ func setup(p_params_data: Dictionary, p_cam: Node3D, p_dummy: Node3D, p_audio: N
 	douqi_regen = float(p_params.get("douqi_regen_per_sec", 3.0))
 	flame_max = float(p_params.get("flame_max", 100.0))
 	flame = 0.0
+	chain_recovery_ratio = float(p_params.get("combo_chain_recovery_ratio", 0.5))
 	_build_visual()
 
 
@@ -185,6 +191,7 @@ func reset(pos: Vector3, yaw_deg: float) -> void:
 	atk_active = 0.0
 	atk_recovery = 0.0
 	buffered_attack = false
+	buffer_t = 0.0
 	combo_grace = 0.0
 	dodge_cd = 0.0
 	dodge_t = 0.0
@@ -192,26 +199,43 @@ func reset(pos: Vector3, yaw_deg: float) -> void:
 	hurt_iframe = 0.0
 	knock_vel = Vector3.ZERO
 	lock_active = false
+	lock_target = null
 	_apply_material_state()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
-		buffered_attack = true
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and event is InputEventMouseButton:
+			# 鼠标被 Esc 释放后，点击窗口只重新捕获鼠标，不出招。
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			return
+		queue_attack()
 	elif event.is_action_pressed("dodge"):
 		_try_dodge()
 	elif event.is_action_pressed("lock_on"):
 		toggle_lock()
 
 
+func queue_attack() -> void:
+	buffered_attack = true
+	buffer_t = ATTACK_BUFFER_SEC
+
+
 func toggle_lock() -> void:
 	if not is_instance_valid(dummy) or not dummy.is_targetable():
-		lock_active = false
-		cam_rig.locked = false
+		release_lock()
 		return
 	lock_active = not lock_active
+	lock_target = dummy if lock_active else null
 	cam_rig.locked = lock_active
 	cam_rig.lock_target = dummy if lock_active else null
+
+
+func release_lock() -> void:
+	lock_active = false
+	lock_target = null
+	cam_rig.locked = false
+	cam_rig.lock_target = null
 
 
 func _get_move_input() -> Vector2:
@@ -398,6 +422,13 @@ func _physics_process(delta: float) -> void:
 	dodge_cd = maxf(0.0, dodge_cd - delta)
 	hurt_iframe = maxf(0.0, hurt_iframe - delta)
 	combo_grace = maxf(0.0, combo_grace - delta)
+	# 出招过程中按下的左键一直保留到可续接的时刻；其它状态（受击、闪避）下才会过期。
+	if buffered_attack and state != "attack":
+		buffer_t -= delta
+		if buffer_t <= 0.0:
+			buffered_attack = false
+	if lock_active and not (is_instance_valid(lock_target) and lock_target.is_targetable()):
+		release_lock()
 	if combo_grace <= 0.0 and state != "attack":
 		combo_step = 0
 	# 斗气自然回复
@@ -472,7 +503,7 @@ func _tick_attack(delta: float) -> void:
 		var mv := _get_move_dir_world()
 		if mv.length() > 0.01:
 			global_position += mv * move_speed * 0.35 * delta
-		if buffered_attack:
+		if buffered_attack and atk_t >= atk_recovery * chain_recovery_ratio:
 			buffered_attack = false
 			_start_attack(combo_step % 3 + 1)
 			return
@@ -583,7 +614,6 @@ func _update_pose(delta: float) -> void:
 	var target_pitch := -0.18
 	var lean := 0.0
 	if state == "attack":
-		var c: Dictionary = combo_table[combo_step - 1]
 		var total: float = atk_windup + atk_active + atk_recovery
 		var progress := 0.0
 		if atk_phase == "windup":

@@ -21,8 +21,6 @@ var _heal_delay := 0.0
 var _hp_bar_fill: MeshInstance3D
 var _hp_bar_back: MeshInstance3D
 var _hp_bar_root: Node3D
-var _hit_times: Array[float] = []
-var _combo := 0
 
 const BASE_WOOD := Color(0.48, 0.30, 0.15)
 const BASE_LIGHT := Color(0.80, 0.52, 0.24)

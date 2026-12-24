@@ -20,8 +20,6 @@ var _shake_time := 0.0
 var _cur_dist := 4.8
 var _lock_offset := 0.0
 var _lock_pitch_off := 0.0
-var _focus_override_active := false
-var _focus_override_until := 0.0
 var _smooth_pos := Vector3.ZERO
 
 

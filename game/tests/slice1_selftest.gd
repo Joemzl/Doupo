@@ -53,7 +53,7 @@ func _run() -> void:
 	var hp_before: float = main.dummy.hp
 	var dq_before: float = main.player.douqi
 	for step in 3:
-		main.player.buffered_attack = true
+		main.player.queue_attack()
 		await wait(0.06)
 		check(main.player.combo_step == step + 1, "普攻进入第 %d 段" % (step + 1))
 		await wait(0.75 if step < 2 else 1.0)
@@ -70,14 +70,14 @@ func _run() -> void:
 	main.player.combo_grace = 0.0
 	main.player.combo_step = 0
 	main.player.state = "idle"
-	main.player.buffered_attack = true
+	main.player.queue_attack()
 	await wait(0.06)
 	check(main.player.combo_step == 1, "连段起手为 1 段")
 	await wait(0.45)  # 1 段总时长 0.62s，但进入后摇后 buffered 会在下一帧触发——等待 0.45 时仍在第1段
-	main.player.buffered_attack = true
+	main.player.queue_attack()
 	await wait(0.45)
 	check(main.player.combo_step == 2, "窗口内续接为 2 段 (当前 %d)" % main.player.combo_step)
-	main.player.buffered_attack = true
+	main.player.queue_attack()
 	await wait(0.8)
 	check(main.player.combo_step == 3, "窗口内续接为 3 段 (当前 %d)" % main.player.combo_step)
 	await wait(1.0)
@@ -103,7 +103,7 @@ func _run() -> void:
 	# 后摇取消
 	main.player.dodge_cd = 0.0
 	main.player.global_position = Vector3(0, 0, 1.6)
-	main.player.buffered_attack = true
+	main.player.queue_attack()
 	await wait(0.06)
 	await wait(0.5)  # 1段进入后摇(0.22+0.12=0.34 后)
 	check(main.player.state == "attack" and main.player.atk_phase == "recovery", "攻击处于后摇阶段")
@@ -113,7 +113,7 @@ func _run() -> void:
 	# 前摇不可取消
 	main.player.dodge_cd = 0.0
 	main.player.global_position = Vector3(0, 0, 1.6)
-	main.player.buffered_attack = true
+	main.player.queue_attack()
 	await wait(0.06)
 	check(main.player.atk_phase == "windup", "新攻击处于前摇")
 	main.player._try_dodge()
@@ -135,7 +135,7 @@ func _run() -> void:
 	main.player.global_position = Vector3(0, 0, 1.7)
 	main.player.facing_yaw = PI  # 背对木桩
 	main.player.state = "idle"
-	main.player.buffered_attack = true
+	main.player.queue_attack()
 	await wait(0.1)
 	main.player._face_dir(Vector3(0, 0, 1))  # 锁定前摇中强制转身（模拟无锁定时朝向镜头）
 	await wait(0.5)
@@ -148,6 +148,68 @@ func _run() -> void:
 	check(main.dummy.broken and main.dummy.stagger_left > 2.0, "韧性归零进入破韧")
 	main.dummy.take_hit(100.0, 0.0)
 	check(absf(main.dummy.hp - (main.dummy.max_hp - 130.0)) < 0.01, "破韧期间受伤 x1.3 (100 -> 130)")
+	await wait(2.8)
+
+	# --- 8. 锁定：角色与普攻自动朝向木桩 ---
+	main.dummy.reset()
+	main.player.release_lock()
+	main.player.global_position = Vector3(2.0, 0, 0.6)  # 木桩在角色左后方
+	main.player.facing_yaw = 0.0
+	main.player.rotation.y = 0.0
+	main.player.state = "idle"
+	main.player.toggle_lock()
+	check(main.player.lock_active and main.player.lock_target == main.dummy, "Tab 锁定后玩家记录锁定目标")
+	main.player.queue_attack()
+	await wait(0.05)
+	var to_dummy: Vector3 = (main.dummy.global_position - main.player.global_position)
+	to_dummy.y = 0.0
+	var fwd: Vector3 = main.player._dir_from_yaw(main.player.facing_yaw)
+	check(rad_to_deg(fwd.angle_to(to_dummy.normalized())) < 3.0, "锁定状态出招自动转向木桩 (偏差 %.1f°)" % rad_to_deg(fwd.angle_to(to_dummy.normalized())))
+	var hp_lock: float = main.dummy.hp
+	await wait(0.4)
+	check(main.dummy.hp < hp_lock, "锁定状态下侧后方的木桩能被命中")
+	await wait(0.8)
+	main.player.release_lock()
+
+	# --- 9. 连点左键不能跳过后摇：缓冲的下一段要等后摇过半才出 ---
+	main.player.global_position = Vector3(0, 0, 1.6)
+	main.player.facing_yaw = 0.0
+	main.player.state = "idle"
+	main.player.combo_step = 0
+	main.player.combo_grace = 0.0
+	main.player.queue_attack()
+	await physics_frame
+	await physics_frame
+	check(main.player.combo_step == 1 and main.player.atk_phase == "windup", "连点测试：1 段起手")
+	var t_start := Time.get_ticks_usec()
+	main.player.queue_attack()  # 前摇里就连点
+	var t_step2 := -1.0
+	for i in 90:
+		await physics_frame
+		if main.player.combo_step == 2:
+			t_step2 = (Time.get_ticks_usec() - t_start) / 1000000.0
+			break
+	# 1 段：前摇 0.22 + 判定 0.12 + 后摇 0.28*0.5 = 0.48s，再加 1 段命中的 0.04s 顿帧
+	check(t_step2 > 0.43 and t_step2 < 0.60, "连点时第 2 段在 1 段后摇过半后出招 (%.2fs，目标 ≈0.5s；修复前为 0.34s)" % t_step2)
+	await wait(1.6)
+
+	# --- 10. 过期的输入缓冲作废 ---
+	main.player.state = "hurt"
+	main.player.hurt_t = 0.6
+	main.player.queue_attack()
+	await wait(0.75)
+	check(main.player.state == "idle" and main.player.combo_step == 0, "受击硬直期间 0.6s 前的点击不会在硬直结束后突然出招")
+
+	# --- 11. 镜头防穿墙：背对 4.2m 高的残柱时，弹簧臂被截短 ---
+	var pa := PI * 0.25
+	var outward := Vector3(sin(pa), 0, cos(pa))
+	main.player.global_position = outward * 11.5
+	# 角色面朝平台中心，镜头在身后（朝外），正对残柱
+	main.cam_rig.snap_behind(main.player.global_position, atan2(outward.x, outward.z))
+	for i in 6:
+		await physics_frame
+	var arm_len: float = main.cam_rig.arm.get_hit_length()
+	check(arm_len < 3.0, "残柱挡住时弹簧臂缩短到 %.2fm（无碰撞时为 4.8m）" % arm_len)
 
 	print("")
 	if fails.is_empty():
