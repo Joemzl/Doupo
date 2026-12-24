@@ -1,7 +1,10 @@
 extends Node3D
-## 试炼木桩：吃伤害、削韧性、破韧易伤与自动回满，用来测手感。
+## 试炼木桩：吃伤害、削韧性、破韧易伤、灼烧层数与自动回满，用来测手感。
+
+const COLOR_FLAME := Color(0.157, 0.878, 0.627)
 
 var params: Dictionary
+var burn_params: Dictionary
 var max_hp := 2000.0
 var hp := 2000.0
 var max_stagger := 100.0
@@ -9,8 +12,13 @@ var stagger := 100.0
 var broken := false
 var stagger_left := 0.0
 var burn_stacks := 0
+var burn_left := 0.0
 var total_damage := 0.0
-var max_combo_shown := 0.0
+## 灼烧每跳一次时回调：func(result: Dictionary)，result 与 take_hit 返回值相同。
+var on_burn_tick: Callable
+
+var _burn_tick_t := 0.0
+var _time := 0.0
 
 var _body: Node3D
 var _mat_wood: StandardMaterial3D
@@ -26,8 +34,9 @@ const BASE_WOOD := Color(0.48, 0.30, 0.15)
 const BASE_LIGHT := Color(0.80, 0.52, 0.24)
 
 
-func setup(p: Dictionary) -> void:
+func setup(p: Dictionary, p_burn: Dictionary = {}) -> void:
 	params = p
+	burn_params = p_burn
 	max_hp = float(p.get("dummy_hp", 2000.0))
 	max_stagger = float(p.get("max_stagger", 100.0))
 	hp = max_hp
@@ -166,8 +175,6 @@ func take_hit(damage: float, stagger_damage: float) -> Dictionary:
 	total_damage += dmg
 	_flash = 0.10
 	_heal_delay = 1.2
-	if _heal_delay > 0:
-		pass
 	var broken_now := false
 	if not broken:
 		stagger = maxf(0.0, stagger - stagger_damage)
@@ -180,11 +187,45 @@ func take_hit(damage: float, stagger_damage: float) -> Dictionary:
 	return {"damage": dmg, "crit": was_broken, "broken_now": broken_now}
 
 
-func add_burn(_n: int) -> void:
-	pass
+## 叠加灼烧：上限 max_stacks，每次叠层把总持续时间刷新为 duration_sec。
+func add_burn(n: int) -> void:
+	if hp <= 0.0 or n <= 0:
+		return
+	if burn_stacks == 0:
+		_burn_tick_t = float(burn_params.get("tick_sec", 1.0))
+	burn_stacks = mini(int(burn_params.get("max_stacks", 5)), burn_stacks + n)
+	burn_left = float(burn_params.get("duration_sec", 5.0))
+
+
+## 引爆并清空全部灼烧，返回引爆前的层数。
+func detonate_burn() -> int:
+	var n := burn_stacks
+	burn_stacks = 0
+	burn_left = 0.0
+	return n
+
+
+func _physics_process(delta: float) -> void:
+	if burn_stacks <= 0:
+		return
+	burn_left -= delta
+	_burn_tick_t -= delta
+	var tick := float(burn_params.get("tick_sec", 1.0))
+	if _burn_tick_t <= 0.0:
+		_burn_tick_t += tick
+		var dmg := float(burn_params.get("dps_per_stack", 6.0)) * burn_stacks * tick
+		var res := take_hit(dmg, 0.0)
+		res["stacks"] = burn_stacks
+		_flash = 0.0  # 灼烧跳伤不触发受击闪白，靠青绿飘字区分
+		if on_burn_tick.is_valid():
+			on_burn_tick.call(res)
+	if burn_left <= 0.0:
+		burn_stacks = 0
+		burn_left = 0.0
 
 
 func _process(delta: float) -> void:
+	_time += delta
 	# 闪白
 	if _flash > 0.0:
 		_flash -= delta
@@ -193,6 +234,13 @@ func _process(delta: float) -> void:
 		_mat_light.emission = Color(1, 1, 1) * k * 0.95
 		_mat_light.albedo_color = BASE_LIGHT.lerp(Color(1, 1, 1), k * 0.85)
 		_mat_wood.albedo_color = BASE_WOOD.lerp(Color(1, 1, 1), k * 0.85)
+	elif burn_stacks > 0:
+		# 灼烧中：身体泛青绿火光，层数越多越亮
+		_mat_light.emission_enabled = true
+		var flicker := 0.85 + 0.15 * sin(_time * 19.0)
+		_mat_light.emission = COLOR_FLAME * (0.18 + 0.12 * burn_stacks) * flicker
+		_mat_light.albedo_color = BASE_LIGHT
+		_mat_wood.albedo_color = BASE_WOOD
 	elif _mat_light.emission_enabled:
 		_mat_light.emission_enabled = false
 		_mat_light.albedo_color = BASE_LIGHT
@@ -221,6 +269,8 @@ func _process(delta: float) -> void:
 			stagger = max_stagger
 			broken = false
 			stagger_left = 0.0
+			burn_stacks = 0
+			burn_left = 0.0
 			_refresh_bar()
 	# 血条朝向相机
 	if _hp_bar_root and is_inside_tree():
@@ -238,5 +288,6 @@ func reset() -> void:
 	broken = false
 	stagger_left = 0.0
 	burn_stacks = 0
+	burn_left = 0.0
 	total_damage = 0.0
 	_refresh_bar()

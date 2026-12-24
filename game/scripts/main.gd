@@ -1,9 +1,10 @@
 extends Node3D
-## 手感切片主控：圆形 Boss 平台 + 越肩镜头 + 三段普攻 + 爆步闪避 + 试炼木桩。
+## 切片主控：圆形 Boss 平台 + 越肩镜头 + 三段普攻 + 爆步闪避 + 三大斗技 + 青莲焚身 + 试炼木桩。
 
 const PARAMS_PATH := "res://data/combat_params.json"
 const SPAWN_POS := Vector3(0, 0, 8.5)
 const SPAWN_YAW_DEG := 0.0
+const COLOR_FLAME := Color(0.157, 0.878, 0.627)
 
 var params: Dictionary = {}
 var player_params: Dictionary = {}
@@ -47,13 +48,17 @@ func _ready() -> void:
 	dummy.name = "TrainingDummy"
 	dummy.position = Vector3(0, 0, 0)
 	add_child(dummy)
-	dummy.setup(boss_params)
+	dummy.setup(boss_params, params.get("burn_status", {}))
+	dummy.on_burn_tick = _on_burn_tick
 
 	player = preload("res://scripts/player.gd").new()
 	player.name = "Player"
 	add_child(player)
 	player.setup(params, cam_rig, dummy, audio, fx_root)
 	player.on_player_hit = _on_player_hit
+	player.on_feedback = _on_player_feedback
+	# 祭坛在后续切片接入；本切片视为已共鸣青莲残火，异火槽解锁并从 25 开始。
+	player.flame_unlocked = true
 
 	cam_rig.setup(player, {"cam_fov": 68.0})
 	cam_rig.snap_behind(SPAWN_POS, player.facing_yaw)
@@ -62,7 +67,7 @@ func _ready() -> void:
 	add_child(hud)
 	_build_lock_marker()
 	_reset_run(true)
-	hud.flash_message("WASD 移动 · 左键 三段普攻 · Shift 爆步闪避", "先打木桩找手感；Tab 锁定木桩后普攻会自动朝向木桩", 2.6)
+	hud.flash_message("1 吸掌 · 2 八极崩 · 3 焰分噬浪尺 · R 青莲焚身", "异火满 100 按 R 开启；F8 可回满斗气与异火、清空冷却", 3.0)
 
 
 func _load_params() -> void:
@@ -92,9 +97,15 @@ func _ensure_inputs() -> void:
 	_add_mouse("lock_on", [MOUSE_BUTTON_MIDDLE])
 	_add_keys("reset_run", [KEY_F5])
 	_add_keys("ui_release_mouse", [KEY_ESCAPE])
+	_add_keys("skill_1", [KEY_1])
+	_add_keys("skill_2", [KEY_2])
+	_add_keys("skill_3", [KEY_3])
+	_add_keys("flame_burst", [KEY_R])
 	# 调试：F6 单次模拟受击（16 伤害），F7 长按连续受击（每 0.45 秒一次），用来测闪避无敌帧与极限闪避窗口。
 	_add_keys("debug_strike", [KEY_F6])
 	_add_keys("debug_strike_spam", [KEY_F7])
+	# 调试：F8 回满斗气与异火、清空斗技冷却，方便反复试技能。
+	_add_keys("debug_refill", [KEY_F8])
 
 
 func _add_keys(action: String, keycodes: Array) -> void:
@@ -334,6 +345,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_debug_strike_spam = true
 	elif event.is_action_pressed("debug_strike"):
 		_debug_strike_once()
+	elif event.is_action_pressed("debug_refill"):
+		_debug_refill()
+
+
+func _debug_refill() -> void:
+	player.add_douqi(player.douqi_max)
+	if not player.flame_active:
+		player.flame = player.flame_max
+	for i in 3:
+		player.skill_cd[i] = 0.0
+	hud.flash_message("调试：斗气、异火回满，冷却清零", "", 0.9)
 
 
 var _debug_strike_spam := false
@@ -346,6 +368,8 @@ func _debug_strike_once() -> void:
 	var res: Dictionary = player.take_hit(16.0, from_pos)
 	if res.get("result") == "dodged":
 		hud.flash_message("闪避成功", "爆步无敌帧躲过了这次砸击", 0.8)
+	elif res.get("result") == "armored":
+		hud.flash_message("霸体无敌", "青莲焚身开启瞬间不受伤害", 0.8)
 	elif res.get("result") == "hit":
 		audio.play("hit_3", 0.1)
 		cam_rig.add_trauma(0.35)
@@ -354,35 +378,80 @@ func _debug_strike_once() -> void:
 
 
 func _on_player_hit(info: Dictionary) -> void:
-	var step := int(info.get("step", 1))
+	var kind: String = info.get("kind", "normal")
 	var result: Dictionary = dummy.take_hit(float(info.get("damage", 0.0)), float(info.get("stagger", 0.0)))
 	var dmg := float(result.get("damage", 0.0))
-	var hit_pos: Vector3 = dummy.get_center() + Vector3(randf_range(-0.25, 0.25), randf_range(-0.15, 0.25), 0.3)
-	var kind := "crit" if bool(result.get("crit", false)) else ("skill" if step >= 3 else "normal")
-	_add_fx(_make_number(dmg, hit_pos, kind))
-	if bool(result.get("broken_now", false)):
-		var bp: Vector3 = hit_pos + Vector3(0, 0.35, 0)
-		_add_fx(_make_number(0.0, bp, "stagger"))
+	var broken_now := bool(result.get("broken_now", false))
+	var num_kind := kind
+	if bool(result.get("crit", false)) and kind != "burn":
+		num_kind = "crit"
+	_add_fx(_make_number(dmg, _hit_pos(), num_kind))
+	var showed_message := false
 
-	# 资源回复
-	player.douqi = minf(player.douqi_max, player.douqi + float(info.get("douqi_gain", 0.0)))
-	if player.flame_unlocked:
-		player.flame = minf(player.flame_max, player.flame + float(info.get("flame_gain", 0.0)))
-	# 反馈
-	var heavy := bool(info.get("heavy", false))
-	audio.play("hit_%d" % step, 0.07)
-	cam_rig.add_trauma(0.22 if heavy else (0.13 if step == 2 else 0.08))
-	_add_fx(_make_flash(dummy.get_center(), 0.78 if heavy else 0.6, Color(1.0, 0.72, 0.3)))
-	_apply_hitstop(float(info.get("hitstop", 0.04)))
-	# 连段显示
-	_combo_times.append(_time)
-	_attack_pressure = 1.4
-	if bool(result.get("broken_now", false)):
+	# 八极焚心崩：引爆并清空全部灼烧，每层追加一段爆发伤害
+	if bool(info.get("detonate", false)):
+		var stacks: int = dummy.detonate_burn()
+		if stacks > 0:
+			var det: Dictionary = dummy.take_hit(float(info.get("detonate_damage_per_stack", 20.0)) * stacks, 0.0)
+			broken_now = broken_now or bool(det.get("broken_now", false))
+			var det_dmg := float(det.get("damage", 0.0))
+			# 引爆数字放在最上层，与基础伤害、破韧提示按高度错开
+			_add_fx(_make_number(det_dmg, dummy.get_center() + Vector3(0, 1.0, 0.3), "detonate", "引爆×%d " % stacks))
+			_add_fx(_make_flash(dummy.get_center(), 1.5, Color(0.75, 1.0, 0.6)))
+			audio.play("detonate", 0.03)
+			cam_rig.add_trauma(0.5)
+			hud.flash_message("八极焚心崩 · 引爆 %d 层灼烧" % stacks, "额外 %d 伤害" % int(round(det_dmg)), 1.3)
+			showed_message = true
+
+	var burn := int(info.get("burn_stacks", 0))
+	if burn > 0:
+		dummy.add_burn(burn)
+
+	if broken_now:
+		_add_fx(_make_number(0.0, dummy.get_center() + Vector3(0, -0.7, 0.3), "stagger"))
 		audio.play("dummy_break", 0.05)
-		hud.flash_message("破韧！", "木桩倒地 2.5 秒，期间受伤 +30%", 1.3)
+		if not showed_message:
+			hud.flash_message("破韧！", "木桩倒地 2.5 秒，期间受伤 +30%", 1.3)
+
+	# 资源回复（青莲焚身期间 add_flame 不生效）
+	player.add_douqi(float(info.get("douqi_gain", 0.0)))
+	player.add_flame(float(info.get("flame_gain", 0.0)))
+
+	# 打击反馈
+	var sound: String = info.get("sound", "")
+	if sound != "":
+		audio.play(sound, 0.07)
+	var shake := float(info.get("shake", 0.0))
+	if shake > 0.0:
+		cam_rig.add_trauma(shake)
+	var flash_r := float(info.get("flash_radius", 0.0))
+	if flash_r > 0.0:
+		var fc: Color = info.get("flash_color", Color(1.0, 0.72, 0.3))
+		_add_fx(_make_flash(dummy.get_center(), flash_r, fc))
+	_apply_hitstop(float(info.get("hitstop", 0.0)))
+	if kind != "burn":
+		_combo_times.append(_time)
+		_attack_pressure = 1.4
 
 
-func _make_number(amount: float, pos: Vector3, kind: String) -> Label3D:
+func _on_burn_tick(res: Dictionary) -> void:
+	_add_fx(_make_number(float(res.get("damage", 0.0)), _hit_pos(), "burn"))
+	audio.play("burn_tick", 0.15)
+
+
+func _on_player_feedback(text: String, sub: String, deny: bool) -> void:
+	if deny:
+		hud.flash_message(text, sub, 0.8, Color(1.0, 0.55, 0.45))
+		audio.play("deny", 0.0)
+	else:
+		hud.flash_message(text, sub, 1.4)
+
+
+func _hit_pos() -> Vector3:
+	return dummy.get_center() + Vector3(randf_range(-0.3, 0.3), randf_range(-0.15, 0.3), 0.3)
+
+
+func _make_number(amount: float, pos: Vector3, kind: String, prefix: String = "") -> Label3D:
 	if kind == "stagger":
 		var l := Label3D.new()
 		l.text = "破韧！"
@@ -398,7 +467,7 @@ func _make_number(amount: float, pos: Vector3, kind: String) -> Label3D:
 		_animate_number(l, 1.1, 0.9)
 		return l
 	var label := Label3D.new()
-	label.text = str(int(round(amount)))
+	label.text = prefix + str(int(round(amount)))
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.fixed_size = true
@@ -414,6 +483,12 @@ func _make_number(amount: float, pos: Vector3, kind: String) -> Label3D:
 		"crit":
 			col = Color(1.0, 0.86, 0.25)
 			label.font_size = 86
+		"burn":
+			col = Color(0.4, 1.0, 0.75)
+			label.font_size = 50
+		"detonate":
+			col = Color(0.75, 1.0, 0.55)
+			label.font_size = 80
 	label.modulate = col
 	label.position = pos
 	_animate_number(label, 1.25, 0.75)

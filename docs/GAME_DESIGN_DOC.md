@@ -282,6 +282,7 @@ Dormant（平台上待机）
     "max_stacks": 5,
     "duration_sec": 5.0,
     "dps_per_stack": 6.0,
+    "tick_sec": 1.0,
     "detonate_atk_mult_per_stack": 0.8
   },
   "skills": {
@@ -337,6 +338,10 @@ Dormant（平台上待机）
       "windup_sec": 0.18,
       "range_m": 8.0,
       "stop_distance_m": 2.2,
+      "dash_speed_mps": 32.0,
+      "aim_half_angle_deg": 25,
+      "active_sec": 0.1,
+      "recovery_sec": 0.35,
       "normal": {
         "atk_mult": 1.2,
         "stagger": 12,
@@ -358,6 +363,10 @@ Dormant（平台上待机）
       "cooldown_sec": 7.0,
       "windup_sec": 0.28,
       "range_m": 3.2,
+      "arc_deg": 90,
+      "lunge_m": 0.5,
+      "active_sec": 0.12,
+      "recovery_sec": 0.5,
       "normal": {
         "atk_mult": 2.2,
         "stagger": 35,
@@ -378,6 +387,7 @@ Dormant（平台上待机）
       "cooldown_sec": 10.0,
       "windup_sec": 0.45,
       "projectile_speed_mps": 26.0,
+      "recovery_sec": 0.45,
       "normal": {
         "range_m": 12.0,
         "width_m": 3.5,
@@ -402,6 +412,8 @@ Dormant（平台上待机）
       "name": "青莲焚身",
       "radius_m": 5.0,
       "invuln_sec": 0.5,
+      "lock_sec": 0.3,
+      "hitstop_sec": 0.06,
       "atk_mult": 1.5,
       "burn_stacks": 1
     }

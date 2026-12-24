@@ -1,5 +1,12 @@
 extends CanvasLayer
-## 极简 HUD：左下双资源条、底部斗技占位、顶部木桩数据、中央提示与操作说明。
+## 极简 HUD：左下三资源条、底部斗技栏、顶部木桩数据、中央提示与操作说明。
+
+const COLOR_FLAME := Color(0.157, 0.878, 0.627)
+const COLOR_GOLD := Color(1.0, 0.596, 0.188)
+const MSG_COLOR := Color(0.55, 1.0, 0.82)
+const SLOT_W := 100.0
+const SLOT_H := 64.0
+const SLOT_GAP := 10.0
 
 var _font: SystemFont
 var _root: Control
@@ -19,6 +26,7 @@ var _target_state_label: Label
 var _center_msg: Label
 var _center_sub: Label
 var _skill_boxes: Array[Dictionary] = []
+var _flame_timer_label: Label
 var _combo_label: Label
 var _time := 0.0
 var _msg_timer := 0.0
@@ -118,19 +126,28 @@ func _build_target_panel() -> void:
 
 
 func _build_skill_panel() -> void:
-	var names := ["1 吸掌", "2 八极崩", "3 焰分噬浪尺"]
-	var hints := ["下一阶段", "下一阶段", "下一阶段"]
+	var total_w := SLOT_W * 3.0 + SLOT_GAP * 2.0
+	var start_x := 640.0 - total_w * 0.5
 	for i in 3:
 		var holder := Control.new()
-		holder.position = Vector2(520 + i * 86, 628)
-		holder.size = Vector2(76, 76)
+		holder.position = Vector2(start_x + i * (SLOT_W + SLOT_GAP), 634)
+		holder.size = Vector2(SLOT_W, SLOT_H)
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_root.add_child(holder)
-		var bg := ColorRect.new(); bg.color = Color(0.07, 0.08, 0.1, 0.75); bg.size = Vector2(76, 76); holder.add_child(bg)
-		var border := ColorRect.new(); border.color = Color(0.4, 0.4, 0.45, 0.8); border.size = Vector2(76, 3); holder.add_child(border)
-		var name_l := _mk_label(names[i], 15, Color(0.75, 0.75, 0.78)); name_l.position = Vector2(6, 22); holder.add_child(name_l)
-		var hint_l := _mk_label(hints[i], 11, Color(0.55, 0.55, 0.58)); hint_l.position = Vector2(8, 52); holder.add_child(hint_l)
-		_skill_boxes.append({"holder": holder, "name": name_l})
+		var bg := ColorRect.new(); bg.color = Color(0.07, 0.08, 0.1, 0.8); bg.size = Vector2(SLOT_W, SLOT_H); bg.mouse_filter = Control.MOUSE_FILTER_IGNORE; holder.add_child(bg)
+		# 冷却遮罩：从上往下按剩余冷却比例覆盖
+		var cd_mask := ColorRect.new(); cd_mask.color = Color(0, 0, 0, 0.62); cd_mask.size = Vector2(SLOT_W, 0); cd_mask.mouse_filter = Control.MOUSE_FILTER_IGNORE; holder.add_child(cd_mask)
+		var border := ColorRect.new(); border.color = COLOR_GOLD; border.size = Vector2(SLOT_W, 3); border.mouse_filter = Control.MOUSE_FILTER_IGNORE; holder.add_child(border)
+		var key_l := _mk_label(str(i + 1), 13, Color(0.85, 0.85, 0.88)); key_l.position = Vector2(6, 4); holder.add_child(key_l)
+		var name_l := _mk_label("", 15, Color.WHITE); name_l.position = Vector2(0, 18); name_l.size = Vector2(SLOT_W, 22); name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; holder.add_child(name_l)
+		var cost_l := _mk_label("", 11, Color(1.0, 0.8, 0.45)); cost_l.position = Vector2(0, 42); cost_l.size = Vector2(SLOT_W, 18); cost_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; holder.add_child(cost_l)
+		var cd_l := _mk_label("", 22, Color.WHITE); cd_l.position = Vector2(SLOT_W - 46, 0); cd_l.size = Vector2(42, 26); cd_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; holder.add_child(cd_l)
+		_skill_boxes.append({"holder": holder, "bg": bg, "mask": cd_mask, "border": border, "name": name_l, "cost": cost_l, "cd": cd_l})
+	_flame_timer_label = _mk_label("", 16, COLOR_FLAME)
+	_flame_timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_flame_timer_label.position = Vector2(start_x, 606)
+	_flame_timer_label.size = Vector2(total_w, 24)
+	_root.add_child(_flame_timer_label)
 
 
 func _build_center() -> void:
@@ -148,19 +165,20 @@ func _build_center() -> void:
 
 func _build_help() -> void:
 	var help := _mk_label(
-		"WASD 移动 · 鼠标 视角 · 左键 三段普攻 · Shift 爆步闪避\nTab 锁定木桩 · F5 重置 · Esc 释放鼠标",
+		"WASD 移动 · 鼠标 视角 · 左键 普攻 · Shift 爆步闪避 · Tab 锁定\n1/2/3 斗技 · R 青莲焚身 · F5 重置 · F8 回满资源(调试) · Esc 释放鼠标",
 		13, Color(0.82, 0.84, 0.88))
-	help.position = Vector2(28, 532)
-	help.size = Vector2(420, 40)
+	help.position = Vector2(28, 548)
+	help.size = Vector2(440, 40)
 	_root.add_child(help)
-	var tag := _mk_label("手感切片 · Boss 平台", 13, Color(0.6, 0.65, 0.72))
+	var tag := _mk_label("切片 3 · 斗技与青莲焚身", 13, Color(0.6, 0.65, 0.72))
 	tag.position = Vector2(24, 18)
 	_root.add_child(tag)
 
 
-func flash_message(text: String, sub: String = "", duration: float = 1.1) -> void:
+func flash_message(text: String, sub: String = "", duration: float = 1.1, color: Color = MSG_COLOR) -> void:
 	_center_msg.text = text
 	_center_sub.text = sub
+	_center_msg.add_theme_color_override("font_color", color)
 	_center_msg.modulate.a = 1.0
 	_center_sub.modulate.a = 1.0
 	_msg_timer = duration
@@ -184,9 +202,14 @@ func update_state(s: Dictionary) -> void:
 	_douqi_fill.size.x = BAR_W * clampf(dq / float(s.douqi_max), 0.0, 1.0)
 	_douqi_label.text = "斗气 %d" % int(floor(dq))
 	var fl := float(s.flame)
+	var flame_active := bool(s.get("flame_active", false))
 	_flame_fill.size.x = BAR_W * clampf(fl / float(s.flame_max), 0.0, 1.0)
-	_flame_label.text = "异火 %d" % int(floor(fl))
-	if fl >= float(s.flame_max) and s.has("flame_unlocked") and bool(s.flame_unlocked):
+	_flame_label.text = ("青莲 %.1fs" % float(s.get("flame_time_left", 0.0))) if flame_active else ("异火 %d" % int(floor(fl)))
+	_flame_fill.color = COLOR_FLAME if (flame_active or fl >= float(s.flame_max)) else Color(0.25, 0.55, 0.5)
+	if flame_active:
+		_flame_pulse.color.a = 0.0
+		_flame_ready.text = ""
+	elif fl >= float(s.flame_max) and bool(s.get("flame_unlocked", false)):
 		var pulse := 0.5 + 0.5 * sin(_time * 6.0)
 		_flame_pulse.color = Color(0.5, 1.0, 0.82, 0.25 + 0.45 * pulse)
 		_flame_ready.text = "[R] 青莲焚身"
@@ -194,6 +217,28 @@ func update_state(s: Dictionary) -> void:
 	else:
 		_flame_pulse.color.a = 0.0
 		_flame_ready.text = ""
+	# 斗技栏
+	var skills: Array = s.get("skills", [])
+	for i in mini(skills.size(), _skill_boxes.size()):
+		var sk: Dictionary = skills[i]
+		var box: Dictionary = _skill_boxes[i]
+		var cd := float(sk.cd)
+		var usable := cd <= 0.0 and bool(sk.affordable)
+		(box.name as Label).text = String(sk.name)
+		(box.cost as Label).text = "%d 斗气" % int(sk.cost)
+		(box.cost as Label).add_theme_color_override("font_color", Color(1.0, 0.8, 0.45) if bool(sk.affordable) else Color(1.0, 0.4, 0.35))
+		(box.cd as Label).text = ("%.1f" % cd) if cd > 0.0 else ""
+		(box.mask as ColorRect).size.y = SLOT_H * clampf(cd / maxf(float(sk.cd_max), 0.001), 0.0, 1.0)
+		(box.border as ColorRect).color = COLOR_FLAME if flame_active else COLOR_GOLD
+		(box.border as ColorRect).size.y = 4.0 if flame_active else 3.0
+		(box.name as Label).modulate = Color(1, 1, 1, 1.0 if usable else 0.45)
+		(box.bg as ColorRect).color = Color(0.05, 0.16, 0.13, 0.85) if flame_active else Color(0.07, 0.08, 0.1, 0.8)
+	if flame_active:
+		var left := float(s.get("flame_time_left", 0.0))
+		_flame_timer_label.text = "青莲焚身  %.1f 秒" % left
+		_flame_timer_label.modulate.a = 1.0 if left > 2.0 else (0.5 + 0.5 * sin(_time * 14.0))
+	else:
+		_flame_timer_label.text = ""
 	# 目标
 	if s.has("target"):
 		var t: Dictionary = s.target
