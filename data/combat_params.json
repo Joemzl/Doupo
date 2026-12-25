@@ -46,7 +46,7 @@
     "jump": {
       "height_m": 0.9,
       "air_time_sec": 0.55
-    },
+    }
   },
   "burn_status": {
     "max_stacks": 5,
@@ -102,7 +102,7 @@
     ],
     "skill_1_xizhang": {
       "name": "吸掌",
-      "flame_name": "青莲炽吸",
+      "flame_name": "寒焰吸掌",
       "douqi_cost": 20,
       "cooldown_sec": 5.0,
       "windup_sec": 0.18,
@@ -128,7 +128,7 @@
     },
     "skill_2_bajibeng": {
       "name": "八极崩",
-      "flame_name": "八极焚心崩",
+      "flame_name": "八极寒心崩",
       "douqi_cost": 30,
       "cooldown_sec": 7.0,
       "windup_sec": 0.28,
@@ -152,7 +152,7 @@
     },
     "skill_3_yanfen": {
       "name": "焰分噬浪尺",
-      "flame_name": "青莲噬浪尺",
+      "flame_name": "冷火噬浪尺",
       "douqi_cost": 45,
       "cooldown_sec": 10.0,
       "windup_sec": 0.45,
@@ -179,7 +179,7 @@
       }
     },
     "flame_burst_r": {
-      "name": "青莲焚身",
+      "name": "骨灵冷火",
       "radius_m": 5.0,
       "invuln_sec": 0.5,
       "lock_sec": 0.3,
