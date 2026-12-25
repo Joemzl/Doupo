@@ -53,6 +53,8 @@ var attack_data: Dictionary = {}
 var attack_hit_done := false
 var attack_tick_count := 0
 var attack_traveled := 0.0
+## 冲锋撞到平台边界停下时额外附加的后摇（秒），每次出招前清零。
+var attack_recovery_extra := 0.0
 
 var on_burn_tick: Callable
 var on_death: Callable
@@ -258,6 +260,7 @@ func reset() -> void:
 	attack_hit_done = false
 	attack_tick_count = 0
 	attack_traveled = 0.0
+	attack_recovery_extra = 0.0
 	block_push = false
 	_cd = {"claw_combo": 0.0, "charge": 0.0, "purple_breath": 0.0, "purple_meteor": 0.0}
 	_clear_telegraph()
@@ -417,11 +420,11 @@ func _make_rect(w: float, l: float) -> Node3D:
 	return t
 
 
-func _make_circle_at(pos: Vector3, r: float) -> Node3D:
+func _make_circle_at(pos: Vector3, r: float, shrink: bool = false) -> Node3D:
 	var t = TelegraphScript.new()
 	fx_root.add_child(t)
 	t.global_position = Vector3(pos.x, 0.0, pos.z)
-	t.setup_circle(r)
+	t.setup_circle(r, shrink)
 	return t
 
 
@@ -527,6 +530,7 @@ func _start_attack(name: String) -> void:
 	attack_hit_done = false
 	attack_tick_count = 0
 	attack_traveled = 0.0
+	attack_recovery_extra = 0.0
 	attack_dir = _flat_to_player()
 	state = "attack"
 	block_push = (name == "charge")
@@ -670,11 +674,14 @@ func _tick_charge(delta: float) -> void:
 			attack_traveled += step
 			if blocked or attack_traveled >= dist_max - 0.001:
 				block_push = false
+				if blocked:
+					attack_recovery_extra = float(attack_data.get("wall_stop_extra_recovery_sec", 0.5))
 				_finish_telegraph()
 				attack_phase = "recovery"
 				attack_t = 0.0
 		"recovery":
-			if attack_t >= rec:
+			if attack_t >= rec + attack_recovery_extra:
+				attack_recovery_extra = 0.0
 				_end_attack()
 
 
@@ -745,7 +752,8 @@ func _spawn_meteors() -> void:
 			var dist := randf_range(2.8, 5.6)
 			pos = base + Vector3(cos(ang) * dist, 0.0, sin(ang) * dist)
 		pos = _clamp_arena_pos(pos, r)
-		var tg = _make_circle_at(pos, r)
+		# 陨石落点：先出现完整红圈，再随延迟向中心收拢
+		var tg = _make_circle_at(pos, r, true)
 		_meteors.append({"t": 0.0, "delay": delay, "radius": r, "damage": dmg, "pos": pos, "telegraph": tg, "done": false})
 	if audio:
 		audio.play("meteor_warn", 0.05)

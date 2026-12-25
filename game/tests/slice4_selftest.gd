@@ -115,7 +115,11 @@ func _run() -> void:
 	main.dummy.force_attack("charge")
 	await wait(0.85 + 0.45)
 	check(near(main.player.hp, 74.0), "冲锋 26 伤害（HP %.0f）" % main.player.hp)
-	await wait(1.7)
+	await wait(0.17)
+	check(main.dummy.attack_phase == "recovery" and main.dummy.attack_recovery_extra >= 0.45, "撞到平台边界停下（额外后摇 %.2fs）" % main.dummy.attack_recovery_extra)
+	await wait(1.8)
+	check(main.dummy.state == "attack" and main.dummy.attack_phase == "recovery", "1.5s 后摇 + 0.5s 撞墙加时：仍在后摇（剩余 %.2fs）" % (1.5 + main.dummy.attack_recovery_extra - main.dummy.attack_t))
+	await wait(0.6)
 	check(main.dummy.state == "chase", "冲锋后回到 chase")
 
 	print("--- Boss：紫火吐息")
@@ -159,6 +163,11 @@ func _run() -> void:
 	await wait(0.9 + 0.15)
 	check(near(main.player.hp, 82.0), "内环 18 伤害（HP %.0f）" % main.player.hp)
 	check(main.dummy._meteors.size() == 3, "生成 3 个延迟红圈（%d）" % main.dummy._meteors.size())
+	var tg0 = main.dummy._meteors[0]["telegraph"]
+	var s0: float = tg0._fill.scale.x
+	await wait(0.45)
+	var s1: float = tg0._fill.scale.x
+	check(tg0.shrink and s0 > 0.6 and s1 < s0 - 0.2, "陨石圈先出现再向中心收拢（%.2f → %.2f）" % [s0, s1])
 	await wait(1.3)
 	check(main.player.hp <= 82.0, "陨石落下造成伤害（HP %.0f）" % main.player.hp)
 	await wait(1.7)

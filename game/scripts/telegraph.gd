@@ -12,16 +12,21 @@ var half_arc := PI * 0.5
 var length := 4.0
 var width := 3.0
 
+## circle 专用：为 true 时填充从满圈向中心缩小（陨石落点预警），而不是从中心向外扩散。
+var shrink := false
 var _fill: Node3D
 var _fill_mesh: MeshInstance3D
+var _circle_fill_mat: StandardMaterial3D
+var _circle_base_mat: StandardMaterial3D
 var _fill_mat: StandardMaterial3D
 var _edge_mat: StandardMaterial3D
 var _done := false
 
 
-func setup_circle(r: float) -> void:
+func setup_circle(r: float, p_shrink: bool = false) -> void:
 	shape = "circle"
 	radius = r
+	shrink = p_shrink
 	_build()
 
 
@@ -68,9 +73,11 @@ func _build_circle() -> void:
 	disc.bottom_radius = radius
 	disc.height = 0.02
 	disc.radial_segments = 48
+	_circle_base_mat = _flat_mat(COLOR_BASE)
+	_circle_fill_mat = _flat_mat(COLOR_FILL, true)
 	var base := MeshInstance3D.new()
 	base.mesh = disc
-	base.material_override = _flat_mat(COLOR_BASE)
+	base.material_override = _circle_base_mat
 	base.position = Vector3(0, 0.02, 0)
 	base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(base)
@@ -89,11 +96,11 @@ func _build_circle() -> void:
 	add_child(_fill)
 	_fill_mesh = MeshInstance3D.new()
 	_fill_mesh.mesh = disc
-	_fill_mesh.material_override = _fill_mat
+	_fill_mesh.material_override = _circle_fill_mat
 	_fill_mesh.position = Vector3(0, 0.035, 0)
 	_fill_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_fill.add_child(_fill_mesh)
-	_fill.scale = Vector3(0.001, 1.0, 0.001)
+	_fill.scale = Vector3(1.0 if shrink else 0.001, 1.0, 1.0 if shrink else 0.001)
 
 
 func _fan_mesh(r: float, half: float, segments: int) -> ImmediateMesh:
@@ -179,12 +186,17 @@ func _build_rect() -> void:
 func set_progress(p: float) -> void:
 	if _done or _fill == null:
 		return
-	var k := clampf(p, 0.001, 1.0)
+	var k := clampf(p, 0.0, 1.0)
 	if shape == "rect":
-		_fill.scale.z = k
+		_fill.scale.z = maxf(k, 0.001)
+	elif shape == "circle" and shrink:
+		# 陨石落点：填充圈从满半径向中心收拢，收完即落
+		var s := maxf(1.0 - k, 0.001)
+		_fill.scale.x = s
+		_fill.scale.z = s
 	else:
-		_fill.scale.x = k
-		_fill.scale.z = k
+		_fill.scale.x = maxf(k, 0.001)
+		_fill.scale.z = maxf(k, 0.001)
 
 
 ## 判定瞬间：填满并亮一下，随后由调用方决定何时释放。
@@ -194,6 +206,8 @@ func complete() -> void:
 	_done = true
 	set_progress(1.0)
 	_fill_mat.albedo_color = Color(1.0, 0.75, 0.5, 0.9)
+	if _circle_fill_mat:
+		_circle_fill_mat.albedo_color = Color(1.0, 0.75, 0.5, 0.9)
 	_edge_mat.albedo_color = Color(1.0, 0.8, 0.6, 1.0)
 
 
@@ -203,5 +217,9 @@ func fade_out(duration: float = 0.18) -> void:
 	var tw := create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(_fill_mat, "albedo_color:a", 0.0, duration)
+	if _circle_fill_mat:
+		tw.tween_property(_circle_fill_mat, "albedo_color:a", 0.0, duration)
+	if _circle_base_mat:
+		tw.tween_property(_circle_base_mat, "albedo_color:a", 0.0, duration)
 	tw.tween_property(_edge_mat, "albedo_color:a", 0.0, duration)
 	tw.chain().tween_callback(queue_free)

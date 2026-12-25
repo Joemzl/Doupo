@@ -206,6 +206,7 @@
         "speed_mps": 22.0,
         "damage": 26,
         "recovery_sec": 1.5,
+        "wall_stop_extra_recovery_sec": 0.5,
         "cooldown_sec": 8.0
       },
       "purple_breath": {
