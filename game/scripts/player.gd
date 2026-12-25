@@ -321,16 +321,11 @@ func _queue(action: String) -> void:
 
 
 func queue_attack() -> void:
-	if not on_ground:
-		return
 	_queue("attack")
 
 
 ## 按下斗技键：冷却中或斗气不足时直接拒绝并提示，不进入缓冲。
 func request_skill(i: int) -> bool:
-	if not on_ground:
-		_feedback("空中不能出招", "", true)
-		return false
 	var reason := _skill_block_reason(i)
 	if reason != "":
 		_feedback(reason, _skill_name(i), true)
@@ -340,9 +335,6 @@ func request_skill(i: int) -> bool:
 
 
 func request_burst() -> bool:
-	if not on_ground:
-		_feedback("空中不能出招", "", true)
-		return false
 	var reason := _burst_block_reason()
 	if reason != "":
 		_feedback(reason, "", true)
@@ -811,7 +803,7 @@ func _tick_xizhang(delta: float) -> void:
 			_dash_afterimage_t = 0.035
 			_spawn_afterimage()
 		if to.length() <= step:
-			global_position = Vector3(dash_target.x, 0.0, dash_target.z)
+			global_position = Vector3(dash_target.x, global_position.y, dash_target.z)
 			skill_phase = "active"
 			skill_t = 0.0
 			_xizhang_palm(cfg)
