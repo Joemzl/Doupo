@@ -47,7 +47,7 @@ var flame := 0.0
 var flame_unlocked := false
 var flame_duration := 10.0
 
-var state := "idle" # idle, attack, skill, dodge, hurt
+var state := "idle" # idle, attack, skill, dodge, hurt, block
 var facing_yaw := 0.0
 var lock_active := false
 var lock_target: Node3D
@@ -97,6 +97,18 @@ var _hurt_flash := 0.0
 var dead := false
 var dodge_elapsed := 0.0
 
+# 加速跑 / 格挡 / 跳跃
+var sprint_mult := 1.35
+var block_params: Dictionary = {}
+var block_move_mult := 0.5
+var block_damage_mult := 0.4
+var block_facing_half := 0.0
+var guard_iframe := 0.0
+var on_ground := true
+var vel_y := 0.0
+var jump_speed := 6.5
+var jump_gravity := 23.8
+
 var _visual: Node3D
 var _capsule_mesh: CapsuleMesh
 var _mat_body: StandardMaterial3D
@@ -137,6 +149,16 @@ func setup(p_params_data: Dictionary, p_cam: Node3D, p_dummy: Node3D, p_audio: N
 	flame_duration = float(p_params.get("flame_duration_sec", 10.0))
 	flame = 0.0
 	chain_recovery_ratio = float(p_params.get("combo_chain_recovery_ratio", 0.5))
+	sprint_mult = float(p_params.get("sprint", {}).get("speed_mult", 1.35))
+	block_params = p_params.get("block", {})
+	block_move_mult = float(block_params.get("move_speed_mult", 0.5))
+	block_damage_mult = float(block_params.get("damage_mult", 0.4))
+	block_facing_half = deg_to_rad(float(block_params.get("facing_half_angle_deg", 90.0)))
+	var jp: Dictionary = p_params.get("jump", {})
+	var jh := float(jp.get("height_m", 0.9))
+	var jt := float(jp.get("air_time_sec", 0.55))
+	jump_speed = 4.0 * jh / maxf(jt, 0.001)
+	jump_gravity = 8.0 * jh / maxf(jt * jt, 0.0001)
 	_build_visual()
 
 
@@ -256,6 +278,9 @@ func reset(pos: Vector3, yaw_deg: float) -> void:
 	_hurt_flash = 0.0
 	dead = false
 	dodge_elapsed = 0.0
+	on_ground = true
+	vel_y = 0.0
+	guard_iframe = 0.0
 
 
 # ---------------------------------------------------------------- 输入
@@ -271,6 +296,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		queue_attack()
 	elif event.is_action_pressed("dodge"):
 		_try_dodge()
+	elif event.is_action_pressed("block"):
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and event is InputEventMouseButton:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			return
+		_try_block()
+	elif event.is_action_pressed("jump"):
+		_try_jump()
 	elif event.is_action_pressed("lock_on"):
 		toggle_lock()
 	elif event.is_action_pressed("skill_1"):
@@ -289,11 +321,16 @@ func _queue(action: String) -> void:
 
 
 func queue_attack() -> void:
+	if not on_ground:
+		return
 	_queue("attack")
 
 
 ## 按下斗技键：冷却中或斗气不足时直接拒绝并提示，不进入缓冲。
 func request_skill(i: int) -> bool:
+	if not on_ground:
+		_feedback("空中不能出招", "", true)
+		return false
 	var reason := _skill_block_reason(i)
 	if reason != "":
 		_feedback(reason, _skill_name(i), true)
@@ -303,6 +340,9 @@ func request_skill(i: int) -> bool:
 
 
 func request_burst() -> bool:
+	if not on_ground:
+		_feedback("空中不能出招", "", true)
+		return false
 	var reason := _burst_block_reason()
 	if reason != "":
 		_feedback(reason, "", true)
@@ -378,7 +418,16 @@ func _get_move_dir_world() -> Vector3:
 
 
 func current_move_speed() -> float:
-	return move_speed * (flame_move_mult if flame_active else 1.0)
+	var m := move_speed * (flame_move_mult if flame_active else 1.0)
+	if _is_sprinting():
+		m *= sprint_mult
+	elif state == "block":
+		m *= block_move_mult
+	return m
+
+
+func _is_sprinting() -> bool:
+	return state == "idle" and on_ground and Input.is_action_pressed("sprint")
 
 
 func is_invulnerable() -> bool:
@@ -429,10 +478,39 @@ func add_douqi(amount: float) -> void:
 	douqi = clampf(douqi + amount, 0.0, douqi_max)
 
 
+func _try_block() -> void:
+	if state != "idle" or not on_ground or dead:
+		return
+	state = "block"
+	combo_step = 0
+	atk_phase = ""
+	skill_idx = -1
+	skill_phase = ""
+	buffered_action = ""
+
+
+func _try_jump() -> void:
+	if not on_ground:
+		return
+	if state == "attack" or state == "skill" or state == "dodge" or state == "hurt":
+		return
+	on_ground = false
+	vel_y = jump_speed
+	combo_step = 0
+	atk_phase = ""
+	skill_idx = -1
+	skill_phase = ""
+	buffered_action = ""
+	if state == "block":
+		state = "idle"
+	if audio:
+		audio.play("dodge", 0.05)
+
+
 # ---------------------------------------------------------------- 闪避
 
 func _try_dodge() -> void:
-	if state == "dodge" or dodge_cd > 0.0 or state == "hurt":
+	if state == "dodge" or dodge_cd > 0.0 or state == "hurt" or not on_ground:
 		return
 	if state == "attack" and atk_phase != "recovery":
 		return
@@ -1045,7 +1123,7 @@ func take_hit(damage: float, from_pos: Vector3) -> Dictionary:
 
 
 ## knock_speed 为击退初速（衰减 12/s，位移 ≈ 初速/12 米）。
-func take_hit_knock(damage: float, from_pos: Vector3, knock_speed: float) -> Dictionary:
+func take_hit_knock(damage: float, from_pos: Vector3, knock_speed: float, blockable: bool = false) -> Dictionary:
 	if dead:
 		return {"result": "ignored"}
 	if burst_invuln > 0.0:
@@ -1063,6 +1141,28 @@ func take_hit_knock(damage: float, from_pos: Vector3, knock_speed: float) -> Dic
 		return {"result": "dodged"}
 	if hurt_iframe > 0.0:
 		return {"result": "ignored"}
+	if state == "block" and blockable:
+		var to_hit := from_pos - global_position
+		to_hit.y = 0.0
+		var fwd := _dir_from_yaw(facing_yaw)
+		if to_hit.length() < 0.01 or fwd.angle_to(to_hit.normalized()) <= block_facing_half:
+			if guard_iframe > 0.0:
+				return {"result": "blocked", "damage": 0.0}
+			var bdmg := damage * block_damage_mult
+			hp = maxf(0.0, hp - bdmg)
+			guard_iframe = float(block_params.get("guard_iframe_sec", 0.2))
+			if audio:
+				audio.play("hit_2", 0.05)
+			if hp <= 0.0:
+				dead = true
+				state = "dead"
+				knock_vel = Vector3.ZERO
+				combo_step = 0
+				atk_phase = ""
+				skill_idx = -1
+				skill_phase = ""
+				return {"result": "blocked", "damage": bdmg, "dead": true}
+			return {"result": "blocked", "damage": bdmg}
 	var dmg := damage
 	hp = maxf(0.0, hp - dmg)
 	if hp <= 0.0:
@@ -1102,6 +1202,7 @@ func _physics_process(delta: float) -> void:
 		return
 	dodge_cd = maxf(0.0, dodge_cd - delta)
 	hurt_iframe = maxf(0.0, hurt_iframe - delta)
+	guard_iframe = maxf(0.0, guard_iframe - delta)
 	burst_invuln = maxf(0.0, burst_invuln - delta)
 	combo_grace = maxf(0.0, combo_grace - delta)
 	for i in 3:
@@ -1133,6 +1234,15 @@ func _physics_process(delta: float) -> void:
 			_tick_dodge(delta)
 		"hurt":
 			_tick_hurt(delta, move_dir)
+		"block":
+			_tick_block(delta, move_dir)
+	if not on_ground:
+		vel_y -= jump_gravity * delta
+		global_position.y += vel_y * delta
+		if global_position.y <= 0.0:
+			global_position.y = 0.0
+			vel_y = 0.0
+			on_ground = true
 	_clamp_to_arena()
 	_update_pose(delta)
 	_update_materials()
@@ -1188,12 +1298,27 @@ func _tick_hurt(delta: float, move_dir: Vector3) -> void:
 		state = "idle"
 
 
+func _tick_block(delta: float, move_dir: Vector3) -> void:
+	if not Input.is_action_pressed("block"):
+		state = "idle"
+		return
+	if buffered_action != "":
+		var a := buffered_action
+		buffered_action = ""
+		if _execute_action(a):
+			return
+	_face_aim()
+	if move_dir.length() > 0.01:
+		global_position += move_dir * current_move_speed() * delta
+
+
 func _clamp_to_arena() -> void:
 	var p := global_position
+	var keep_y := p.y
 	p.y = 0.0
 	if level_clamp.is_valid():
 		p = level_clamp.call(p)
-		global_position = Vector3(p.x, 0.0, p.z)
+		global_position = Vector3(p.x, keep_y, p.z)
 		_push_out_of_target()
 		return
 	var flat := Vector2(p.x, p.z)
@@ -1201,7 +1326,7 @@ func _clamp_to_arena() -> void:
 		flat = flat.normalized() * ARENA_RADIUS
 		p.x = flat.x
 		p.z = flat.y
-	global_position = p
+	global_position = Vector3(p.x, keep_y, p.z)
 	_push_out_of_target()
 
 
@@ -1335,6 +1460,10 @@ func get_hud_state() -> Dictionary:
 		phase_text = "青莲焚身 · 霸体无敌"
 	elif state == "dodge" and dodge_iframe_left > 0.0:
 		phase_text = "爆步 · 无敌"
+	elif state == "block":
+		phase_text = "格挡"
+	elif not on_ground:
+		phase_text = "跃起"
 	elif state == "hurt":
 		phase_text = "受击"
 	var skills: Array = []

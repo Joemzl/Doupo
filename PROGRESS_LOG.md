@@ -137,3 +137,13 @@
   - `combat_params.json` 与设计文档 JSON 的 `charge` 新增 `wall_stop_extra_recovery_sec: 0.5`。
 - **自检**：`slice4_selftest.gd` 新增 3 项（撞墙时额外后摇 0.5s、1.8 秒时仍在后摇、陨石圈填充由 0.73 收拢到 0.32），全部通过；用 `capture_slice4_meteor.tscn` 抓帧确认新预警外观。
 - **说明**：本次只改了预警表现与撞墙后摇，没有降低陨石数量 / 伤害 / 延迟；如果仍觉得躲不开，可再调 `meteor_count`、`meteor_delay_sec` 或落圈半径。
+## 轮次 10 · 2026-12-25 —— 键位重排：空格闪避 / Shift 加速跑 / 右键格挡 / Ctrl 跳跃
+
+- **任务**：把三键并联的闪避收回到空格；Shift、右键、Ctrl 分别接上按住加速、按住格挡、带重力的真跳。吸掌行为不变。
+- **键位与操作**：
+  - `dodge` 只保留空格；新增 `sprint`（Shift）、`block`（右键）、`jump`（Ctrl）。
+  - 加速跑：站立 / 移动时按住 Shift 移速 ×1.35（与青莲 ×1.15 叠乘），不耗资源；出招 / 斗技 / 异火爆发 / 闪避 / 跳跃 / 格挡 / 受击即解除。
+  - 格挡：空闲按住右键进入，面向镜头正前方（锁定时朝目标），移速 ×0.5；正面 ±90° 内伤害 ×0.4、不硬直不被击退、0.2s 格挡无敌；爪击与吐息可格挡，冲锋 / 紫火陨落 / 二阶段吼叫不可格挡，命中照常全额并打断格挡。
+  - 跳跃：空闲且在地面按 Ctrl 起跳，最高约 0.9m、滞空约 0.55s；空中保留水平移动但不能出招，落地回空闲；红区仍按 XZ 平面判定（跳不躲红圈）。
+- **实现**：`player.gd` 新增 sprint/block/jump 状态与计时、`current_move_speed()` 叠加加速与格挡减速、`take_hit_knock(..., blockable)` 返回 `"blocked"` 并做正面判定、`_clamp_to_arena` 只钳水平坐标并保留 `y`、物理帧施加重力与落地；`boss.gd` 爪击 / 吐息标记可格挡；`main.gd` 注册新动作、处理 `"blocked"` 反馈；`combat_params.json` 新增 `player.sprint / block / jump` 与各招式 `blockable`；设计文档键位表、闪避小节、JSON 副本同步。
+- **自检**：`slice4_selftest.gd` 新增键位 / 加速跑 / 格挡 / 跳跃共 19 项检查（共 81 项全部通过）；切片 1、切片 3 回归全部通过；主场景抓帧无报错。

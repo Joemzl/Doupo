@@ -173,7 +173,7 @@ func _build_center() -> void:
 
 func _build_help() -> void:
 	var help := _mk_label(
-		"WASD 移动 · 鼠标 视角 · 左键 普攻 · Shift 爆步闪避 · Tab 锁定 · E 交互\n1/2/3 斗技 · R 青莲焚身 · F5 重置 · F8 回满资源(调试) · Esc 释放鼠标",
+		"WASD 移动 · 鼠标 视角 · 左键 普攻 · 空格 闪避 · Tab 锁定 · E 交互\nShift 加速跑 · 右键 格挡 · Ctrl 跳跃 · 1/2/3 斗技 · R 青莲焚身 · F5 重置 · Esc 释放鼠标",
 		13, Color(0.82, 0.84, 0.88))
 	help.position = Vector2(28, 548)
 	help.size = Vector2(440, 40)

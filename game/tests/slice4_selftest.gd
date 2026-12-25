@@ -194,6 +194,61 @@ func _run() -> void:
 	check(String(r2.get("result", "")) == "dodged" and not bool(r2.get("perfect", false)), "超过 0.2s 窗口的闪避只算普通闪避")
 	await wait(0.4)
 
+	print("--- 键位 / 加速跑 / 格挡 / 跳跃")
+	check(InputMap.has_action("sprint") and InputMap.has_action("block") and InputMap.has_action("jump"), "注册了 sprint / block / jump 动作")
+	var dodge_events := InputMap.action_get_events("dodge")
+	var has_shift := false
+	var has_right := false
+	for ev in dodge_events:
+		if ev is InputEventKey and (ev as InputEventKey).keycode == KEY_SHIFT:
+			has_shift = true
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
+			has_right = true
+	check(not has_shift and not has_right, "Shift / 右键不再绑定闪避")
+
+	await arena_ready(0.0, 6.0)
+	Input.action_press("sprint")
+	check(main.player._is_sprinting(), "Shift 按住进入加速跑")
+	check(near(main.player.current_move_speed(), 6.0 * 1.35, 0.01), "加速跑移速 8.1（当前 %.2f）" % main.player.current_move_speed())
+	main.player.state = "attack"
+	check(not main.player._is_sprinting(), "出招时加速自动解除")
+	main.player.state = "idle"
+	Input.action_release("sprint")
+	check(not main.player._is_sprinting(), "松手解除加速")
+
+	Input.action_press("block")
+	main.player._try_block()
+	check(main.player.state == "block", "右键按住进入格挡")
+	var fwd: Vector3 = main.player._dir_from_yaw(main.player.facing_yaw)
+	var rb: Dictionary = main.player.take_hit_knock(16.0, main.player.global_position + fwd * 5.0, 9.0, true)
+	check(String(rb.get("result", "")) == "blocked" and near(float(rb.get("damage", 0.0)), 6.4, 0.01), "正面格挡 16→6.4（%.1f）" % float(rb.get("damage", 0.0)))
+	check(main.player.state == "block" and near(main.player.hp, 93.6, 0.01), "格挡成功不进入受击硬直（HP %.1f）" % main.player.hp)
+	main.player.guard_iframe = 0.0
+	var rback: Dictionary = main.player.take_hit_knock(16.0, main.player.global_position - fwd * 5.0, 9.0, true)
+	check(String(rback.get("result", "")) == "hit" and near(main.player.hp, 77.6, 0.01), "背向命中吃满 16 并打断格挡（HP %.1f）" % main.player.hp)
+	check(main.player.state != "block", "背向命中打断格挡")
+	await wait(0.6)
+	main.player.state = "idle"
+	main.player.hp = 100.0
+	main.player.hurt_iframe = 0.0
+	main.player._try_block()
+	var rc: Dictionary = main.player.take_hit_knock(26.0, main.player.global_position + fwd * 5.0, 12.0, false)
+	check(String(rc.get("result", "")) == "hit" and near(main.player.hp, 74.0, 0.01), "冲锋不可格挡：照常全额 26（HP %.1f）" % main.player.hp)
+	Input.action_release("block")
+	await wait(0.6)
+
+	main.player.state = "idle"
+	main.player.on_ground = true
+	main.player.global_position = Vector3(0, 0, 6.0)
+	main.player._try_jump()
+	check(not main.player.on_ground and main.player.vel_y > 0.0, "Ctrl 起跳离地（初速 %.1f）" % main.player.vel_y)
+	main.player.queue_attack()
+	check(main.player.buffered_action == "" and main.player.state == "idle", "空中不能出普攻")
+	await wait(0.28)
+	check(main.player.global_position.y > 0.7, "跳跃顶点接近 0.9m（当前 %.2f）" % main.player.global_position.y)
+	await wait(0.45)
+	check(main.player.on_ground and near(main.player.global_position.y, 0.0, 0.02), "约 0.55s 落地回到地面")
+
 	print("--- 关卡：击杀 Boss → 核心 → 通关")
 	await arena_ready(0.0, 6.0)
 	main.dummy.take_hit(9999.0, 0.0)

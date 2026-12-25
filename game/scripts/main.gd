@@ -145,8 +145,10 @@ func _ensure_inputs() -> void:
 	_add_keys("move_left", [KEY_A])
 	_add_keys("move_right", [KEY_D])
 	_add_mouse("attack", [MOUSE_BUTTON_LEFT])
-	_add_keys("dodge", [KEY_SHIFT, KEY_SPACE])
-	_add_mouse("dodge", [MOUSE_BUTTON_RIGHT])
+	_add_keys("dodge", [KEY_SPACE])
+	_add_keys("sprint", [KEY_SHIFT])
+	_add_mouse("block", [MOUSE_BUTTON_RIGHT])
+	_add_keys("jump", [KEY_CTRL])
 	_add_keys("lock_on", [KEY_TAB])
 	_add_mouse("lock_on", [MOUSE_BUTTON_MIDDLE])
 	_add_keys("reset_run", [KEY_F5])
@@ -724,6 +726,10 @@ func _on_boss_hit_player(res: Dictionary, dmg: float) -> void:
 		hits_taken += 1
 		cam_rig.add_trauma(0.45)
 		hud.flash_message("受击 -%d" % int(round(dmg)), "生命 %d / %d" % [int(ceil(player.hp)), int(player.max_hp)], 0.9, Color(1.0, 0.5, 0.45))
+	elif r == "blocked":
+		var bdmg := float(res.get("damage", 0.0))
+		cam_rig.add_trauma(0.16)
+		hud.flash_message("格挡 -%d" % int(round(bdmg)), "生命 %d / %d" % [int(ceil(player.hp)), int(player.max_hp)], 0.7, Color(0.7, 0.9, 1.0))
 	elif r == "dodged":
 		hud.flash_message("闪避成功", "", 0.7)
 

@@ -33,7 +33,20 @@
       "perfect_slowmo_sec": 0.15,
       "perfect_douqi_gain": 25,
       "perfect_flame_gain": 15
-    }
+    },
+    "sprint": {
+      "speed_mult": 1.35
+    },
+    "block": {
+      "damage_mult": 0.4,
+      "move_speed_mult": 0.5,
+      "facing_half_angle_deg": 90,
+      "guard_iframe_sec": 0.2
+    },
+    "jump": {
+      "height_m": 0.9,
+      "air_time_sec": 0.55
+    },
   },
   "burn_status": {
     "max_stacks": 5,
@@ -187,6 +200,7 @@
     "move_speed_phase2": 5.3,
     "attacks": {
       "claw_combo": {
+        "blockable": true,
         "trigger_max_m": 4.5,
         "windup1_sec": 0.6,
         "gap_sec": 0.35,
@@ -198,6 +212,7 @@
         "cooldown_sec": 4.5
       },
       "charge": {
+        "blockable": false,
         "trigger_min_m": 6.0,
         "trigger_max_m": 16.0,
         "windup_sec": 0.85,
@@ -210,6 +225,7 @@
         "cooldown_sec": 8.0
       },
       "purple_breath": {
+        "blockable": true,
         "trigger_min_m": 4.5,
         "trigger_max_m": 11.0,
         "windup_sec": 0.75,
@@ -222,12 +238,14 @@
         "cooldown_sec": 9.0
       },
       "phase2_roar": {
+        "blockable": false,
         "windup_sec": 1.0,
         "radius_m": 7.5,
         "damage": 15,
         "knockback_m": 5.0
       },
       "purple_meteor": {
+        "blockable": false,
         "windup_sec": 0.9,
         "inner_ring_radius_m": 6.0,
         "inner_ring_damage": 18,

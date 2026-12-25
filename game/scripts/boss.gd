@@ -598,10 +598,10 @@ func _player_in_sector(rng: float, arc_deg: float) -> bool:
 	return true
 
 
-func _hit_player(dmg: float, knock_speed: float) -> void:
+func _hit_player(dmg: float, knock_speed: float, blockable: bool = false) -> void:
 	if not is_instance_valid(player):
 		return
-	var res: Dictionary = player.take_hit_knock(dmg, global_position, knock_speed)
+	var res: Dictionary = player.take_hit_knock(dmg, global_position, knock_speed, blockable)
 	if on_player_hit.is_valid():
 		on_player_hit.call(res, dmg)
 
@@ -620,7 +620,7 @@ func _tick_claw() -> void:
 				attack_t = 0.0
 				_finish_telegraph()
 				if _player_in_sector(rng, arc):
-					_hit_player(float(attack_data.get("damage_hit1", 16.0)), 9.0)
+					_hit_player(float(attack_data.get("damage_hit1", 16.0)), 9.0, bool(attack_data.get("blockable", false)))
 				attack_phase = "gap"
 				attack_dir = _flat_to_player()
 				face_dir(attack_dir)
@@ -634,7 +634,7 @@ func _tick_claw() -> void:
 				attack_t = 0.0
 				_finish_telegraph()
 				if _player_in_sector(rng, arc):
-					_hit_player(float(attack_data.get("damage_hit2", 20.0)), 9.0)
+					_hit_player(float(attack_data.get("damage_hit2", 20.0)), 9.0, bool(attack_data.get("blockable", false)))
 				attack_phase = "recovery"
 		"recovery":
 			if attack_t >= rec:
@@ -707,7 +707,7 @@ func _tick_breath() -> void:
 			while attack_tick_count < max_ticks and attack_t >= tick * float(attack_tick_count + 1):
 				attack_tick_count += 1
 				if _player_in_sector(float(attack_data.get("range_m", 10.5)), float(attack_data.get("arc_deg", 60.0))):
-					_hit_player(float(attack_data.get("damage_per_tick", 10.0)), 6.0)
+					_hit_player(float(attack_data.get("damage_per_tick", 10.0)), 6.0, bool(attack_data.get("blockable", false)))
 			if attack_t >= dur:
 				attack_t = 0.0
 				_finish_telegraph()
