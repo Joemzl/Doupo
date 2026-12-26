@@ -1,0 +1,23 @@
+# 后山整合复验
+
+PM-17，Windows + UE 5.8.4，Python 3.10 以上，仅用标准库。从工作树根目录执行。关闭使用该工程的编辑器，同一个工作区内串行运行，保留不同工作区的验证路径。
+
+```powershell
+python -I -X utf8 Tools/QA/PM17/verify.py --build --review --profile
+```
+
+- 默认执行六项自动化、UE 数据验证、编辑器默认地图与两次渲染 PIE、30 和 60 Hz 标准回放以及两档专项检查。日志须出现完整的关卡、青衣、八段动作、四套特效、牵引和地波。测试键由 PIE 模拟输入注入。原编辑器、两轮出生和成功截图分别留档。
+- `--build` 先编译 Development Editor。省略时需已有匹配的本机模块。引擎路径可传 `--engine` 指向 Engine 文件夹。
+- `--review` 增加无界面取景、自由镜头、19 组专项机位、双帧率绕岩、锁定与自由后闪、玩家视角命中及无特效侧拍。
+- `--profile` 在 1920×1080 固定步长 60 Hz 下单独跑三次，另加一次关闭特效的对照。采样时不要并行渲染。墙钟、游戏线程、绘制线程和 GPU 时间分别记录，不能相加。截图和录像期间的开销另计。
+
+## 证据目录
+
+首次打印的 `Saved/M1/Evidence/<UTC时间>/` 存本轮独立日志与截图。中途返回非零时查最后一个子目录的 Process.txt 和对应日志。通过所有项目后才写 Verification.json，保留提交、输入改动计数、每项日志哈希、帧号和实测帧耗。使用发布记录时应对应实际提交，并核对输入改动数。原始日志包含本机路径，仅留本地。
+
+```powershell
+$batch = (Get-ChildItem Saved/M1/Evidence -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
+python -X utf8 -B Tools/QA/GD07/suite.py $batch --rocks
+```
+
+按上面的完整参数运行后，再用[策划工具](../../../docs/qa/GD-07/README.md)独立核验落点、时刻、镜头和动作记录。要保留未剪切录像，另用 [PM-16](../PM16/README.md)。离屏跑批使用静音，设备听感和真人手感需单独验证。

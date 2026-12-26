@@ -40,7 +40,7 @@ if ($Mode -eq 'Play') {
 $Flags = @('-ForceRes','-unattended','-NoSplash','-NoLiveCoding','-nosound','-nop4','-stdout','-NoRestoreOpenAssets',"-abslog=$Log")
 if ($Mode -in 'Tests','PIE','Editor') {
     $Flags += '-RenderOffscreen'
-    if ($Mode -eq 'Editor') { $Flags += '-M1EditorShot' }
+    if ($Mode -eq 'Editor') { $Flags += @('-M1EditorShot','-M1PIEShots') }
     else { $Flags = @('/Game/Doupo/Maps/L_Training','-nullrhi') + $Flags }
     $Filter = if ($Mode -eq 'Editor') { 'Doupo.M1.Editor+Doupo.M1.PIE' } elseif ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else { 'Doupo.' }
     $Flags += @("-ExecCmds=Automation RunTests $Filter",'-TestExit=Automation Test Queue Empty')
@@ -62,13 +62,23 @@ if ($Mode -in 'Tests','PIE','Editor') {
 $Start = Get-Date
 & $Editor $Project @Flags @Tune | Select-String 'M1Assets|M1Start|M1Lesson|M1Result|Test Completed|Fatal error'
 if ($LASTEXITCODE -ne 0) { throw "Engine failed, see $Log" }
+$CurrentLog = Get-Item -LiteralPath $Log
+if ($CurrentLog.LastWriteTime -lt $Start -or $CurrentLog.Length -eq 0) { throw "Missing current log: $Log" }
 if ($Mode -in 'Tests','PIE','Editor') {
     $Results = @(Select-String -LiteralPath $Log -SimpleMatch 'Test Completed. Result=')
-    $Required = if ($Mode -eq 'Editor') { 'Doupo.M1.Editor','Doupo.M1.PIE' } elseif ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else { 'Doupo.Core.CombatRules','Doupo.M1.Training','Doupo.M1.PIE' }
+    $Required = if ($Mode -eq 'Editor') { 'Doupo.M1.Editor','Doupo.M1.PIE' } elseif ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else {
+        'Doupo.Core.CombatRules','Doupo.M1.Editor','Doupo.M1.PIE','Doupo.M1.Prompts','Doupo.M1.Recovery','Doupo.M1.Training'
+    }
     foreach ($Test in $Required) {
         if (!($Results.Line -like "*Result={Success}*Path={$Test}*")) { throw "$Test missing or failed, see $Log" }
     }
     if ($Results.Line -notmatch 'Result=\{Success\}') { throw "Failed tests, see $Log" }
+    if ($Mode -eq 'Editor') {
+        foreach ($File in 'Editor.bmp','PIE/PIE_1_Spawn.png','PIE/PIE_1_Complete.png','PIE/PIE_2_Spawn.png','PIE/PIE_2_Complete.png') {
+            $Image = Get-Item -LiteralPath (Join-Path $Out $File)
+            if ($Image.LastWriteTime -lt $Start -or $Image.Length -le 54) { throw "Missing editor capture: $File" }
+        }
+    }
 } elseif (!(Select-String -LiteralPath $Log -SimpleMatch 'M1Result PASS')) {
     throw "Replay failed, see $Log"
 }
@@ -77,16 +87,18 @@ if ($Mode -in 'Shots','Movie','Audit','Rocks','Hits','Checks','Dodge') {
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
     $Expected = if ($Mode -eq 'Movie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 19 } else { 18 }
     if ($Frames.Count -ne $Expected) { throw "Expected $Expected captures, got $($Frames.Count). See $Log" }
-    $Reader = [System.IO.File]::OpenRead($Frames[0].FullName)
-    try {
-        $Header = New-Object byte[] 24
-        if ($Reader.Read($Header,0,24) -ne 24) { throw 'Invalid PNG' }
-        [array]::Reverse($Header,16,4)
-        [array]::Reverse($Header,20,4)
-        if ([BitConverter]::ToInt32($Header,16) -ne $Width -or [BitConverter]::ToInt32($Header,20) -ne $Height) {
-            throw "Wrong screenshot resolution, expected ${Width}x${Height}"
-        }
-    } finally { $Reader.Dispose() }
+    foreach ($Frame in $Frames) {
+        $Reader = [System.IO.File]::OpenRead($Frame.FullName)
+        try {
+            $Header = New-Object byte[] 24
+            if ($Reader.Read($Header,0,24) -ne 24) { throw 'Invalid PNG' }
+            [array]::Reverse($Header,16,4)
+            [array]::Reverse($Header,20,4)
+            if ([BitConverter]::ToInt32($Header,16) -ne $Width -or [BitConverter]::ToInt32($Header,20) -ne $Height) {
+                throw "Wrong screenshot resolution, expected ${Width}x${Height}"
+            }
+        } finally { $Reader.Dispose() }
+    }
     if ($Mode -eq 'Movie') {
         $Video = Join-Path $Out "Training-$FPS.mp4"
         & ffmpeg -v error -y -framerate $FPS -i "$Out/Frames/M1_%05d.png" -frames:v $Expected -c:v libx264 -threads 4 -preset fast -crf 18 -pix_fmt yuv420p -movflags +faststart $Video

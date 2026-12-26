@@ -12,7 +12,7 @@
 
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
-| PM-17 | P0 | 制作人 | 待验收 | 失误恢复、混合输入与完整 PIE 控制器回归 | [恢复用例](../../Source/Doupo/Private/Training/TrainingRecoveryTests.cpp) · [PIE 控制器回归](../../Source/Doupo/Private/Training/TrainingPIETests.cpp) · 三档恢复、36,000 帧和两轮 PIE 均通过，待整合版复测 |
+| PM-17 | P0 | 制作人 | 待验收 | 失误恢复、混合输入与完整 PIE 控制器回归 | [恢复用例](../../Source/Doupo/Private/Training/TrainingRecoveryTests.cpp) · [PIE 控制器回归](../../Source/Doupo/Private/Training/TrainingPIETests.cpp) · [整合复验工具](../../Tools/QA/PM17/README.md) · 六项回归、双轮渲染 PIE、19 组初验与缺失日志反例通过，补双档绕岩归档后待主工程复测 |
 | PM-16 | P0 | 制作人 | 待验收 | 后山环视、五步教学和复练的 UE 原帧与音效事件记录 | [录制工具](../../Tools/QA/PM16/README.md) · 22 秒环视实拍 30/60 两档通过，标准教学 30 档通过，待最终重录 |
 | PM-15 | P0 | 制作人 | 待验收 | 训练 HUD、斗技图标和脱困提示 | [图集与 UE 接入](../../SourceArt/UI/Training/README.md) · R8 六项回归及双帧率九项专项通过，第三击提示与后撤可用帧同步，已释放 |
 | PM-14 | P0 | 制作人 | 待验收 | 后山环境、动作与命中音效及 UE 事件验证 | [音效来源与回放记录](../../SourceArt/Audio/HillCourt/README.md) · 13 份资源已释放，UE 零音量验证触发，待真人听感 |
