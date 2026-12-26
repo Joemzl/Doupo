@@ -648,6 +648,59 @@ bool FTrainingTests::RunTest(const FString& Parameters)
         TestTrue(TEXT("reverse keeps support and stable heel"),Samples>=3 && Peak*Hz<1600 && Low>8. && MaxHipZ*Hz<100);
         TestTrue(TEXT("bounded reversal drift"),Slip<(Repeat ? (Hz==30 ? 10. : 25.) : 3.));
     }
+    // Keep the whole first right-foot support window, including the idle
+    // crossfade. TravelStep and TravelReverse deliberately start in Run.
+    if (auto* Idle = LoadClip(TEXT("A_QY_Idle")))
+    {
+        struct FStartPath { const TCHAR* Label; int Forward, Right, Radius; double MaxSlip, MaxKneeSpeed; bool Lock; };
+        const FStartPath Starts[] = {
+            {TEXT("FreeW"),1,0,550,38,1150,false}, {TEXT("W"),1,0,550,38,1150,true},
+            {TEXT("A"),0,-1,108,24,700,true}, {TEXT("D"),0,1,108,40,990,true}, {TEXT("S"),-1,0,108,19,640,true}
+        };
+        for (int Hz : {30,60})
+        for (const FStartPath& Path : Starts)
+        {
+            S.Reset();
+            S.Camera.Locked = Path.Lock;
+            S.P.Y = S.T.Y+Path.Radius;
+            Pose->Travel = FTravelBlend{};
+            Pose->Sample(Idle,EMove::Idle,S,true,Clips);
+            Probe->TickAnimation(0,false);
+            Probe->RefreshBoneTransforms();
+            const double Dt = 1./Hz;
+            FInput Axes;
+            Axes.Forward = Path.Forward;
+            Axes.Right = Path.Right;
+            FVector Anchor = FVector::ZeroVector, LastKnee = FVector::ZeroVector;
+            double Slip = 0, Low = 100, Peak = 0;
+            int Samples = 0;
+            for (int I=0; I<=Hz*3/10; ++I)
+            {
+                const FVector Before = S.P;
+                S.Advance(Axes,Dt);
+                TestTrue(TEXT("start stays running"),Pose->Travel.Update(S,S.P-Before,Dt,false)==EMove::Run);
+                Pose->Sample(Run,EMove::Run,S,false,Clips);
+                Probe->TickAnimation(0,false);
+                Probe->RefreshBoneTransforms();
+                const FTransform Body(S.Facing.Rotation(),S.P);
+                const FVector Ankle = Body.TransformPosition(Probe->GetSocketLocation(TEXT("foot_r")));
+                const FVector Knee = Body.TransformPosition(Probe->GetSocketLocation(TEXT("calf_r")));
+                if (I==0) Anchor = Ankle;
+                else Peak = FMath::Max(Peak,(Knee-LastKnee).Size());
+                LastKnee = Knee;
+                if (Pose->Travel.RunTime<=.100001)
+                {
+                    Low = FMath::Min(Low,Ankle.Z);
+                    Slip = FMath::Max(Slip,(Ankle-Anchor).Size2D());
+                    ++Samples;
+                }
+            }
+            AddInfo(FString::Printf(TEXT("TravelStart %s hz=%d samples=%d slip=%.3f ankleLow=%.3f kneeStep=%.3f"),
+                Path.Label,Hz,Samples,Slip,Low,Peak));
+            TestTrue(TEXT("start support kept"),Samples==1+Hz/10 && Low>8.6 && Slip<Path.MaxSlip);
+            TestTrue(TEXT("no start knee snap"),Peak*Hz<Path.MaxKneeSpeed);
+        }
+    }
     Probe->DestroyComponent();
 #endif
     return true;

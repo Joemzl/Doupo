@@ -154,12 +154,14 @@ struct FPoseSampler : FAnimInstanceProxy
     FVector Anchor = FVector::ZeroVector, Follow = FVector::ZeroVector;
     int32 Support = -1;
     double SinceLast = 0;
-    bool Stabilize = false, Turn = false;
+    bool Stabilize = false, Turn = false, WasIdle = false, Starting = false, Planted = false;
+    double StartAge = 0;
+    FVector FirstContact = FVector::ZeroVector;
 
     // Opposite-direction clips reach a similar ankle height with different
     // leg angles. Blending the angles alone extends the foot through the floor.
     // Bend only this leg in its current plane, keeping foot rotation and lengths.
-    void FitAnkle(FCompactPose& Pose, int Side, FVector Shift = FVector::ZeroVector)
+    void FitAnkle(FCompactPose& Pose, int Side, FVector Shift = FVector::ZeroVector, bool Takeoff = false)
     {
         if (FootIndex[Side]==INDEX_NONE) return;
         const auto Foot = Pose.GetBoneContainer().MakeCompactPoseIndex(FMeshPoseBoneIndex(FootIndex[Side]));
@@ -173,6 +175,32 @@ struct FPoseSampler : FAnimInstanceProxy
         const FTransform H = Pose[Hip]*Pose[FCompactPoseBoneIndex(0)];
         const FTransform A = Pose[Thigh]*H, B = Pose[Calf]*A, C = Pose[Foot]*B;
         FVector End = C.GetLocation();
+        // Anchor the displayed right foot at the start of the first stance.
+        // Rotate the leg as a unit until ground contact requires more bend.
+        if (Takeoff && StartAge<=0.)
+        {
+            if (Side==0)
+            {
+                FirstContact = BodyFrame.TransformPosition(End);
+                Planted = true;
+            }
+            return;
+        }
+        if (Takeoff && Side==0 && Planted)
+        {
+            FVector Pull = BodyFrame.InverseTransformPosition(FirstContact)-End;
+            Pull.Z = 0;
+            const double Ease = FMath::SmoothStep(0.,.06,StartAge)*(1.-FMath::SmoothStep(.19,.29,StartAge));
+            const FVector Reach = End-A.GetLocation();
+            const FQuat Tilt = FQuat::FindBetweenVectors(Reach,Reach+Pull.GetClampedToMaxSize(10.)*Ease);
+            End = A.GetLocation()+Tilt.RotateVector(Reach);
+            if (End.Z>=8.8)
+            {
+                Pose[Thigh].SetRotation((H.GetRotation().Inverse()*Tilt*A.GetRotation()).GetNormalized());
+                Pose[Foot].SetRotation(((Tilt*B.GetRotation()).Inverse()*C.GetRotation()).GetNormalized());
+                return;
+            }
+        }
         if (End.Z>=8.8 && Shift.IsNearlyZero()) return;
         End += Shift;
         End.Z = FMath::Max(8.8,End.Z);
@@ -182,7 +210,12 @@ struct FPoseSampler : FAnimInstanceProxy
         const double D = Axis.Size();
         if (D<1. || D>=Upper.Size()+Lower.Size()) return;
         const FVector Dir = Axis/D;
-        const FVector Bend = (Upper-Dir*(Upper | Dir)).GetSafeNormal();
+        FVector Bend = (Upper-Dir*(Upper | Dir)).GetSafeNormal();
+        if (Takeoff)
+        {
+            const FVector OldDir = (C.GetLocation()-A.GetLocation()).GetSafeNormal();
+            Bend = FQuat::FindBetweenNormals(OldDir,Dir).RotateVector((Upper-OldDir*(Upper | OldDir)).GetSafeNormal());
+        }
         if (Bend.IsNearlyZero()) return;
         const double Along = (D*D+Upper.SizeSquared()-Lower.SizeSquared())/(2.*D);
         const FVector Knee = Dir*Along+Bend*FMath::Sqrt(FMath::Max(0.,Upper.SizeSquared()-Along*Along));
@@ -288,17 +321,24 @@ struct FPoseSampler : FAnimInstanceProxy
         const int32 Num = Output.Pose.GetNumBones();
         if (Switch) { From = Last; Switch = false; }
         Last.SetNumUninitialized(Num);
-        for (const FCompactPoseBoneIndex Index : Output.Pose.ForEachBoneIndex())
+        if (Alpha<1 && From.Num()==Num)
         {
-            FTransform& Local = Output.Pose[Index];
-            if (Alpha<1 && From.Num()==Num)
+            for (const FCompactPoseBoneIndex Index : Output.Pose.ForEachBoneIndex())
             {
+                FTransform& Local = Output.Pose[Index];
                 FTransform Blended;
                 Blended.Blend(From[Index.GetInt()],Local,Alpha);
                 Local = Blended;
             }
-            Last[Index.GetInt()] = Local;
         }
+        // Correct after the crossfade and keep that pose for interrupted starts.
+        if (Starting && StartAge<.29 && From.Num()==Num)
+        {
+            FitAnkle(Output.Pose,0,FVector::ZeroVector,true);
+            FitAnkle(Output.Pose,1,FVector::ZeroVector,true);
+        }
+        for (const FCompactPoseBoneIndex Index : Output.Pose.ForEachBoneIndex())
+            Last[Index.GetInt()] = Output.Pose[Index];
         return true;
     }
 };
@@ -337,11 +377,15 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
         LastId = Loop.Id;
         Previous = Sequence;
         Proxy.Assets[0] = Sequence;
+        Proxy.Starting = !Reset && Proxy.WasIdle && Move==EMove::Run && Compensate && Variants[0] && Variants[1] && Variants[2];
+        Proxy.Planted = false;
+        Proxy.WasIdle = Move==EMove::Idle;
         Proxy.Switch = true;
         Incoming = Reset ? FVector::ZeroVector : Weights;
     }
     if (Reset) { Proxy.From.Reset(); Proxy.Last.Reset(); }
     const double Elapsed = Loop.Clock-SwitchTime;
+    Proxy.StartAge = Elapsed;
     const double Duration = Move<=EMove::Run ? .13 : Move==EMove::Dodge ? .055 : .085;
     const double Alpha = Reset ? 1 : FMath::SmoothStep(0.,Duration,Elapsed);
     const double Age = SourceTime(Move,Loop,Move==EMove::Run ? Travel.RunTime : Elapsed);
