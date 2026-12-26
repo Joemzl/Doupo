@@ -123,6 +123,8 @@ def build():
         c.set_light_color(u.LinearColor(*(x/255 for x in rgb),1))
         c.set_cast_shadows(shadow)
         c.set_editor_property('atmosphere_sun_light',False)
+        # Keep Moon the sole forward light for translucency, water and fog on rebuild.
+        c.set_editor_property('forward_shading_priority',1 if label=='Moon' else 0)
     pp=spawn(u.PostProcessVolume,(0,0,0),'NightExposure')
     pp.set_editor_property('unbound',True)
     s=pp.get_editor_property('settings')
