@@ -14,7 +14,7 @@
 | --- | --- | --- | --- | --- | --- |
 | PM-13 | P0 | 制作人 | 进行中 | M1 阶段验收、跨岗集成及 UE 试玩交付 | 4fe20e0 · 第一关分支，docs/project、README.md、AGENTS.md、Handoff/M1 · [协作表](M1.md) |
 | CL-11 | P0 | 客户端 | 进行中 | 主工程可玩入口、五步教学、自由练习与自动化回归 | 4fe20e0 · `Saved/W/CL-11` · Source/Doupo、Config、Doupo.uproject、Tools/M1、Content/Doupo/Maps · [协作表](M1.md) |
-| TA-09 | P0 | TA | 待验收 | 青衣试绑、动作导入、UE 骨骼与材质交接 | 4fe20e0 · `Saved/W/TA-09` · [QY_01 交接与 UE 实拍](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/README.md) · 首版 2caaeb3，推荐 432f415，释放 Content/Doupo/Characters/XiaoYan/Teen/QingYi 全部 11 包。8 动作 PIE 播放、502 帧骨点比对、三形态通过，PM/CL-11 接握拳眨眼、打断与主场景回归 |
+| TA-09 | P0 | TA | 待验收 | 青衣试绑、动作导入、UE 骨骼与材质交接 | 4fe20e0 · `Saved/W/TA-09` · [QY_01 交接与 UE 实拍](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/README.md) · v03 网格材质 cafd002 + [二版三拳 9111711](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/R4.md)，释放 Rig 和 Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Punch1–3。502 时刻 × 22 骨、四组衣物、后山 30/60 Hz 回放通过。PM、CL-11、特效复验火花偏高 |
 | ART-26 | P0 | 角色美术 | 进行中 | 青衣可编辑三维样件、分件和材质 | 4fe20e0 · `Saved/W/ART-26` · SourceArt/Characters/XiaoYan/Teen/QingYi/Model · [协作表](M1.md) |
 | ENV-02 | P0 | 场景美术 | 进行中 | 修炼场与训练靶、古树远山、月夜灯光与独立工作地图 | 4fe20e0 · `Saved/W/ENV-02` · SourceArt/Environments/XiaoFamily/HillCourt/Moonlit、Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit · [协作表](M1.md) |
 | ANIM-02 | P0 | 动作设计 | 进行中 | 待机、跑、三拳、闪避、吸掌与八极崩动画 | 4fe20e0 · `Saved/W/ANIM-02` · SourceArt/Characters/XiaoYan/Teen/QingYi/Animation · [协作表](M1.md) |
