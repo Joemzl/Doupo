@@ -1,0 +1,393 @@
+{
+  "vertices": 26572,
+  "triangles": 52696,
+  "components": 114,
+  "swatches": 18,
+  "height": 175.02423524856567,
+  "max_weights": 3,
+  "floor_correction_cm": -0.0,
+  "morphs": {
+    "Fist_L": 670,
+    "Fist_R": 670,
+    "Blink": 2980
+  },
+  "inputs": {
+    "XiaoYan_Teen_QingYi_v02.blend": "3ffe17cde0e8dec3b24df046d7651602d27876368a1c9f321eb4d8b2aa1b1731",
+    "XiaoYan_Teen_QingYi_ANIM02.blend": "697d2b69720b223fb96c374781e00cbb96e8dc6ce7c52fcd7a1f53a668b4fc23",
+    "rig.py": "d3bd2921fdc8a971648ab03fb372ccaf2d949a869b0ceed719aa11cfd8108125"
+  },
+  "probe": false,
+  "ue_height_cm": 175.02423095703125,
+  "ue_base_cm": 0.0,
+  "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "neck",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r"
+  ],
+  "animations": {
+    "A_QY_Idle": {
+      "frames": 217,
+      "secs": 3.5999999046325684,
+      "source": 3.6,
+      "contact": -1.0,
+      "peak_cm": 0.00028625814336818696,
+      "scale_error": 6.079673767089844e-06,
+      "root_cm": 0.0,
+      "played": {
+        "ticks": 420,
+        "last": 3.5999999046325684,
+        "left_range_cm": 16.56394425601924,
+        "right_range_cm": 17.49009898438518,
+        "root_peak_cm": 0.0
+      },
+      "component": {
+        "samples": 217,
+        "component_peak_cm": 0.009131529777637388
+      },
+      "cloth": {
+        "frames": 217,
+        "intersecting_samples": {
+          "tail_pants": [],
+          "ring_neck": [],
+          "hem_pants": [],
+          "cuffs_tunic": []
+        },
+        "lowest_cm": -0.0
+      }
+    },
+    "A_QY_Run": {
+      "frames": 37,
+      "secs": 0.6000000238418579,
+      "source": 0.6,
+      "contact": -1.0,
+      "peak_cm": 0.000553946583924152,
+      "scale_error": 6.556510925292969e-06,
+      "root_cm": 0.0,
+      "played": {
+        "ticks": 73,
+        "last": 0.6000000238418579,
+        "left_range_cm": 35.92616156943796,
+        "right_range_cm": 35.92351148089734,
+        "root_peak_cm": 0.0
+      },
+      "component": {
+        "samples": 37,
+        "component_peak_cm": 0.00895204267618263
+      },
+      "cloth": {
+        "frames": 37,
+        "intersecting_samples": {
+          "tail_pants": [],
+          "ring_neck": [],
+          "hem_pants": [],
+          "cuffs_tunic": []
+        },
+        "lowest_cm": -0.0
+      }
+    },
+    "A_QY_Dodge": {
+      "frames": 18,
+      "secs": 0.28333333134651184,
+      "source": 0.28,
+      "contact": -1.0,
+      "peak_cm": 0.0002580348863333296,
+      "scale_error": 6.079673767089844e-06,
+      "root_cm": 0.0,
+      "played": {
+        "ticks": 35,
+        "last": 0.28333333134651184,
+        "left_range_cm": 25.393871432067474,
+        "right_range_cm": 23.052325722192155,
+        "root_peak_cm": 0.0
+      },
+      "component": {
+        "samples": 18,
+        "component_peak_cm": 0.008609070311470957
+      },
+      "cloth": {
+        "frames": 18,
+        "intersecting_samples": {
+          "tail_pants": [],
+          "ring_neck": [],
+          "hem_pants": [],
+          "cuffs_tunic": []
+        },
+        "lowest_cm": -0.0
+      }
+    },
+    "A_QY_Punch1": {
+      "frames": 38,
+      "secs": 0.6166666746139526,
+      "source": 0.62,
+      "contact": 0.22,
+      "peak_cm": 0.03014665734044614,
+      "scale_error": 6.079673767089844e-06,
+      "root_cm": 0.0,
+      "played": {
+        "ticks": 75,
+        "last": 0.6166666746139526,
+        "left_range_cm": 70.97676808626926,
+        "right_range_cm": 13.1899226869279,
+        "root_peak_cm": 0.0
+      },
+      "component": {
+        "samples": 38,
+        "component_peak_cm": 0.03157764536719071
+      },
+      "cloth": {
+        "frames": 38,
+        "intersecting_samples": {
+          "tail_pants": [],
+          "ring_neck": [],
+          "hem_pants": [],
+          "cuffs_tunic": []
+        },
+        "lowest_cm": -0.0042
+      }
+    },
+    "A_QY_Punch2": {
+      "frames": 38,
+      "secs": 0.6166666746139526,
+      "source": 0.62,
+      "contact": 0.2,
+      "peak_cm": 0.026435167767798144,
+      "scale_error": 6.079673767089844e-06,
+      "root_cm": 0.0,
+      "played": {
+        "ticks": 75,
+        "last": 0.6166666746139526,
+        "left_range_cm": 19.467050176212478,
+        "right_range_cm": 75.16937581804069,
+        "root_peak_cm": 0.0
+      },
+      "component": {
+        "samples": 38,
+        "component_peak_cm": 0.028353157272614112
+      },
+      "cloth": {
+        "frames": 38,
+        "intersecting_samples": {
+          "tail_pants": [],
+          "ring_neck": [],
+          "hem_pants": [],
+          "cuffs_tunic": []
+        },
+        "lowest_cm": -0.0098
+      }
+    },
+    "A_QY_Punch3": {
+      "frames": 54,
+      "secs": 0.8833333253860474,
+      "source": 0.88,
+      "contact": 0.32,
+      "peak_cm": 0.03792328742738267,
+      "scale_error": 6.079673767089844e-06,
+      "root_cm": 0.0,
+      "played": {
+        "ticks": 107,
+        "last": 0.8833333253860474,
+        "left_range_cm": 71.35235802533182,
+        "right_range_cm": 22.290083493057068,
+        "root_peak_cm": 0.0
+      },
+      "component": {
+        "samples": 54,
+        "component_peak_cm": 0.038007992384446486
+      },
+      "cloth": {
+        "frames": 54,
+        "intersecting_samples": {
+          "tail_pants": [],
+          "ring_neck": [],
+          "hem_pants": [],
+          "cuffs_tunic": []
+        },
+        "lowest_cm": -0.0055
+      }
+    },
+    "A_QY_Pull": {
+      "frames": 45,
+      "secs": 0.7333333492279053,
+      "source": 0.733125,
+      "contact": 0.18,
+      "peak_cm": 0.038584800738108334,
+      "scale_error": 6.079673767089844e-06,
+      "root_cm": 0.0,
+      "played": {
+        "ticks": 89,
+        "last": 0.7333333492279053,
+        "left_range_cm": 16.109982224363346,
+        "right_range_cm": 72.71426067418493,
+        "root_peak_cm": 0.0
+      },
+      "component": {
+        "samples": 45,
+        "component_peak_cm": 0.041029023024231066
+      },
+      "cloth": {
+        "frames": 45,
+        "intersecting_samples": {
+          "tail_pants": [],
+          "ring_neck": [],
+          "hem_pants": [],
+          "cuffs_tunic": []
+        },
+        "lowest_cm": -0.0006
+      }
+    },
+    "A_QY_Burst": {
+      "frames": 55,
+      "secs": 0.8999999761581421,
+      "source": 0.9,
+      "contact": 0.28,
+      "peak_cm": 0.07920032997874142,
+      "scale_error": 6.079673767089844e-06,
+      "root_cm": 0.0,
+      "played": {
+        "ticks": 109,
+        "last": 0.8999999761581421,
+        "left_range_cm": 22.250978490590708,
+        "right_range_cm": 80.03544727724444,
+        "root_peak_cm": 0.0
+      },
+      "component": {
+        "samples": 55,
+        "component_peak_cm": 0.08231462656912883
+      },
+      "cloth": {
+        "frames": 55,
+        "intersecting_samples": {
+          "tail_pants": [],
+          "ring_neck": [],
+          "hem_pants": [],
+          "cuffs_tunic": []
+        },
+        "lowest_cm": -0.0001
+      }
+    }
+  },
+  "packages": {
+    "A_QY_Burst.uasset": "1f5cf971c3c2a4433472e11e6a3f3226f07c89e63621b28aa7f1a37c4091468e",
+    "A_QY_Dodge.uasset": "3da4b74921b67bf5de557d63fee31a5d7b33a8bd56a8e495b3d9f4a7b165141b",
+    "A_QY_Idle.uasset": "bf082e0afff80dd040f90abeea87892f9e97dbfb4abb615bb53052def6221a61",
+    "A_QY_Pull.uasset": "27be134730c424db516973ca83f99f295d0ce67f56e69e2bb87a5dce053adf81",
+    "A_QY_Punch1.uasset": "102c32f00666cefb2789e76f89bfbd54655f7fcbf1ff3a9717cdf77bcb63a7c0",
+    "A_QY_Punch2.uasset": "69fa27a32e92154e805e27a6e6816e7dc2e5ad1b458c317076f0b00503ed7b15",
+    "A_QY_Punch3.uasset": "bb6bb33bb4982bfa4f5cdecee39a00081fd2a4cfcff8f38aa60e2133f19195d4",
+    "A_QY_Run.uasset": "a400f74a9fca6b40edb2b91c7ea128e4d6562613ee1531af8c0d9ff02e49df64",
+    "M_QY_Palette.uasset": "ad28e6a2290813e574b86dba8d4cffcfef5102eff5d36535e398131c0e60165f",
+    "SK_XiaoYan_Teen_QingYi.uasset": "96f714c803305377ad59c8a05dcfedf63d26fe3664f4797a350c35824a8ae2d8",
+    "SK_XiaoYan_Teen_QingYi_Skeleton.uasset": "ff4b4b637c46b582f12adec88fb8bf25b407eef799846c90f371fd04e0c19c0f"
+  },
+  "schema_version": 1,
+  "art_direction_brief": "docs/art/ART-17.md",
+  "assets": [
+    {
+      "id": "A_QY_Burst",
+      "path": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Burst.uasset",
+      "role": "A",
+      "status": "integration",
+      "source": "ART-26 / ANIM-02 / TA-09 QY_01"
+    },
+    {
+      "id": "A_QY_Dodge",
+      "path": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Dodge.uasset",
+      "role": "A",
+      "status": "integration",
+      "source": "ART-26 / ANIM-02 / TA-09 QY_01"
+    },
+    {
+      "id": "A_QY_Idle",
+      "path": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Idle.uasset",
+      "role": "A",
+      "status": "integration",
+      "source": "ART-26 / ANIM-02 / TA-09 QY_01"
+    },
+    {
+      "id": "A_QY_Pull",
+      "path": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Pull.uasset",
+      "role": "A",
+      "status": "integration",
+      "source": "ART-26 / ANIM-02 / TA-09 QY_01"
+    },
+    {
+      "id": "A_QY_Punch1",
+      "path": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Punch1.uasset",
+      "role": "A",
+      "status": "integration",
+      "source": "ART-26 / ANIM-02 / TA-09 QY_01"
+    },
+    {
+      "id": "A_QY_Punch2",
+      "path": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Punch2.uasset",
+      "role": "A",
+      "status": "integration",
+      "source": "ART-26 / ANIM-02 / TA-09 QY_01"
+    },
+    {
+      "id": "A_QY_Punch3",
+      "path": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Punch3.uasset",
+      "role": "A",
+      "status": "integration",
+      "source": "ART-26 / ANIM-02 / TA-09 QY_01"
+    },
+    {
+      "id": "A_QY_Run",
+      "path": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Run.uasset",
+      "role": "A",
+      "status": "integration",
+      "source": "ART-26 / ANIM-02 / TA-09 QY_01"
+    },
+    {
+      "id": "M_QY_Palette",
+      "path": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/M_QY_Palette.uasset",
+      "role": "M",
+      "status": "integration",
+      "source": "ART-26 / ANIM-02 / TA-09 QY_01"
+    },
+    {
+      "id": "SK_XiaoYan_Teen_QingYi",
+      "path": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/SK_XiaoYan_Teen_QingYi.uasset",
+      "role": "SK",
+      "status": "integration",
+      "source": "ART-26 / ANIM-02 / TA-09 QY_01"
+    },
+    {
+      "id": "SK_XiaoYan_Teen_QingYi_Skeleton",
+      "path": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/SK_XiaoYan_Teen_QingYi_Skeleton.uasset",
+      "role": "SK",
+      "status": "integration",
+      "source": "ART-26 / ANIM-02 / TA-09 QY_01"
+    },
+    {
+      "id": "UE_QY_02",
+      "path": "SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/UE_QY_02.png",
+      "role": "UE review",
+      "status": "verified",
+      "technical": {
+        "dimensions": "1576x1672",
+        "alpha": false,
+        "frames": 16
+      }
+    }
+  ]
+}

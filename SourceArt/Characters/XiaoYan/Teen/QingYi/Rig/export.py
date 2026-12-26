@@ -37,11 +37,14 @@ def skin(name, key, co):
     side = key[-2:]
     if name.startswith(("Peplum", "Hem", "FrontEdge")):
         # Fade to both thighs at the centre seam, preserve the girdle.
-        lift = min(.79,max(0.,(.995-z)*5.8))
+        lift = min(.94,max(0.,(1.02-z)*6.8))
         side_l = max(0., min(1., .5+x/.135))
         return {"pelvis":1-lift, "thigh_l":lift*side_l, "thigh_r":lift*(1-side_l)}
     if name.startswith(("SashTail", "SashChevron")):
-        return mix(min(.55,(1.02-z)*1.5),"pelvis","thigh_l")
+        # Tighten the lead-in and follow the thigh with a softer lower tip.
+        t = min(1., max(0., (1.065-z)/.5))
+        follow = .67 * min(1., t*2.2) ** 2 * (1-.23*t)
+        return mix(follow, "pelvis", "thigh_l")
     if key.startswith(("upperarm", "lowerarm", "hand")):
         # In the sloping sleeve cross sections equal Z is not equal axial distance.
         t = .5*(abs(x)-.166) + .866*(1.382-z)
@@ -72,10 +75,14 @@ def assemble(path, rig):
         dst.objects = list(src.objects)
     obs = [o for o in dst.objects if o.type == "MESH" and not o.hide_render]
     for o in obs:
+        if o.data.shape_keys:
+            for key in o.data.shape_keys.key_blocks:
+                key.value=0.
         b.context.collection.objects.link(o)
     b.context.view_layer.update()
     deps = b.context.evaluated_depsgraph_get()
     verts, faces, colors, weights, smooth, parts = [], [], [], [], [], {}
+    targets = {n:{} for n in ("Fist_L","Fist_R","Blink")}
     for obj in obs:
         key = obj.get("bone") or next((k for k in BONES if obj.name.startswith(k)), None)
         if key not in BONES or key == "root":
@@ -85,8 +92,26 @@ def assemble(path, rig):
         off = len(verts)
         for v in geo.vertices:
             co = ev.matrix_world @ v.co
+            if obj.name.startswith(("Peplum", "Hem", "FrontEdge")):
+                flare = min(1.,max(0.,(1.04-co.z)/.15))
+                co.x *= 1 + .071*flare
+                co.y *= 1 + .10*flare
+            if obj.name.startswith(("SashTail","SashChevron")):
+                t = max(0., min(1., (1.065-co.z)/.52))
+                co.x += .059*math.sin(.65*math.pi*t)
+                co.y -= .012*t
             verts.append(co)
             weights.append(skin(obj.name, key, co))
+        if obj.data.shape_keys:
+            keys = obj.data.shape_keys.key_blocks
+            assert len(geo.vertices) == len(obj.data.vertices)
+            for tag, deltas in targets.items():
+                if tag in keys:
+                    assert abs(keys[tag].value)<1e-6
+                    for i,point in enumerate(keys[tag].data):
+                        delta = ev.matrix_world.to_3x3() @ (point.co-keys[0].data[i].co)
+                        if delta.length > 1e-6:
+                            deltas[off+i]=delta
         parts[obj.name] = [key, off, len(verts)]
         for poly in geo.polygons:
             faces.append(tuple(off+i for i in poly.vertices))
@@ -117,12 +142,20 @@ def assemble(path, rig):
         for k, val in w.items():
             if val > 0:
                 groups[k].add([i], val, 'REPLACE')
+    if any(targets.values()):
+        mesh.shape_key_add(name="Basis",from_mix=False)
+        for tag, deltas in targets.items():
+            assert len(deltas)>0, tag
+            k=mesh.shape_key_add(name=tag,from_mix=False)
+            for i,delta in deltas.items():
+                k.data[i].co=verts[i]+delta
     mesh.parent = rig
     mesh.modifiers.new("Skin", 'ARMATURE').object = rig
     data.calc_loop_triangles()
     info = dict(vertices=len(verts), triangles=len(data.loop_triangles), components=len(obs),
                 swatches=len(set(colors)), height=max(v.z for v in verts)*100,
                 max_weights=max(len(v.groups) for v in data.vertices), floor_correction_cm=-ground*100)
+    info["morphs"]={k:len(v) for k,v in targets.items() if v}
     print("QY geometry",info)
     (OUT / "parts.json").write_text(json.dumps(parts,ensure_ascii=False),encoding="utf-8")
     return mesh,info
@@ -135,7 +168,7 @@ def save_fbx(name, anim=False):
         bake_anim_use_all_actions=False, bake_anim_use_nla_strips=False, bake_anim_step=1,
         bake_anim_simplify_factor=0, bake_anim_force_startend_keying=True,
         use_custom_props=False, use_mesh_modifiers=False, use_triangles=True,
-        colors_type="LINEAR", prioritize_active_color=True, mesh_smooth_type="FACE")
+        colors_type="SRGB", prioritize_active_color=True, mesh_smooth_type="FACE")
     assert status == {"FINISHED"}
 
 
@@ -192,8 +225,8 @@ def main():
     scene.render.fps=FPS
     rig=API['build_rig']()
     mesh, info = assemble(model,rig)
-    for o in (rig,mesh):
-        o.data.transform(T)
+    rig.data.transform(T)
+    mesh.data.transform(T,shape_keys=True)
     select(rig)
     b.ops.object.mode_set(mode="EDIT")
     b.ops.object.mode_set(mode="OBJECT")
