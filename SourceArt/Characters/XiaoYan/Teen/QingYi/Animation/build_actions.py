@@ -7,6 +7,8 @@ sys.dont_write_bytecode=True
 here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
 from beats import beat,times,spec,fps,curve,smooth
+r4='--r4' in sys.argv
+if r4:from V02 import strike
 src=here.parent/'Rig/rig.py'
 if not src.exists():src=Path('../TA-09')/src.relative_to(Path.cwd())
 api=runpy.run_path(str(src.resolve()))
@@ -118,6 +120,7 @@ def arm(side,a):
     u,v=V((-.05*a,-1,-.18)),V((.24*a,-1,.06))
    if name=='Burst':
     u,v=V((-.46*a,-1,-.42)),V((.63*a,-1,.25))
+   if r4 and name.startswith('Punch'):u,v=strike.directions(name,a)
    up=up.normalized().slerp(u.normalized(),strength)
    low=low.normalized().slerp(v.normalized(),strength)
    if name=='Pull':wrist=low.slerp(V((.12*a,-.34,.94)).normalized(),strength*.89)
@@ -146,11 +149,11 @@ for name,(d,h,r,sign,turn) in spec.items():
  action['contact_s']=h if h else -1.
  action['recover_s']=r if r else -1.
  rig.animation_data.action=action
- for t in times(name):
+ for t in (strike.stamps(name) if r4 else times(name)):
   phase=t/d*tau
   frame=1+t*fps
   world,pos={},{}
-  w,yaw,depth,advance,pitch,hit,guard=beat(name,t)
+  w,yaw,depth,advance,pitch,hit,guard=(strike.pose if r4 else beat)(name,t)
   lateral=.014*sin(phase) if name=='Idle' else -.031*cos(phase) if name=='Run' else -.04*hit*sign
   setq('root',Q())
   pelvis_yaw=-yaw*.55 if name=='Run' else yaw*.38
@@ -171,4 +174,5 @@ s.frame_start=1
 s.frame_end=217
 s.frame_set(1)
 rig.data.display_type='OCTAHEDRAL'
-bpy.ops.wm.save_as_mainfile(filepath=str(here/'XiaoYan_Teen_QingYi_ANIM02.blend'))
+out=here/'V02/XiaoYan_Teen_QingYi_ANIM02_v02.blend' if r4 else here/'XiaoYan_Teen_QingYi_ANIM02.blend'
+bpy.ops.wm.save_as_mainfile(filepath=str(out))

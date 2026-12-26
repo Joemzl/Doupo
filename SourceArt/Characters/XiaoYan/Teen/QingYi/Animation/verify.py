@@ -76,4 +76,4 @@ for name,(d,h,r,a,yaw) in spec.items():
                 max_tip_speed=peak,clearance=clear,wrists_and_tips=points)
  print(name,len(stamps),'drift mm',round(err*1000,3),'max m/s',round(peak,1),hit,
        {k:v for k,v in clear.items() if v[0]<0})
-(here/'verification.json').write_text(json.dumps(res,indent=2)+'\n','utf8')
+(Path(bpy.data.filepath).parent/'verification.json').write_text(json.dumps(res,indent=2)+'\n','utf8')
