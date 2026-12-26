@@ -32,11 +32,22 @@ def inspect_log(text, mode, fps, no_fx=False):
         return {"assets_queued": int(count[1]), "errors": 0, "warnings": 0}
     result = {}
     if mode in ("Tests", "Editor"):
+        require(not re.search(r"Test Completed\. Result=\{(?!Success\}).*?Path=\{Doupo\.", text),
+                "failed or skipped Doupo automation")
         tests = re.findall(r"Test Completed\. Result=\{Success\} .*?Path=\{(Doupo\.[^}]+)\}", text)
         sessions = re.findall(r"M1PIE session=(\d+) steps=5 hits=5 damage=185 chains=1\b", text)
         require(tests and sessions == ["1", "2"], "missing tutorial in either PIE session")
         result.update(tests=tests, pie_sessions=len(sessions), steps=5, hits=5, damage=185, chains=1)
         if mode == "Tests":
+            required = ["Doupo.Core.CombatRules"] + ["Doupo.M1." + name for name in
+                        ("Editor", "PIE", "Practice", "Prompts", "Recovery", "Training")]
+            require(all(tests.count(name) == 1 for name in required), "missing or repeated Doupo test")
+            practice = re.findall(r"M1Practice hz=(\d+) arcs=1 break=1 expired=1 recovered=1 resets=1 chains=2\b", text)
+            require(practice == ["30", "60", "120"], "incomplete same-round recovery test")
+            result["practice_hz"] = list(map(int, practice))
+            limits = "pull=19/20 burst=29/30 cap=100 afterMiss=140.00 missRecovery=4/130"
+            require(text.count("M1Limits " + limits) == 1, "missing resource or missed-punch recovery evidence")
+            result["limits"] = limits
             sample = re.search(r"M1Recovery rates=30,60,120 samples=(\d+) hits=(\d+) resets=(\d+)", text)
             require(sample and int(sample[1]) >= 36000, "missing recovery stress run")
             result["recovery"] = dict(zip(["samples", "hits", "resets"], map(int, sample.groups())))

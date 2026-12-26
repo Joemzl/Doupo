@@ -126,6 +126,8 @@ def capture(args, out):
            '-NoVSync', '-stdout', f'-abslog={log}', '-LogCmds=LogTemp Verbose']
     if not args.standard:
         cmd += ['-M1Tour']
+    if args.practice:
+        cmd += ['-M1Practice']
     start = time.time_ns()
     with (out / 'Console.txt').open('wb') as stream:
         subprocess.run(cmd, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT, check=True)
@@ -143,21 +145,48 @@ def verify_frames(start, count, width, height):
               f'Bad frame or resolution at {frame}')
 
 
+def timeline(log, name):
+    """Retain game events for review without local paths or engine metadata."""
+    rows = []
+    for line in log.splitlines():
+        if 'Display: M1Event ' not in line:
+            continue
+        row = dict(re.findall(r'(\w+)=([^\s]+)', line))
+        rows.append({**{k: int(row[k]) for k in ('round', 'frame', 'hits', 'damage')},
+                     **{k: float(row[k]) for k in ('d', 't', 'real', 'qi')},
+                     'event': row['event'], 'action': row['action']})
+    if name == 'Practice':
+        first = [r for r in rows if r['round'] == 1]
+        # Verify two deliberate failures before the first success in one unbroken lesson.
+        events = [r['event'] for r in first if r['event'] in ('Break', 'Arrive', 'Interrupted', 'Chain')]
+        check(events == ['Break', 'Arrive', 'Interrupted', 'Arrive', 'Chain'], 'Wrong recovery route')
+        stages = list(map(int, re.findall(r'Display: M1Lesson step=(\d+)', log)))
+        check(stages == [2, 3, 4, 5, 4, 5, 6, 0], 'Did not return to pull after the timeout')
+    completed = [(r['hits'], r['damage']) for r in rows if r['event'] == 'Chain']
+    expected = [(7, 240) if name == 'Practice' else (5, 185)] + [(2, 85)] * (3 if name == 'Standard' else 1)
+    check(completed == expected, 'Wrong chain totals')
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--engine', type=Path, default=Path('D:/Softwares/Epic Game/UE_5.8/Engine'))
     parser.add_argument('--fps', choices=(30, 60), type=int, default=30)
     parser.add_argument('--width', type=int, default=1920)
     parser.add_argument('--height', type=int, default=1080)
-    parser.add_argument('--standard', action='store_true', help='Record a standard tutorial and three free practice runs')
+    route = parser.add_mutually_exclusive_group()
+    route.add_argument('--standard', action='store_true', help='Record one tutorial and three free practice runs')
+    route.add_argument('--practice', action='store_true', help='Break the streak, miss a follow-up and recover before F5')
     args = parser.parse_args()
     check(all(320 <= n <= 4096 and n % 2 == 0 for n in (args.width, args.height)), 'Use even dimensions')
     check(shutil.which('ffmpeg') and shutil.which('ffprobe'), 'Requires local ffmpeg and ffprobe')
-    out = SAVED / (('Standard' if args.standard else 'Tour') + f'-{args.fps}')
+    name = 'Standard' if args.standard else 'Practice' if args.practice else 'Tour'
+    out = SAVED / f'{name}-{args.fps}'
     out.mkdir(parents=True, exist_ok=True)
     subprocess.run([sys.executable, '-I', str(ROOT / 'SourceArt/Audio/HillCourt/mix.py')], check=True)
     start, log = capture(args, out)
     count, cues, resets = parse(log, not args.standard, args.fps)
+    events = timeline(log, name)
     verify_frames(start, count, args.width, args.height)
     pcm = out / 'Training.wav'
     peak = mix(pcm, count, args.fps, cues, resets)
@@ -178,7 +207,7 @@ def main():
               'fps': args.fps, 'frames': count, 'seconds': count / args.fps,
               'width': args.width, 'height': args.height, 'reset_frames': resets,
               'counts': Counter(c.name for c in cues), 'mix_peak_dbfs': peak,
-              'sounds': [vars(cue) for cue in cues]}
+              'sounds': [vars(cue) for cue in cues], 'route': name, 'events': events}
     (out / 'Recording.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print('Verified:', video, report['seconds'], 'seconds,', count, 'frames,', len(cues), 'sounds')
 
