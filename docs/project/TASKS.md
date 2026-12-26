@@ -12,7 +12,7 @@
 
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
-| PM-17 | P0 | 制作人 | 待验收 | 五步教学失误恢复与长时间混合输入回归 | [恢复用例](../../Source/Doupo/Private/Training/TrainingRecoveryTests.cpp) · 30/60/120 Hz 三档无需复位过关，36,000 帧混合输入通过，待主树复测 |
+| PM-17 | P0 | 制作人 | 待验收 | 失误恢复、混合输入与完整 PIE 控制器回归 | [恢复用例](../../Source/Doupo/Private/Training/TrainingRecoveryTests.cpp) · [PIE 控制器回归](../../Source/Doupo/Private/Training/TrainingPIETests.cpp) · 三档恢复、36,000 帧和两轮 PIE 均通过，待整合版复测 |
 | PM-16 | P0 | 制作人 | 待验收 | 后山环视、五步教学和复练的 UE 原帧与音效事件记录 | [录制工具](../../Tools/QA/PM16/README.md) · 22 秒环视实拍 30/60 两档通过，标准教学 30 档通过，待最终重录 |
 | PM-15 | P0 | 制作人 | 待验收 | 训练 HUD 与斗技图标，避免遮挡实机动作 | [图集与 UE 接入](../../SourceArt/UI/Training/README.md) · UE 888×500 离屏检查教学、连招和完成，图集已释放，待整合复查 |
 | PM-14 | P0 | 制作人 | 待验收 | 后山环境、动作与命中音效及 UE 事件验证 | [音效来源与回放记录](../../SourceArt/Audio/HillCourt/README.md) · 13 份资源已释放，UE 零音量验证触发，待真人听感 |

@@ -8,6 +8,7 @@
 #include "Misc/AutomationTest.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/AutomationCommon.h"
+#include "UnrealClient.h"
 
 namespace Doupo::Training
 {
@@ -17,9 +18,19 @@ class FExercisePIE : public IAutomationLatentCommand
     FAutomationTestBase& Test;
     double Deadline = 0;
     int32 Step = 0;
+    const int32 Session;
     FVector Start;
+    void Capture(const TCHAR* Label) const
+    {
+        if (!FParse::Param(FCommandLine::Get(),TEXT("M1PIEShots")) ||
+            FParse::Param(FCommandLine::Get(),TEXT("nullrhi"))) return;
+        const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("M1/PIE"));
+        IFileManager::Get().MakeDirectory(*Dir,true);
+        const FString Name = FString::Printf(TEXT("PIE_%d_%s.png"),Session,Label);
+        FScreenshotRequest::RequestScreenshot(Dir/Name,false,false);
+    }
 public:
-    explicit FExercisePIE(FAutomationTestBase& Owner) : Test(Owner) {}
+    FExercisePIE(FAutomationTestBase& Owner,int32 Run) : Test(Owner),Session(Run) {}
     virtual bool Update() override
     {
         if (!Deadline) Deadline = FPlatformTime::Seconds()+35;
@@ -47,6 +58,7 @@ public:
             Test.TestTrue(TEXT("Player HUD"),IsValid(Cast<ATrainingHUD>(PC->GetHUD())));
             Test.TestTrue(TEXT("Spawn eye"),PC->PlayerCameraManager->GetCameraLocation().Equals(S.Camera.Eye,1.));
             Start = S.P;
+            Capture(TEXT("Spawn"));
             Key(EKeys::W,true);
             PC->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::MouseX,IE_Axis,24.f,1));
             break;
@@ -92,10 +104,63 @@ public:
             if (S.Stage!=EStage::Dodge) return false;
             Tap(EKeys::F5);
             break;
-        default:
+        case 9:
             if (S.Round!=4) return false;
             Test.TestTrue(TEXT("PIE dodge reset"),S.DodgeCD==0 && S.Stage==EStage::Ready && S.Hits==0);
-            Test.AddInfo(TEXT("M1PIE spawn, movement, mouse, both locks, modes, punch, 1+2, dodge and resets passed"));
+            // Return from free practice. The rest of this session uses only
+            // simulated key edges and observations from the live player pawn.
+            Tap(EKeys::H);
+            Tap(EKeys::Tab);
+            Key(EKeys::W,true);
+            break;
+        case 10:
+            if (S.Guide.Step!=ELesson::Punch || S.Distance()>S.StopDistance+.01) return false;
+            Key(EKeys::W,false);
+            Tap(EKeys::LeftMouseButton);
+            break;
+        case 11:
+        case 12:
+            if (S.Guide.Punches!=Step-10) return false;
+            Tap(EKeys::LeftMouseButton);
+            break;
+        case 13:
+            if (S.Guide.Step!=ELesson::Retreat || S.Stage!=EStage::Recovery) return false;
+            Test.TestTrue(TEXT("PIE three punches"),S.Hits==3 && S.Damage==100);
+            Key(EKeys::S,true);
+            Tap(EKeys::SpaceBar);
+            break;
+        case 14:
+            if (S.Stage!=EStage::Dodge && S.Guide.Step!=ELesson::Pull) return false;
+            Key(EKeys::S,false);
+            break;
+        case 15:
+            if (S.Guide.Step!=ELesson::Pull) return false;
+            Test.TestTrue(TEXT("PIE S+Space opens distance"),S.Distance()>S.Rules.PullStop && S.Guide.Dodged);
+            Tap(EKeys::One);
+            break;
+        case 16:
+            if (S.Guide.Step!=ELesson::Finish || S.ChainUntil<0) return false;
+            Test.TestTrue(TEXT("PIE pulled post"),S.Hits==4 && S.Damage==130);
+            Tap(EKeys::Two);
+            break;
+        case 17:
+            if (S.Guide.Step!=ELesson::Complete) return false;
+            Test.TestTrue(TEXT("PIE five-step tutorial"),S.Hits==5 && S.Damage==185 && S.Chains==1);
+            Test.AddInfo(FString::Printf(TEXT("M1PIE session=%d steps=5 hits=%d damage=%d chains=%d"),Session,S.Hits,S.Damage,S.Chains));
+            Capture(TEXT("Complete"));
+            break;
+        case 18:
+            if (S.Stage!=EStage::Ready) return false;
+            Key(EKeys::LeftMouseButton,true);
+            Tap(EKeys::F5);
+            break;
+        default:
+            if (S.Round!=5 || S.Real<.16) return false;
+            Test.TestTrue(TEXT("PIE F5 returns to first step without a held-key attack"),
+                S.Guide.Step==ELesson::Approach && S.Stage==EStage::Ready && S.Hits==0 &&
+                S.Damage==0 && S.Id==0 && S.PullCD==0 && S.BurstCD==0 && !S.Camera.Locked);
+            Key(EKeys::LeftMouseButton,false);
+            Test.AddInfo(TEXT("M1PIE movement, locks, H, free combo, full tutorial and resets passed"));
             return true;
         }
         ++Step;
@@ -116,7 +181,7 @@ bool FTrainingPIETest::RunTest(const FString& Parameters)
     for (int32 Run=0; Run<2; ++Run)
     {
         ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
-        ADD_LATENT_AUTOMATION_COMMAND(FExercisePIE(*this));
+        ADD_LATENT_AUTOMATION_COMMAND(FExercisePIE(*this,Run+1));
         ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
         ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(.5f));
     }
