@@ -18,7 +18,7 @@
 | ART-26 | P0 | 角色美术 | 进行中 | 青衣可编辑三维样件、分件和材质 | 4fe20e0 · `Saved/W/ART-26` · SourceArt/Characters/XiaoYan/Teen/QingYi/Model · [协作表](M1.md) |
 | ENV-02 | P0 | 场景美术 | 进行中 | 修炼场与训练靶、古树远山、月夜灯光与独立工作地图 | 4fe20e0 · `Saved/W/ENV-02` · SourceArt/Environments/XiaoFamily/HillCourt/Moonlit、Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit · [协作表](M1.md) |
 | ANIM-02 | P0 | 动作设计 | 进行中 | 待机、跑、三拳、闪避、吸掌与八极崩动画 | 4fe20e0 · `Saved/W/ANIM-02` · SourceArt/Characters/XiaoYan/Teen/QingYi/Animation · [协作表](M1.md) |
-| ART-25 | P0 | 主美 | 待验收 | 四视图、月夜机位与木靶结构、实机审形 | 4fe20e0 · `Saved/W/ART-25` · [四图、结构与投影自测已释放](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/README.md) · 待主工程实拍审形与 C4 复核 |
+| ART-25 | P0 | 主美 | 待验收 | 四视图、月夜机位与木靶结构、实机审形 | 4fe20e0 · `Saved/W/ART-25` · [四图、结构与投影自测已释放](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/README.md) · [R6 审形与 C4 复核](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/R6.md) · 建议进入试玩，待 V02 落点、后闪与提示切步复验 |
 | VFX-02 | P0 | 特效设计 | 进行中 | 斗气、牵引、命中效果与中断清理验证 | 4fe20e0 · `Saved/W/VFX-02` · Handoff/VFX02、Content/Doupo/VFX/VFX01 · [协作表](M1.md) |
 | GD-07 | P0 | 玩法设计 | 进行中 | 校对 GD-06、16 项实测与复练验收 | 4fe20e0 · `Saved/W/GD-07` · docs/design/GD-07.md、docs/qa/GD-07、Tools/QA/GD07 · [协作表](M1.md) |
 | ART-23 | P0 | 主美（交接会话） | 待验收 | 统一跨章节美术制作规范，补齐场景概念图评审和交接 | [通用规范与交接模板](../art/ART_PIPELINE.md) · [后山示例](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md) · 已接入 AGENTS.md、项目首页和美术索引。只整理流程，场景方向已由 ART-24 确认 |
