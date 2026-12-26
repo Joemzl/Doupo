@@ -2,7 +2,7 @@
 
 **适用剧情**　第一章第 1 关「乌坦城 · 萧家后山修炼」。按[角色资产规范](ART_DIRECTION.md#重要角色的时期与服装)使用 `XiaoYan_Teen_QingYi`。
 
-**仅方案，制作未启动。** 制作人发出正式通知后，各岗位按通知范围领取制作任务。本文不派工、不排期、不授权工坊消费。下列阶段均未执行。
+**2026-12-27 试制进度**　按 [PM-13](../project/M1.md) 开工。主美交付[四视图](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25/XiaoYan_Teen_QingYi_Ortho_v01.png)，角色美术交付[可编辑模型](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/V04/README.md)，TA 发布 [QY_01 绑定和 UE 版本](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/README.md)，动作设计交付[八段基础动作](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/README.md)和[三段锁定跑动](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/Travel/README.md)。可在[后山试玩](../../Handoff/M1/README.md)复核。当前使用用户提供的青衣稿、本地 Blender 和 UE。以下为启动前的分阶段制作方案。MagicLomix 仍为角色建模选型，本轮完成[四路输入与混版排查](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25/Workflow/README.md)，未发起云端生成。
 
 **用户决定**　白衣萧炎已废弃，仅留历史记录供复盘。停止把白衣版作为造型参考、生产底稿、技术占位、验收基线或回退方案。旧网格、贴图、绑定、纠正曲线和 UE 预览已按 [ART-18](ART-18.md) 清理。旧文档中的修补建议和历史任务状态不能视作继续制作的指令。
 
@@ -10,7 +10,7 @@
 
 ![青衣目标稿，整体造型已确认](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png)
 
-## 制作人启动时建议先放行的范围
+## 初期制作方案（留档）
 
 首轮只到下表第 3 步，交一份能判断像不像、动起来是否成立的样件。先在同一套全身比例上做头部和服装试验，避免单做精致头像后再迁就身材、领口和肩线。制作人汇总用户对三维头部、青衣剪影的意见，以及 TA、动作、客户端的实测结果，再决定是否进入精制。
 

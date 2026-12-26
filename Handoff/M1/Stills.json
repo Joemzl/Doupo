@@ -1,0 +1,65 @@
+{
+  "commit": "1422be11b9f93326f2ac1cae5abf433c5b723f03",
+  "frames": {
+    "Burst": {
+      "original_sha256": "a2bba38d64184d2f846deb1a577627ea7c694592a411f1dad3516087a8af1276",
+      "sha256": "a2bba38d64184d2f846deb1a577627ea7c694592a411f1dad3516087a8af1276",
+      "source": "Shots-30/Shots/M1_00189.png"
+    },
+    "Court": {
+      "original_sha256": "6ab523e4040d244011cc496ca2e961e5b5fad2d1d542b652fab5434507c83dfd",
+      "sha256": "6ab523e4040d244011cc496ca2e961e5b5fad2d1d542b652fab5434507c83dfd",
+      "source": "Clean/Shots/M1_00015.png"
+    },
+    "Dodge": {
+      "original_sha256": "fa1b5a07e8f05a247dfaf4f85711e0f00510995b026598f33eb464793cff3053",
+      "sha256": "fa1b5a07e8f05a247dfaf4f85711e0f00510995b026598f33eb464793cff3053",
+      "source": "Dodge-60/Dodge/M1_00283.png"
+    },
+    "Editor": {
+      "original_sha256": "1c88f69afd6f6b2617b83388b326246cdda84d5f8166cb7865fb22b07a1132ad",
+      "sha256": "7d205977196bc351c6478ae6ed5352de54f02b3d068bbf6c0487d9f7a745458b",
+      "source": "Editor-30/Editor/Editor.bmp"
+    },
+    "Moonlit": {
+      "original_sha256": "eb1a989841f5d8473a4bc18ae0f90d2f0d0e82cc8b5ccc7b31d27d11cbed045b",
+      "sha256": "eb1a989841f5d8473a4bc18ae0f90d2f0d0e82cc8b5ccc7b31d27d11cbed045b",
+      "source": "Shots-30/Shots/M1_00015.png"
+    },
+    "PIE": {
+      "original_sha256": "ba6edc9828de39c11e7b85358b71ea51df0fbe11b8053ea487cbd8c37d65fc51",
+      "sha256": "ba6edc9828de39c11e7b85358b71ea51df0fbe11b8053ea487cbd8c37d65fc51",
+      "source": "Editor-30/Editor/PIE_1_Spawn.png"
+    },
+    "Pull": {
+      "original_sha256": "956d5e2f250540e58708ed55af4d9143248c024cbe944673a49a33286f96c849",
+      "sha256": "956d5e2f250540e58708ed55af4d9143248c024cbe944673a49a33286f96c849",
+      "source": "Shots-30/Shots/M1_00172.png"
+    },
+    "Punch": {
+      "original_sha256": "dc36f80953e61138712457b36d7b20223bcc6b99f72ec7c603a2c1cfb62aabe6",
+      "sha256": "dc36f80953e61138712457b36d7b20223bcc6b99f72ec7c603a2c1cfb62aabe6",
+      "source": "Shots-30/Shots/M1_00125.png"
+    },
+    "Punch140": {
+      "original_sha256": "22121bb2bf2c310e9ba1c2f0e12c940169a89ed7d720a5771cde3586c62567a5",
+      "sha256": "22121bb2bf2c310e9ba1c2f0e12c940169a89ed7d720a5771cde3586c62567a5",
+      "source": "Audit-60/Audit/M1_07_Punch140.png"
+    },
+    "Punch141": {
+      "original_sha256": "89efbc22282cff0bb85e5d26600a776ea0d78b71229aef2c9771f8c58b6e61bf",
+      "sha256": "89efbc22282cff0bb85e5d26600a776ea0d78b71229aef2c9771f8c58b6e61bf",
+      "source": "Audit-60/Audit/M1_19_Punch141.png"
+    },
+    "QingYi": {
+      "original_sha256": "96ff82df5eb390db787215917057e412c409713047c89dfcc5b933ce9364aa75",
+      "sha256": "96ff82df5eb390db787215917057e412c409713047c89dfcc5b933ce9364aa75",
+      "source": "Audit-60/Audit/M1_16_BlinkOpen.png"
+    },
+    "Success": {
+      "original_sha256": "e5ce28157cce5de1c50f9af31ba6d8aa38d9997c58dd893ae4161769a86ff221",
+      "sha256": "e5ce28157cce5de1c50f9af31ba6d8aa38d9997c58dd893ae4161769a86ff221",
+      "source": "Editor-30/Editor/PIE_2_Complete.png"
+    }
+  }
+}

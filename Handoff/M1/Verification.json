@@ -1,0 +1,702 @@
+{
+  "started": "2026-12-26T22:04:43.498087+00:00",
+  "commit": "1422be11b9f93326f2ac1cae5abf433c5b723f03",
+  "built": true,
+  "modified_input_paths": 0,
+  "runs": {
+    "Tests-30": {
+      "travel": "left=1 right=1 back=1",
+      "directional_lights": {
+        "count": 3,
+        "top_priority": 1,
+        "winners": 1
+      },
+      "tests": [
+        "Doupo.Core.CombatRules",
+        "Doupo.M1.Boundaries",
+        "Doupo.M1.Editor",
+        "Doupo.M1.PIE",
+        "Doupo.M1.Practice",
+        "Doupo.M1.Prompts",
+        "Doupo.M1.Recovery",
+        "Doupo.M1.Training"
+      ],
+      "pie_sessions": 2,
+      "steps": 5,
+      "hits": 5,
+      "damage": 185,
+      "chains": 1,
+      "practice_hz": [
+        30,
+        60,
+        120
+      ],
+      "limits": "pull=19/20 burst=29/30 cap=100 afterMiss=140.00 missRecovery=4/130",
+      "boundaries": [
+        "hz=30 reset=50 through=1 dodge=442 pull=8 chain=1/0 buffer=3",
+        "hz=60 reset=50 through=1 dodge=442 pull=8 chain=1/0 buffer=3",
+        "hz=120 reset=50 through=1 dodge=442 pull=8 chain=1/0 buffer=3"
+      ],
+      "recovery": {
+        "samples": 36000,
+        "hits": 327,
+        "resets": 53
+      },
+      "flags": [],
+      "captures": 0,
+      "engine_exit": 0,
+      "process_sha256": "b91bc1e5e97dc2960f494a03342be54d45cc2a12b0ab791fb5bf515764189334",
+      "log_sha256": "898528c0d604813143e2d12645863244696cff296ed77398174dcb76d8df1e28"
+    },
+    "Validation-30": {
+      "assets_queued": 69,
+      "errors": 0,
+      "warnings": 0,
+      "flags": [],
+      "captures": 0,
+      "engine_exit": 0,
+      "process_sha256": "75f81499a2341d3c0593fbd35fc2f81397004bc6a7899eb3fb7f1574709fe1dd",
+      "log_sha256": "0f2b2d46b0b606beea3621a5aa0a540e493a6f248514653354a047e57aa44825"
+    },
+    "Editor-30": {
+      "travel": "left=1 right=1 back=1",
+      "directional_lights": {
+        "count": 3,
+        "top_priority": 1,
+        "winners": 1
+      },
+      "tests": [
+        "Doupo.M1.Editor",
+        "Doupo.M1.PIE"
+      ],
+      "pie_sessions": 2,
+      "steps": 5,
+      "hits": 5,
+      "damage": 185,
+      "chains": 1,
+      "preview": "visible, clean",
+      "repeat": {
+        "cycles_per_session": 10,
+        "tutorials": 20,
+        "free_chains": 20,
+        "resets_checked": 80
+      },
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "flags": [
+        "-PIECycles",
+        "10"
+      ],
+      "captures": 5,
+      "engine_exit": 0,
+      "process_sha256": "3f13a982cd78fd362afc69b3c1ed032f97a713ac3c5c950c0079495b41fce6e9",
+      "log_sha256": "2789983fa88e8dbe14ac137292a5fe44d66af6bdb6b04417e0f6f61dc2553a38"
+    },
+    "Shots-30": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=456",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        186,
+        288,
+        354,
+        420
+      ],
+      "flags": [],
+      "captures": 18,
+      "engine_exit": 0,
+      "process_sha256": "4c6feb9c8f189a57ce348febea0ede979c0c8a5c54bc06180bc3ca5b88f7d24a",
+      "log_sha256": "ee249306edaea59c2f047a2401eaa4cf1ba99226f1afe9d73328798dc8236eed"
+    },
+    "Checks-30": {
+      "travel": "left=1 right=1 back=1",
+      "result": "checks=9 errors=0",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "checks": [
+        "Retreat",
+        "Left",
+        "Right",
+        "Blocked",
+        "ResetBurst",
+        "Decay",
+        "Miss",
+        "Near",
+        "ResetFist"
+      ],
+      "flags": [],
+      "captures": 9,
+      "engine_exit": 0,
+      "process_sha256": "998f7e9d5a545cc9ba62580f59a2610c5c6d6558ad736faa4dc25615bcdc3d30",
+      "log_sha256": "535a5824f51f328628309596bc440a860b0414c4f28be0be9b856d946e47242b"
+    },
+    "Shots-60": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=912",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        372,
+        576,
+        708,
+        840
+      ],
+      "flags": [],
+      "captures": 18,
+      "engine_exit": 0,
+      "process_sha256": "a308e1bc15f2f382d70d7cef1080c121c5d53496a12c3b6d1215b6c4076cad7a",
+      "log_sha256": "ee1516a05cd64d0d7e8c159b38e284085cb5d089a8b8104e04048e301b720f30"
+    },
+    "Checks-60": {
+      "travel": "left=1 right=1 back=1",
+      "result": "checks=9 errors=0",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "checks": [
+        "Retreat",
+        "Left",
+        "Right",
+        "Blocked",
+        "ResetBurst",
+        "Decay",
+        "Miss",
+        "Near",
+        "ResetFist"
+      ],
+      "flags": [],
+      "captures": 9,
+      "engine_exit": 0,
+      "process_sha256": "006d8555d72634d153580183f50a8050e010bd431910aaab8916b23cf12ca0d2",
+      "log_sha256": "bee32b820c360451cfdceb593274ea2ab3ef3349af14e4f08e34766ea665f5aa"
+    },
+    "FourThree": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=456",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        186,
+        288,
+        354,
+        420
+      ],
+      "flags": [
+        "-Width",
+        "1024",
+        "-Height",
+        "768"
+      ],
+      "captures": 18,
+      "engine_exit": 0,
+      "process_sha256": "b94dd41194fe713609fb09326ebfef1e360802605385297f34b4021e01478526",
+      "log_sha256": "71bb1b58ab77c6d6bbfc0e5a6fcd7666ce88681bfd55b05448300cc6c65bd5c8"
+    },
+    "Wide": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=456",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        186,
+        288,
+        354,
+        420
+      ],
+      "flags": [
+        "-Width",
+        "1680",
+        "-Height",
+        "720"
+      ],
+      "captures": 18,
+      "engine_exit": 0,
+      "process_sha256": "152e6b35e8b41f33e95f2847070880bd546016b2e39de068da0181f7856e1450",
+      "log_sha256": "573d289f89da55a07f4fcc513a45945a0bc954efcda08ceb1d0c200532c52c3e"
+    },
+    "Small": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=456",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        186,
+        288,
+        354,
+        420
+      ],
+      "flags": [
+        "-Width",
+        "854",
+        "-Height",
+        "480"
+      ],
+      "captures": 18,
+      "engine_exit": 0,
+      "process_sha256": "a71ed25a6388ca7c941f41558757eac2cacc9eb24b24ebdc7a9c7fe987690c2d",
+      "log_sha256": "de17d67f14336cc13908319417b3019b3de121814047e8b78025ae758c328dd0"
+    },
+    "Docked": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=456",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        186,
+        288,
+        354,
+        420
+      ],
+      "flags": [
+        "-Width",
+        "656",
+        "-Height",
+        "430"
+      ],
+      "captures": 18,
+      "engine_exit": 0,
+      "process_sha256": "ab563e3503f8f6a112ca2262b88c48eab61fd62fdc7e279ba411ee168531be7d",
+      "log_sha256": "8534bca7cd2c66fd1825dfa724cfb6543cdf3604eaff82df1c03770ec7744e3a"
+    },
+    "Tiny": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=456",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        186,
+        288,
+        354,
+        420
+      ],
+      "flags": [
+        "-Width",
+        "400",
+        "-Height",
+        "260"
+      ],
+      "captures": 18,
+      "engine_exit": 0,
+      "process_sha256": "56da8c2c5183a07075228e0bd47af5cf4a0765d9186ed3cd082b42e6f15f6fc6",
+      "log_sha256": "537f49d0a31cf8f79f122206c663f084dde2784b5f7ab3b7d770fd7cd22feb83"
+    },
+    "Clean": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=456",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        186,
+        288,
+        354,
+        420
+      ],
+      "flags": [
+        "-Clean",
+        "-Width",
+        "1920",
+        "-Height",
+        "1080"
+      ],
+      "captures": 18,
+      "engine_exit": 0,
+      "process_sha256": "44f97f5a33dc74d58fd7e400b3a79ebdf84a0aee847db8b1efb72bfecee858d4",
+      "log_sha256": "e889519724ccb75c1a4edfc798861b84649a519b73a52fd0484e9af1923086d8"
+    },
+    "Free": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=912",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        372,
+        576,
+        708,
+        840
+      ],
+      "flags": [
+        "-Unlocked"
+      ],
+      "captures": 18,
+      "engine_exit": 0,
+      "process_sha256": "2cdea3768cb81fa07710467a33735a03c267dc183b5db1756404723dc27fab10",
+      "log_sha256": "393157a02309e0d056e41c46c5d7eebfecf36911961164c231dd600e939837ac"
+    },
+    "Audit-60": {
+      "travel": "left=1 right=1 back=1",
+      "result": "audit=20",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "punch_samples": [
+        {
+          "from_cm": 127,
+          "to_cm": 108.0,
+          "damage": 25
+        },
+        {
+          "from_cm": 140,
+          "to_cm": 108.0,
+          "damage": 25
+        },
+        {
+          "from_cm": 168,
+          "to_cm": 136.0,
+          "damage": 0
+        },
+        {
+          "from_cm": 169,
+          "to_cm": 137.0,
+          "damage": 0
+        },
+        {
+          "from_cm": 141,
+          "to_cm": 109.0,
+          "damage": 0
+        }
+      ],
+      "flags": [
+        "-Clean",
+        "-Width",
+        "1920",
+        "-Height",
+        "1080"
+      ],
+      "captures": 20,
+      "engine_exit": 0,
+      "process_sha256": "78b0570f1fa37d7a8bbad978cc787c6337069d1ddd04a91e2b83465571cc644b",
+      "log_sha256": "0be5305d4526ec86a08d497bbbbe4268432828a03d6cb14f6a6aab6b0aa0e034"
+    },
+    "Rocks-30": {
+      "travel": "left=1 right=1 back=1",
+      "result": "rocks=3",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "flags": [],
+      "captures": 27,
+      "engine_exit": 0,
+      "process_sha256": "40e140926926676a94c29d97d92dc408d9c43ef258357e4a392cc9ccaa9f468a",
+      "log_sha256": "0ac99d776108b23fb3c225b9e1c3e57a1f13bed05b4db67ba142c8cb8f613887"
+    },
+    "Rocks-60": {
+      "travel": "left=1 right=1 back=1",
+      "result": "rocks=3",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "flags": [],
+      "captures": 27,
+      "engine_exit": 0,
+      "process_sha256": "02eb5970e92294391d17e52188dec59f4e830bb4d16bc3bafd70d76129dd77f8",
+      "log_sha256": "ddefaac7265eecc6fb2b6e8ee270bce102a9970de75cddf4ca603249bba2e39a"
+    },
+    "Dodge-30": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=456",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        186,
+        288,
+        354,
+        420
+      ],
+      "flags": [],
+      "captures": 18,
+      "engine_exit": 0,
+      "process_sha256": "9daabba682f7f123702237e15a016005b4a762e29ac1d3199e2b03c02cc8ea7f",
+      "log_sha256": "4118ba2265939a86c2f0349054157b56d9c49e1de8a31a31db2cf1392aab6088"
+    },
+    "Dodge-60": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=912",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        372,
+        576,
+        708,
+        840
+      ],
+      "flags": [],
+      "captures": 36,
+      "engine_exit": 0,
+      "process_sha256": "8ebb0d7206abbdd91090edc5188e19d9427d41cc82d3648021e58dc6d379194d",
+      "log_sha256": "e60b794fde705b0191d27ddd800257fa7c8029f04043d70d1e0708772170adca"
+    },
+    "FreeDodge-30": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=456",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        186,
+        288,
+        354,
+        420
+      ],
+      "flags": [
+        "-Unlocked"
+      ],
+      "captures": 18,
+      "engine_exit": 0,
+      "process_sha256": "7d4126355cfe63cadf77d87c1084002f671fbe11662099aac710247a8649eee0",
+      "log_sha256": "9622441376867d2b43e522a81c677a796e031fe2175eb29637665a16a5866cb1"
+    },
+    "FreeDodge": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=912",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        372,
+        576,
+        708,
+        840
+      ],
+      "flags": [
+        "-Unlocked"
+      ],
+      "captures": 36,
+      "engine_exit": 0,
+      "process_sha256": "982bf7a9cf5fe025e4c3c4b46441002fe3c221c15a671d400e4a7c7682af07db",
+      "log_sha256": "c09f34c49222fafb6a0f31b529ffb93e0aab7749433a768cfcaad26f8fc5c5a6"
+    },
+    "Hits-60": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=912",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        372,
+        576,
+        708,
+        840
+      ],
+      "flags": [],
+      "captures": 33,
+      "engine_exit": 0,
+      "process_sha256": "5cc3e45c24293ef1f2caacda90fb228f0dd88fc88924a3702881c8bec9ddb206",
+      "log_sha256": "3d0d63bd463a242def2f61be904e1645b9858db8e67eb114e81219d3d0bcddc5"
+    },
+    "Contact": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=912",
+      "chain_frames": [
+        372,
+        576,
+        708,
+        840
+      ],
+      "flags": [
+        "-NoFX",
+        "-Clean",
+        "-NoShake",
+        "-Side"
+      ],
+      "captures": 33,
+      "engine_exit": 0,
+      "process_sha256": "33f28d8ac46c4fa8130fc10cd73adba70647e08c3a50031a5a70e072849eb13c",
+      "log_sha256": "74684b0c65a305dfbf63672a7f11d3369fe5489c51d1a38f167ea569ff085279"
+    },
+    "Profile-1": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=912",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        372,
+        576,
+        708,
+        840
+      ],
+      "profile_ms": {
+        "Wall": {
+          "n": 911,
+          "avg": 3.571,
+          "p95": 4.084,
+          "p99": 4.289,
+          "max": 8.55,
+          "over_16_67": 0
+        },
+        "Game": {
+          "n": 911,
+          "avg": 0.948,
+          "p95": 1.252,
+          "p99": 1.611,
+          "max": 2.357,
+          "over_16_67": 0
+        },
+        "Draw": {
+          "n": 911,
+          "avg": 3.571,
+          "p95": 4.081,
+          "p99": 4.297,
+          "max": 8.498,
+          "over_16_67": 0
+        },
+        "GPU": {
+          "n": 911,
+          "avg": 3.288,
+          "p95": 3.419,
+          "p99": 3.45,
+          "max": 4.004,
+          "over_16_67": 0
+        }
+      },
+      "flags": [
+        "-Width",
+        "1920",
+        "-Height",
+        "1080"
+      ],
+      "captures": 0,
+      "engine_exit": 0,
+      "process_sha256": "34fbbda28eb4ec3548a856cdbe0ba9ff9a0d54d27abe94bb56adb26f1109ae20",
+      "log_sha256": "30a69c6873c6ed1e0c83a99c8849e8300ccdfe00e13f512ef40d27e936bc1d54"
+    },
+    "Profile-2": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=912",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        372,
+        576,
+        708,
+        840
+      ],
+      "profile_ms": {
+        "Wall": {
+          "n": 911,
+          "avg": 3.579,
+          "p95": 4.102,
+          "p99": 4.322,
+          "max": 7.72,
+          "over_16_67": 0
+        },
+        "Game": {
+          "n": 911,
+          "avg": 0.953,
+          "p95": 1.302,
+          "p99": 1.72,
+          "max": 2.554,
+          "over_16_67": 0
+        },
+        "Draw": {
+          "n": 911,
+          "avg": 3.578,
+          "p95": 4.077,
+          "p99": 4.267,
+          "max": 7.75,
+          "over_16_67": 0
+        },
+        "GPU": {
+          "n": 911,
+          "avg": 3.289,
+          "p95": 3.421,
+          "p99": 3.45,
+          "max": 4.027,
+          "over_16_67": 0
+        }
+      },
+      "flags": [
+        "-Width",
+        "1920",
+        "-Height",
+        "1080"
+      ],
+      "captures": 0,
+      "engine_exit": 0,
+      "process_sha256": "a31473c73f606c9d29aeba3b2b1ee102a5316430b4fb57f12d02f14911dff334",
+      "log_sha256": "88d296f07148b903b14b040b2f3613975aea1cf56f27748318779c178386c138"
+    },
+    "Profile-3": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=912",
+      "assets": "environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1",
+      "chain_frames": [
+        372,
+        576,
+        708,
+        840
+      ],
+      "profile_ms": {
+        "Wall": {
+          "n": 911,
+          "avg": 3.576,
+          "p95": 4.096,
+          "p99": 4.3,
+          "max": 9.219,
+          "over_16_67": 0
+        },
+        "Game": {
+          "n": 911,
+          "avg": 0.92,
+          "p95": 1.194,
+          "p99": 1.529,
+          "max": 2.17,
+          "over_16_67": 0
+        },
+        "Draw": {
+          "n": 911,
+          "avg": 3.576,
+          "p95": 4.08,
+          "p99": 4.257,
+          "max": 9.096,
+          "over_16_67": 0
+        },
+        "GPU": {
+          "n": 911,
+          "avg": 3.289,
+          "p95": 3.416,
+          "p99": 3.446,
+          "max": 4.026,
+          "over_16_67": 0
+        }
+      },
+      "flags": [
+        "-Width",
+        "1920",
+        "-Height",
+        "1080"
+      ],
+      "captures": 0,
+      "engine_exit": 0,
+      "process_sha256": "f1ecf796be689aa70ea4f8057b1159506b2d185b86e8b579bbc4d16d96d91766",
+      "log_sha256": "fd0752b31f85fd1aef90675d04b414b9103e5e4c8007555684bf73360ef2121c"
+    },
+    "Profile-NoFX": {
+      "travel": "left=1 right=1 back=1",
+      "result": "tutorial=1 free=3 rounds=5 frames=912",
+      "chain_frames": [
+        372,
+        576,
+        708,
+        840
+      ],
+      "profile_ms": {
+        "Wall": {
+          "n": 911,
+          "avg": 3.54,
+          "p95": 4.09,
+          "p99": 4.307,
+          "max": 7.714,
+          "over_16_67": 0
+        },
+        "Game": {
+          "n": 911,
+          "avg": 0.87,
+          "p95": 1.074,
+          "p99": 1.271,
+          "max": 1.646,
+          "over_16_67": 0
+        },
+        "Draw": {
+          "n": 911,
+          "avg": 3.54,
+          "p95": 4.08,
+          "p99": 4.265,
+          "max": 7.717,
+          "over_16_67": 0
+        },
+        "GPU": {
+          "n": 911,
+          "avg": 3.262,
+          "p95": 3.297,
+          "p99": 3.309,
+          "max": 3.323,
+          "over_16_67": 0
+        }
+      },
+      "flags": [
+        "-Width",
+        "1920",
+        "-Height",
+        "1080",
+        "-NoFX"
+      ],
+      "captures": 0,
+      "engine_exit": 0,
+      "process_sha256": "6729c0951739c77b6fe00583b15dd7035042eceb15de8605ccefd56832c3c971",
+      "log_sha256": "77846c649d16d165c73dcbaab016176df8a00765a0e3ff3bf1dd27b8845a7bb6"
+    }
+  },
+  "finished": "2026-12-26T22:14:50.468545+00:00"
+}

@@ -1,0 +1,748 @@
+{
+  "video": "QA30.mp4",
+  "sha256": "65d30e8ce47e344cd6cc36288433c745fe13d84483cd66b7e7e8426b9cf85c2e",
+  "commit": "1422be11b9f93326f2ac1cae5abf433c5b723f03",
+  "modified_input_paths": 0,
+  "log_sha256": "8282b7b173b56611e5f8dd698f178e9aac20167eb686539784483e73a636f63a",
+  "source": "UE offscreen frames and synchronized source PCM, not speaker capture",
+  "fps": 30,
+  "frames": 456,
+  "seconds": 15.2,
+  "width": 1280,
+  "height": 720,
+  "reset_frames": [
+    0,
+    228,
+    255,
+    321,
+    387
+  ],
+  "counts": {
+    "Step": 3,
+    "Sleeve": 3,
+    "Tap": 1,
+    "Hook": 1,
+    "Strike": 1,
+    "Evade": 1,
+    "Gather": 4,
+    "Slide": 4,
+    "Catch": 4,
+    "Charge": 4,
+    "Burst": 4,
+    "Complete": 4
+  },
+  "mix_peak_dbfs": -1.11,
+  "sounds": [
+    {
+      "frame": 44,
+      "name": "Step",
+      "gain": 0.32,
+      "pitch": 0.94
+    },
+    {
+      "frame": 53,
+      "name": "Step",
+      "gain": 0.32,
+      "pitch": 1.06
+    },
+    {
+      "frame": 62,
+      "name": "Step",
+      "gain": 0.32,
+      "pitch": 0.94
+    },
+    {
+      "frame": 80,
+      "name": "Sleeve",
+      "gain": 0.56,
+      "pitch": 1.1
+    },
+    {
+      "frame": 86,
+      "name": "Tap",
+      "gain": 0.76,
+      "pitch": 1.0
+    },
+    {
+      "frame": 97,
+      "name": "Sleeve",
+      "gain": 0.58,
+      "pitch": 1.22
+    },
+    {
+      "frame": 102,
+      "name": "Hook",
+      "gain": 0.78,
+      "pitch": 1.0
+    },
+    {
+      "frame": 114,
+      "name": "Sleeve",
+      "gain": 0.61,
+      "pitch": 0.89
+    },
+    {
+      "frame": 123,
+      "name": "Strike",
+      "gain": 0.83,
+      "pitch": 1.0
+    },
+    {
+      "frame": 138,
+      "name": "Evade",
+      "gain": 0.52,
+      "pitch": 1.0
+    },
+    {
+      "frame": 165,
+      "name": "Gather",
+      "gain": 0.7,
+      "pitch": 1.0
+    },
+    {
+      "frame": 170,
+      "name": "Slide",
+      "gain": 0.55,
+      "pitch": 1.0
+    },
+    {
+      "frame": 173,
+      "name": "Catch",
+      "gain": 0.64,
+      "pitch": 1.0
+    },
+    {
+      "frame": 177,
+      "name": "Charge",
+      "gain": 0.65,
+      "pitch": 1.0
+    },
+    {
+      "frame": 186,
+      "name": "Burst",
+      "gain": 0.84,
+      "pitch": 1.0
+    },
+    {
+      "frame": 186,
+      "name": "Complete",
+      "gain": 0.34,
+      "pitch": 1.0
+    },
+    {
+      "frame": 267,
+      "name": "Gather",
+      "gain": 0.7,
+      "pitch": 1.0
+    },
+    {
+      "frame": 272,
+      "name": "Slide",
+      "gain": 0.55,
+      "pitch": 1.0
+    },
+    {
+      "frame": 275,
+      "name": "Catch",
+      "gain": 0.64,
+      "pitch": 1.0
+    },
+    {
+      "frame": 279,
+      "name": "Charge",
+      "gain": 0.65,
+      "pitch": 1.0
+    },
+    {
+      "frame": 288,
+      "name": "Burst",
+      "gain": 0.84,
+      "pitch": 1.0
+    },
+    {
+      "frame": 288,
+      "name": "Complete",
+      "gain": 0.34,
+      "pitch": 1.0
+    },
+    {
+      "frame": 333,
+      "name": "Gather",
+      "gain": 0.7,
+      "pitch": 1.0
+    },
+    {
+      "frame": 338,
+      "name": "Slide",
+      "gain": 0.55,
+      "pitch": 1.0
+    },
+    {
+      "frame": 341,
+      "name": "Catch",
+      "gain": 0.64,
+      "pitch": 1.0
+    },
+    {
+      "frame": 345,
+      "name": "Charge",
+      "gain": 0.65,
+      "pitch": 1.0
+    },
+    {
+      "frame": 354,
+      "name": "Burst",
+      "gain": 0.84,
+      "pitch": 1.0
+    },
+    {
+      "frame": 354,
+      "name": "Complete",
+      "gain": 0.34,
+      "pitch": 1.0
+    },
+    {
+      "frame": 399,
+      "name": "Gather",
+      "gain": 0.7,
+      "pitch": 1.0
+    },
+    {
+      "frame": 404,
+      "name": "Slide",
+      "gain": 0.55,
+      "pitch": 1.0
+    },
+    {
+      "frame": 407,
+      "name": "Catch",
+      "gain": 0.64,
+      "pitch": 1.0
+    },
+    {
+      "frame": 411,
+      "name": "Charge",
+      "gain": 0.65,
+      "pitch": 1.0
+    },
+    {
+      "frame": 420,
+      "name": "Burst",
+      "gain": 0.84,
+      "pitch": 1.0
+    },
+    {
+      "frame": 420,
+      "name": "Complete",
+      "gain": 0.34,
+      "pitch": 1.0
+    }
+  ],
+  "route": "Standard",
+  "events": [
+    {
+      "round": 1,
+      "frame": 0,
+      "hits": 0,
+      "damage": 0,
+      "d": 550.0,
+      "t": 0.0,
+      "real": 0.0,
+      "qi": 50.0,
+      "event": "Reset",
+      "action": "Idle"
+    },
+    {
+      "round": 1,
+      "frame": 80,
+      "hits": 0,
+      "damage": 0,
+      "d": 130.0,
+      "t": 2.666667,
+      "real": 2.666667,
+      "qi": 58.0,
+      "event": "Start",
+      "action": "Punch1"
+    },
+    {
+      "round": 1,
+      "frame": 86,
+      "hits": 1,
+      "damage": 25,
+      "d": 108.0,
+      "t": 2.886667,
+      "real": 2.886667,
+      "qi": 66.66,
+      "event": "Hit",
+      "action": "Punch1"
+    },
+    {
+      "round": 1,
+      "frame": 97,
+      "hits": 1,
+      "damage": 25,
+      "d": 108.0,
+      "t": 3.195334,
+      "real": 3.233334,
+      "qi": 67.586,
+      "event": "Start",
+      "action": "Punch2"
+    },
+    {
+      "round": 1,
+      "frame": 102,
+      "hits": 2,
+      "damage": 55,
+      "d": 108.0,
+      "t": 3.395334,
+      "real": 3.433334,
+      "qi": 78.186,
+      "event": "Hit",
+      "action": "Punch2"
+    },
+    {
+      "round": 1,
+      "frame": 114,
+      "hits": 2,
+      "damage": 55,
+      "d": 108.0,
+      "t": 3.7145,
+      "real": 3.8,
+      "qi": 79.144,
+      "event": "Start",
+      "action": "Punch3"
+    },
+    {
+      "round": 1,
+      "frame": 123,
+      "hits": 3,
+      "damage": 100,
+      "d": 108.0,
+      "t": 4.0345,
+      "real": 4.12,
+      "qi": 94.104,
+      "event": "Hit",
+      "action": "Punch3"
+    },
+    {
+      "round": 1,
+      "frame": 138,
+      "hits": 3,
+      "damage": 100,
+      "d": 108.0,
+      "t": 4.4385,
+      "real": 4.6,
+      "qi": 95.316,
+      "event": "Start",
+      "action": "Dodge"
+    },
+    {
+      "round": 1,
+      "frame": 146,
+      "hits": 3,
+      "damage": 100,
+      "d": 558.0,
+      "t": 4.7185,
+      "real": 4.88,
+      "qi": 96.156,
+      "event": "DodgeEnd",
+      "action": "Dodge"
+    },
+    {
+      "round": 1,
+      "frame": 165,
+      "hits": 3,
+      "damage": 100,
+      "d": 558.0,
+      "t": 5.3385,
+      "real": 5.5,
+      "qi": 78.016,
+      "event": "Start",
+      "action": "Pull"
+    },
+    {
+      "round": 1,
+      "frame": 170,
+      "hits": 3,
+      "damage": 100,
+      "d": 558.0,
+      "t": 5.5185,
+      "real": 5.68,
+      "qi": 78.556,
+      "event": "PullStart",
+      "action": "Pull"
+    },
+    {
+      "round": 1,
+      "frame": 173,
+      "hits": 3,
+      "damage": 100,
+      "d": 220.0,
+      "t": 5.624125,
+      "real": 5.785625,
+      "qi": 78.872,
+      "event": "Arrive",
+      "action": "Pull"
+    },
+    {
+      "round": 1,
+      "frame": 173,
+      "hits": 4,
+      "damage": 130,
+      "d": 220.0,
+      "t": 5.624125,
+      "real": 5.785625,
+      "qi": 78.872,
+      "event": "Hit",
+      "action": "Pull"
+    },
+    {
+      "round": 1,
+      "frame": 177,
+      "hits": 4,
+      "damage": 130,
+      "d": 220.0,
+      "t": 5.724125,
+      "real": 5.933125,
+      "qi": 49.172,
+      "event": "Start",
+      "action": "Burst"
+    },
+    {
+      "round": 1,
+      "frame": 186,
+      "hits": 5,
+      "damage": 185,
+      "d": 170.0,
+      "t": 6.004125,
+      "real": 6.213125,
+      "qi": 50.012,
+      "event": "Hit",
+      "action": "Burst"
+    },
+    {
+      "round": 1,
+      "frame": 186,
+      "hits": 5,
+      "damage": 185,
+      "d": 170.0,
+      "t": 6.004125,
+      "real": 6.213125,
+      "qi": 50.012,
+      "event": "Chain",
+      "action": "Burst"
+    },
+    {
+      "round": 2,
+      "frame": 228,
+      "hits": 0,
+      "damage": 0,
+      "d": 550.0,
+      "t": 0.0,
+      "real": 0.0,
+      "qi": 50.0,
+      "event": "Reset",
+      "action": "Idle"
+    },
+    {
+      "round": 2,
+      "frame": 240,
+      "hits": 0,
+      "damage": 0,
+      "d": 550.0,
+      "t": 0.366667,
+      "real": 0.366667,
+      "qi": 51.1,
+      "event": "Mode",
+      "action": "Idle"
+    },
+    {
+      "round": 3,
+      "frame": 255,
+      "hits": 0,
+      "damage": 0,
+      "d": 550.0,
+      "t": 0.0,
+      "real": 0.0,
+      "qi": 50.0,
+      "event": "Reset",
+      "action": "Idle"
+    },
+    {
+      "round": 3,
+      "frame": 267,
+      "hits": 0,
+      "damage": 0,
+      "d": 550.0,
+      "t": 0.366667,
+      "real": 0.366667,
+      "qi": 31.1,
+      "event": "Start",
+      "action": "Pull"
+    },
+    {
+      "round": 3,
+      "frame": 272,
+      "hits": 0,
+      "damage": 0,
+      "d": 550.0,
+      "t": 0.546667,
+      "real": 0.546667,
+      "qi": 31.64,
+      "event": "PullStart",
+      "action": "Pull"
+    },
+    {
+      "round": 3,
+      "frame": 275,
+      "hits": 0,
+      "damage": 0,
+      "d": 220.0,
+      "t": 0.649792,
+      "real": 0.649792,
+      "qi": 31.949,
+      "event": "Arrive",
+      "action": "Pull"
+    },
+    {
+      "round": 3,
+      "frame": 275,
+      "hits": 1,
+      "damage": 30,
+      "d": 220.0,
+      "t": 0.649792,
+      "real": 0.649792,
+      "qi": 31.949,
+      "event": "Hit",
+      "action": "Pull"
+    },
+    {
+      "round": 3,
+      "frame": 279,
+      "hits": 1,
+      "damage": 30,
+      "d": 220.0,
+      "t": 0.749792,
+      "real": 0.797292,
+      "qi": 2.249,
+      "event": "Start",
+      "action": "Burst"
+    },
+    {
+      "round": 3,
+      "frame": 288,
+      "hits": 2,
+      "damage": 85,
+      "d": 170.0,
+      "t": 1.029792,
+      "real": 1.077292,
+      "qi": 3.089,
+      "event": "Hit",
+      "action": "Burst"
+    },
+    {
+      "round": 3,
+      "frame": 288,
+      "hits": 2,
+      "damage": 85,
+      "d": 170.0,
+      "t": 1.029792,
+      "real": 1.077292,
+      "qi": 3.089,
+      "event": "Chain",
+      "action": "Burst"
+    },
+    {
+      "round": 4,
+      "frame": 321,
+      "hits": 0,
+      "damage": 0,
+      "d": 550.0,
+      "t": 0.0,
+      "real": 0.0,
+      "qi": 50.0,
+      "event": "Reset",
+      "action": "Idle"
+    },
+    {
+      "round": 4,
+      "frame": 333,
+      "hits": 0,
+      "damage": 0,
+      "d": 550.0,
+      "t": 0.366667,
+      "real": 0.366667,
+      "qi": 31.1,
+      "event": "Start",
+      "action": "Pull"
+    },
+    {
+      "round": 4,
+      "frame": 338,
+      "hits": 0,
+      "damage": 0,
+      "d": 550.0,
+      "t": 0.546667,
+      "real": 0.546667,
+      "qi": 31.64,
+      "event": "PullStart",
+      "action": "Pull"
+    },
+    {
+      "round": 4,
+      "frame": 341,
+      "hits": 0,
+      "damage": 0,
+      "d": 220.0,
+      "t": 0.649792,
+      "real": 0.649792,
+      "qi": 31.949,
+      "event": "Arrive",
+      "action": "Pull"
+    },
+    {
+      "round": 4,
+      "frame": 341,
+      "hits": 1,
+      "damage": 30,
+      "d": 220.0,
+      "t": 0.649792,
+      "real": 0.649792,
+      "qi": 31.949,
+      "event": "Hit",
+      "action": "Pull"
+    },
+    {
+      "round": 4,
+      "frame": 345,
+      "hits": 1,
+      "damage": 30,
+      "d": 220.0,
+      "t": 0.749792,
+      "real": 0.797292,
+      "qi": 2.249,
+      "event": "Start",
+      "action": "Burst"
+    },
+    {
+      "round": 4,
+      "frame": 354,
+      "hits": 2,
+      "damage": 85,
+      "d": 170.0,
+      "t": 1.029792,
+      "real": 1.077292,
+      "qi": 3.089,
+      "event": "Hit",
+      "action": "Burst"
+    },
+    {
+      "round": 4,
+      "frame": 354,
+      "hits": 2,
+      "damage": 85,
+      "d": 170.0,
+      "t": 1.029792,
+      "real": 1.077292,
+      "qi": 3.089,
+      "event": "Chain",
+      "action": "Burst"
+    },
+    {
+      "round": 5,
+      "frame": 387,
+      "hits": 0,
+      "damage": 0,
+      "d": 550.0,
+      "t": 0.0,
+      "real": 0.0,
+      "qi": 50.0,
+      "event": "Reset",
+      "action": "Idle"
+    },
+    {
+      "round": 5,
+      "frame": 399,
+      "hits": 0,
+      "damage": 0,
+      "d": 550.0,
+      "t": 0.366667,
+      "real": 0.366667,
+      "qi": 31.1,
+      "event": "Start",
+      "action": "Pull"
+    },
+    {
+      "round": 5,
+      "frame": 404,
+      "hits": 0,
+      "damage": 0,
+      "d": 550.0,
+      "t": 0.546667,
+      "real": 0.546667,
+      "qi": 31.64,
+      "event": "PullStart",
+      "action": "Pull"
+    },
+    {
+      "round": 5,
+      "frame": 407,
+      "hits": 0,
+      "damage": 0,
+      "d": 220.0,
+      "t": 0.649792,
+      "real": 0.649792,
+      "qi": 31.949,
+      "event": "Arrive",
+      "action": "Pull"
+    },
+    {
+      "round": 5,
+      "frame": 407,
+      "hits": 1,
+      "damage": 30,
+      "d": 220.0,
+      "t": 0.649792,
+      "real": 0.649792,
+      "qi": 31.949,
+      "event": "Hit",
+      "action": "Pull"
+    },
+    {
+      "round": 5,
+      "frame": 411,
+      "hits": 1,
+      "damage": 30,
+      "d": 220.0,
+      "t": 0.749792,
+      "real": 0.797292,
+      "qi": 2.249,
+      "event": "Start",
+      "action": "Burst"
+    },
+    {
+      "round": 5,
+      "frame": 420,
+      "hits": 2,
+      "damage": 85,
+      "d": 170.0,
+      "t": 1.029792,
+      "real": 1.077292,
+      "qi": 3.089,
+      "event": "Hit",
+      "action": "Burst"
+    },
+    {
+      "round": 5,
+      "frame": 420,
+      "hits": 2,
+      "damage": 85,
+      "d": 170.0,
+      "t": 1.029792,
+      "real": 1.077292,
+      "qi": 3.089,
+      "event": "Chain",
+      "action": "Burst"
+    }
+  ]
+}

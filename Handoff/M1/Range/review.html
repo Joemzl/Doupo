@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>后山修炼 · 临界距离复核</title>
+<style>
+:root{color-scheme:dark}
+body{margin:14px;background:#0d1721;color:#e6f0f6;font:14px/1.45 "Segoe UI","Microsoft YaHei",sans-serif}
+h1{font-size:20px;font-weight:500;margin:0 0 9px}
+button{cursor:pointer;font:inherit;background:#142433;border:1px solid #3b5364;padding:6px 12px;color:inherit;margin-right:8px}
+button[aria-pressed=true]{background:#163436;color:#abecdb;border-color:#6ac3af}
+p{color:#a0b6c6;margin:8px 0 12px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:center;padding:2px 4px;border:1px solid #2b404c}
+tr:nth-child(8) th{color:#ffd78a}
+th{white-space:nowrap;font-weight:500}
+a{display:block;height:43px;width:130px;position:relative;overflow:hidden}
+a:hover,a:focus-visible{outline:1px solid #f5c573}
+img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0}
+</style>
+<h1>后山修炼 · 木桩距离</h1>
+<div><button data-band="0">首拳 1.40 米</button><button data-band="1">吸掌 2.20 米</button><button data-band="2">最远 8.00 米</button></div>
+<p>左列为摆位距离。查看右侧实拍文字，点单元格打开完整原帧。黄色表示锁定。两端各一行为区间外的显示。</p>
+<table id="preview"></table>
+<script>
+"use strict";
+const widths = ["1280x720","656x430","400x260","320x220"];
+const points = [[676,350,215,201],[750,394,241,222],[701,365,222,208]];
+const levels = [140,220,800];
+const tabs = [...document.querySelectorAll("[data-band]")];
+function display(n){
+  const table = document.getElementById("preview");
+  table.replaceChildren();
+  const row = table.insertRow();
+  const heading = (tr,label) => {
+    const th = document.createElement("th");
+    th.textContent = label;
+    tr.append(th);
+  };
+  heading(row,"厘米");
+  widths.forEach(size => ["自由","锁定"].forEach(mode=>heading(row,size+" "+mode)));
+  for(let d=levels[n]-6;d<=levels[n]+6;d++){
+    const tr = table.insertRow();
+    heading(tr,d);
+    widths.forEach((size,i) => ["Free","Lock"].forEach(mode=>{
+      const a = document.createElement("a");
+      const img = document.createElement("img");
+      const zoom = i===0?1.45:2;
+      const x = points[n][i], y = [202,122,69,70][i];
+      img.style.transform = "translate("+(65-zoom*x)+"px,"+(21-zoom*y)+"px) scale("+zoom+")";
+      a.href = img.src = "View-"+size+"/Range_"+mode+"_"+d+".png";
+      a.target = "_blank";
+      a.rel = "noopener";
+      img.alt = "原帧 "+size+" "+mode+" "+d+" cm";
+      a.append(img);
+      tr.insertCell().append(a);
+    }));
+  }
+  tabs.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===n)));
+}
+tabs.forEach(b=>b.addEventListener("click",()=>display(Number(b.dataset.band))));
+display(0);
+</script>
+</html>

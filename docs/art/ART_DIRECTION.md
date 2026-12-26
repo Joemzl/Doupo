@@ -6,13 +6,14 @@
 
 [ART-15 人物画风与造型稿](ART-15.md) · 萧炎按用户决定采用漫画后期画风。萧宁、云山等可取前期画风。衣装按剧情时期分别核对。
 
-[青衣萧炎制作方案](ART-17.md) 待制作人通知启动。[白衣版](CHARACTERS/XIAOYAN.md)已废弃，仅供复盘。近景优先看五官和头发，越肩战斗视角优先看剪影、掌心、目标和动作辨识度。
+[青衣萧炎](ART-17.md)已接入[后山试玩](../../Handoff/M1/README.md)，由用户验收最终体验。[白衣版](CHARACTERS/XIAOYAN.md)已废弃，仅供复盘。近景优先看五官和头发，越肩战斗视角优先看剪影、掌心、目标和动作辨识度。
 
 | 对象 | 当前资料或设计需求 | 关联任务 |
 | --- | --- | --- |
-| 萧炎 · 少年期 · 青衣 | 第一章第 1 关后山修炼。[概念稿 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 整体造型已确认，四视图与三维待验 | ART-15、ART-17 |
+| 萧炎 · 少年期 · 青衣 | 第一章第 1 关后山修炼。[概念稿 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 已确认 · [四视图](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25/XiaoYan_Teen_QingYi_Ortho_v01.png) · [MagicLomix 四路输入预检](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25/Workflow/README.md) · [网格与绑定](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/README.md) · [动作](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/README.md) | ART-17、ART-25、ART-26、TA-09、ANIM-02 |
 | 萧炎 · 少年期 · 青衣配件 | [黑色古戒试件](ART-22.md)用于验证自动化，需简化并修正拓扑，未正式接入 | ART-22 |
-| 萧家后山 · 修炼场 · 月夜 | [C「月下独练」v01 已确认](ENVIRONMENTS/XIAO_FAMILY_HILL.md)。出生与近身机位、实机表现待验 | ART-15、ART-10、ENV-01、ART-24 |
+| 萧家后山 · 修炼场 · 月夜 | [C「月下独练」v01 已确认](ENVIRONMENTS/XIAO_FAMILY_HILL.md) · [主美机位与木靶结构](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/README.md) · [后山地图与材质](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/README.md) · [AGE Genesis 尺度核验](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/Workflow/README.md) | ART-24、ART-25、ENV-01、ENV-02 |
+| 后山斗技与界面 | [特效接入](../../Handoff/VFX02/R2/README.md) · [掌心气流](../../Handoff/VFX02/R7/README.md) · [斗技图集与 HUD](../../SourceArt/UI/Training/README.md) · [动作音效](../../SourceArt/Audio/HillCourt/README.md) | VFX-02、PM-14、PM-15 |
 | 负尺少年 | 评估头部、内搭、腰饰和靴子的复用。历练装、背带、玄重尺需兼顾越肩视野 | ART-03、TA-03 |
 | 紫晶翼狮王 | 区分常态与狂化，头部与双翼应帮助玩家判断攻击方向。参照 [Boss 规格](../design/BOSS/AMETHYST_LION.md) | ART-04 |
 | 魔兽山脉 | [祭坛、山道与平台的场景需求](ENVIRONMENTS/MOUNTAIN_TRIAL.md) | ART-05 |
