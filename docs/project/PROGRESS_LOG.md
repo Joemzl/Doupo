@@ -250,3 +250,7 @@ UE 5.8.4 Win64 Development Editor 编译成功。Tools/VerifyClient.ps1 读取�
 ## 2026-12-27 · PM-11 后山视觉与客户端归档
 
 保留客户端原提交 033943e。ff96c27 收录[后山三稿](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)和青衣造型确认记录，三张 PNG 均通过文件及 LFS 指针核验。09fe0ac 将旧试玩入口标为历史记录。复跑 DoupoEditor 构建检查与 Doupo.Core.CombatRules 均通过，未进行关卡试玩。
+
+## 2026-12-27 · PM-12 研发基线与第一关分支
+
+用户确定以 1966da6 为研发基线。制作人将 [Git 分支规范](GIT_BRANCHES.md)接入协作约定和项目首页，核对了文档链接及 12 个分支名示例。第一关从 `main` 纳入本次规范的提交起步，集成分支为 `level/ch01-lv01-wutan`。后山修炼的任务范围为 `ch01-lv01-s03`。本次仅建立协作规范与分支，未向专业岗位派单。

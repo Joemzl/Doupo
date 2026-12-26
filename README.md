@@ -16,6 +16,7 @@
 | 想了解什么 | 查看 |
 | --- | --- |
 | 本轮要做什么，谁在做 | [任务清单](docs/project/TASKS.md) |
+| 如何建分支、提交和合并 | [Git 分支规范](docs/project/GIT_BRANCHES.md) · 第一关 `level/ch01-lv01-wutan` |
 | 开发顺序与交付条件 | [开发路线](docs/project/ROADMAP.md) · [里程碑](docs/project/MILESTONES.md) |
 | 已经做过什么，哪些结论已确认 | [进度记录](docs/project/PROGRESS_LOG.md) · [决策记录](docs/project/DECISIONS.md) |
 
