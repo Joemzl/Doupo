@@ -13,6 +13,7 @@ import time
 ROOT = Path(__file__).resolve().parents[3]
 SAVED = ROOT / "Saved/M1"
 ASSETS = "M1Assets environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1"
+TRAVEL = "M1Travel left=1 right=1 back=1"
 STEPS = "Retreat Left Right Blocked ResetBurst Decay Miss Near ResetFist".split()
 EFFECTS = ["NS_Qi", "NS_Pull", "NS_Impact", "NS_Punch"]
 
@@ -30,7 +31,10 @@ def inspect_log(text, mode, fps, no_fx=False):
         require(count and int(count[1]) and "Success - 0 error(s), 0 warning(s)" in text,
                 "missing or non-clean DataValidation summary")
         return {"assets_queued": int(count[1]), "errors": 0, "warnings": 0}
-    result = {}
+    copies = 2 if mode in ("Editor", "Tests") else 1
+    require(text.count(TRAVEL) == copies and text.count("M1Travel left=") == copies,
+            "expected left, right and back clips in every session")
+    result = {"travel": TRAVEL[9:]}
     if mode in ("Tests", "Editor"):
         require(not re.search(r"Test Completed\. Result=\{(?!Success\}).*?Path=\{Doupo\.", text),
                 "failed or skipped Doupo automation")
@@ -58,7 +62,6 @@ def inspect_log(text, mode, fps, no_fx=False):
         verdict = re.findall(r"M1Result PASS ([^\r\n]+)", text)
         require(len(verdict) == 1, "expected one passing result")
         result["result"] = verdict[0].split(" wallAvgMs")[0]
-    copies = 2 if mode == "Editor" else 1
     require(text.count("M1Court count=1 level=") == copies, "expected exactly one court per run")
     if not no_fx:
         require(text.count(ASSETS) == copies, "missing M1 runtime assets")
@@ -137,8 +140,9 @@ def main():
     dest.mkdir(parents=True)
     print(dest, flush=True)
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    changes = subprocess.check_output(["git", "status", "--porcelain", "--", "Config", "Source",
-               "Content", "Doupo.uproject", "data", "Tools/M1", "Tools/QA/PM17"], cwd=ROOT)
+    inputs = ["git", "status", "--porcelain", "--", "Config", "Source", "Content",
+              "Doupo.uproject", "data", "Tools/M1", "Tools/QA/PM17"]
+    changes = subprocess.check_output(inputs, cwd=ROOT)
     report = {"started": start.isoformat(), "commit": sha, "built": args.build,
               "modified_input_paths": len(changes.splitlines()), "runs": {}}
 
@@ -155,6 +159,8 @@ def main():
         run("Checks", fps)
     if args.review:
         hd = ("-Width", "1920", "-Height", "1080")
+        for tag, w, h in (("FourThree", 1024, 768), ("Wide", 1680, 720), ("Small", 854, 480)):
+            run("Shots", 30, "-Width", str(w), "-Height", str(h), tag=tag)
         run("Shots", 30, "-Clean", *hd, tag="Clean")
         run("Shots", 60, "-Unlocked", tag="Free")
         run("Audit", 60, "-Clean", *hd)
@@ -171,6 +177,7 @@ def main():
     report["finished"] = datetime.now(timezone.utc).isoformat()
     require(subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip() == sha,
             "checkout changed during verification")
+    require(subprocess.check_output(inputs, cwd=ROOT) == changes, "input status changed during verification")
     (dest / "Verification.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print("Verified", len(report["runs"]), "runs")
 

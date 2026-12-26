@@ -47,7 +47,10 @@ def parse(log, tour, fps):
     frames = round((22 if tour else 15.2) * fps)
     expected = f'M1Result PASS tutorial=1 free={show} rounds={2 if tour else 5} frames={frames}'
     check(expected in log and 'M1Audio clips=13 ambient=1' in log, 'Missing result or audio assets')
-    check('M1Assets environment=1 target=1 skin=1 animations=8' in log, 'Missing scene or character')
+    check(log.count('M1Assets environment=1 target=1 skin=1 animations=8 effects=4 line=1 wave=1') == 1,
+          'Missing scene, character or effects')
+    check(log.count('M1Travel left=1 right=1 back=1') == 1 and log.count('M1Travel left=') == 1,
+          'Missing directional movement clips')
     events = []
     sources = []
     resets = []
@@ -183,6 +186,11 @@ def main():
     name = 'Standard' if args.standard else 'Practice' if args.practice else 'Tour'
     out = SAVED / f'{name}-{args.fps}'
     out.mkdir(parents=True, exist_ok=True)
+    revision = ['git', 'rev-parse', 'HEAD']
+    inputs = ['git', 'status', '--porcelain', '--', 'Config', 'Source', 'Content', 'Doupo.uproject',
+              'data', 'SourceArt/Audio/HillCourt', 'Tools/QA/PM16']
+    commit = subprocess.check_output(revision, cwd=ROOT, text=True).strip()
+    changes = subprocess.check_output(inputs, cwd=ROOT)
     subprocess.run([sys.executable, '-I', str(ROOT / 'SourceArt/Audio/HillCourt/mix.py')], check=True)
     start, log = capture(args, out)
     count, cues, resets = parse(log, not args.standard, args.fps)
@@ -202,7 +210,11 @@ def main():
     check(sound['codec_name'] == 'aac' and int(sound['sample_rate']) == RATE and sound['channels'] == 2,
           'Encoded audio missing')
     check(abs(float(sound['duration']) - count / args.fps) < .025, 'Duration mismatch')
+    check(subprocess.check_output(revision, cwd=ROOT, text=True).strip() == commit and
+          subprocess.check_output(inputs, cwd=ROOT) == changes, 'Checkout changed while recording')
     report = {'video': video.name, 'sha256': hashlib.sha256(video.read_bytes()).hexdigest(),
+              'commit': commit, 'modified_input_paths': len(changes.splitlines()),
+              'log_sha256': hashlib.sha256((out / 'Run.log').read_bytes()).hexdigest(),
               'source': 'UE offscreen frames and synchronized source PCM, not speaker capture',
               'fps': args.fps, 'frames': count, 'seconds': count / args.fps,
               'width': args.width, 'height': args.height, 'reset_frames': resets,
