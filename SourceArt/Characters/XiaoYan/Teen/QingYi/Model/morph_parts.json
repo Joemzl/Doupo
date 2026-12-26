@@ -1,0 +1,38 @@
+{
+  "Blink": {
+    "Catchlight": 90,
+    "Catchlight.001": 90,
+    "Catchlight.002": 90,
+    "Catchlight.003": 90,
+    "Iris": 192,
+    "Iris.001": 192,
+    "IrisLight": 192,
+    "IrisLight.001": 192,
+    "IrisRim": 192,
+    "IrisRim.001": 192,
+    "Lash": 180,
+    "Lash.001": 170,
+    "Lash.002": 180,
+    "Lash.003": 170,
+    "Pupil": 192,
+    "Pupil.001": 192,
+    "Sclera": 192,
+    "Sclera.001": 192
+  },
+  "Fist_L": {
+    "Finger0_l": 110,
+    "Finger1_l": 110,
+    "Finger2_l": 110,
+    "Finger3_l": 110,
+    "Palm_l": 144,
+    "Thumb_l": 110
+  },
+  "Fist_R": {
+    "Finger0_r": 110,
+    "Finger1_r": 110,
+    "Finger2_r": 110,
+    "Finger3_r": 110,
+    "Palm_r": 144,
+    "Thumb_r": 110
+  }
+}

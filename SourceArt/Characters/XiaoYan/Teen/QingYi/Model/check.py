@@ -29,4 +29,3 @@ assert {k:v[0] for k,v in base.items()}=={k:v[0] for k,v in refined.items()}
 print('Changed cap topology only:',diff)
 materials={m.name:[*m.diffuse_color[:3],m.roughness] for m in B.data.materials if m.users}
 (D/'V02/materials.json').write_text(json.dumps(materials,indent=2,sort_keys=True)+'\n')
-
