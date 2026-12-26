@@ -1,0 +1,135 @@
+{
+  "mesh": "eee3a0b",
+  "model": "27ee117",
+  "animation": "dacac97",
+  "snapshot": "ef7ab65",
+  "dll": "5c3d342d983d0a61214a792ca9dc9a4d230f5d75c4da46360f8646939f4f67c0",
+  "inputs": {
+    "XiaoYan_Teen_QingYi_v04.blend": "b117d8270ed3c8e40958743429cfa801ea26031422a24c30575f8240ab52dfaf",
+    "XiaoYan_Teen_QingYi_ANIM02_v02.blend": "020563f5aea0146e3cbd9ff4613b7ba322797ebe4a417e209453aafd066ecabc",
+    "rig.py": "d3bd2921fdc8a971648ab03fb372ccaf2d949a869b0ceed719aa11cfd8108125"
+  },
+  "sk_sha256": "4a830c6cc9d0ee597d7c32135dc1c80f85126df43c072289f766f503848fb204",
+  "unchanged_packages": 10,
+  "source_swatches": 102,
+  "morphs": {
+    "Fist_L": 670,
+    "Fist_R": 670,
+    "Blink": 2980
+  },
+  "camera_cases_equal_to_R10": 19,
+  "ab_equal_cases": 19,
+  "blink": [
+    0.0,
+    1.0,
+    0.0
+  ],
+  "hair_roi": [
+    618,
+    302,
+    65,
+    47
+  ],
+  "hair_p50_p95_max": [
+    [
+      26.43,
+      45.96,
+      81.8
+    ],
+    [
+      26.43,
+      45.96,
+      81.8
+    ],
+    [
+      49.74,
+      79.58,
+      133.6
+    ]
+  ],
+  "intersections": {
+    "03": {
+      "collar_neck": 0,
+      "collar_face": 0,
+      "lip_face": 0,
+      "lapel_neck": 0,
+      "lip_neck": 0,
+      "tail_pants": 0,
+      "ring_neck": 0,
+      "hem_pants": 0,
+      "cuffs_tunic": 0
+    },
+    "04": {
+      "collar_neck": 0,
+      "collar_face": 0,
+      "lip_face": 0,
+      "lapel_neck": 0,
+      "lip_neck": 0,
+      "tail_pants": 0,
+      "ring_neck": 0,
+      "hem_pants": 0,
+      "cuffs_tunic": 0
+    }
+  },
+  "component": {
+    "A_QY_Idle": {
+      "samples": 217,
+      "component_peak_cm": 0.009131529777637388
+    },
+    "A_QY_Run": {
+      "samples": 37,
+      "component_peak_cm": 0.00895204267618263
+    },
+    "A_QY_Dodge": {
+      "samples": 18,
+      "component_peak_cm": 0.008609070311470957
+    },
+    "A_QY_Punch1": {
+      "samples": 38,
+      "component_peak_cm": 0.0327928014726151
+    },
+    "A_QY_Punch2": {
+      "samples": 38,
+      "component_peak_cm": 0.07237219494033681
+    },
+    "A_QY_Punch3": {
+      "samples": 54,
+      "component_peak_cm": 0.034178646220319166
+    },
+    "A_QY_Pull": {
+      "samples": 45,
+      "component_peak_cm": 0.041029023024231066
+    },
+    "A_QY_Burst": {
+      "samples": 55,
+      "component_peak_cm": 0.08231462656912883
+    }
+  },
+  "punch_contact": [
+    [
+      1,
+      "contact",
+      86.639,
+      -2.536,
+      112.634,
+      -0.503
+    ],
+    [
+      2,
+      "contact",
+      86.069,
+      2.986,
+      111.194,
+      -0.37
+    ],
+    [
+      3,
+      "contact",
+      86.49,
+      -2.283,
+      113.989,
+      -0.612
+    ]
+  ],
+  "pie_root_peak_cm": 0.0
+}

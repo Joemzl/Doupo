@@ -27,6 +27,11 @@ def section(*names):
 
 
 comparisons={
+    "collar_neck":(section('Collar'),section('Neck')),
+    "collar_face":(section('Collar'),section('Face')),
+    "lip_face":(section('CollarLip'),section('Face')),
+    "lapel_neck":(section('Lapel'),section('Neck')),
+    "lip_neck":(section('CollarLip'),section('Neck')),
     "tail_pants":(section('SashTail','SashChevron'),section('Trouser','Calf')),
     "ring_neck":(section('Ring'),section('Neck','Face')),
     "hem_pants":(section('Hem'),section('Trouser')),
