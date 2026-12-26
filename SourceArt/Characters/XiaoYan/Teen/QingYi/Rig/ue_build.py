@@ -20,15 +20,19 @@ def material():
     mat.set_editor_property("two_sided", True)
     mat.set_editor_property("use_material_attributes",False)
     mat.set_editor_property("used_with_skeletal_mesh",True)
+    mat.set_editor_property("used_with_morph_targets",True)
     ed = u.MaterialEditingLibrary
     prop = u.MaterialProperty
     def expr(t, x, y):
         return ed.create_material_expression(mat,t,x,y)
     vertex = expr(u.MaterialExpressionVertexColor,-600,0)
+    curve = expr(u.MaterialExpressionPower,-435,0)
+    curve.set_editor_property("const_exponent",1.65)
+    assert ed.connect_material_expressions(vertex,"",curve,"Base")
     light = expr(u.MaterialExpressionMultiply,-240,350)
-    light.set_editor_property("const_b",.20)
-    assert ed.connect_material_expressions(vertex,"",light,"A")
-    assert ed.connect_material_property(vertex,"",prop.MP_BASE_COLOR)
+    light.set_editor_property("const_b",.32)
+    assert ed.connect_material_expressions(curve,"",light,"A")
+    assert ed.connect_material_property(curve,"",prop.MP_BASE_COLOR)
     assert ed.connect_material_property(light,"",prop.MP_EMISSIVE_COLOR)
     for i,(target,value) in enumerate(((prop.MP_ROUGHNESS,.75),(prop.MP_SPECULAR,.18))):
         node=expr(u.MaterialExpressionConstant,-260,100+i*95)
@@ -57,6 +61,7 @@ def load_fbx(name, skeleton=None):
         data.set_editor_property("import_custom_attribute",False)
     else:
         data=ui.get_editor_property("skeletal_mesh_import_data")
+        data.set_editor_property("import_morph_targets",bool(ref.get("morphs")))
         data.set_editor_property("vertex_color_import_option",u.VertexColorImportOption.REPLACE)
         data.set_editor_property("normal_import_method",u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS)
     task.automated=True
@@ -82,6 +87,14 @@ def inspect(mesh, skeleton, clips):
     u.log(f"QY {h=:.3f} {base=:.3f} bones={len(bones)} materials={len(mesh.get_editor_property('materials'))}")
     assert len(bones)==22 and bones[0]=="root" and abs(h-ref["height"])<.05 and abs(base)<.05
     assert len(mesh.materials)==1 and mesh.get_editor_property('materials')[0].get_editor_property('material_interface').get_name()==MAT
+    if ref.get("morphs"):
+        targets = {str(n) for n in mesh.get_all_morph_target_names()}
+        u.log("QY actual morph names "+str(targets))
+        assert targets == set(ref["morphs"]), targets
+        for key in ref["morphs"]:
+            for value in (0.,.5,1.,0.):
+                comp.set_morph_target(key,value)
+                assert abs(comp.get_morph_target(key)-value)<.0001
     report={k:v for k,v in ref.items() if k!="clips"}
     report.update(ue_height_cm=h,ue_base_cm=base,bones=bones,animations={})
     ext=u.AnimPoseExtensions
