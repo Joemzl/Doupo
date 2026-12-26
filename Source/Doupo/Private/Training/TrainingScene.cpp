@@ -61,8 +61,21 @@ void ATrainingPawn::PrepareScene()
     bool Loaded = false;
     if (FPackageName::DoesPackageExist(Court/TEXT("L_Moonlit")))
     {
-        Environment = ULevelStreamingDynamic::LoadLevelInstance(this,Court/TEXT("L_Moonlit"),
-            FVector::ZeroVector,FRotator::ZeroRotator,Loaded);
+        for (const auto& Level : GetWorld()->GetStreamingLevels())
+        {
+            if (Level && Level->GetWorldAssetPackageName().EndsWith(TEXT("L_Moonlit")))
+            {
+                Environment = Cast<ULevelStreamingDynamic>(Level);
+                if (Environment) break;
+            }
+        }
+        Loaded = Environment!=nullptr;
+        if (!Loaded)
+            Environment = ULevelStreamingDynamic::LoadLevelInstanceBySoftObjectPtr(this,
+                TSoftObjectPtr<UWorld>(FSoftObjectPath(Court/TEXT("L_Moonlit.L_Moonlit"))),
+                FVector::ZeroVector,FRotator::ZeroRotator,Loaded);
+        UE_LOG(LogTemp,Display,TEXT("M1Court count=%d level=%s"),GetWorld()->GetStreamingLevels().Num(),
+            Environment ? *Environment->GetWorldAssetPackageName() : TEXT("none"));
     }
 
     auto* Cylinder = LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
