@@ -264,3 +264,9 @@ UE 5.8.4 Win64 Development Editor 编译成功。Tools/VerifyClient.ps1 读取�
 - 以 4fe20e0 开工，八个专业对话分别使用任务分支和独立工作树。保留已确认的青衣 v01 造型和 C「月下独练」。主工程 `/Game/Doupo/Maps/L_Training` 接入一名少年、一根活动木桩和独立环境层。旧客户端与旧地图未恢复。
 - R1 通过五步教学和连续复练。[玩法复核](../qa/GD-07/R1.md)及[主美评审](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/R1.md)发现近身遮挡、技能反馈与教学信息争夺视线。R2 调整肩位、拉近镜头，换入绘景，暴露正面第二拳穿桩、普通拳没有粒子、重击反馈太晚等问题。
 - R3 集成至 5bdef8f。主工程 UE 5.8.4 编辑器目标构建、规则、教学、两次连续 PIE 输入通过。1600×900 离屏回放记录教学 5 击 185，三轮自由练习各 2 击 85。三键形态、八段动作、[教学界面](../../SourceArt/UI/Training/README.md)与[音效事件](../../SourceArt/Audio/HillCourt/README.md)已接入。19 个专项场景的代码断言通过，但第 11 号近岩画面看不到人物。已交客户端修镜头和拳距，特效、场景、角色美术和 TA 继续实机调整，仍需复验。
+
+## 2026-12-27 · PM-13 第四至第十二轮联调
+
+- R4–R6。实靶和动作联调将普通拳止步改为 108 cm，校准拳面、握拳与眨眼，后山新增山门灯火、古树分层、三岩及风动叶。特效设计补普通拳与八极崩地波。[主美复审](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/R6.md)认为可进入试玩，指出后闪出框、断叶和教学标题切换问题。
+- R7–R10。编辑器打开地图即可看月夜环境，PIE 中每次只加载一层。修剪近岩低枝，三拳按接触点出光，闪避保持迎敌，3/3 只在拳击标题内显示。R10 集成 ef7ab65，30/60 Hz 九组专项、19 组机位与六项自动化通过。锁定横移从直线切步改为圆弧，旧检查错拒了正确结果，主策划按轨迹重新计算。以 00d5ba7 复查，双档左右半径均为 108 cm，通过 22 个工具单测及 [R10 复验](../qa/GD-07/R10.md)。
+- R11–R12。接入青衣 v04、V03 短闪。19 个机位和锁定及自由后闪回放通过。TA 发现落地后仍有明显水平位移，交 CL-11 试验减速收尾。ANIM-02 继续锁定移动对照，PM-18 复验失误后补练。四路输入与 AGE 离线检查分别通过 [14 张同版对照](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25/Workflow/README.md)和[三岩尺度核对](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/Workflow/README.md)，未提交新云端任务。

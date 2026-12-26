@@ -23,3 +23,5 @@
 | PM-12 研发基线与分支 | 2026-12-27 用户确定以 1966da6 为研发基线。分支按章、关、小节和任务编号命名，独立于制作顺序。第一关使用 `level/ch01-lv01-wutan`，覆盖 M1 至 M5。Git 提交说明使用中文 | [Git 分支规范](GIT_BRANCHES.md) |
 | PM-13 后山修炼开工 | 2026-12-27 用户确认本轮集中制作 M1，可重复完成文字教学，推进青衣和「月下独练」。授权制作人组织阶段验收、继续迭代，最终体验交用户。限五小时，交付本地关卡分支的中文提交、UE 试玩入口、操作说明和证据，不推送 | [范围与分工](M1.md) |
 | PM-13 试制工具 | 本轮云端仅可使用能核实的个人订阅额度。MagicLomix 和 AGE Genesis 的本次扣费归属未核实，制作人采用本地 Blender 与 UE 试制交付，保留原工具选型和云端复用步骤。联调版分别验造型、可动性与实机，后续正式资产仍需用户确认 | [角色试制](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/README.md) · [场景试制](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/README.md) |
+| PM-13 样板参数 | 阶段联调采用 [GD-06 后山参数](../design/GD-06.md)。止步中心距 108 cm，拳距 82 cm，从 140 cm 前冲可打中，141 cm 落空。肩偏移 100 cm，近身侧向取景。锁定横移保持人靶间距，闪避位移与朝向分离。仅在本场景使用，全局战斗表未改 | [R10 双档复验](../qa/GD-07/R10.md) |
+| PM-13 美术联调 | 制作人依据实机选用青衣 v04 试制网格、QY_01、二版三拳、三版短闪及 C 稿月夜环境。基准仍为用户已确认的青衣 v01 造型和「月下独练」方向。原地动作由程序驱动位移，三键单独驱动，主美及用户分别复核实机 | [TA 交接](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/README.md) · [场景复验](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/Review/R6/README.md) |
