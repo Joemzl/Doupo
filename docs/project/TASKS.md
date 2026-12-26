@@ -13,7 +13,7 @@
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
 | PM-13 | P0 | 制作人 | 进行中 | M1 阶段验收、跨岗集成及 UE 试玩交付 | 4fe20e0 · 第一关分支，docs/project、README.md、AGENTS.md、Handoff/M1 · [协作表](M1.md) |
-| CL-11 | P0 | 客户端 | 进行中 | 主工程可玩入口、五步教学、自由练习与自动化回归 | 4fe20e0 · `Saved/W/CL-11` · Source/Doupo、Config、Doupo.uproject、Tools/M1、Content/Doupo/Maps · [协作表](M1.md) |
+| CL-11 | P0 | 客户端 | 待验收 | 主工程可玩入口、五步教学、自由练习与自动化回归 | 4fe20e0 · `Saved/W/CL-11` · [接入与实拍](../engineering/CL-11.md) · 程序至 a1c14d0，已释放 Source/Doupo、Config、Doupo.uproject、Tools/M1、Content/Doupo/Maps。30/60 Hz、两次 PIE、离屏录像与无资源回退通过，交 PM-13 总装与真人试玩 · [协作表](M1.md) |
 | TA-09 | P0 | TA | 进行中 | 青衣试绑、动作导入、UE 骨骼与材质交接 | 4fe20e0 · `Saved/W/TA-09` · SourceArt/Characters/XiaoYan/Teen/QingYi/Rig、Content/Doupo/Characters/XiaoYan/Teen/QingYi · [协作表](M1.md) |
 | ART-26 | P0 | 角色美术 | 进行中 | 青衣可编辑三维样件、分件和材质 | 4fe20e0 · `Saved/W/ART-26` · SourceArt/Characters/XiaoYan/Teen/QingYi/Model · [协作表](M1.md) |
 | ENV-02 | P0 | 场景美术 | 进行中 | 修炼场与训练靶、古树远山、月夜灯光与独立工作地图 | 4fe20e0 · `Saved/W/ENV-02` · SourceArt/Environments/XiaoFamily/HillCourt/Moonlit、Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit · [协作表](M1.md) |
