@@ -68,7 +68,7 @@ void ATrainingPawn::AuditFrame(double Dt)
             if (Index==Frames-1)
             {
                 if (Slot==0 && !FMath::IsNearlyEqual(Loop.Distance(),558.,.001)) ++AuditErrors;
-                if ((Slot==1 || Slot==2) && (Loop.P.X*(Slot==1 ? -1 : 1)<70 || Loop.Distance()<107.999)) ++AuditErrors;
+                if ((Slot==1 || Slot==2) && (Loop.P.X*(Slot==1 ? -1 : 1)<70 || !FMath::IsNearlyEqual(Loop.Distance(),108.,.001))) ++AuditErrors;
                 if (Slot>=3 && Loop.Hits!=int(Slot==5 || Slot==7)) ++AuditErrors;
                 UE_LOG(LogTemp,Display,TEXT("M1Checks step=%s distance=%.2f p=%s hits=%d active=%d errors=%d"),
                     Steps[Slot],Loop.Distance(),*Loop.P.ToString(),Loop.Hits,Active,AuditErrors);

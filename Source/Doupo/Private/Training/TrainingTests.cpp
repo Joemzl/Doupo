@@ -325,7 +325,8 @@ bool FTrainingTests::RunTest(const FString& Parameters)
                 const FVector Before = S.P;
                 const FVector Axis = (S.T-Before).GetSafeNormal();
                 S.Advance(In,FrameSeconds);
-                Near(TEXT("locked movement tangent"),Axis | (S.P-Before),0);
+                Near(TEXT("locked orbit radius"),S.Distance(),108.);
+                Near(TEXT("locked arc length"),FMath::Acos(Axis | (S.T-S.P).GetSafeNormal())*108.,S.Rules.Speed*FrameSeconds);
                 TestTrue(TEXT("locked orbit follows side"),Sign*(Axis ^ (S.P-Before)).Z>0 && S.Distance()>=107.9999);
             }
             TestTrue(TEXT("orbit leaves centreline"),Sign*S.P.X>65);

@@ -47,6 +47,22 @@ double SweepRocks(FVector Origin, FVector Delta, double Radius, FVector* Normal,
     return Result;
 }
 
+// Straight tangents drift away from the target by a frame-rate-dependent
+// amount. Use a true arc for unobstructed locked strafes, falling back to the
+// regular sweep wherever the chord or its sagitta might touch a solid.
+bool FLoop::OrbitTarget(double Arc)
+{
+    const double Radius = Distance();
+    if (Radius<StopDistance-.001 || FMath::Abs(Arc)>Radius*.5 || FMath::IsNearlyZero(Arc)) return false;
+    const double Angle = -Arc/Radius;
+    const FVector End = T+(P-T).RotateAngleAxis(FMath::RadiansToDegrees(Angle),FVector::UpVector);
+    const double Sagitta = Radius*(1.-FMath::Cos(Angle*.5));
+    if (FMath::Max(P.Size2D(),End.Size2D())+Sagitta>600.-Rules.Radius ||
+        SweepRocks(P,End-P,Rules.Radius+Sagitta)<1) return false;
+    P = End;
+    return true;
+}
+
 bool FLoop::Slide(FVector Delta, bool AllowSlide, bool Brake)
 {
     const FVector Before = P;
