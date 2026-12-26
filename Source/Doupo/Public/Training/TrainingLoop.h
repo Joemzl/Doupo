@@ -22,8 +22,17 @@ struct FInput
 struct FRock { FVector Center; FVector Extent; };
 TConstArrayView<FRock> Rocks();
 
+struct FFraming
+{
+    bool Legacy = true;
+    double FreeArm = 320, LockArm = 315, Height = 119, BasePitch = -11;
+    double FarAngle = 14, CloseAngle = 60;
+};
+
 struct FView
 {
+    FFraming Framing;
+    double SideAngle = 0;
     FVector Follow = FVector(0,350,0), Eye = FVector::ZeroVector;
     FRotator Angles = FRotator::ZeroRotator;
     double Yaw = -90, Pitch = -14, Orbit = 0, Tilt = 0, Arm = 480, LockBlend = 0;

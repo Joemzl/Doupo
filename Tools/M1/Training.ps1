@@ -5,7 +5,9 @@ param(
     [int]$Width = 1280,
     [int]$Height = 720,
     [ValidateRange(10,200)][int]$Reach = 110,
-    [ValidateRange(-140,140)][int]$Shoulder = 45,
+    [ValidateRange(-140,140)][int]$Shoulder = 100,
+    [int]$Arm = 320, [int]$LockArm = 315, [int]$HeightCm = 119, [int]$Pitch = -11,
+    [int]$FarAngle = 14, [int]$CloseAngle = 60, [switch]$Legacy,
     [switch]$Build, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake
 )
 $ErrorActionPreference = 'Stop'
@@ -19,7 +21,11 @@ if ($Build) {
     & (Join-Path $Engine 'Build/BatchFiles/Build.bat') DoupoEditor Win64 Development "-Project=$Project" -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=4 "-Log=$Out/UBT.log"
     if ($LASTEXITCODE -ne 0) { throw 'DoupoEditor build failed' }
 }
-$Tune = @("-M1Shoulder=$Shoulder","-M1Reach=$Reach")
+$Tune = @("-M1Reach=$Reach")
+if ($Legacy) { $Tune += '-M1Legacy' }
+else {
+    $Tune += @("-M1Shoulder=$Shoulder","-M1Arm=$Arm","-M1LockArm=$LockArm","-M1Height=$HeightCm","-M1Pitch=$Pitch","-M1Far=$FarAngle","-M1Close=$CloseAngle")
+}
 if ($NoFX) { $Tune += '-M1NoFX' }
 if ($Clean) { $Tune += '-M1Clean' }
 if ($Side) { $Tune += '-M1Side' }
@@ -31,13 +37,15 @@ if ($Mode -eq 'Play') {
 }
 $Flags = @('-unattended','-NoSplash','-NoLiveCoding','-nosound','-nop4','-stdout','-NoRestoreOpenAssets',"-abslog=$Log")
 if ($Mode -eq 'Tests') {
-    $Flags += @('-nullrhi','-ExecCmds=Automation RunTests Doupo.','-TestExit=Automation Test Queue Empty')
+    $Flags = @('/Game/Doupo/Maps/L_Training','-RenderOffscreen','-nullrhi') + $Flags
+    $Flags += @('-ExecCmds=Automation RunTests Doupo.','-TestExit=Automation Test Queue Empty')
 } else {
     $Flags += @('-game','-M1Replay','-usefixedtimestep',"-fps=$FPS",'-NoVSync','-ExecCmds=r.VSync 0,t.MaxFPS 0')
     if ($Mode -eq 'Replay') { $Flags += '-nullrhi' }
     else {
         $Flags += @('-RenderOffscreen') + $View
         if ($Mode -eq 'Shots') { $Flags += '-M1Shots' }
+        if ($Mode -eq 'Profile') { $Flags += '-M1Profile' }
         if ($Mode -eq 'Movie') { $Flags += '-M1Movie' }
     }
 }
@@ -46,7 +54,7 @@ $Start = Get-Date
 if ($LASTEXITCODE -ne 0) { throw "Engine failed, see $Log" }
 if ($Mode -eq 'Tests') {
     $Results = @(Select-String -LiteralPath $Log -SimpleMatch 'Test Completed. Result=')
-    foreach ($Test in 'Doupo.Core.CombatRules','Doupo.M1.Training') {
+    foreach ($Test in 'Doupo.Core.CombatRules','Doupo.M1.Training','Doupo.M1.PIE') {
         if (!($Results.Line -like "*Result={Success}*Path={$Test}*")) { throw "$Test missing or failed, see $Log" }
     }
     if ($Results.Line -notmatch 'Result=\{Success\}') { throw "Failed tests, see $Log" }
