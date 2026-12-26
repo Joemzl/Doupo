@@ -1,0 +1,72 @@
+[
+  {
+    "object": "HillCourt/Court_12m/instance-0/$unassigned",
+    "size_m": [
+      12.0,
+      12.0,
+      0.24
+    ],
+    "bottom_m": -0.24,
+    "top_m": 0.0,
+    "triangles": 252,
+    "materials": [
+      "Clay"
+    ]
+  },
+  {
+    "object": "HillCourt/TrainingPost/instance-0.001/$unassigned.001",
+    "size_m": [
+      0.52,
+      0.52,
+      1.6
+    ],
+    "bottom_m": 0.0,
+    "top_m": 1.6,
+    "triangles": 44,
+    "materials": [
+      "Timber"
+    ]
+  },
+  {
+    "object": "HillCourt/RearStone_L/instance-0.002/$unassigned.002",
+    "size_m": [
+      2.0741,
+      1.487,
+      1.2249
+    ],
+    "bottom_m": -0.2125,
+    "top_m": 1.0125,
+    "triangles": 20,
+    "materials": [
+      "Slate"
+    ]
+  },
+  {
+    "object": "HillCourt/RearStone_C/instance-0.003/$unassigned.003",
+    "size_m": [
+      2.4252,
+      1.9624,
+      1.9395
+    ],
+    "bottom_m": -0.2697,
+    "top_m": 1.6697,
+    "triangles": 20,
+    "materials": [
+      "Slate"
+    ]
+  },
+  {
+    "object": "HillCourt/RearStone_R/instance-0.004/$unassigned.004",
+    "size_m": [
+      2.1057,
+      2.0625,
+      0.9357
+    ],
+    "bottom_m": -0.1579,
+    "top_m": 0.7779,
+    "triangles": 20,
+    "materials": [
+      "Slate"
+    ]
+  }
+]

@@ -1,0 +1,60 @@
+{
+  "Qi": {
+    "bursts": [
+      [
+        0.0,
+        10
+      ],
+      [
+        0.04,
+        10
+      ],
+      [
+        0.08,
+        10
+      ]
+    ],
+    "spawn_total": 30,
+    "last_particle_upper_s": 0.18
+  },
+  "Pull": {
+    "bursts": [
+      [
+        0.0,
+        9
+      ],
+      [
+        0.005,
+        9
+      ],
+      [
+        0.01,
+        9
+      ]
+    ],
+    "spawn_total": 27,
+    "last_particle_upper_s": 0.103
+  },
+  "Impact": {
+    "bursts": [
+      [
+        0.0,
+        48
+      ]
+    ],
+    "spawn_total": 48,
+    "last_particle_upper_s": 0.21
+  },
+  "B4_theory_s": [
+    0.18,
+    0.283125,
+    0.383125,
+    0.663125
+  ],
+  "sha256": {
+    "M_PullThread.uasset": "65f4845f2f5d4416f206c25921293214da2b6ad187c2c12762bb90d3c06bacf6",
+    "NS_Impact.uasset": "87c526dc924953333892a35e7f29e04c90ddd80ad8e8df6569dce3911021a0d4",
+    "NS_Pull.uasset": "4e8be8e88eaa9c62de1dfc91c3992b4ea544f9eab473d780c5d84dc06af8a457",
+    "NS_Qi.uasset": "e1e4b9e8fd11f172a131e2292d454d7ac73a7aa06627199dc101190a227857fb"
+  }
+}

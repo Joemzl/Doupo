@@ -1,0 +1,107 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "assets": [
+    {
+      "path": "/Game/Probe/HillCourt/Materials/Clay.Clay",
+      "type": "MaterialInstanceConstant"
+    },
+    {
+      "path": "/Game/Probe/HillCourt/Materials/Slate.Slate",
+      "type": "MaterialInstanceConstant"
+    },
+    {
+      "path": "/Game/Probe/HillCourt/Materials/Timber.Timber",
+      "type": "MaterialInstanceConstant"
+    },
+    {
+      "path": "/Game/Probe/HillCourt/StaticMeshes/_unassigned._unassigned",
+      "type": "StaticMesh",
+      "min_cm": [
+        -600.0,
+        -600.0,
+        -24.0
+      ],
+      "max_cm": [
+        600.0,
+        600.0,
+        0.0
+      ],
+      "tri": 252,
+      "slots": [
+        "Clay"
+      ]
+    },
+    {
+      "path": "/Game/Probe/HillCourt/StaticMeshes/_unassigned_4a3fd3112c238535907dedc69beb7a0e._unassigned_4a3fd3112c238535907dedc69beb7a0e",
+      "type": "StaticMesh",
+      "min_cm": [
+        -368.7054443359375,
+        -404.34832763671875,
+        -21.246856689453125
+      ],
+      "max_cm": [
+        -161.29457092285156,
+        -255.65167236328125,
+        101.24685668945312
+      ],
+      "tri": 20,
+      "slots": [
+        "Slate"
+      ]
+    },
+    {
+      "path": "/Game/Probe/HillCourt/StaticMeshes/_unassigned_84003aabc4314fd840e7ad3f78082980._unassigned_84003aabc4314fd840e7ad3f78082980",
+      "type": "StaticMesh",
+      "min_cm": [
+        139.7154083251953,
+        -483.12457275390625,
+        -15.78579330444336
+      ],
+      "max_cm": [
+        350.28460693359375,
+        -276.87542724609375,
+        77.78579711914062
+      ],
+      "tri": 20,
+      "slots": [
+        "Slate"
+      ]
+    },
+    {
+      "path": "/Game/Probe/HillCourt/StaticMeshes/_unassigned_ee4175f662d00fc3385d4d8530de9023._unassigned_ee4175f662d00fc3385d4d8530de9023",
+      "type": "StaticMesh",
+      "min_cm": [
+        -58.0,
+        -78.0,
+        0.0
+      ],
+      "max_cm": [
+        -6.0,
+        -26.0,
+        160.0
+      ],
+      "tri": 44,
+      "slots": [
+        "Timber"
+      ]
+    },
+    {
+      "path": "/Game/Probe/HillCourt/StaticMeshes/_unassigned_fdc928bee5b2085e1527ed7cfb5c89a1._unassigned_fdc928bee5b2085e1527ed7cfb5c89a1",
+      "type": "StaticMesh",
+      "min_cm": [
+        -181.25949096679688,
+        -528.1211547851562,
+        -26.97418975830078
+      ],
+      "max_cm": [
+        61.25948715209961,
+        -331.87884521484375,
+        166.97418212890625
+      ],
+      "tri": 20,
+      "slots": [
+        "Slate"
+      ]
+    }
+  ]
+}

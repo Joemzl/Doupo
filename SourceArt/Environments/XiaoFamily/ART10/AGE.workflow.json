@@ -1,0 +1,81 @@
+{
+  "format": "age.workflow.v1",
+  "id": "doupo-art10-genesis-probe",
+  "title": "Doupo ART-10 · 后山修炼场 Genesis 试验",
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "start",
+      "title": "接收独立场景名",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      }
+    },
+    {
+      "id": "scene",
+      "kind": "agent",
+      "title": "核对 Genesis 并构建最小场景",
+      "model": "openai-codex/gpt-6.2-astra",
+      "inputs": {
+        "scene": {
+          "kind": "input",
+          "pointer": "/scene",
+          "valueType": "string"
+        }
+      },
+      "prompt": "只用本次指定的 OpenAI OAuth 模型和 AGE Studio 内置 age-genesis 插件。只测试新建独立小场景 {{scene}}。先确认当前会话是否实际提供 age-genesis MCP 的 project_create、build_scene 等工具，按 age-genesis-scene 说明检查。如果未连接、需要额外费用或模型不支持则返回具体阻塞，禁止用任何替代工具生成。严禁修改设置、安装、读取凭证、下载外部素材、操作现有工程、发起其他模型调用或导入 UE。可在该场景内按插件要求编写场景源码。只允许使用本地内置几何体，不用 AI 生成图片或模型。若已连接且符合条件，在 Genesis 默认独立新目录内制作无人后山修炼场灰盒，仅需直径约12米的平坦场地、一个木桩占位体，后侧三块岩石占位体，保持前方视野。调用 build_scene，取一个斜视预览，若成功尽量导出 portable glTF。仅返回工具实际调用、场景绝对路径、构建和预览及导出的绝对路径或实际错误。不要修改其他目录或已有场景。"
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "title": "接收试验记录",
+      "outputs": {
+        "result": {
+          "kind": "node",
+          "nodeId": "scene",
+          "pointer": "/text",
+          "valueType": "string"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "source": "start",
+      "target": "scene"
+    },
+    {
+      "id": "b",
+      "source": "scene",
+      "target": "end"
+    }
+  ],
+  "layout": {
+    "nodes": {
+      "start": {
+        "x": 0,
+        "y": 0
+      },
+      "scene": {
+        "x": 330,
+        "y": 0
+      },
+      "end": {
+        "x": 680,
+        "y": 0
+      }
+    }
+  },
+  "execution": {
+    "workDir": "D:\\myProject\\OtherGame\\Doupo\\Saved\\ART10"
+  }
+}

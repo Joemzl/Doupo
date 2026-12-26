@@ -1,0 +1,240 @@
+{
+  "ok": true,
+  "runId": "8e7e54b7ec964c09832d37924c27fbd4",
+  "graph": "src/models/8e7e54b7ec964c09832d37924c27fbd4/graph.json",
+  "reportPath": "src/models/8e7e54b7ec964c09832d37924c27fbd4/report.json",
+  "inputVersion": {
+    "kind": "inline",
+    "sha256": "58b817db766c795561c8a2a6f8046ecd722384d1f9691a89dc2df0bb6f2d7f4a",
+    "bytes": 332,
+    "graphVersion": 1
+  },
+  "hash": "d4789de0eb2b873f3ead92b304623115f74dfef05dbcbf1c54a0648117d1caa3",
+  "parameters": {},
+  "outputs": {
+    "pad": {
+      "module": "src/models/8e7e54b7ec964c09832d37924c27fbd4/pad.ts",
+      "delivery": "native",
+      "bytes": 23825,
+      "loadModelArguments": [
+        "materials"
+      ],
+      "materialSlots": [
+        "$unassigned"
+      ],
+      "report": {
+        "points": 128,
+        "vertices": 384,
+        "polygons": 66,
+        "triangles": 252,
+        "edges": 192,
+        "bounds": {
+          "min": [
+            -6,
+            -0.12,
+            -6
+          ],
+          "max": [
+            6,
+            0.12,
+            6
+          ]
+        },
+        "area": 234.875645051337,
+        "signedVolume": 27.099778958317,
+        "volume": 27.099778958317,
+        "watertight": true,
+        "boundaryEdges": 0,
+        "nonManifoldEdges": 0,
+        "inconsistentEdges": 0,
+        "isolatedPoints": 0,
+        "components": [
+          {
+            "faces": 66,
+            "signedVolume": 27.099778958316932
+          }
+        ],
+        "attributes": {
+          "point": {},
+          "vertex": {},
+          "prim": {},
+          "detail": {}
+        },
+        "groups": {
+          "point": {},
+          "prim": {}
+        },
+        "materials": 0,
+        "warnings": [],
+        "selfIntersectionsChecked": false,
+        "nativeGeometry": {
+          "format": "three-static-v1",
+          "materialSlots": [
+            "$unassigned"
+          ],
+          "vertices": 256,
+          "triangles": 252,
+          "instances": 1,
+          "materialPolicy": "explicit-project-binding"
+        }
+      }
+    },
+    "post": {
+      "module": "src/models/8e7e54b7ec964c09832d37924c27fbd4/post.ts",
+      "delivery": "native",
+      "bytes": 6416,
+      "loadModelArguments": [
+        "materials"
+      ],
+      "materialSlots": [
+        "$unassigned"
+      ],
+      "report": {
+        "points": 24,
+        "vertices": 72,
+        "polygons": 14,
+        "triangles": 44,
+        "edges": 36,
+        "bounds": {
+          "min": [
+            -0.26,
+            -0.8,
+            -0.26
+          ],
+          "max": [
+            0.26,
+            0.8,
+            0.26
+          ]
+        },
+        "area": 2.7968688935407697,
+        "signedVolume": 0.28848,
+        "volume": 0.28848,
+        "watertight": true,
+        "boundaryEdges": 0,
+        "nonManifoldEdges": 0,
+        "inconsistentEdges": 0,
+        "isolatedPoints": 0,
+        "components": [
+          {
+            "faces": 14,
+            "signedVolume": 0.28847999999999996
+          }
+        ],
+        "attributes": {
+          "point": {},
+          "vertex": {},
+          "prim": {},
+          "detail": {}
+        },
+        "groups": {
+          "point": {},
+          "prim": {}
+        },
+        "materials": 0,
+        "warnings": [],
+        "selfIntersectionsChecked": false,
+        "nativeGeometry": {
+          "format": "three-static-v1",
+          "materialSlots": [
+            "$unassigned"
+          ],
+          "vertices": 48,
+          "triangles": 44,
+          "instances": 1,
+          "materialPolicy": "explicit-project-binding"
+        }
+      }
+    },
+    "stone": {
+      "module": "src/models/8e7e54b7ec964c09832d37924c27fbd4/stone.ts",
+      "delivery": "native",
+      "bytes": 8067,
+      "loadModelArguments": [
+        "materials"
+      ],
+      "materialSlots": [
+        "$unassigned"
+      ],
+      "report": {
+        "points": 12,
+        "vertices": 60,
+        "polygons": 20,
+        "triangles": 20,
+        "edges": 30,
+        "bounds": {
+          "min": [
+            -0.85065080835204,
+            -0.85065080835204,
+            -0.85065080835204
+          ],
+          "max": [
+            0.85065080835204,
+            0.85065080835204,
+            0.85065080835204
+          ]
+        },
+        "area": 9.574541383273939,
+        "signedVolume": 2.5361507101204093,
+        "volume": 2.5361507101204093,
+        "watertight": true,
+        "boundaryEdges": 0,
+        "nonManifoldEdges": 0,
+        "inconsistentEdges": 0,
+        "isolatedPoints": 0,
+        "components": [
+          {
+            "faces": 20,
+            "signedVolume": 2.5361507101204093
+          }
+        ],
+        "attributes": {
+          "point": {},
+          "vertex": {},
+          "prim": {},
+          "detail": {}
+        },
+        "groups": {
+          "point": {},
+          "prim": {}
+        },
+        "materials": 0,
+        "warnings": [],
+        "selfIntersectionsChecked": false,
+        "nativeGeometry": {
+          "format": "three-static-v1",
+          "materialSlots": [
+            "$unassigned"
+          ],
+          "vertices": 60,
+          "triangles": 20,
+          "instances": 1,
+          "materialPolicy": "explicit-project-binding"
+        }
+      }
+    }
+  },
+  "trace": [
+    {
+      "id": "pad",
+      "type": "Cylinder",
+      "cached": false,
+      "milliseconds": 0.8067000000155531,
+      "elements": 512
+    },
+    {
+      "id": "post",
+      "type": "Cylinder",
+      "cached": false,
+      "milliseconds": 0.19259999998030253,
+      "elements": 96
+    },
+    {
+      "id": "stone",
+      "type": "Icosphere",
+      "cached": false,
+      "milliseconds": 0.24890000000596046,
+      "elements": 72
+    }
+  ]
+}

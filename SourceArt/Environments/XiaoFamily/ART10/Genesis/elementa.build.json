@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "title": "Doupo_ART10_Hill_20261226_2131",
+  "exportDirectory": "Doupo_ART10_Hill_20261226_2131",
+  "outputId": "Doupo_ART10_Hill_20261226_2131",
+  "sceneId": "689f862f-c4bf-4f71-afc3-762b126dffb0",
+  "projectId": "256347ef-adc9-480e-8780-6ad22c7124a9",
+  "seed": 73,
+  "size": 128,
+  "budget": 3000,
+  "bounds": {
+    "min": [
+      -128,
+      -128,
+      -128
+    ],
+    "max": [
+      128,
+      128,
+      128
+    ]
+  },
+  "explanation": "Doupo_ART10_Hill_20261226_2131",
+  "cameras": []
+}

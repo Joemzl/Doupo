@@ -1,0 +1,1 @@
+{"version":1,"nodes":[{"id":"pad","type":"Cylinder","params":{"radius":6,"height":0.24,"segments":64}},{"id":"post","type":"Cylinder","params":{"radius":0.26,"topRadius":0.23,"height":1.6,"segments":12}},{"id":"stone","type":"Icosphere","params":{"radius":1,"subdivisions":0}}],"outputs":{"pad":"pad","post":"post","stone":"stone"}}
