@@ -3,6 +3,13 @@
 #include "TrainingPose.h"
 #include "Misc/AutomationTest.h"
 
+#if WITH_EDITOR
+#include "Animation/AnimSequence.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Editor.h"
+#include "Misc/PackageName.h"
+#endif
 #if WITH_DEV_AUTOMATION_TESTS
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTrainingTests,"Doupo.M1.Training",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
@@ -421,6 +428,53 @@ bool FTrainingTests::RunTest(const FString& Parameters)
             }
             TestTrue(TEXT("orbit leaves centreline"),Sign*S.P.X>65);
         }
+        // Drive the presentation from actual post-sweep displacement. Exercise
+        // reversals on the same run clock, including a one-frame key gap.
+        S.Reset();
+        S.P.Y = S.T.Y+108;
+        FTravelBlend Travel;
+        auto Walk = [&](double Forward, double Right, bool Toggle = false)
+        {
+            const FVector Before = S.P;
+            FInput Axes;
+            Axes.Lock = Toggle;
+            Axes.Forward = Forward;
+            Axes.Right = Right;
+            S.Advance(Axes,FrameSeconds);
+            return Travel.Update(S,S.P-Before,FrameSeconds,false);
+        };
+        TestTrue(TEXT("travel left at rim"),Walk(0,-1,true)==EMove::Run && Travel.Weight[1]>.999);
+        TestTrue(TEXT("travel neutral gap"),Walk(0,0)==EMove::Run && Travel.Weight[1]>.999);
+        double LastRight = 0;
+        for (int Frame=0; Frame<FPS/5; ++Frame)
+        {
+            TestTrue(TEXT("travel reversal stays running"),Walk(0,1)==EMove::Run);
+            TestTrue(TEXT("travel smooth reversal"),Travel.Weight[2]>LastRight && Travel.Weight[2]-LastRight<.53);
+            Near(TEXT("travel reversal has no forward component"),Travel.Weight[1]+Travel.Weight[2],1.);
+            LastRight = Travel.Weight[2];
+        }
+        TestTrue(TEXT("travel settled right"),LastRight>.98);
+        AddInfo(FString::Printf(TEXT("Travel %d Hz reverse after 200ms right=%.4f"),FPS,LastRight));
+        for (int Frame=0; Frame<FPS/5; ++Frame) Walk(1,0);
+        TestTrue(TEXT("travel stopped at post"),!Travel.Running && !S.Walking);
+        TestTrue(TEXT("travel back"),Walk(-1,0)==EMove::Run && Travel.Weight[3]>.999);
+        for (int Frame=0; Frame<FPS/5; ++Frame) Walk(-1,1);
+        AddInfo(FString::Printf(TEXT("Travel %d Hz diagonal right=%.4f back=%.4f"),FPS,Travel.Weight[2],Travel.Weight[3]));
+        TestTrue(TEXT("travel back diagonal"),FMath::Abs(Travel.Weight[2]-.5)<.01 && FMath::Abs(Travel.Weight[3]-.5)<.01);
+        for (int Frame=0; Frame<FPS/5; ++Frame) Walk(0,-1,Frame==0);
+        TestTrue(TEXT("travel unlocked follows body"),!S.Camera.Locked && Travel.Weight[0]>.98);
+        In = {};
+        In.Dodge = true;
+        S.Advance(In,FrameSeconds);
+        TestTrue(TEXT("dodge interrupts immediately"),Travel.Update(S,{},FrameSeconds,false)==EMove::Dodge && !Travel.Running);
+        S.Reset();
+        TestTrue(TEXT("travel F5"),Travel.Update(S,S.P,FrameSeconds,true)==EMove::Idle && Travel.Weight[0]==1.);
+        S.Walking = true;
+        TestTrue(TEXT("ignore contact creep"),Travel.Update(S,S.Facing*FrameSeconds*8.,FrameSeconds,false)==EMove::Idle);
+        TestTrue(TEXT("resume from stall"),Travel.Update(S,S.Facing*FrameSeconds*80.,FrameSeconds,false)==EMove::Run);
+        for (int Frame=0; Frame<FPS/10; ++Frame) Travel.Update(S,S.Facing*FrameSeconds*8.,FrameSeconds,false);
+        TestTrue(TEXT("stop below speed threshold"),!Travel.Running);
+
         S.Reset();
         S.Guide = {};
         int Passes = 0;
@@ -445,6 +499,103 @@ bool FTrainingTests::RunTest(const FString& Parameters)
         TestTrue(TEXT("unlocked lesson"),S.Guide.Step==ELesson::Complete && S.Damage==185 && !S.Camera.Locked);
         AddInfo(FString::Printf(TEXT("Free camera %d Hz hits=%d damage=%d"),FPS,S.Hits,S.Damage));
     }
+#if WITH_EDITOR
+    // Sample the real animation proxy on a transient component. Straight runs
+    // isolate pose error. Nonzero radii also include turning and court slides.
+    const FString Folder = TEXT("/Game/Doupo/Characters/XiaoYan/Teen/QingYi/");
+    const FString SkinName = TEXT("SK_XiaoYan_Teen_QingYi");
+    auto LoadClip = [&](const FString& Name)
+    {
+        const FString Package = Folder+Name;
+        return FPackageName::DoesPackageExist(Package) ? LoadObject<UAnimSequence>(nullptr,*(Package+TEXT(".")+Name)) : nullptr;
+    };
+    UAnimSequence* Run = LoadClip(TEXT("A_QY_Run"));
+    TObjectPtr<UAnimSequence> Clips[] = {LoadClip(TEXT("A_QY_RunLeft")),LoadClip(TEXT("A_QY_RunRight")),LoadClip(TEXT("A_QY_RunBack"))};
+    if (!Run || !Clips[0] || !Clips[1] || !Clips[2] || !GEditor || !FPackageName::DoesPackageExist(Folder+SkinName))
+    {
+        AddInfo(TEXT("TravelStep skipped without full optional set"));
+        return true;
+    }
+    auto* Skin = LoadObject<USkeletalMesh>(nullptr,*(Folder+SkinName+TEXT(".")+SkinName));
+    if (!TestNotNull(TEXT("travel mesh"),Skin)) return false;
+    for (auto& Clip : Clips)
+        if (!TestTrue(TEXT("travel compatible"),Clip->GetSkeleton()==Skin->GetSkeleton() &&
+            FMath::Abs(Clip->GetPlayLength()-.6)<.01)) return false;
+    auto* Probe = NewObject<USkeletalMeshComponent>(GetTransientPackage());
+    Probe->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Probe->SetSkeletalMesh(Skin);
+    Probe->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+    Probe->RegisterComponentWithWorld(GEditor->GetEditorWorldContext().World());
+    Probe->SetAnimInstanceClass(UTrainingPose::StaticClass());
+    auto* Pose = Cast<UTrainingPose>(Probe->GetAnimInstance());
+    if (!TestNotNull(TEXT("travel probe instance"),Pose)) { Probe->DestroyComponent(); return false; }
+
+    struct FPath { const TCHAR* Label; int Forward, Right, Radius; bool Reverse = false; };
+    const FPath Paths[] = {
+        {TEXT("FL"),1,-1,0}, {TEXT("FR"),1,1,0}, {TEXT("BL"),-1,-1,0}, {TEXT("BR"),-1,1,0},
+        {TEXT("ArcL"),0,-1,108}, {TEXT("ArcR"),0,1,108},
+        {TEXT("NearBL"),-1,-1,108}, {TEXT("NearBR"),-1,1,108},
+        {TEXT("FarFL"),1,-1,550}, {TEXT("FarFR"),1,1,550},
+        {TEXT("NearFL"),1,-1,108}, {TEXT("NearFR"),1,1,108},
+        {TEXT("Turn"),1,-1,108,true}, {TEXT("Reverse"),0,1,108,true},
+        {TEXT("Back"),-1,0,0}, {TEXT("Left"),0,-1,0}, {TEXT("Right"),0,1,0}
+    };
+    for (const bool Fix : {false,true})
+    {
+        Pose->Compensate = Fix;
+        for (const auto& Path : Paths)
+        {
+            S.Reset();
+            S.Camera.Locked = true;
+            S.P.Y = S.T.Y+Path.Radius;
+            Pose->Travel = FTravelBlend{};
+            constexpr double Dt = 1./60.;
+            double Slip = 0, HipStep = 0, Root = 0;
+            FVector Anchor = FVector::ZeroVector, Hip = FVector::ZeroVector;
+            int Contact = -1, Count = 0;
+            for (int I=0; I<36; ++I)
+            {
+                FInput Axes;
+                const int Sign = Path.Reverse && (I/9)%2 ? -1 : 1;
+                Axes.Forward = Path.Forward*Sign;
+                Axes.Right = Path.Right*Sign;
+                const FVector Before = S.P;
+                if (Path.Radius) S.Advance(Axes,Dt);
+                else
+                {
+                    S.Walking = true;
+                    S.T = Before+FVector(0,-550,0);
+                    S.P += FVector(Axes.Right,-Axes.Forward,0).GetSafeNormal()*S.Rules.Speed*Dt;
+                    S.Clock += Dt;
+                }
+                if (Pose->Travel.Update(S,S.P-Before,Dt,false)!=EMove::Run) break;
+                Pose->Sample(Run,EMove::Run,S,I==0,Clips);
+                Probe->TickAnimation(0,false);
+                Probe->RefreshBoneTransforms();
+                const FVector Now = Probe->GetSocketLocation(TEXT("pelvis"));
+                if (I) HipStep = FMath::Max(HipStep,(Now-Hip).Size());
+                Hip = Now;
+                Root = FMath::Max(Root,Probe->GetSocketLocation(TEXT("root")).Size());
+                const double Phase = Pose->Travel.RunTime*60.;
+                const int Half = FMath::FloorToInt((Phase+.0001)/18.);
+                if (Phase-Half*18.<=6.0001)
+                {
+                    const auto Ankle = Probe->GetSocketLocation(Half%2 ? TEXT("foot_l") : TEXT("foot_r"));
+                    const FVector Foot = S.P+S.Facing.Rotation().RotateVector(Ankle);
+                    if (Contact!=Half) { Anchor=Foot; Contact=Half; }
+                    Slip = FMath::Max(Slip,(Foot-Anchor).Size2D());
+                    ++Count;
+                }
+            }
+            AddInfo(FString::Printf(TEXT("TravelStep %s fix=%d stance=%d slip=%.3f hip=%.3f root=%.4f"),
+                Path.Label,Fix,Count,Slip,HipStep,Root));
+            TestTrue(TEXT("travel has support and zero root"),Count>=7 && Root<.1);
+            if (Fix && !Path.Reverse)
+                TestTrue(TEXT("travel stance error"),Slip<(Path.Radius ? 7. : .1));
+        }
+    }
+    Probe->DestroyComponent();
+#endif
     return true;
 }
 #endif

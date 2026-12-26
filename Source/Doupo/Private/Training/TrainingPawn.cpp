@@ -242,6 +242,7 @@ void ATrainingPawn::Present(const FCue& C)
 
 void ATrainingPawn::SyncPresentation(double Delta)
 {
+    const FVector Displacement = Loop.P+FVector(0,0,90)-GetActorLocation();
     SetActorLocationAndRotation(Loop.P+FVector(0,0,90),Loop.Facing.Rotation());
     const double ImpactAge = Loop.Real-LastImpact;
     const double SwayTime = FMath::Max(0.,ImpactAge-.075);
@@ -253,13 +254,13 @@ void ATrainingPawn::SyncPresentation(double Delta)
         Tilt*FRotator(0,-80,0).Quaternion());
     if (!Clips.IsEmpty())
     {
-        const EMove Current = Loop.Stage==EStage::Ready && Loop.Walking ? EMove::Run : Loop.Move;
-        const int Clip = Clips[int(Current)] ? int(Current) : 0;
-        if (auto* Animation = Clips[Clip].Get())
+        if (auto* Instance = Cast<UTrainingPose>(Body->GetAnimInstance()))
         {
-            if (auto* Instance = Cast<UTrainingPose>(Body->GetAnimInstance()))
+            const EMove Current = Instance->Travel.Update(Loop,Displacement,Delta,LastClip<0);
+            const int Clip = Clips[int(Current)] ? int(Current) : 0;
+            if (auto* Animation = Clips[Clip].Get())
             {
-                Instance->Sample(Animation,EMove(Clip),Loop,LastClip<0);
+                Instance->Sample(Animation,EMove(Clip),Loop,LastClip<0,TravelClips);
                 LastClip = Clip;
                 Body->TickAnimation(0.f,false);
                 Body->RefreshBoneTransforms();

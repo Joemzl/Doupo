@@ -153,6 +153,16 @@ void ATrainingPawn::PrepareScene()
             Clips.Add(Sequence);
             if (Sequence) ++AnimCount;
         }
+        if (!FParse::Param(FCommandLine::Get(),TEXT("M1NoTravel")))
+        {
+            const TCHAR* Names[] = {TEXT("A_QY_RunLeft"),TEXT("A_QY_RunRight"),TEXT("A_QY_RunBack")};
+            for (int I=0; I<3; ++I)
+            {
+                auto* Clip = TrainingAsset<UAnimSequence>(Character,Names[I]);
+                if (Clip && Clip->GetSkeleton()==Skin->GetSkeleton() && FMath::Abs(Clip->GetPlayLength()-.6)<.01)
+                    TravelClips[I] = Clip;
+            }
+        }
     }
     else
     {
@@ -205,4 +215,6 @@ void ATrainingPawn::PrepareScene()
     }
     UE_LOG(LogTemp,Display,TEXT("M1Assets environment=%d target=%d skin=%d animations=%d effects=%d line=%d wave=%d"),
         Loaded,Target!=nullptr,Skin!=nullptr,AnimCount,Count,Line!=nullptr,WaveMaterial!=nullptr);
+    UE_LOG(LogTemp,Display,TEXT("M1Travel left=%d right=%d back=%d"),
+        TravelClips[0]!=nullptr,TravelClips[1]!=nullptr,TravelClips[2]!=nullptr);
 }
