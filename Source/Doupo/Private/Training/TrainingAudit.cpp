@@ -1,6 +1,9 @@
 #include "Training/TrainingPawn.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "UnrealClient.h"
+#include "NiagaraComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 using namespace Doupo::Training;
 
@@ -10,6 +13,72 @@ void ATrainingPawn::AuditFrame(double Dt)
 {
     const int32 Frames = FMath::RoundToInt(1.0/Dt);
     const int32 Slot = Frame/Frames;
+    if (FParse::Param(FCommandLine::Get(),TEXT("M1Checks")))
+    {
+        static const TCHAR* Steps[] = { TEXT("Retreat"),TEXT("Left"),TEXT("Right"),TEXT("Blocked"),
+            TEXT("ResetBurst"),TEXT("Decay"),TEXT("Miss"),TEXT("Near"),TEXT("ResetFist") };
+        if (Slot>=UE_ARRAY_COUNT(Steps))
+        {
+            UE_LOG(LogTemp,Display,TEXT("M1Result %s checks=%d errors=%d"),
+                AuditErrors ? TEXT("FAIL") : TEXT("PASS"),UE_ARRAY_COUNT(Steps),AuditErrors);
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+        const int32 Index = Frame%Frames;
+        if (!Index)
+        {
+            Loop.Reset();
+            Present(Loop.Events[0]);
+            if (Slot<3 || Slot==8) Loop.P.Y = Loop.T.Y+108;
+            if (Slot<3) { Loop.Camera.Yaw = 90; Loop.Facing = FVector(0,1,0); }
+            if (Slot==3) { Loop.P = FVector(75,-100,0); Loop.T = FVector(75,-550,0); }
+            if (Slot==4 || Slot==5 || Slot==7) Loop.T.Y = Loop.P.Y-220;
+            Loop.Camera.Follow = Loop.P;
+        }
+        FInput In;
+        if (Index==Frames/5)
+        {
+            In.Lock = Slot<3;
+            if (Slot==0) { In.Dodge = true; In.Forward = -1; }
+            if (Slot==3 || Slot==7) In.Attack = EMove::Pull;
+            if (Slot>=4 && Slot<=6) In.Attack = EMove::Burst;
+            if (Slot==8) In.Attack = EMove::Punch1;
+        }
+        if ((Slot==1 || Slot==2) && Index>=Frames/5 && Index<Frames/2) In.Right = Slot==1 ? -1 : 1;
+        In.Reset = (Slot==4 || Slot==8) && Index==Frames/2;
+        Loop.Advance(In,Dt);
+        for (const auto& Cue : Loop.Events) Present(Cue);
+        SyncPresentation(Dt);
+        if (Slot==0 && Index==Frames/5 && (!Loop.Camera.Locked || Loop.Distance()<=108)) ++AuditErrors;
+        if (Wave->IsVisible() && Slot!=4 && Slot!=5) ++AuditErrors;
+        if (Thread->IsVisible() && (NoFX || Loop.Stage!=EStage::Travel)) ++AuditErrors;
+        if (Index==Frames/2-1 && (Slot==4 || Slot==5 || Slot==8))
+        {
+            auto* Part = FX[Slot==8 ? 3 : 2].Get();
+            if (Loop.Hits!=1 || (Part && !Part->IsActive()) ||
+                Wave->IsVisible()!=(Slot!=8 && WaveMaterial!=nullptr)) ++AuditErrors;
+        }
+        if (In.Reset || Index==Frames-1)
+        {
+            int Active = 0;
+            for (const auto& Part : FX) Active += Part && Part->IsActive();
+            if (Active || Thread->IsVisible() || Wave->IsVisible() || WaveStart>=0) ++AuditErrors;
+            if (In.Reset && (Loop.Hits || Loop.Stop || Body->GetMorphTarget(TEXT("Fist_L")) ||
+                Body->GetMorphTarget(TEXT("Fist_R")) || Body->GetMorphTarget(TEXT("Blink")))) ++AuditErrors;
+            if (Index==Frames-1)
+            {
+                if (Slot==0 && !FMath::IsNearlyEqual(Loop.Distance(),558.,.001)) ++AuditErrors;
+                if ((Slot==1 || Slot==2) && (Loop.P.X*(Slot==1 ? -1 : 1)<70 || Loop.Distance()<107.999)) ++AuditErrors;
+                if (Slot>=3 && Loop.Hits!=int(Slot==5 || Slot==7)) ++AuditErrors;
+                UE_LOG(LogTemp,Display,TEXT("M1Checks step=%s distance=%.2f p=%s hits=%d active=%d errors=%d"),
+                    Steps[Slot],Loop.Distance(),*Loop.P.ToString(),Loop.Hits,Active,AuditErrors);
+                const FString Path = CaptureDir/FString::Printf(TEXT("M1_%02d_%s.png"),Frames,Steps[Slot]);
+                FScreenshotRequest::RequestScreenshot(Path,false,false);
+            }
+        }
+        ++Frame;
+        return;
+    }
     if (FParse::Param(FCommandLine::Get(),TEXT("M1Rocks")))
     {
         const int32 Rock = Slot/3;

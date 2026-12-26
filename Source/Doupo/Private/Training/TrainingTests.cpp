@@ -282,6 +282,40 @@ bool FTrainingTests::RunTest(const FString& Parameters)
     for (int FPS : {30,60})
     {
         S.Reset();
+        const double FrameSeconds = 1./FPS;
+        int Closed = 0;
+        for (int Frame=2*FPS; Frame<3*FPS; ++Frame)
+            if (HandWeights(EMove::Idle,Frame*FrameSeconds).Z==1) ++Closed;
+        TestTrue(TEXT("closed eyes plateau"),Closed>=FPS/30);
+        S.P.Y = S.T.Y+108;
+        S.Camera.Yaw = 90;
+        In = {};
+        In.Lock = In.Dodge = true;
+        In.Forward = -1;
+        S.Advance(In,FrameSeconds);
+        TestTrue(TEXT("lock and retreat while camera is behind"),S.Camera.Locked && S.Distance()>108 &&
+            S.Camera.Yaw>0 && S.Facing.Y>.999);
+        S.Advance({},.28-FrameSeconds);
+        Near(TEXT("fresh lock retreat distance"),S.Distance(),558);
+        for (int Sign : {-1,1})
+        {
+            S.Reset();
+            S.P.Y = S.T.Y+108;
+            S.Camera.Yaw = 90;
+            for (int Frame=0; Frame<FPS/5; ++Frame)
+            {
+                In = {};
+                In.Lock = Frame==0;
+                In.Right = Sign;
+                const FVector Before = S.P;
+                const FVector Axis = (S.T-Before).GetSafeNormal();
+                S.Advance(In,FrameSeconds);
+                Near(TEXT("locked movement tangent"),Axis | (S.P-Before),0);
+                TestTrue(TEXT("locked orbit follows side"),Sign*(Axis ^ (S.P-Before)).Z>0 && S.Distance()>=107.9999);
+            }
+            TestTrue(TEXT("orbit leaves centreline"),Sign*S.P.X>65);
+        }
+        S.Reset();
         S.Guide = {};
         int Passes = 0;
         bool Complete = false;
