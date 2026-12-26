@@ -6,9 +6,9 @@
 
 **用户决定**　白衣萧炎已废弃，仅留历史记录供复盘。停止把白衣版作为造型参考、生产底稿、技术占位、验收基线或回退方案。旧网格、贴图、绑定、纠正曲线和 UE 预览已按 [ART-18](ART-18.md) 清理。旧文档中的修补建议和历史任务状态不能视作继续制作的指令。
 
-**视觉目标**　以 [ART-15 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 已确认的脸型、眉眼和发型为准。M1 建议只做一套后山青衣。衣装细节、三维还原和实机表现分别验收。退婚与成人礼换装、完整对白表情和后续负尺形态不计入本轮。
+**视觉目标**　以 [ART-15 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 已确认的头部与青衣整体造型为准。M1 建议只做一套后山青衣。四视图结构、三维还原和实机表现分别验收。退婚与成人礼换装、完整对白表情和后续负尺形态不计入本轮。
 
-![青衣目标稿，已确认头部，服装细节待核](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png)
+![青衣目标稿，整体造型已确认](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png)
 
 ## 制作人启动时建议先放行的范围
 
@@ -39,6 +39,6 @@
 - **生成与建模**　按 [ART-14](ART_DIRECTION.md#建模工具与交接) 使用 MagicLomix，Tripo H3.5 产物先作形体候选。先验头部及发型；整脸与发束粘连、眼窝缺失、四面不一致时，回到拆件或 Blender 重建。无需逐件生成简单布带、戒环或袖口。同一比例体控制各件尺度。腰封试验面数不能充当角色预算。
 - **运行记录**　[ART-22](ART-22.md) 已验证单件古戒自动提交和取回，整角另验。角色使用独立画布和输入清单，提交前核对授权范围及费用。记录四图版本、模型、运行 ID、输出与复用标记。回执不明不重试。腰封检查脚本不能直接验角色。
 - **技术接口**　若制作人启动，TA 与客户端先约定参考姿势、骨名、层级、朝向、根运动、材质槽和性能预算。公共骨架兼容性单独评估，不预设沿用白衣版绑定。涉及公共变更由 TA 列出影响并统一发布；无论选用何种骨架，青衣独立蒙皮并重新验收。
-- **文件与验收**　[源文件目录](../../SourceArt/Characters/XiaoYan/Teen/QingYi/)现仅有概念稿。引擎资产待启动后放在 `Content/Doupo/Characters/XiaoYan/Teen/QingYi/`。各岗在任务行登记「萧炎 · 少年期 · 青衣」、编辑人、路径与基准版本。每次交接附版本、机位、动作与问题帧、复测结果、未验项、已释放文件和接手人。资产只在本阶段检查通过后进入下一阶段。
+- **文件与验收**　[源文件目录](../../SourceArt/Characters/XiaoYan/Teen/QingYi/)已有概念稿和 ART-22 配件测试，尚无角色模型。引擎资产待启动后放在 `Content/Doupo/Characters/XiaoYan/Teen/QingYi/`。各岗在任务行登记「萧炎 · 少年期 · 青衣」、编辑人、路径与基准版本。每次交接附版本、机位、动作与问题帧、复测结果、未验项、已释放文件和接手人。资产只在本阶段检查通过后进入下一阶段。
 
 验收分别使用[动作样例说明](../../SourceArt/Characters/XiaoYan/Wutan/Animation/ANIM01/README.md)记录的风险动作和 [GD-06](../design/GD-06.md) 的玩法条件。历史帧号只用于定位旧问题，青衣应按新动作的蓄力、接触、回收与混合时刻记录。几何计数用于定位，最终同时检查侧视、正面和玩家实际镜头。

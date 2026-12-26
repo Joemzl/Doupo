@@ -10,9 +10,9 @@
 
 | 对象 | 当前资料或设计需求 | 关联任务 |
 | --- | --- | --- |
-| 萧炎 · 少年期 · 青衣 | 第一章第 1 关后山修炼。[概念稿 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 脸型与发型已确认，服装细节待验 | ART-15、ART-17 |
+| 萧炎 · 少年期 · 青衣 | 第一章第 1 关后山修炼。[概念稿 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 整体造型已确认，四视图与三维待验 | ART-15、ART-17 |
 | 萧炎 · 少年期 · 青衣配件 | [黑色古戒试件](ART-22.md)用于验证自动化，需简化并修正拓扑，未正式接入 | ART-22 |
-| 萧家后山 · 修炼场 · 时段待定 | [构图草稿、灰盒与待补机位](ENVIRONMENTS/XIAO_FAMILY_HILL.md)。视觉方向待确认 | ART-15、ART-10、ENV-01 |
+| 萧家后山 · 修炼场 · 月夜 | [C「月下独练」v01 已确认](ENVIRONMENTS/XIAO_FAMILY_HILL.md)。出生与近身机位、实机表现待验 | ART-15、ART-10、ENV-01、ART-24 |
 | 负尺少年 | 评估头部、内搭、腰饰和靴子的复用。历练装、背带、玄重尺需兼顾越肩视野 | ART-03、TA-03 |
 | 紫晶翼狮王 | 区分常态与狂化，头部与双翼应帮助玩家判断攻击方向。参照 [Boss 规格](../design/BOSS/AMETHYST_LION.md) | ART-04 |
 | 魔兽山脉 | [祭坛、山道与平台的场景需求](ENVIRONMENTS/MOUNTAIN_TRIAL.md) | ART-05 |
