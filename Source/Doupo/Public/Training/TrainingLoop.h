@@ -1,0 +1,95 @@
+#pragma once
+
+#include "Combat/CombatRules.h"
+
+namespace Doupo::Training
+{
+using Combat::FRules;
+using Combat::FStrike;
+
+enum class EMove : uint8 { Idle, Run, Dodge, Punch1, Punch2, Punch3, Pull, Burst, Count };
+enum class EStage : uint8 { Ready, Windup, Travel, Active, Recovery, Dodge };
+enum class ELesson : uint8 { Free, Approach, Punch, Retreat, Pull, Finish, Complete };
+
+const TCHAR* Name(EMove Move);
+struct FInput
+{
+    double Forward = 0, Right = 0, Yaw = 0, Pitch = 0;
+    EMove Attack = EMove::Idle;
+    bool Dodge = false, Lock = false, Mode = false, Reset = false;
+};
+
+struct FRock { FVector Center; FVector Extent; };
+TConstArrayView<FRock> Rocks();
+
+struct FView
+{
+    FVector Follow = FVector(0,350,0), Eye = FVector::ZeroVector;
+    FRotator Angles = FRotator::ZeroRotator;
+    double Yaw = -90, Pitch = -14, Orbit = 0, Tilt = 0, Arm = 480, LockBlend = 0;
+    bool Locked = false;
+    void Look(const FInput& In, FVector ToTarget, double Dt);
+    void Update(FVector Player, FVector Target, double Dt, double Trauma, double Time, double Shoulder);
+};
+
+struct FCue
+{
+    FName Kind;
+    EMove Move;
+    int32 Round, Id;
+    double Clock, Real, Qi, Regen, Range;
+    FVector Player, Target, Facing;
+    int32 Hits, Damage;
+};
+
+struct FGuide
+{
+    ELesson Step = ELesson::Approach;
+    int32 Punches = 0;
+    bool Walked = false, Turned = false, Dodged = false;
+    FString Hint;
+    double Until = 0;
+    void OnCue(const FCue& Cue);
+    void Observe(double Distance, bool Walk, bool Turn, double Now);
+    void Prompt(const TCHAR* Text, double Now);
+};
+
+// Single owner of combat time. Inputs are edges except the two movement axes.
+// Events snapshot impact coordinates before spending any remaining frame time.
+struct FLoop
+{
+    FRules Rules{};
+    FView Camera;
+    FGuide Guide;
+    FVector P = FVector(0,350,0), T = FVector(0,-200,0), Facing = FVector(0,-1,0);
+    EMove Move = EMove::Idle, Buffer = EMove::Idle;
+    EStage Stage = EStage::Ready;
+    double Real = 0, Clock = 0, Elapsed = 0, Started = 0, Stop = 0, Trauma = 0;
+    double Qi = 0, Regen = 0, PullCD = 0, BurstCD = 0, DodgeCD = 0;
+    double BufferedUntil = -1, ChainUntil = -1, PunchUntil = -1;
+    double Shoulder = 45, FistReach = 110;
+    int32 Round = 0, Id = 0, Hits = 0, Damage = 0, Chains = 0, LastPunch = 0;
+    bool Connected = false, Following = false, Walking = false;
+    TArray<FCue, TInlineAllocator<12>> Events;
+    bool Initialize(FString& Error);
+    void Reset();
+    void Advance(const FInput& In, double Dt);
+    double Distance() const { return (T-P).Size2D(); }
+    bool Invulnerable() const { return Stage==EStage::Dodge && Elapsed<Rules.Invulnerability; }
+    bool Perfect() const { return Stage==EStage::Dodge && Elapsed<Rules.Perfect; }
+    const FStrike& Spec() const;
+    int32 PunchIndex() const;
+private:
+    FVector Aim() const;
+    void Emit(FName Kind);
+    void CancelChain();
+    void Start(EMove Next, FVector Direction);
+    void Resolve();
+    void Hit();
+    void Miss(FName Reason);
+    double Gate() const;
+    double PhaseEnd() const;
+    void Transition();
+    bool Slide(FVector Delta, bool AllowSlide);
+};
+}

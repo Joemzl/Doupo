@@ -1,0 +1,55 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Pawn.h"
+#include "Training/TrainingLoop.h"
+#include "TrainingPawn.generated.h"
+
+class UNiagaraComponent;
+class ULevelStreamingDynamic;
+class UAnimSequence;
+
+DECLARE_MULTICAST_DELEGATE_SixParams(FTrainingCue, FName, FName, int32, int32, FVector, double);
+
+UCLASS()
+class DOUPO_API ATrainingPawn : public APawn
+{
+    GENERATED_BODY()
+public:
+    ATrainingPawn();
+    virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
+    FTrainingCue OnTrainingCue;
+    bool IsTrainingMoving() const { return Loop.Walking; }
+    float GetTrainingSpeed() const;
+    const Doupo::Training::FLoop& GetLoop() const { return Loop; }
+    void PlayFrame(const Doupo::Training::FInput& LiveInput, double Delta);
+    double LastImpact = -10;
+    int32 LastDamage = 0;
+    FVector ImpactPoint = FVector::ZeroVector;
+    bool IsReady() const { return Ready; }
+    bool HideOverlay = false;
+private:
+    Doupo::Training::FLoop Loop;
+    UPROPERTY() TObjectPtr<USkeletalMeshComponent> Body;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Dummy;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Thread;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> LeadHand;
+    UPROPERTY() TObjectPtr<ULevelStreamingDynamic> Environment;
+    UPROPERTY() TArray<TObjectPtr<UAnimSequence>> Clips;
+    UPROPERTY() TArray<TObjectPtr<UNiagaraComponent>> FX;
+    UPROPERTY() TArray<TObjectPtr<USceneComponent>> DevCourt;
+    bool Ready = false, Replay = false, Shots = false, Movie = false, Completed = false;
+    double DummyLift = 0;
+    bool Side = false, NoShake = false;
+    int32 Frame = 0, Passes = 0, LastClip = -1, Warmup = 0;
+    double ReplayTime = 0, LastFrameStamp = 0, LastCombat = 0;
+    FString CaptureDir;
+    TArray<double> FrameTimes;
+    void PrepareScene();
+    void SyncPresentation(double Delta);
+    void Present(const Doupo::Training::FCue& Cue);
+    void Capture(double Delta);
+    void ClearFX();
+};

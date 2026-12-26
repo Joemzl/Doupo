@@ -1,0 +1,207 @@
+#include "TrainingReplay.h"
+#include "TrainingCourt.h"
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTrainingTests,"Doupo.M1.Training",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FTrainingTests::RunTest(const FString& Parameters)
+{
+    using namespace Doupo::Training;
+    FLoop S;
+    FString Error;
+    if (!S.Initialize(Error)) { AddError(Error); return false; }
+    auto Press = [&](EMove Move, double Seconds)
+    {
+        FInput In;
+        In.Attack = Move;
+        S.Advance(In,Seconds);
+    };
+    auto Has = [&](FName Kind) { return S.Events.ContainsByPredicate([&](const FCue& C){return C.Kind==Kind;}); };
+    auto Near = [&](const TCHAR* Label, double Actual, double Expected) {
+        if (!FMath::IsNearlyEqual(Actual,Expected,.0001)) AddError(FString::Printf(TEXT("%s: %f vs %f"),Label,Actual,Expected));
+    };
+    Near(TEXT("A1 distance"),S.Distance(),550);
+    TestTrue(TEXT("A1 eye"),S.Camera.Eye.Equals(FVector(45,816,286),1));
+    FInput In;
+    In.Forward = -1;
+    S.Advance(In,1);
+    Near(TEXT("A2 edge"),S.P.Y,560);
+    In.Forward = 1;
+    S.Advance(In,2);
+    Near(TEXT("A2 body"),S.Distance(),66);
+    S.P = FVector(-60,-100,0);
+    S.Advance(In,1);
+    Near(TEXT("A2 rock"),S.P.Y,-291.87);
+    S.Camera.Yaw = 90;
+    S.Camera.Pitch = 10;
+    S.Camera.Follow = S.P;
+    S.Advance({},.02);
+    TestTrue(TEXT("A2 camera compresses"),S.Camera.Arm<480);
+    S.Camera.Yaw = -90;
+    for (int I=0; I<120; ++I) S.Advance({},1./60);
+    TestTrue(TEXT("A2 camera restores"),S.Camera.Arm>479);
+    for (int Rate : {30,144})
+    {
+        FView View;
+        for (int I=1; I<=2*Rate; ++I)
+            View.Update(FVector(300.*I/Rate,350,0),S.T,1./Rate,0,0,45);
+        const double Lag = 600-View.Follow.X;
+        AddInfo(FString::Printf(TEXT("Camera %d Hz lag %.3f cm"),Rate,Lag));
+        TestTrue(TEXT("follow 300 cm/s"),Lag>16 && Lag<22);
+    }
+    S.Reset();
+    Press(EMove::Pull,.30);
+    Near(TEXT("A3 P fixed"),S.P.Y,350);
+    Near(TEXT("A3 T"),S.T.Y,130);
+    S.Advance({},5);
+    Near(TEXT("A3 remains"),S.T.Y,130);
+    S.Advance({-1},.3);
+    Press(EMove::Pull,.5);
+    Near(TEXT("A3 second pull"),S.T.Y,310);
+    for (double T : {.2,.30,.46})
+    {
+        S.Reset();
+        Press(EMove::Pull,.2);
+        Press(EMove::Burst,T-.2);
+        In = {};
+        In.Reset = In.Dodge = In.Lock = true;
+        In.Attack = EMove::Burst;
+        S.Advance(In,.1);
+        TestTrue(TEXT("A4 clean"),S.Stage==EStage::Ready && S.Events.Num()==1 && S.Qi==50 &&
+            S.Hits==0 && S.Buffer==EMove::Idle && S.Stop==0 && S.Trauma==0 && !S.Camera.Locked && S.Distance()==550);
+        Press(EMove::Pull,.01);
+        TestTrue(TEXT("A4 ready"),S.Move==EMove::Pull);
+    }
+    S.Reset();
+    S.P.Y = -60;
+    Press(EMove::Punch1,.25);
+    Press(EMove::Punch1,.5);
+    Near(TEXT("B1 second"),S.Started,.48);
+    Press(EMove::Punch1,.70);
+    Near(TEXT("B1 third"),S.Started,.95);
+    TestTrue(TEXT("B1 damage"),S.Damage==100 && S.Hits==3);
+    Near(TEXT("B1 qi"),S.Qi-S.Regen,82);
+    S.Advance({},2);
+    S.Camera.Yaw = 90;
+    Press(EMove::Punch1,.25);
+    TestTrue(TEXT("B1 break"),S.Move==EMove::Punch1 && Has(TEXT("Miss")) && S.Hits==3);
+    S.Reset();
+    In = {};
+    In.Dodge = true;
+    In.Forward = 1;
+    S.Advance(In,.19);
+    TestTrue(TEXT("B2 perfect"),S.Perfect() && S.Invulnerable());
+    S.Advance({},.04);
+    TestTrue(TEXT("B2 iframe"),!S.Perfect() && S.Invulnerable());
+    S.Advance({},.05);
+    Near(TEXT("B2 end"),S.P.Y,-100);
+    S.Reset();
+    Press(EMove::Punch1,.1);
+    S.Advance(In,.15);
+    TestTrue(TEXT("B2 windup"),Has(TEXT("DodgeDenied")));
+    S.Advance(In,.14);
+    TestTrue(TEXT("B2 active"),Has(TEXT("DodgeDenied")));
+    In.Attack = EMove::Punch1;
+    S.Advance(In,.1);
+    TestTrue(TEXT("B2 recovery"),S.Stage==EStage::Dodge && S.Buffer==EMove::Idle);
+    S.Reset();
+    TestFalse(TEXT("A4 dodge"),S.Invulnerable());
+    for (int D : {220,221,800,801})
+    {
+        S.Reset();
+        S.P.Y = 500;
+        S.T.Y = 500-D;
+        Press(EMove::Pull,.4);
+        TestTrue(TEXT("B3 limits"),S.Hits==(D<=800 ? 1 : 0) && Has(TEXT("Arrive"))==(D==221 || D==800));
+        Near(TEXT("B3 cost"),S.Qi-S.Regen,30);
+        Near(TEXT("B3 cd"),S.PullCD+S.Clock,5);
+    }
+    for (int Angle : {25,26})
+    {
+        S.Reset();
+        S.Camera.Yaw += Angle;
+        Press(EMove::Pull,.4);
+        TestTrue(TEXT("B3 angle"),Has(TEXT("Arrive"))==(Angle==25));
+    }
+    for (int X : {0,75})
+    {
+        S.Reset();
+        S.P = FVector(X,-100,0);
+        S.T = FVector(X,-550,0);
+        Press(EMove::Pull,.4);
+        TestTrue(TEXT("B3 blocked"),S.Hits==0 && Has(X==0 ? TEXT("Obstructed") : TEXT("Blocked")));
+    }
+    S.Reset();
+    Press(EMove::Pull,.21);
+    Press(EMove::Burst,.62);
+    for (const FCue& C : S.Events)
+    {
+        if (C.Kind==TEXT("Arrive")) Near(TEXT("B4 arrival"),C.Clock,.283125);
+        if (C.Kind==TEXT("Start")) Near(TEXT("B4 start"),C.Clock,.383125);
+        if (C.Kind==TEXT("Chain")) Near(TEXT("B4 finish"),C.Clock,.663125);
+    }
+    TestTrue(TEXT("B4 hits"),S.Chains==1 && S.Hits==2 && S.Damage==85);
+    Near(TEXT("B4 final"),S.Distance(),170);
+    Near(TEXT("B4 cost"),S.Qi,S.Regen);
+    S.Advance({},1);
+    TestTrue(TEXT("feedback ends"),S.Stop==0 && S.Trauma==0);
+    for (double Gap : {1.,1.01})
+    {
+        S.Reset();
+        Press(EMove::Pull,.283125+.0475+Gap);
+        Press(EMove::Burst,.4);
+        TestTrue(TEXT("B5 inclusive"),S.Hits==2 && S.Chains==(Gap==1. ? 1 : 0));
+    }
+    S.Reset();
+    Press(EMove::Pull,.01);
+    Press(EMove::Burst,.9);
+    TestTrue(TEXT("B5 expired"),S.Hits==1 && Has(TEXT("Expired")));
+    S.Reset();
+    Press(EMove::Burst,1);
+    TestTrue(TEXT("B6 empty"),S.Hits==0 && S.Stop==0 && S.Trauma==0);
+    Press(EMove::Burst,.1);
+    TestTrue(TEXT("B7 cooldown"),Has(TEXT("Cooldown")));
+    Near(TEXT("B7 no charge"),S.Qi-S.Regen,20);
+    Near(TEXT("B7 cd"),S.BurstCD,5.9);
+    S.Qi = 10;
+    Press(EMove::Pull,.1);
+    TestTrue(TEXT("B7 denied"),Has(TEXT("Exhausted")) && S.PullCD==0);
+    for (int Case=0; Case<3; ++Case)
+    {
+        S.Reset();
+        if (Case==0) S.T.Y = 140;
+        Press(EMove::Pull,.8);
+        if (Case==1) S.Camera.Yaw = 90;
+        if (Case==2) { In = {}; In.Dodge = true; In.Forward = 1; S.Advance(In,.29); }
+        Press(EMove::Burst,.5);
+        TestTrue(TEXT("B6 no chain"),S.Chains==0 && S.Hits==(Case==1 ? 1 : 2));
+    }
+    for (int D : {127,168,169})
+    {
+        S.Reset();
+        S.P.Y = S.T.Y+D;
+        Press(EMove::Punch1,.23);
+        Near(TEXT("C3 lunge"),S.Distance(),D-32);
+        TestTrue(TEXT("C3 fist"),S.Hits==(D==169 ? 0 : 1));
+    }
+    for (int FPS : {30,60})
+    {
+        S.Reset();
+        S.Guide = {};
+        int Passes = 0;
+        bool Complete = false;
+        for (int I=0; I<16*FPS; ++I)
+        {
+            S.Advance(Replay(double(I)/FPS,1./FPS),1./FPS);
+            Complete |= S.Guide.Step==ELesson::Complete;
+            if (Has(TEXT("Chain")) && S.Guide.Step==ELesson::Free && S.Hits==2 && S.Damage==85) ++Passes;
+        }
+        TestTrue(TEXT("B8 complete"),Complete);
+        TestEqual(TEXT("C2 rounds"),Passes,3);
+        AddInfo(FString::Printf(TEXT("Replay %d Hz complete=%d free=%d"),FPS,Complete,Passes));
+    }
+    return true;
+}
+#endif
