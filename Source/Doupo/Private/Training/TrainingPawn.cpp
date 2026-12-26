@@ -42,6 +42,12 @@ void ATrainingPawn::BeginPlay()
     NoShake = FParse::Param(Args,TEXT("M1NoShake"));
     CaptureDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("M1")/(Movie ? TEXT("Frames") : TEXT("Shots")));
     if (Audit) CaptureDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("M1/Audit"));
+    if (Audit && FParse::Param(Args,TEXT("M1Rocks"))) CaptureDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("M1/Rocks"));
+    if (FParse::Param(Args,TEXT("M1Hits")))
+    {
+        CaptureDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("M1/Hits"));
+        IFileManager::Get().MakeDirectory(*CaptureDir,true);
+    }
     if (Shots || Movie || Audit) IFileManager::Get().MakeDirectory(*CaptureDir,true);
     FString Error;
     if (!Loop.Initialize(Error))
@@ -82,6 +88,18 @@ void ATrainingPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
     OutResult.FOV = 68;
     OutResult.Location = Loop.Camera.Eye;
     OutResult.Rotation = Loop.Camera.Angles;
+    // Behind the rocks the elevated boom can pass through the canopy.
+    // Cull only foreground geometry in this view, preserving the player's
+    // head, hands and any contact in front of the pawn.
+    if (!Side && !Loop.Camera.Framing.Legacy)
+    {
+        const FVector Focus = Loop.P+FVector(0,0,90)-OutResult.Location;
+        const double Depth = Focus | OutResult.Rotation.Vector();
+        const double Clearance = FMath::Clamp(Depth-130.,10.,190.);
+        const double Cover = FMath::Max(FMath::SmoothStep(0.,70.,Loop.Camera.Rise),
+            FMath::SmoothStep(535.,650.,OutResult.Location.Size2D()));
+        OutResult.PerspectiveNearClipPlane = FMath::Lerp(10.,Clearance,Cover);
+    }
     if (Side)
     {
         const FVector Point = (Loop.P+Loop.T)*.5+FVector(0,0,95);
@@ -201,7 +219,8 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
     }
     if (Replay && Warmup++<45) return;
     if (Replay && Audit) { AuditFrame(Delta); return; }
-    const FInput Input = Replay ? Doupo::Training::Replay(ReplayTime,Delta) : LiveInput;
+    FInput Input = Replay ? Doupo::Training::Replay(ReplayTime,Delta) : LiveInput;
+    if (Replay && FParse::Param(FCommandLine::Get(),TEXT("M1Unlocked"))) Input.Lock = false;
     const ELesson Before = Loop.Guide.Step;
     Loop.Advance(Input,Delta);
     if (NoShake) Loop.Camera.Update(Loop.P,Loop.T,0,0,Loop.Real,Loop.Shoulder);
@@ -230,6 +249,19 @@ void ATrainingPawn::Capture(double Delta)
         GPUTimes.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
     }
     bool Snap = Movie;
+    if (FParse::Param(FCommandLine::Get(),TEXT("M1Hits")))
+    {
+        // Trigger from real hit events. Include two following frames even at 60 Hz.
+        for (const auto& C : Loop.Events)
+        {
+            if (C.Kind!=TEXT("Hit")) continue;
+            UE_LOG(LogTemp,Display,TEXT("M1HitPose frame=%d action=%s d=%.2f L=%.3f R=%.3f wristL=%s wristR=%s"),
+                Frame,Doupo::Training::Name(C.Move),C.Range,Body->GetMorphTarget(TEXT("Fist_L")),
+                Body->GetMorphTarget(TEXT("Fist_R")),*Body->GetSocketLocation(TEXT("hand_l")).ToString(),
+                *Body->GetSocketLocation(TEXT("hand_r")).ToString());
+        }
+        Snap |= Loop.Real-LastImpact<Delta*3.-1.e-6;
+    }
     if (Shots)
     {
         for (double Sec : {.5,2.18,2.6,2.9,3.46,4.16,4.82,5.6,5.73,5.83,6.28,7.1,7.8,8.95,9.16,9.31,9.65,14.5})
@@ -237,7 +269,10 @@ void ATrainingPawn::Capture(double Delta)
     }
     if (Snap)
     {
-        const FString Path = CaptureDir/FString::Printf(TEXT("M1_%05d.png"),Frame);
+        const FString Filename = FParse::Param(FCommandLine::Get(),TEXT("M1Hits")) ?
+            FString::Printf(TEXT("M1_%02d_%05d.png"),FMath::RoundToInt(1./Delta),Frame) :
+            FString::Printf(TEXT("M1_%05d.png"),Frame);
+        const FString Path = CaptureDir/Filename;
         FScreenshotRequest::RequestScreenshot(Path,false,false);
         if (!Movie) UE_LOG(LogTemp,Display,TEXT("M1Shot frame=%d eye=%s arm=%.1f d=%.2f locked=%d"),Frame,
             *Loop.Camera.Eye.ToString(),Loop.Camera.Arm,Loop.Distance(),Loop.Camera.Locked);

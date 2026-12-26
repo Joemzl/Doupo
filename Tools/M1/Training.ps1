@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Play','Tests','Replay','Shots','Movie','Profile','PIE','Audit')][string]$Mode = 'Play',
+    [ValidateSet('Play','Tests','Replay','Shots','Movie','Profile','PIE','Audit','Rocks','Hits')][string]$Mode = 'Play',
     [string]$Engine = 'D:\Softwares\Epic Game\UE_5.8\Engine',
     [ValidateSet(30,60)][int]$FPS = 30,
     [int]$Width = 1280,
@@ -9,7 +9,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 100,
     [int]$Arm = 320, [int]$LockArm = 315, [int]$HeightCm = 119, [int]$Pitch = -11,
     [int]$FarAngle = 14, [int]$CloseAngle = 60, [switch]$Legacy,
-    [switch]$Build, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake
+    [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake
 )
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -27,6 +27,7 @@ if ($Legacy) { $Tune += '-M1Legacy' }
 else {
     $Tune += @("-M1Shoulder=$Shoulder","-M1Arm=$Arm","-M1LockArm=$LockArm","-M1Height=$HeightCm","-M1Pitch=$Pitch","-M1Far=$FarAngle","-M1Close=$CloseAngle")
 }
+if ($Unlocked) { $Tune += '-M1Unlocked' }
 if ($NoFX) { $Tune += '-M1NoFX' }
 if ($Clean) { $Tune += '-M1Clean' }
 if ($Side) { $Tune += '-M1Side' }
@@ -36,7 +37,7 @@ if ($Mode -eq 'Play') {
     & (Join-Path $Engine 'Binaries/Win64/UnrealEditor.exe') $Project -game -nosplash @Tune @View
     return
 }
-$Flags = @('-unattended','-NoSplash','-NoLiveCoding','-nosound','-nop4','-stdout','-NoRestoreOpenAssets',"-abslog=$Log")
+$Flags = @('-ForceRes','-unattended','-NoSplash','-NoLiveCoding','-nosound','-nop4','-stdout','-NoRestoreOpenAssets',"-abslog=$Log")
 if ($Mode -in 'Tests','PIE') {
     $Flags = @('/Game/Doupo/Maps/L_Training','-RenderOffscreen','-nullrhi') + $Flags
     $Filter = if ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else { 'Doupo.' }
@@ -45,8 +46,10 @@ if ($Mode -in 'Tests','PIE') {
     $Flags += @('-game','-M1Replay','-usefixedtimestep',"-fps=$FPS",'-NoVSync','-ExecCmds=r.VSync 0,t.MaxFPS 0')
     if ($Mode -eq 'Replay') { $Flags += '-nullrhi' }
     else {
-        $Flags += @('-RenderOffscreen','-ForceRes') + $View
+        $Flags += @('-RenderOffscreen') + $View
+        if ($Mode -eq 'Rocks') { $Flags += @('-M1Audit','-M1Rocks') }
         if ($Mode -eq 'Audit') { $Flags += '-M1Audit' }
+        if ($Mode -eq 'Hits') { $Flags += '-M1Hits' }
         if ($Mode -eq 'Shots') { $Flags += '-M1Shots' }
         if ($Mode -eq 'Profile') { $Flags += '-M1Profile' }
         if ($Mode -eq 'Movie') { $Flags += '-M1Movie' }
@@ -65,10 +68,10 @@ if ($Mode -in 'Tests','PIE') {
 } elseif (!(Select-String -LiteralPath $Log -SimpleMatch 'M1Result PASS')) {
     throw "Replay failed, see $Log"
 }
-if ($Mode -in 'Shots','Movie','Audit') {
-    $Dir = if ($Mode -eq 'Movie') { 'Frames' } elseif ($Mode -eq 'Audit') { 'Audit' } else { 'Shots' }
+if ($Mode -in 'Shots','Movie','Audit','Rocks','Hits') {
+    $Dir = if ($Mode -eq 'Movie') { 'Frames' } elseif ($Mode -in 'Audit','Rocks','Hits') { $Mode } else { 'Shots' }
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
-    $Expected = if ($Mode -eq 'Movie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Audit') { 19 } else { 18 }
+    $Expected = if ($Mode -eq 'Movie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 19 } else { 18 }
     if ($Frames.Count -ne $Expected) { throw "Expected $Expected captures, got $($Frames.Count). See $Log" }
     $Reader = [System.IO.File]::OpenRead($Frames[0].FullName)
     try {

@@ -10,6 +10,57 @@ void ATrainingPawn::AuditFrame(double Dt)
 {
     const int32 Frames = FMath::RoundToInt(1.0/Dt);
     const int32 Slot = Frame/Frames;
+    if (FParse::Param(FCommandLine::Get(),TEXT("M1Rocks")))
+    {
+        const int32 Rock = Slot/3;
+        if (!Rocks().IsValidIndex(Rock))
+        {
+            UE_LOG(LogTemp,Display,TEXT("M1Result %s rocks=%d"),AuditErrors ? TEXT("FAIL") : TEXT("PASS"),Rock);
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+        const int32 Tick = Frame%Frames;
+        const double Yaw = 45.+45.*(Slot%3);
+        if (Tick==0)
+        {
+            Loop.Reset();
+            Present(Loop.Events[0]);
+            const auto& R = Rocks()[Rock];
+            Loop.P = FVector(R.Center.X,R.Center.Y+R.Extent.Y+Loop.Rules.Radius+1,0);
+            Loop.T = Loop.P+FRotator(0,Yaw,0).Vector()*430;
+            Loop.Camera.Yaw = Yaw;
+            Loop.Facing = (Loop.T-Loop.P).GetSafeNormal();
+            Loop.P.Y += 120;
+            Loop.Camera.Follow = Loop.P;
+        }
+        FInput Walk;
+        if (Tick<Frames*.2 || (Tick>=Frames*.5 && Tick<Frames*.9))
+        {
+            const double Sign = Tick<Frames*.2 ? -1 : 1;
+            Walk.Forward = Sign*FMath::Cos(FMath::DegreesToRadians(90.-Yaw));
+            Walk.Right = Sign*FMath::Sin(FMath::DegreesToRadians(90.-Yaw));
+        }
+        const FVector Previous = Loop.Camera.Eye;
+        Loop.Advance(Walk,Dt);
+        SyncPresentation(Dt);
+        const auto& View = Loop.Camera;
+        if (Tick>0)
+        {
+            for (const auto& R : Rocks())
+                if (FBox::BuildAABB(R.Center,R.Extent).IsInside(View.Eye)) ++AuditErrors;
+            const double Step = FVector::Dist(Previous,View.Eye);
+            if (Step>Dt*1800.) ++AuditErrors;
+            UE_LOG(LogTemp,Display,TEXT("M1Rock index=%d yaw=%.0f tick=%d pos=%s step=%.2f rise=%.2f"),
+                Rock,Yaw,Tick,*View.Eye.ToString(),Step,View.Rise);
+        }
+        if (Tick==Frames/2-1 || Tick==Frames*2/3 || Tick==Frames-1)
+        {
+            const FString Path = CaptureDir/FString::Printf(TEXT("M1_R%d_%03d_%02d_%02d.png"),Rock,int(Yaw),Frames,Tick);
+            FScreenshotRequest::RequestScreenshot(Path,false,false);
+        }
+        ++Frame;
+        return;
+    }
     const int32 Case = Slot==18 && Frame%Frames<Frames*.6 ? 17 : Slot;
     const int32 Index = Frame%Frames;
     const double Time = Index*Dt;

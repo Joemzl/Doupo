@@ -154,10 +154,11 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
     const double Probe = SweepRocks(Pivot,-R.Vector()*Desired,25,nullptr,true);
     const double Safe = Probe<1 ? FMath::Max(0.,Desired*Probe-15) : Desired;
     // The pivot can itself be obstructed when strafing alongside a rear rock.
-    // Shorten immediately, then lift the boom above the cover if staying at the
+    // Shorten and lift the boom above the cover if staying at the
     // pivot would obscure the pawn. Lower and extend on independent real clocks.
     const double Limit = Framing.Legacy ? Safe : FMath::Max(Safe,FMath::Min(265.,Desired));
-    Arm = FMath::Min(Limit,FMath::Lerp(Arm,Desired,Smooth(6,Dt)));
+    Arm = Framing.Legacy ? FMath::Min(Limit,FMath::Lerp(Arm,Desired,Smooth(6,Dt))) :
+        FMath::Lerp(Arm,Limit,Smooth(Limit<Arm ? 12 : 6,Dt));
     const FVector OpticPivot = Framing.Legacy ? Pivot : Anchor+Offset;
     Eye = OpticPivot-R.Vector()*Arm;
     Angles = R;
@@ -165,16 +166,29 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
     {
         double Required = 0;
         const FVector Boom = Eye-Anchor;
-        if (SweepRocks(Anchor,Boom,25,nullptr,true)<1 || Safe<Arm)
+        if (SweepRocks(Anchor,Boom,25,nullptr,true)<1 || (Probe<1 && Safe<Arm))
         {
             // 167 is the highest of the three blocking rocks. Keep an extra
             // 25 cm probe radius and 15 cm clearance along the raised section.
             Required = FMath::Max(0.,207.-FMath::Min(Eye.Z,Anchor.Z));
             Required += 85.*(1.-FMath::Clamp(Safe/Arm,0.,1.));
         }
-        Rise = FMath::Max(Required,FMath::Lerp(Rise,0.,Smooth(6,Dt)));
+        // Ease into cover as well as out. Never interpolate the camera centre
+        // into a solid, even on a sudden orbit or a backwards dodge.
+        double Floor = 0;
+        for (const FRock& Rock : Rocks())
+        {
+            const FVector D = (Eye-Rock.Center).GetAbs()-Rock.Extent;
+            const double WeightNear = 1.-FMath::SmoothStep(20.,110.,FMath::Max(D.X,D.Y));
+            Floor = FMath::Max(Floor,(Rock.Center.Z+Rock.Extent.Z+25.-Eye.Z)*WeightNear);
+        }
+        Rise = FMath::Max(Floor,FMath::Lerp(Rise,Required,Smooth(Required>Rise ? 10 : 6,Dt)));
         Eye.Z += Rise;
-        if (Rise>0) Angles.Pitch = (OpticPivot-Eye).Rotation().Pitch;
+        if (Rise>0)
+        {
+            const double Headroom = 4.*FMath::SmoothStep(60.,160.,Rise)*Weight;
+            Angles.Pitch = (OpticPivot-Eye).Rotation().Pitch+Headroom;
+        }
     }
     const FRotator LookAt = (Target+FVector(0,0,100)-Eye).Rotation();
     if (Framing.Legacy)
