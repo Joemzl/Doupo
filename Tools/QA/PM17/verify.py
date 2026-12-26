@@ -48,7 +48,7 @@ def inspect_log(text, mode, fps, no_fx=False, pie_cycles=1):
         result.update(tests=tests, pie_sessions=len(sessions), steps=5, hits=5, damage=185, chains=1)
         if mode == "Tests":
             required = ["Doupo.Core.CombatRules"] + ["Doupo.M1." + name for name in
-                        ("Editor", "PIE", "Practice", "Prompts", "Recovery", "Training")]
+                        ("Boundaries", "Editor", "PIE", "Practice", "Prompts", "Recovery", "Training")]
             require(all(tests.count(name) == 1 for name in required), "missing or repeated Doupo test")
             practice = re.findall(r"M1Practice hz=(\d+) arcs=1 break=1 expired=1 recovered=1 resets=1 chains=2\b", text)
             require(practice == ["30", "60", "120"], "incomplete same-round recovery test")
@@ -56,6 +56,11 @@ def inspect_log(text, mode, fps, no_fx=False, pie_cycles=1):
             limits = "pull=19/20 burst=29/30 cap=100 afterMiss=140.00 missRecovery=4/130"
             require(text.count("M1Limits " + limits) == 1, "missing resource or missed-punch recovery evidence")
             result["limits"] = limits
+            boundaries = re.findall(r"M1Boundary ([^\r\n]+)", text)
+            expected = [f"hz={hz} reset=50 through=1 dodge=442 pull=8 chain=1/0 buffer=3"
+                        for hz in (30, 60, 120)]
+            require(boundaries == expected, "incomplete GD-07 boundaries")
+            result["boundaries"] = boundaries
             sample = re.search(r"M1Recovery rates=30,60,120 samples=(\d+) hits=(\d+) resets=(\d+)", text)
             require(sample and int(sample[1]) >= 36000, "missing recovery stress run")
             result["recovery"] = dict(zip(["samples", "hits", "resets"], map(int, sample.groups())))
@@ -90,6 +95,13 @@ def inspect_log(text, mode, fps, no_fx=False, pie_cycles=1):
         for effect in EFFECTS:
             require(text.count("M1FX ready=1 name=" + effect) == copies, "missing " + effect)
         result["assets"] = ASSETS[9:]
+    if mode == "Audit":
+        contacts = re.findall(r"M1Audit case=Punch(\d+) d=([\d.]+) [^\r\n]*?hits=(\d+) damage=(\d+)", text)
+        expected = [(127, 108, 1, 25), (140, 108, 1, 25), (168, 136, 0, 0), (169, 137, 0, 0), (141, 109, 0, 0)]
+        require(result["result"] == "audit=20" and [tuple(map(float, c)) for c in contacts] == expected,
+                "missing or incorrect punch boundary sample")
+        result["punch_samples"] = [{"from_cm": int(d), "to_cm": float(end), "damage": int(damage)}
+                                   for d, end, _, damage in contacts]
     if mode == "Checks":
         steps = re.findall(r"M1Checks step=(\w+) .*?active=0 errors=0", text)
         require(steps == STEPS, "unexpected residue, check failure or missing case")
@@ -128,7 +140,16 @@ def run_case(folder, mode, fps=30, flags=(), *, engine, build=False, tag=None):
         cmd.extend(flags)
     start = time.time_ns()
     with (out / "Process.txt").open("wb") as progress:
-        subprocess.run(cmd, cwd=ROOT, stdout=progress, stderr=subprocess.STDOUT, check=True)
+        process = subprocess.run(cmd, cwd=ROOT, stdout=progress, stderr=subprocess.STDOUT, check=True)
+    # DataValidation runs UE directly. Other modes run it inside Training.ps1.
+    # Check the engine result separately from the wrapper's status.
+    if mode == "Validation":
+        engine_exit = process.returncode
+    else:
+        trace = (out / "Process.txt").read_text(encoding="utf-8-sig", errors="replace")
+        codes = re.findall(r"M1EngineExit mode=(\w+) code=(-?\d+)", trace)
+        require(codes == [(mode, "0")], f"missing or nonzero UE exit code for {label}")
+        engine_exit = int(codes[0][1])
     if mode != "Validation":
         shutil.copy2(SAVED / f"{mode}-{fps}.log", log)
     require(log.stat().st_mtime_ns >= start, f"stale log {label}")
@@ -147,7 +168,9 @@ def run_case(folder, mode, fps=30, flags=(), *, engine, build=False, tag=None):
         images_dir.mkdir()
         for p in captures:
             shutil.copy2(p, images_dir / p.name)
-    data.update(flags=list(flags), captures=len(captures), log_sha256=hashlib.sha256(log.read_bytes()).hexdigest())
+    data.update(flags=list(flags), captures=len(captures), engine_exit=engine_exit,
+                process_sha256=hashlib.sha256((out / "Process.txt").read_bytes()).hexdigest(),
+                log_sha256=hashlib.sha256(log.read_bytes()).hexdigest())
     return label, data
 
 
