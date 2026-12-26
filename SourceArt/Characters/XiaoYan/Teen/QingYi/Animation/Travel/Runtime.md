@@ -4,7 +4,7 @@
 
 ## 录像观察
 
-依据主树 docs/engineering/CL-11.md 及 Saved/W/CL-11/Saved/M1/Travel 下 AB30.mp4、AB60.mp4 和 Actual/Tests.log。FFmpeg 顺序取帧，按零起始编号。两片均约 3.53 秒，左关右开。核对 30 Hz 全段和 60 Hz 关键窗口。以下是屏幕观察，距离和脚踝数值另取日志，录像无法直接读出靶距。
+依据主树 docs/engineering/CL-11.md 及 Saved/PM13/Archive/CL-11/Saved/M1/Travel 下 AB30.mp4、AB60.mp4 和 Actual/Tests.log。FFmpeg 顺序取帧，按零起始编号。两片均约 3.53 秒，左关右开。核对 30 Hz 全段和 60 Hz 关键窗口。以下是屏幕观察，距离和脚踝数值另取日志，录像无法直接读出靶距。
 
 - 绕行与单次换向。AB60 帧 27–34（0.45–0.57 秒），对照 AB30 帧 13–17，屈膝收步后双鞋轮廓短暂相叠再分开，腰带上提连续，未见支撑腿突然折返、卡步或胸头单帧跳起。随后 AB30 帧 19–35 可读出开步、收脚和再次提膝，上身保持迎靶。近距快速转镜会掩盖少量蹭地。
 - 斜跑。AB60 帧 107、143、161 左右对照可见整个人物相对地面有小幅位置差，膝和踝姿态相近。帧 131–138、168–175 对照 AB30 帧 65–69、84–87，近侧靴底遮住远侧靴，随后分开，裤腿和衣摆轮廓没有明显翻出。投影重合不能证明三维穿插，也无法排除被遮挡处的小穿插。
@@ -64,7 +64,7 @@ Tests.log 的旧 36 帧 TravelStep Reverse 同口径由 36.858 降至 23.438。�
 
 ### 证据与口径
 
-主树 docs/engineering/CL-11.md 起跑节。实拍位于主树 Saved/W/CL-11/Saved/M1/Starts/，归档后改查 Saved/PM13/Archive/CL-11/Saved/M1/Starts/。Start30.mp4、Start60.mp4 及分段 Pair 文件左为 6fab129 基线，右为 Review。抽查 Base30、Review30、Base60、Review60 原帧和两档 Pair 锁定 D 短片。原帧号为 StartStep tick 加 2。实拍早于正式代码的缺首帧保护和混合条件外移，Tests.log 的 TravelStart 为正式构建回归，未另录合入后主树画面。
+主树 docs/engineering/CL-11.md 起跑节。实拍在本机查 Saved/PM13/Archive/CL-11/Saved/M1/Starts/。Start30.mp4、Start60.mp4 及分段 Pair 文件左为 6fab129 基线，右为 Review。抽查 Base30、Review30、Base60、Review60 原帧和两档 Pair 锁定 D 短片。原帧号为 StartStep tick 加 2。实拍早于正式代码的缺首帧保护和混合条件外移，Tests.log 的 TravelStart 为正式构建回归，未另录合入后主树画面。
 
 逐行核对四组 run.log 的 StartStep 与 data.csv 原始列，每版 30 Hz 320 行、60 Hz 620 行一致。两版按键、移动状态、轨迹、朝向、步相、骨盆和头部位置逐行相同。以每次起跑首个右踝世界 XY 为锚，复算跑姿时间不超过 0.100001 秒且仍在移动的采样，取最大水平距离和蒙皮最低 Z。两档各 23 次，46 次均减少滑移并抬高最低点。以下距离单位 cm。
 

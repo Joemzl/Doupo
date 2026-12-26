@@ -25,7 +25,7 @@
 在本目录执行下列命令，ArtContent 指向含青衣及 Moonlit 的已确认 Content/Doupo。需 UE 5.8 和带 Pillow、NumPy、OpenCV 的 Python。All 重建独立副本并重写本目录抓帧与测量结果，建议另用干净副本操作。不会发布资产或写入所传美术目录。
 
 ~~~powershell
-./Run.ps1 -Mode All -ArtContent D:/myProject/OtherGame/Doupo/Content/Doupo
+./Run.ps1 -Mode All -ArtContent ../../../Content/Doupo
 ~~~
 
 ## 开销与边界
