@@ -112,7 +112,11 @@ void FLoop::Start(EMove Next, FVector Direction)
     {
         Stage = EStage::Dodge;
         DodgeCD = Rules.Cooldown;
-        if (!Direction.IsNearlyZero()) Facing = Direction;
+        DodgeAxis = Direction.IsNearlyZero() ? (Camera.Locked ? Aim() : Facing) : Direction;
+        // Keep a combat stance on retreat. A player already running away in
+        // free view continues that heading instead of pivoting on Space.
+        if (Camera.Locked) Facing = Aim();
+        else if ((DodgeAxis | Facing)>-.5) Facing = DodgeAxis;
     }
     else
     {
@@ -254,6 +258,7 @@ void FLoop::Advance(const FInput& In, double Dt)
             BufferedUntil = Real+.40;
         }
     }
+    const bool Dodging = Stage==EStage::Dodge;
     // Switching to target tracking is another explicit camera action.
     Guide.Observe(Distance(),false,In.Yaw!=0 || In.Pitch!=0 || In.Lock,Real);
     // Advance to the nearest phase, cancel gate, sweep contact or end of hit-stop.
@@ -293,7 +298,10 @@ void FLoop::Advance(const FInput& In, double Dt)
             Blocked = Fraction<1;
         }
         else if (Stage==EStage::Dodge)
-            Slide(Facing*(Rules.DodgeDistance*Slice/Rules.DodgeDuration),false);
+        {
+            Slide(DodgeAxis*(Rules.DodgeDistance*Slice/Rules.DodgeDuration),false);
+            if (Camera.Locked) Facing = Aim();
+        }
         else if ((Stage==EStage::Ready || Stage==EStage::Recovery) && !Direction.IsNearlyZero())
         {
             if (Stage==EStage::Ready && !Camera.Locked) Facing = Direction;
@@ -321,6 +329,6 @@ void FLoop::Advance(const FInput& In, double Dt)
         }
         else if (Elapsed+1.e-8>=End) Transition();
     }
-    Camera.Update(P,T,ViewDt,Trauma,Real,Shoulder);
+    Camera.Update(P,T,ViewDt,Trauma,Real,Shoulder,Dodging);
 }
 }

@@ -133,9 +133,10 @@ void FView::Look(const FInput& In, FVector ToTarget, double Dt)
     LockBlend = FMath::Lerp(LockBlend,Locked ? 1. : 0.,Smooth(8,Dt));
 }
 
-void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, double Time, double Shoulder)
+void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, double Time, double Shoulder, bool Dodging)
 {
     Follow = FMath::Lerp(Follow,Player,Smooth(14,Dt));
+    if (Dodging) Follow = Player+(Follow-Player).GetClampedToMaxSize(30.);
     // The framing orbit only affects presentation. Keep input, attacks and lock-on
     // in the control yaw basis, even when the lens looks across both subjects.
     const FVector ToTarget = Target-Player;

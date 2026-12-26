@@ -50,6 +50,12 @@ void ATrainingPawn::BeginPlay()
         CaptureDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("M1/Hits"));
         IFileManager::Get().MakeDirectory(*CaptureDir,true);
     }
+    if (FParse::Param(Args,TEXT("M1Dodge")))
+    {
+        const TCHAR* Folder = FParse::Param(Args,TEXT("M1Unlocked")) ? TEXT("M1/FreeDodge") : TEXT("M1/Dodge");
+        CaptureDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/Folder);
+        IFileManager::Get().MakeDirectory(*CaptureDir,true);
+    }
     if (Shots || Movie || Audit) IFileManager::Get().MakeDirectory(*CaptureDir,true);
     FString Error;
     if (!Loop.Initialize(Error))
@@ -220,7 +226,12 @@ void ATrainingPawn::Present(const FCue& C)
             Wave->SetVisibility(true);
         }
         if (C.Move>=EMove::Punch1 && C.Move<=EMove::Punch3)
-            Fire(3,Outward+FVector(0,0,130),-Axis);
+        {
+            // ANIM-02 v02 leading knuckle heights on the wrapped post,
+            // independent of gameplay, HUD coordinates and target recoil.
+            constexpr double Heights[] = {112.63,111.19,113.99};
+            Fire(3,Outward+FVector(0,0,Heights[int(C.Move)-int(EMove::Punch1)]),-Axis);
+        }
     }
     const bool AtTarget = C.Kind==TEXT("Hit") || C.Kind==TEXT("PullStart") || C.Kind==TEXT("Arrive");
     OnTrainingCue.Broadcast(C.Kind,FName(Doupo::Training::Name(C.Move)),C.Round,C.Id,AtTarget ? Contact : C.Player,C.Clock);
@@ -351,6 +362,14 @@ void ATrainingPawn::Capture(double Delta)
         GPUTimes.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
     }
     bool Snap = Movie;
+    if (FParse::Param(FCommandLine::Get(),TEXT("M1Dodge")) &&
+        ReplayTime+1.e-5>=4.5 && ReplayTime+1.e-5<5.1)
+    {
+        Snap = true;
+        UE_LOG(LogTemp,Display,TEXT("M1Dodge frame=%d d=%.2f lag=%.2f face=%.3f lock=%d"),
+            Frame,Loop.Distance(),(Loop.Camera.Follow-Loop.P).Size(),
+            Loop.Facing | (Loop.T-Loop.P).GetSafeNormal(),Loop.Camera.Locked);
+    }
     if (FParse::Param(FCommandLine::Get(),TEXT("M1Hits")))
     {
         // Trigger from real hit events. Include two following frames even at 60 Hz.
