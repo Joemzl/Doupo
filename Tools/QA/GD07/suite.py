@@ -1,4 +1,4 @@
-"""Read 64f3777 M1 evidence, archived per mode or flat. Never run UE or modify evidence."""
+"""Read GD-07 M1 evidence, archived per mode or flat. Never run UE or modify evidence."""
 import argparse
 import hashlib
 import math
@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 
+import practice
 import projection
 import replay
 import verify
@@ -17,6 +18,8 @@ def require(ok, why):
 
 
 def locate(root, key):
+    if key.startswith("Practice-"):
+        return root / key / "Run.log"
     nested = root / key / (key + ".log")
     return nested if nested.is_file() else root / (key + ".log")
 
@@ -30,8 +33,10 @@ def near(actual, wanted, eps=.005):
     require(math.isclose(float(actual), wanted, abs_tol=eps), f"{actual} != {wanted}")
 
 
-def check_tests(lines):
+def check_tests(lines, *, strict=False):
     paths = [verify.CORE] + ["Doupo.M1." + k for k in ("Editor", "PIE", "Prompts", "Recovery", "Training")]
+    if strict:
+        paths.append("Doupo.M1.Practice")
     report = verify.inspect_log(lines, paths, None, log_only=True)
     require(report["log_ok"], report["issues"])
     markers = [f"M1PIE session={i} steps=5 hits=5 damage=185 chains=1" for i in (1, 2)]
@@ -42,15 +47,29 @@ def check_tests(lines):
     recovery, = rows(lines, "Recovery")
     require(recovery["rates"] == "30,60,120" and recovery["samples"] == "36000", recovery)
     require(int(recovery["hits"]) > 0 and int(recovery["resets"]) > 0, recovery)
-    return ("6 tests, 2 PIE, Recovery 30/60/120 Hz, 36000 samples, "
+    if strict:
+        practice.check_markers(lines)
+        require(len(report["tests"]) == len(paths), "expected exactly seven automation tests")
+        issues = []
+        try:
+            replay.check_travel(lines, sessions=2)
+        except ValueError as exc:
+            issues.append(str(exc))
+        budget = 558-practice.dodge_distance(.217)
+        readings = [line.split("LogAutomationController: ")[-1] for line in lines if "V03 at 217ms" in line]
+        if readings != [f"V03 at 217ms remaining={budget:.4f} cm"]:
+            issues.append(f"V03 landing at 217ms: expected {budget:.4f} cm, got {readings}")
+        require(not issues, ", ".join(issues))
+    return (f"{len(paths)} tests, 2 PIE, Recovery 30/60/120 Hz, 36000 samples, "
             f"hits={int(recovery['hits'])} resets={int(recovery['resets'])}")
 
 
-def check_header(lines, fps):
+def check_header(lines, fps, *, movie=False):
     cmd, = [line for line in lines if "LogInit: Command Line:" in line]
     require(f"-fps={fps}" in cmd.split() and "-usefixedtimestep" in cmd, "wrong capture rate")
-    for flag in ("Arm=320", "LockArm=315", "Height=119", "Pitch=-11", "Far=14", "Close=60"):
-        require("-M1" + flag in cmd.split(), flag)
+    if not movie:  # PM-16 capture uses the default rig without command-line overrides.
+        for flag in ("Arm=320", "LockArm=315", "Height=119", "Pitch=-11", "Far=14", "Close=60"):
+            require("-M1" + flag in cmd.split(), flag)
     for kind, values in (("Assets", replay.ASSETS), ("Contact", dict(stop=108, reach=82)),
                          ("Start", dict(reach=82, shoulder=100, replay=1))):
         header, = rows(lines, kind)
@@ -77,14 +96,17 @@ def poses(lines, fps):
     return files
 
 
-def shots(lines):
+def shots(lines, *, strict=False):
     expected = [(15, 550), (66, 130), (78, 130), (87, 108), (104, 108), (125, 108),
                 (145, 536.57), (168, 558), (172, 280.67), (175, 220), (189, 170), (213, 170),
                 (234, 550), (269, 550), (275, 220), (280, 220), (290, 170), (435, 170)]
     files = []
     for row, (frame, distance) in zip(rows(lines, "Shot"), expected, strict=True):
         require(int(row["frame"]) == frame, row)
-        near(row["d"], distance, .02)
+        if strict and frame == 145:
+            near(row["d"], practice.dodge_distance((frame+1)/30-4.6), .0051)
+        else:
+            near(row["d"], distance, .02)
         locked = 78 <= frame <= 213
         near(row["locked"], int(locked))
         near(row["arm"], 315 if locked else 320, .7)
@@ -207,12 +229,18 @@ def rocks(lines, fps):
     return files
 
 
-def review(key, lines, *, r8=False):
+def review(key, lines, *, r8=False, strict=False):
     mode, hz = key.split("-")
     fps = int(hz)
     if mode == "Tests":
-        return check_tests(lines), []
-    result = check_header(lines, fps)
+        return check_tests(lines, strict=strict), []
+    result = check_header(lines, fps, movie=(mode == "Practice"))
+    if mode == "Practice":
+        description = practice.inspect(lines, fps)
+        replay.check_travel(lines)
+        return description, []
+    if strict:
+        replay.check_travel(lines)
     if mode == "Checks":
         require(result.endswith("checks=9 errors=0"), result)
         return checks(lines, fps, r8=r8)
@@ -224,7 +252,13 @@ def review(key, lines, *, r8=False):
         return "9 sweeps", rocks(lines, fps)
     report = replay.inspect(lines, fps)
     require(report["events_ok"], report["issues"])
-    files = poses(lines, fps) if mode == "Hits" else shots(lines)
+    if mode == "Dodge":
+        cmd, = [line.split() for line in lines if "LogInit: Command Line:" in line]
+        require("-M1Dodge" in cmd, "missing Dodge capture flag")
+        locked = "-M1Unlocked" not in cmd
+        practice.dodge_samples(rows(lines, "Dodge"), fps, locked)
+        return f"V03 {round(.6*fps)} samples, locked={locked}", []
+    files = poses(lines, fps) if mode == "Hits" else shots(lines, strict=strict)
     rounds = [r for r in report["rounds"] if r["round"] != 2]
     return "tutorial+3 free, chain frames=" + str([r["frame"] for r in rounds]), files
 
@@ -233,18 +267,37 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--rocks", action="store_true", help="also require both 27-image sweeps")
-    parser.add_argument("--r8", action="store_true", help="historical 83ec7bc tangent checks only")
+    versions = parser.add_mutually_exclusive_group()
+    versions.add_argument("--strict-practice", action="store_true",
+                          help="require seven tests, Travel at each start, V03 and 30/60 Practice")
+    parser.add_argument("--practice-root", type=Path, help="folder containing Practice-30 and Practice-60")
+    parser.add_argument("--practice-only", action="store_true", help="only Tests and both Practice logs")
+    parser.add_argument("--dodge", action="store_true", help="also require two V03 Dodge logs")
+    versions.add_argument("--r8", action="store_true", help="historical 83ec7bc tangent checks only")
     args = parser.parse_args()
-    print("baseline:", "R8 tangent (historical)" if args.r8 else "64f3777 locked arc")
+    if (args.practice_only or args.practice_root or args.dodge) and not args.strict_practice:
+        parser.error("practice and dodge options require --strict-practice")
+    if args.practice_only and (args.rocks or args.dodge):
+        parser.error("--practice-only excludes Rocks and Dodge")
+    print("baseline:", "strict Practice + Travel + V03" if args.strict_practice
+          else "R8 tangent (historical)" if args.r8 else "64f3777 locked arc")
     keys = ["Tests-30", "Checks-30", "Checks-60", "Audit-60", "Shots-30", "Hits-60"]
+    if args.strict_practice:
+        if args.practice_only:
+            keys = ["Tests-30"]
+        keys += ["Practice-30", "Practice-60"]
+    if args.dodge:
+        keys += ["Dodge-30", "Dodge-60"]
     if args.rocks:
         keys += ["Rocks-30", "Rocks-60"]
     errors = 0
     for key in keys:
-        path = locate(args.root, key)
+        base = args.practice_root if args.practice_root and key.startswith("Practice-") else args.root
+        path = locate(base, key)
         try:
             raw = path.read_bytes()
-            message, files = review(key, raw.decode("utf-8-sig").splitlines(), r8=args.r8)
+            message, files = review(key, raw.decode("utf-8-sig").splitlines(), r8=args.r8,
+                                    strict=args.strict_practice)
             folder = key.split("-")[0]
             # Archived Checks use a dedicated folder. Training.ps1 writes flat runs to Audit.
             if folder == "Checks" and path.parent == args.root:

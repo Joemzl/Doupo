@@ -4,7 +4,9 @@ import re
 import unittest
 
 import verify as qa
+import practice
 import projection
+import replay
 import suite
 
 
@@ -48,6 +50,80 @@ class Automation(unittest.TestCase):
         self.assertTrue(qa.inspect_log(rows, paths, 0)["automation_ok"])
 
 
+class Practice(unittest.TestCase):
+    @staticmethod
+    def fixture():
+        tests = ["Editor", "PIE", "Practice", "Prompts", "Recovery", "Training"]
+        lines = [completion().strip()] + [completion(path="Doupo.M1."+name).strip() for name in tests]
+        for session in (1, 2):
+            lines += ["Display: M1Assets environment=1", "Display: M1Travel left=1 right=1 back=1",
+                      "Display: M1Start map=UEDPIE_0_L_Training",
+                      f"M1PIE session={session} steps=5 hits=5 damage=185 chains=1"]
+        for hz in (30, 60):
+            lines += [f"Replay {hz} Hz complete=1 free=3", f"Free camera {hz} Hz hits=5 damage=185"]
+        for hz in (30, 60, 120):
+            lines.append(f"LogAutomationController: M1Practice hz={hz} arcs=1 break=1 expired=1 "
+                         "recovered=1 resets=1 chains=2")
+        lines += ["Display: M1Recovery rates=30,60,120 samples=36000 hits=335 resets=53",
+                  "LogAutomationController: V03 at 217ms remaining=11.9768 cm",
+                  "LogAutomationController: M1Limits pull=19/20 burst=29/30 cap=100 afterMiss=140.00 missRecovery=4/130"]
+        return lines
+
+    def test_complete_seven(self):
+        self.assertIn("7 tests", suite.check_tests(self.fixture(), strict=True))
+
+    def test_practice_markers_cannot_override_failure(self):
+        for wrong in ("Fail", "NotRun", "Skipped"):
+            lines = self.fixture()
+            lines[3] = completion(wrong, "Doupo.M1.Practice")
+            with self.assertRaises(ValueError):
+                suite.check_tests(lines, strict=True)
+
+    def test_required_practice_evidence(self):
+        lines = self.fixture()
+        for item in ("V03 at 217ms", "M1Limits", "hz=120 ", "Path={Doupo.M1.Practice}"):
+            with self.subTest(item=item), self.assertRaises(ValueError):
+                suite.check_tests([line for line in lines if item not in line], strict=True)
+        for bad in ("pull=20/20", "burst=30/30", "cap=101", "afterMiss=108.00", "missRecovery=3/100"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                suite.check_tests(lines[:-1]+[re.sub(bad.split("=")[0]+r"=\S+", bad, lines[-1])], strict=True)
+
+    def test_travel_not_shared_between_sessions(self):
+        lines = self.fixture()
+        lines.insert(8, lines.pop(12))  # two travel markers in the first PIE session
+        with self.assertRaises(ValueError):
+            replay.check_travel(lines, 2)
+
+    def test_dodge_timing(self):
+        self.assertAlmostEqual(558-practice.dodge_distance(.217), 11.9768, places=4)
+        for fps in (30, 60):
+            rows = []
+            for frame in range(round(4.5*fps), round(5.1*fps)):
+                t = (frame+1)/fps-4.6
+                rows.append(dict(frame=frame, d=round(practice.dodge_distance(t), 2),
+                                 lock="1", face="1.000", lag=0))
+            practice.dodge_samples(rows, fps, True)
+            for field, value in (("d", 108+450/fps/.28), ("face", -1), ("lag", 31), ("lock", "0")):
+                bad = rows.copy()
+                index = round(.1*fps)
+                bad[index] = dict(bad[index], **{field: value})
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    practice.dodge_samples(bad, fps, True)
+            with self.assertRaises(ValueError):
+                practice.dodge_samples(rows[1:], fps, True)
+
+    def test_practice_timeline(self):
+        for fps, chain_frames in ((30, [508, 613]), (60, [1015, 1225])):
+            trace = practice.expected(fps)
+            self.assertEqual([e["step"] for e in trace if "step" in e], [2, 3, 4, 5, 4, 5, 6, 0])
+            chains = [e for e in trace if e.get("event") == "Chain"]
+            self.assertEqual([e["frame"] for e in chains], chain_frames)
+            self.assertEqual([(e["hits"], e["damage"]) for e in chains], [(7, 240), (2, 85)])
+            end, = [e for e in trace if e.get("event") == "DodgeEnd"]
+            self.assertEqual(end["d"], 558)
+            self.assertAlmostEqual(end["real"], 10.046667, places=6)
+
+
 class Reference(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -64,7 +140,7 @@ class Reference(unittest.TestCase):
     def test_links(self):
         for name in ("docs/design/GD-06.md", "docs/design/GD-07.md", "docs/qa/GD-07/R8.md", "docs/qa/GD-07/README.md",
                      "docs/qa/GD-07/EVIDENCE.md", "docs/qa/GD-07/CONTACT.md",
-                     "docs/qa/GD-07/R1.md", "docs/qa/GD-07/R10.md"):
+                     "docs/qa/GD-07/R1.md", "docs/qa/GD-07/R10.md", "docs/qa/GD-07/PM18.md"):
             f = qa.ROOT / name
             for link in re.findall(r"\]\(([^)]+)\)", f.read_text(encoding="utf-8")):
                 self.assertTrue((f.parent / link).exists(), link)

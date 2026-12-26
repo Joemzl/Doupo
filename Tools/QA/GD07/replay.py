@@ -185,14 +185,36 @@ def inspect(lines, fps):
                 events_ok=not issues, m1_acceptance="pending")
 
 
+def check_travel(lines, sessions=1):
+    """One complete direction set per asset load, including both PIE sessions."""
+    expected = ["Assets", "Travel", "Start"] * sessions
+    sequence = []
+    for line in lines:
+        mark = re.search(r"Display: M1(Assets|Travel|Start)\b(.*)", line)
+        if mark:
+            kind, body = mark.groups()
+            sequence.append(kind)
+            if kind == "Travel" and body.strip() != "left=1 right=1 back=1":
+                raise ValueError(f"invalid M1Travel:{body}")
+    if sequence != expected:
+        raise ValueError(f"expected M1Assets/M1Travel/M1Start x{sessions}, got {sequence}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
     parser.add_argument("--fps", type=int, choices=(30, 60), required=True)
     parser.add_argument("--require-assets", action="store_true", help="also require all M1Assets counts")
+    parser.add_argument("--require-travel", action="store_true", help="also require all 3 directional runs")
     args = parser.parse_args()
     raw = args.log.read_bytes()
-    report = inspect(raw.decode("utf-8-sig").splitlines(), args.fps)
+    lines = raw.decode("utf-8-sig").splitlines()
+    report = inspect(lines, args.fps)
+    if args.require_travel:
+        try:
+            check_travel(lines)
+        except ValueError as exc:
+            report["issues"].append(str(exc))
     report.update(file=args.log.name, sha256=hashlib.sha256(raw).hexdigest())
     print(json.dumps(report, indent=2, allow_nan=False))
     return int(bool(report["issues"] or (args.require_assets and report["asset_gaps"])))
