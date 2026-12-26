@@ -1,11 +1,12 @@
 #include "Training/TrainingPawn.h"
 #include "TrainingReplay.h"
 #include "Animation/AnimSequence.h"
-#include "Animation/AnimSingleNodeInstance.h"
+#include "TrainingPose.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/LevelStreamingDynamic.h"
 #include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "UnrealClient.h"
 #include "RenderTimer.h"
 #include "DynamicRHI.h"
@@ -30,6 +31,7 @@ void ATrainingPawn::BeginPlay()
     Loop.FistReach = FMath::Clamp(Loop.FistReach,10.,200.);
     Loop.Shoulder = FMath::Clamp(Loop.Shoulder,-140.,140.);
     Replay = FParse::Param(Args,TEXT("M1Replay"));
+    Audit = FParse::Param(Args,TEXT("M1Audit"));
     Profile = FParse::Param(Args,TEXT("M1Profile"));
     Shots = FParse::Param(Args,TEXT("M1Shots"));
     Movie = FParse::Param(Args,TEXT("M1Movie"));
@@ -37,7 +39,8 @@ void ATrainingPawn::BeginPlay()
     HideOverlay = FParse::Param(Args,TEXT("M1Clean"));
     NoShake = FParse::Param(Args,TEXT("M1NoShake"));
     CaptureDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("M1")/(Movie ? TEXT("Frames") : TEXT("Shots")));
-    if (Shots || Movie) IFileManager::Get().MakeDirectory(*CaptureDir,true);
+    if (Audit) CaptureDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("M1/Audit"));
+    if (Shots || Movie || Audit) IFileManager::Get().MakeDirectory(*CaptureDir,true);
     FString Error;
     if (!Loop.Initialize(Error))
     {
@@ -46,6 +49,12 @@ void ATrainingPawn::BeginPlay()
         return;
     }
     PrepareScene();
+#if WITH_EDITOR
+    // Flush pending on-demand work at entry rather than on the first impact.
+    for (UNiagaraComponent* Part : FX)
+        if (Part && Part->GetAsset()) Part->GetAsset()->WaitForCompilationComplete(false,false);
+#endif
+    if (!Clips.IsEmpty()) Body->SetAnimInstanceClass(UTrainingPose::StaticClass());
     Ready = true;
     for (const FCue& Cue : Loop.Events) Present(Cue);
     SyncPresentation(0);
@@ -91,8 +100,10 @@ void ATrainingPawn::ClearFX()
 void ATrainingPawn::Present(const FCue& C)
 {
     const FVector Axis = (C.Target-C.Player).GetSafeNormal();
-    const FVector Contact = C.Target-Axis*26+FVector(0,0,110);
-    const FVector Hand = C.Player+C.Facing*82+FVector(-C.Facing.Y,C.Facing.X,0)*16+FVector(0,0,116);
+    const double Level = C.Move==EMove::Punch3 ? 138 : C.Move==EMove::Punch1 || C.Move==EMove::Punch2 ? 130 :
+        C.Move==EMove::Burst ? 121 : 110;
+    const FVector Contact = C.Target-Axis*26+FVector(0,0,Level);
+    const FVector Hand = C.Player+C.Facing*79+FVector(-C.Facing.Y,C.Facing.X,0)*12+FVector(0,0,134);
     auto Fire = [&](int Index, FVector Location, FVector Direction)
     {
         if (auto* Part = FX[Index].Get())
@@ -140,21 +151,13 @@ void ATrainingPawn::SyncPresentation(double Delta)
         const int Clip = Clips[int(Current)] ? int(Current) : 0;
         if (auto* Animation = Clips[Clip].Get())
         {
-            if (Clip!=LastClip)
+            if (auto* Instance = Cast<UTrainingPose>(Body->GetAnimInstance()))
             {
-                Body->SetAnimation(Animation);
-                if (UAnimSingleNodeInstance* Single = Body->GetSingleNodeInstance())
-                    Single->SetPlaying(false);
+                Instance->Sample(Animation,EMove(Clip),Loop,LastClip<0);
                 LastClip = Clip;
+                Body->TickAnimation(0.f,false);
+                Body->RefreshBoneTransforms();
             }
-            double Age = Loop.Clock-Loop.Started;
-            if (Clip<=int(EMove::Run)) Age = FMath::Fmod(Loop.Clock,FMath::Max(.001,double(Animation->GetPlayLength())));
-            if (Current==EMove::Pull && Clip==int(EMove::Pull) && Loop.Stage!=EStage::Windup)
-                Age = Loop.Rules.Pull.Windup+(Loop.Stage==EStage::Travel ? 0. : Loop.Elapsed)
-                    +(Loop.Stage==EStage::Recovery ? Loop.Rules.Pull.Active : 0.);
-            Body->SetPosition(float(FMath::Min(Age,double(Animation->GetPlayLength()))),false);
-            Body->TickAnimation(0.f,false);
-            Body->RefreshBoneTransforms();
         }
     }
     if (LeadHand)
@@ -165,7 +168,7 @@ void ATrainingPawn::SyncPresentation(double Delta)
                 Loop.Stage==EStage::Recovery ? 1-Loop.Elapsed/Loop.Spec().Recovery : 1;
         LeadHand->SetRelativeLocationAndRotation({12+37*Extend,26-13*Extend,22+5*Extend},FRotator(85*Extend,0,0));
     }
-    const FVector Hand = Loop.P+Loop.Facing*82+FVector(-Loop.Facing.Y,Loop.Facing.X,0)*16+FVector(0,0,116);
+    const FVector Hand = Loop.P+Loop.Facing*79+FVector(-Loop.Facing.Y,Loop.Facing.X,0)*12+FVector(0,0,134);
     if (Loop.Move==EMove::Pull && Loop.Stage==EStage::Windup && FX[0])
         FX[0]->SetWorldLocationAndRotation(Hand,Loop.Facing.Rotation());
     const bool Linked = Loop.Stage==EStage::Travel && !FParse::Param(FCommandLine::Get(),TEXT("M1NoFX"));
@@ -193,6 +196,7 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
         return;
     }
     if (Replay && Warmup++<45) return;
+    if (Replay && Audit) { AuditFrame(Delta); return; }
     const FInput Input = Replay ? Doupo::Training::Replay(ReplayTime,Delta) : LiveInput;
     const ELesson Before = Loop.Guide.Step;
     Loop.Advance(Input,Delta);

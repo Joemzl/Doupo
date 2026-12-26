@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Play','Tests','Replay','Shots','Movie','Profile')][string]$Mode = 'Play',
+    [ValidateSet('Play','Tests','Replay','Shots','Movie','Profile','PIE','Audit')][string]$Mode = 'Play',
     [string]$Engine = 'D:\Softwares\Epic Game\UE_5.8\Engine',
     [ValidateSet(30,60)][int]$FPS = 30,
     [int]$Width = 1280,
@@ -36,14 +36,16 @@ if ($Mode -eq 'Play') {
     return
 }
 $Flags = @('-unattended','-NoSplash','-NoLiveCoding','-nosound','-nop4','-stdout','-NoRestoreOpenAssets',"-abslog=$Log")
-if ($Mode -eq 'Tests') {
+if ($Mode -in 'Tests','PIE') {
     $Flags = @('/Game/Doupo/Maps/L_Training','-RenderOffscreen','-nullrhi') + $Flags
-    $Flags += @('-ExecCmds=Automation RunTests Doupo.','-TestExit=Automation Test Queue Empty')
+    $Filter = if ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else { 'Doupo.' }
+    $Flags += @("-ExecCmds=Automation RunTests $Filter",'-TestExit=Automation Test Queue Empty')
 } else {
     $Flags += @('-game','-M1Replay','-usefixedtimestep',"-fps=$FPS",'-NoVSync','-ExecCmds=r.VSync 0,t.MaxFPS 0')
     if ($Mode -eq 'Replay') { $Flags += '-nullrhi' }
     else {
-        $Flags += @('-RenderOffscreen') + $View
+        $Flags += @('-RenderOffscreen','-ForceRes') + $View
+        if ($Mode -eq 'Audit') { $Flags += '-M1Audit' }
         if ($Mode -eq 'Shots') { $Flags += '-M1Shots' }
         if ($Mode -eq 'Profile') { $Flags += '-M1Profile' }
         if ($Mode -eq 'Movie') { $Flags += '-M1Movie' }
@@ -52,20 +54,31 @@ if ($Mode -eq 'Tests') {
 $Start = Get-Date
 & $Editor $Project @Flags @Tune | Select-String 'M1Assets|M1Start|M1Lesson|M1Result|Test Completed|Fatal error'
 if ($LASTEXITCODE -ne 0) { throw "Engine failed, see $Log" }
-if ($Mode -eq 'Tests') {
+if ($Mode -in 'Tests','PIE') {
     $Results = @(Select-String -LiteralPath $Log -SimpleMatch 'Test Completed. Result=')
-    foreach ($Test in 'Doupo.Core.CombatRules','Doupo.M1.Training','Doupo.M1.PIE') {
+    $Required = if ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else { 'Doupo.Core.CombatRules','Doupo.M1.Training','Doupo.M1.PIE' }
+    foreach ($Test in $Required) {
         if (!($Results.Line -like "*Result={Success}*Path={$Test}*")) { throw "$Test missing or failed, see $Log" }
     }
     if ($Results.Line -notmatch 'Result=\{Success\}') { throw "Failed tests, see $Log" }
 } elseif (!(Select-String -LiteralPath $Log -SimpleMatch 'M1Result PASS')) {
     throw "Replay failed, see $Log"
 }
-if ($Mode -in 'Shots','Movie') {
-    $Dir = if ($Mode -eq 'Movie') { 'Frames' } else { 'Shots' }
+if ($Mode -in 'Shots','Movie','Audit') {
+    $Dir = if ($Mode -eq 'Movie') { 'Frames' } elseif ($Mode -eq 'Audit') { 'Audit' } else { 'Shots' }
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
-    $Expected = if ($Mode -eq 'Movie') { [int](15.2*$FPS) } else { 18 }
+    $Expected = if ($Mode -eq 'Movie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Audit') { 19 } else { 18 }
     if ($Frames.Count -ne $Expected) { throw "Expected $Expected captures, got $($Frames.Count). See $Log" }
+    $Reader = [System.IO.File]::OpenRead($Frames[0].FullName)
+    try {
+        $Header = New-Object byte[] 24
+        if ($Reader.Read($Header,0,24) -ne 24) { throw 'Invalid PNG' }
+        [array]::Reverse($Header,16,4)
+        [array]::Reverse($Header,20,4)
+        if ([BitConverter]::ToInt32($Header,16) -ne $Width -or [BitConverter]::ToInt32($Header,20) -ne $Height) {
+            throw "Wrong screenshot resolution, expected ${Width}x${Height}"
+        }
+    } finally { $Reader.Dispose() }
     if ($Mode -eq 'Movie') {
         $Video = Join-Path $Out "Training-$FPS.mp4"
         & ffmpeg -v error -y -framerate $FPS -i "$Out/Frames/M1_%05d.png" -frames:v $Expected -c:v libx264 -threads 4 -preset fast -crf 18 -pix_fmt yuv420p -movflags +faststart $Video
