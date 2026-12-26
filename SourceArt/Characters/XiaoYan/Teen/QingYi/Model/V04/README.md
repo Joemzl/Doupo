@@ -1,6 +1,6 @@
 # ART-26 · 萧炎 · 少年期 · 青衣 · v04 局部对照
 
-角色美术已释放 [v04 源文件](XiaoYan_Teen_QingYi_v04.blend)，待制作人通知 TA。可直接回到 [v03](../V03/XiaoYan_Teen_QingYi_v03.blend)。本地 Blender 5.3 读取 v03 制作，造型依据为[用户青衣原图](../../Concept/XiaoYan_Teen_QingYi_Concept_v01.png)，问题定位用 PM-15 的 R8/Audit-60/Audit/M1_16_BlinkOpen.png。未使用其他资产或云端生成。
+角色美术已释放 [v04 源文件](XiaoYan_Teen_QingYi_v04.blend)，[TA 已完成 UE 接入](../../Rig/V04.md)。可直接回到 [v03](../V03/XiaoYan_Teen_QingYi_v03.blend)。本地 Blender 5.3 读取 v03 制作，造型依据为[用户青衣原图](../../Concept/XiaoYan_Teen_QingYi_Concept_v01.png)，问题定位用 PM-15 的 R8/Audit-60/Audit/M1_16_BlinkOpen.png。未使用其他资产或云端生成。
 
 ## 同光对照，左 v03，右 v04
 
@@ -38,12 +38,12 @@
 
 原样复用主树 ART-25 `8a60c21` 的 render.py 和 verify.py。两次 Blender 5.3 离线 CPU 渲染均通过原校验，14 对图片解码 RGB 逐像素相同。create-game-assets 的 asset_report 通过，已查看拼版。14 张均为 1024 × 1024、8 位 RGB，灰底 (192,192,192)。全身四向有效像素 y=61–963，头、发均为 117–906，两张斜面相差 1 px。错传 V03、带尾标右、已有输出目录、临时副本左右哈希互换均按预期被拒绝。未修改脚本、原图、模型及 UE 资产。四向图和清单已释放给主美、TA 与制作人。
 
-从 ART-26 工作树根运行 PowerShell 7。渲染器只向自身旁边的新目录写入，因此在本树 Saved 使用逐字节一致的临时脚本。每次复跑新建临时目录，已交付的图和清单只读。PNG 时间元数据可能不同，复跑请比较解码像素。
+从已合入 ART-25 与 ART-26 的第一关工作树根运行 PowerShell 7。渲染器只向自身旁边的新目录写入，因此在本树 Saved 使用逐字节一致的临时脚本。每次复跑新建临时目录，已交付的图和清单只读。PNG 时间元数据可能不同，复跑请比较解码像素。
 
 ~~~powershell
 $ErrorActionPreference = 'Stop'
 $base = 'SourceArt/Characters/XiaoYan/Teen/QingYi'
-$wf = (Resolve-Path "../../../$base/Concept/ART25/Workflow").Path
+$wf = (Resolve-Path "$base/Concept/ART25/Workflow").Path
 $src = (Resolve-Path "$base/Model/V04/XiaoYan_Teen_QingYi_v04.blend").Path
 $concept = (Resolve-Path "$base/Concept/XiaoYan_Teen_QingYi_Concept_v01.png").Path
 $dest = (Resolve-Path "$base/Concept/ART25/Workflow/V04").Path
