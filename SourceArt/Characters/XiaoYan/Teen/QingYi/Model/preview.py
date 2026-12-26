@@ -2,7 +2,7 @@ import bpy as B, math,sys
 from mathutils import Vector as V
 from pathlib import Path
 s=B.context.scene
-D=Path(__file__).parent
+D=Path(B.data.filepath).parent
 s.render.engine='CYCLES'
 s.cycles.samples=5
 s.cycles.use_denoising=True
