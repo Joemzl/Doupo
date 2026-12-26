@@ -1,0 +1,67 @@
+{
+  "Qi": {
+    "bursts": [
+      [
+        0.0,
+        8
+      ],
+      [
+        0.03,
+        8
+      ],
+      [
+        0.06,
+        8
+      ]
+    ],
+    "spawn_total": 24,
+    "last_particle_upper_s": 0.18
+  },
+  "Pull": {
+    "bursts": [
+      [
+        0.0,
+        7
+      ],
+      [
+        0.005,
+        7
+      ],
+      [
+        0.01,
+        7
+      ]
+    ],
+    "spawn_total": 21,
+    "last_particle_upper_s": 0.103
+  },
+  "Impact": {
+    "bursts": [
+      [
+        0.0,
+        17
+      ],
+      [
+        0.012,
+        17
+      ]
+    ],
+    "spawn_total": 34,
+    "last_particle_upper_s": 0.21
+  },
+  "B4_theory_s": [
+    0.18,
+    0.283125,
+    0.383125,
+    0.663125
+  ],
+  "sha256": {
+    "M_ImpactStroke.uasset": "6fd2fe406dcc5782cd30490fc48529a052756b76ef0d7dcb7a44450fa7ccc7bd",
+    "M_PullStroke.uasset": "a202b19dd8a4426ce3111a1a99b7db52ebb2b41d326489e4e09c23ff557c7722",
+    "M_PullThread.uasset": "c9f88efe1f384052ef9154c3bc1b6d33175f13c0a7a910804366d3ae7686ad0f",
+    "M_QiStroke.uasset": "8515d8eb787760d0cb65dba924f9c83bf34e42a2082d4cfaf1b52dcedb87a592",
+    "NS_Impact.uasset": "727ab7859b6f9fcaa1ac53853d76b516b4ef3de497e8eb3aeca98d2363e8288c",
+    "NS_Pull.uasset": "a974ebc2c5fc61b9ba48eeb3f85e774de0adb3913db41efb6ff2bff240412d50",
+    "NS_Qi.uasset": "2a6f7f74870042e81c712188eec7db6e064a44f9ae99771821f751f8a01d9851"
+  }
+}
