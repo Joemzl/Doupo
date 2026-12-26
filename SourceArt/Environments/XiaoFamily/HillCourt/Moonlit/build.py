@@ -51,7 +51,7 @@ def mat(kind):
         rough=node(u.MaterialExpressionConstant,-280,400)
         rough.set_editor_property('r',.86)
         M.connect_material_property(rough,'',u.MaterialProperty.MP_ROUGHNESS)
-    gain={'Overlook':.93,'Glow':3.4,'Loam':.14,'Grain':.55,'Plain':.39,'Crag':.66}[kind]
+    gain={'Overlook':.87,'Glow':1.55,'Loam':.14,'Grain':.55,'Plain':.39,'Crag':.66}[kind]
     assert M.connect_material_property(scale(col,gain,-310,135),'',u.MaterialProperty.MP_EMISSIVE_COLOR)
     M.recompile_material(m)
     A.save_loaded_asset(m,False)
@@ -71,6 +71,9 @@ def build():
     mats={k:mat(k) for k in sorted({v['surface'] for v in manifest.values()})}
     for name,info in manifest.items():
         mesh=fetch(name,'glb')
+        settings=mesh.get_editor_property('nanite_settings')
+        settings.set_editor_property('enabled',False)
+        mesh.set_editor_property('nanite_settings',settings)
         mesh.set_material(0,mats[info['surface']])
         body=mesh.get_editor_property('body_setup')
         body.set_editor_property('agg_geom',u.KAggregateGeom())
@@ -85,8 +88,8 @@ def build():
         obj.set_actor_enable_collision(False)
         comp.set_cast_shadow(name in ['SM_Camphor','SM_Crags','SM_Canopy'])
     for label,pitch,yaw,intensity,rgb,shadow in [
-        ('Moon',-48,124,3.6,(168,201,255),True),
-        ('Bounce',-33,-72,1.65,(200,217,255),False)]:
+        ('Moon',-48,124,3.3,(149,190,255),True),
+        ('Bounce',-33,-72,1.63,(155,199,255),False)]:
         light=spawn(u.DirectionalLight,(0,0,730),label,(0,pitch,yaw))
         c=light.light_component
         c.set_mobility(u.ComponentMobility.MOVABLE)
