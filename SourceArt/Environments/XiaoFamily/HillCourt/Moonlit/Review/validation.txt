@@ -1,16 +1,18 @@
-[2026.12.26-18.58.42:044][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Overlook
-[2026.12.26-18.58.42:044][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Court
-[2026.12.26-18.58.42:044][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_TrainingTarget
-[2026.12.26-18.58.42:044][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Crags
-[2026.12.26-18.58.42:044][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Camphor
-[2026.12.26-18.58.42:044][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Canopy
-[2026.12.26-18.58.42:044][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Verge
-[2026.12.26-18.58.42:044][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Courtyard
-[2026.12.26-18.58.42:044][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Lanterns
-[2026.12.26-18.58.42:044][  0]LogInit: Display: Success - 0 error(s), 9 warning(s)
-[2026.12.26-18.59.33:054][  0]LogStreaming: Display: ULevelStreaming::RequestLevel(/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit) is flushing async loading
-[2026.12.26-18.59.33:079][  0]LogInit: Display: Success - 0 error(s), 0 warning(s)
-[2026.12.26-18.59.37:834][  0]LogD3D12RHI: Found D3D12 adapter 0: NVIDIA GeForce RTX 5060 (VendorId: 10de, DeviceId: 2d05, SubSysId: 14007377, Revision: 00a1
-[2026.12.26-18.59.44:177][  0]LogStreaming: Display: ULevelStreaming::RequestLevel(/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit) is flushing async loading
-[2026.12.26-18.59.44:200][  0]LogWorld: Bringing World /Game/Probe.Probe up for play (max tick rate 0) at 2026.12.27-02.59.44
-[2026.12.26-18.59.44:202][  0]LogGlobalStatus: UEngine::LoadMap Load map complete /Game/Probe
+[2026.12.26-19.23.52:056][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Overlook
+[2026.12.26-19.23.52:056][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Court
+[2026.12.26-19.23.52:056][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_TrainingTarget
+[2026.12.26-19.23.52:056][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Crags
+[2026.12.26-19.23.52:056][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Camphor
+[2026.12.26-19.23.52:056][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Canopy
+[2026.12.26-19.23.52:056][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Verge
+[2026.12.26-19.23.52:056][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_LeafSprays
+[2026.12.26-19.23.52:056][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Breeze
+[2026.12.26-19.23.52:056][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Courtyard
+[2026.12.26-19.23.52:056][  0]LogInit: Display: LogInterchangeImport: Warning: glTF Mesh Import Warning message: 网格体拥有未指定材质的图元：SM_Lanterns
+[2026.12.26-19.23.52:056][  0]LogInit: Display: Success - 0 error(s), 11 warning(s)
+[2026.12.26-19.24.58:739][  0]LogStreaming: Display: ULevelStreaming::RequestLevel(/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit) is flushing async loading
+[2026.12.26-19.24.58:782][  0]LogInit: Display: Success - 0 error(s), 0 warning(s)
+[2026.12.26-19.25.04:018][  0]LogD3D12RHI: Found D3D12 adapter 0: NVIDIA GeForce RTX 5060 (VendorId: 10de, DeviceId: 2d05, SubSysId: 14007377, Revision: 00a1
+[2026.12.26-19.25.11:266][  0]LogStreaming: Display: ULevelStreaming::RequestLevel(/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit) is flushing async loading
+[2026.12.26-19.25.11:311][  0]LogWorld: Bringing World /Game/Probe.Probe up for play (max tick rate 0) at 2026.12.27-03.25.11
+[2026.12.26-19.25.11:313][  0]LogGlobalStatus: UEngine::LoadMap Load map complete /Game/Probe

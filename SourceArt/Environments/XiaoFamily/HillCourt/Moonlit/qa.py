@@ -7,10 +7,10 @@ stage=root/'Saved'/'Studio'
 src=stage/'Input'
 tools=root/'.agents/skills/create-game-assets/scripts'
 summary={}
-for name,size in [('T_Overlook','8192x2048'),('T_Grain','1024x1024'),('T_Crag','1024x1024'),('T_Loam','2048x2048')]:
+for name,size in [('T_Overlook','8192x2048'),('T_Spray','1024x1024'),('T_Bark','1024x1024'),('T_Crown','1024x1024'),('T_Grain','1024x1024'),('T_Crag','1024x1024'),('T_Loam','2048x2048')]:
     p=src/(name+'.png')
-    report=json.loads(subprocess.check_output([sys.executable,str(tools/'asset_report.py'),str(p),'--expect-size',size,'--json']))
-    assert report['ok'] and not report['assets'][0]['has_alpha']
+    report=json.loads(subprocess.check_output([sys.executable,str(tools/'asset_report.py'),str(p),'--expect-size',size,*(['--require-alpha'] if name=='T_Spray' else []),'--json']))
+    assert report['ok'] and report['assets'][0]['has_alpha']==(name=='T_Spray')
     item=report['assets'][0]
     item.update(path=p.name,sha256=hashlib.sha256(p.read_bytes()).hexdigest())
     summary[name]=item

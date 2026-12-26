@@ -136,24 +136,85 @@ def landscape():
         x=read(p['attributes']['POSITION']).reshape(-1,3)
         x=(x@mat[:3,:3]+mat[3,:3])[:,[0,2,1]]
         low=x.min(0); high=x.max(0); center=(high+low)/2
-        faces=x[read(p['indices']).reshape(-1,3)]
-        for iteration in range(3):
-            sub=[]
-            def mid(a,b):
-                v=(a+b)*.5
-                return center+(v-center)*(1+.22/(2**iteration)+.089*cos(v@V(17,21,27))/(iteration+1))
-            for a,b,c in faces:
-                u,v,w=mid(a,b),mid(b,c),mid(c,a)
-                sub.extend([[a,u,w],[u,b,v],[w,v,c],[u,v,w]])
-            faces=np.array(sub)
-        faces=low+(faces-faces.min((0,1)))/np.ptp(faces,axis=(0,1))*(high-low)
-        for f in faces:
-            a,b,c=f
-            n=unit(np.cross(b-a,c-a))
-            if n@(a-center)<0:n=-n;f=f[::-1]
-            k=max(0,n@unit(V(.5,-.45,1)))
-            col=(97,122,94) if n[2]>.34 and sin(a[0]*6+a[1]*5)+U(0,1)>.97 else (117,140,178)
-            m.face(f,tint(col,.78+.53*k+U(-.041,.041)),[tuple(v[[0,1]]+V(.28,.72)*v[2]) for v in f])
+        # Convex chisel cuts in normalized coordinates. Broad slate planes and a sloped cap.
+        # The two western slabs are cut on opposing sides of the x-y diagonal.
+        from scipy.spatial import HalfspaceIntersection
+        radius=(high-low)*.5
+        lean=[-.27,.29,-.17][j-2]
+        cuts=[(1,0,.25,1),(-1,0,.19,1),(0,1,.31,1),(0,-1,.06,1),
+              (lean,-.24,1,1),(0,0,-1,1),(.81,.53,.31,1.095),
+              (-.78,.66,.34,1.08),(-.57,-.83,.05,1.06),(.68,-.75,.22,1.12),
+              (-.54,.12,.83,1.01),(.79,-.09,.59,.91),(.02,.81,.69,.97),
+              (-.03,-.82,.46,1.08),(.23,.59,.09,1.14),(-.34,.76,.46,.98),(.58,-.42,.63,.95),(.52,.32,.78,.91)]
+        if j==2:cuts.append((1,-.63,0,.92))
+        if j==3:cuts.append((-1,.77,.04,.89))
+        planes=np.array([(a,b,c,-d) for a,b,c,d in cuts])
+        points=HalfspaceIntersection(planes,np.zeros(3)).intersections
+        raw=low+(points-points.min(0))/np.ptp(points,axis=0)*(high-low)
+        if j==2:assert np.max(raw[:,0]-raw[:,1])<2.10
+        if j==3:assert np.min(raw[:,0]-raw[:,1])>2.15
+        for plane in planes:
+            polygon=raw[np.abs(points@plane[:3]+plane[3])<1e-6]
+            if len(polygon)<3:continue
+            normal=unit(plane[:3]/radius)
+            a,b=axes(normal)
+            cen=polygon.mean(0)
+            order=np.argsort(np.arctan2((polygon-cen)@b,(polygon-cen)@a))
+            polygon=polygon[order]
+            sun=normal@unit(V(.42,-.25,1))
+            base=V(91,115,147)+V(55,51,48)*sun
+            def draw(poly,col):
+                m.face(poly,col,[(v@a*.47,v@b*.47) for v in poly])
+            draw(polygon,base)
+            m.col[-len(polygon):]=[tint(base,.72+.35*min(1,max(v[2],0)/high[2])) for v in polygon]
+            # Fine mineral bands and rim fragments only on large faces.
+            if np.ptp(polygon,axis=0).max()<.35:continue
+            if normal[2]>.2:
+                for k in range(len(polygon)):
+                    u,v=polygon[k-1],polygon[k]
+                    if np.linalg.norm(u-v)<.2:continue
+                    lift=normal*.003
+                    draw([u+lift,v+lift,v*.962+cen*.038+lift,u*.935+cen*.065+lift],tint(base,1.114))
+            if .2<normal[2]<.93:
+                # Edge moss grows in sheltered bands; never repeat a pattern per triangle.
+                for k in range(len(polygon)):
+                    u,v=polygon[k-1],polygon[k]
+                    if sin(k*3+cen[0]*11)<.32 or np.linalg.norm(u-v)<.43:continue
+                    for i in range(7):
+                        s=i*.094+.05
+                        a1=u*(1-s)+v*s
+                        a2=u*(1-s-.102)+v*(s+.102)
+                        lift=normal*.005
+                        width=.065+.046*sin(13*s+cen[1])
+                        end=.067+.046*sin(13*s+1.1+cen[1])
+                        m.face([a1+lift,a2+lift,a2*(1-end)+cen*end+lift,a1*(1-width)+cen*width+lift],tint((77,101,86),.99+.09*sin(i)))
+            if abs(normal[2])<.95:
+                lift=normal*.003
+                p=polygon[0]*.93+cen*.07
+                q=cen*.76+polygon[1]*.24
+                r=polygon[len(polygon)//2]*.88+cen*.12
+                if np.linalg.norm(q-p)>.19:
+                    mid=p*.37+q*.43+cen*.2
+                    strip=[p,p*.55+mid*.45,mid,q*.66+mid*.34,q]
+                    for i in range(4):
+                        side=unit(np.cross(normal,strip[i+1]-strip[i]))
+                        draw([strip[i]+lift,strip[i+1]+lift,strip[i+1]+side*.006+lift,strip[i]+side*.004+lift],tint(base,.81))
+        # Small clustered shards at the foot, inside the existing rock bounds.
+        for k in range(12):
+            t=U(.18,pi-.18)
+            s=U(.055,.137)
+            ctr=center+V((radius[0]-s)*cos(t),(radius[1]-s)*sin(t),-center[2])
+            if abs(ctr[0]-ctr[1]-2.1)<.24:continue
+            m.tube(ctr-Z*.024,ctr+Z*s*.68,s,s*.6,(90,113,135),6)
+    # Pebble trails thin out along the travel line. Height stays below two centimetres.
+    for k in range(78):
+        theta=U(0,tau)
+        r=U(3.65,5.83)
+        if abs(r*cos(theta))<1.69:continue
+        for _ in range(R.randint(2,8)):
+            ctr=V(r*cos(theta)+U(-.18,.18),r*sin(theta)+U(-.16,.16),-.002)
+            s=U(.006,.044)
+            m.tube(ctr,ctr+Z*s*.45,s,s*.51,R.choice([(116,133,141),(127,139,149),(111,119,134)]),5)
     for j in range(390):
         t=U(0,tau); r=U(5.74,7.7)
         s=U(.02,.24)*(1 if r>6 else .21)
@@ -166,16 +227,61 @@ def landscape():
         m.face([q[j-1],q[j],p[j],p[j-1]],(53,70,82))
     m.write()
 def flora():
-    m=Mesh('Camphor','Grain')
-    l=Mesh('Canopy')
+    m=Mesh('Camphor','Bark')
+    l=Mesh('Canopy','Crown')
     grass=Mesh('Verge')
+    sprays=Mesh('LeafSprays','Spray')
+    foliage=random.Random(7781)
+    # Paint the crown from lower shadow to silver-blue upper edge. No backface flashes.
     def leaves(p,s,n,shade):
-        for _ in range(n):
-            pos=p+V(U(-.84,.84),U(-.84,.84),U(-.53,.53))*s
-            t=U(0,tau); a=V(cos(t),sin(t),U(-.55,.55))*s
-            b=V(-a[1],a[0],U(.12,.42)*s)
-            col=tint(R.choice([(42,85,102),(58,104,115),(86,140,162),(37,72,98)]),shade)
-            l.face([pos,pos+a*.24+b*.104,pos+a*.47-Z*.044,pos+a*.23-b*.101],col)
+        shade=min(shade,1.14)
+        base=V(28,64,91)*(.84+.16*shade)
+        if p[2]<1.1:base=V(23,54,70)
+        def tuft(q,r,hue):
+            # Three irregular horizontal rings form one soft, flattened branch end.
+            count=7
+            start=U(-pi,pi)
+            shape=[U(.74,1.17) for _ in range(count)]
+            rows=[]
+            for z,width in [(-.43,.61),(-.08,1),(.28,.58)]:
+                row=[]
+                for k in range(count):
+                    a=start+tau*k/count+.23*z
+                    v=V(cos(a)*width*shape[k],sin(a)*width*shape[k],z+U(-.085,.085))
+                    row.append(q+v*r)
+                rows.append(row)
+            for k in range(count):
+                a=rows[0][k-1]; b=rows[0][k]
+                l.face([a,q-Z*.52*r,b],tint(hue,.68))
+                for i in (0,1):
+                    a,b,c,d=rows[i][k-1],rows[i][k],rows[i+1][k],rows[i+1][k-1]
+                    factor=1+.105*sin(k*tau/count+start)
+                    l.face([a,b,c,d],tint(hue,(.82+i*.25)*factor))
+                    l.col[-4:]=[tint(hue,t*factor) for t in [.69+i*.25,.69+i*.25,.94+i*.25,.94+i*.25]]
+                a,b=rows[2][k-1],rows[2][k]
+                l.face([a,b,q+Z*.45*r],tint(hue,1.26))
+            for _ in range(7):
+                # Small pointed leaves lie across the contour instead of floating off the bough.
+                a=U(-pi,pi); h=U(-.18,.32)
+                v=V(cos(a),sin(a),U(-.49,.25))
+                start=q+r*V(.68*cos(a),.68*sin(a),h)
+                d=v*r*U(.39,.65)
+                w=V(-d[1],d[0],r*.14)*.19
+                l.face([start,start+d*.5+w,start+d,start+d*.48-w],tint(hue,1.18+h+U(-.14,.14)))
+        # Sprays share a painted cutout. Tilt in different planes, never track the camera.
+        for k in range(8):
+            a=k*tau/8+foliage.uniform(-.17,.17)
+            v=V(cos(a),sin(a),foliage.uniform(-.31,.62))
+            w=V(-v[1],v[0],foliage.uniform(-.72,.72))
+            q=p+v*s*.19+Z*s*foliage.uniform(-.16,.19)
+            tip=q+v*s*foliage.uniform(.66,1.03)
+            wing=w*.49*s
+            sprays.face([q-wing,q+wing,tip+wing,tip-wing],tint(white,foliage.uniform(.66,.98)),[(0,1),(1,1),(1,0),(0,0)])
+        tuft(p,s*.85,base*U(.83,1.04))
+        for k in range(2 if n<60 else 3):
+            angle=U(-pi,pi)
+            off=V(cos(angle)*.57,sin(angle)*.57,U(-.23,.34))
+            tuft(p+off*s,s*U(.39,.63),base*U(.96,1.28))
     def limb(p,q,r,s,depth):
         v=q-p; a,b=axes(v); last=None
         for i in range(5):
@@ -217,25 +323,54 @@ def flora():
     for xyz in [(-1.95,-3.8,4.06),(-3,-1.1,5.17),(-6.8,-3,5.6),(-4.6,-5.9,4.3),(-4.1,-3.4,6.4)]:
         limb(p,V(*xyz),.41,.19,3)
     limb(V(-5.4,-3.17,2.52),V(-3.52,-4.8,3.27),.26,.11,2)
-    for i in range(22):
+    for i in range(20):
         leaves(V(U(-5.65,-1.7),U(-6.1,-3.7),U(3.55,4.6)),U(.4,.87),108,U(.79,1.14))
-    for j in range(34):
-        t=j*tau/34
-        if sin(t)<-.48 or abs(cos(t))<.27:continue
-        r=U(12,18)
-        p=V(cos(t)*r,sin(t)*r,-4)
-        limb(p,p+Z*U(6,8),.56,.21,2)
+    # The west grove sits behind the R2 punching silhouette. Offset depths and
+    # stagger the lower forks so the horizon is never framed by a pole fence.
+    def grove(p,scale,phase):
+        def stem(nodes,radii,faces=8):
+            last=None
+            for j,(v,r) in enumerate(zip(nodes,radii)):
+                edge=ring(v,r,faces,Z,phase+j*.07)
+                if last:m.bridge(last,edge,(72,78,97),j*.21,(j+1)*.21,.07)
+                last=edge
+        a=V(cos(phase),sin(phase),0)
+        b=V(-a[1],a[0],0)
+        chain=[p+scale*(Z*z+a*x+b*y) for x,y,z in [(0,0,-2),(.13,.08,-.4),(.44,-.13,.85),(.62,.1,1.63),(.34,.05,2.24),(.46,-.06,2.9),(.84,-.11,3.82)]]
+        stem(chain,[scale*k for k in [.87,.67,.53,.48,.39,.29,.134]])
+        leaves(chain[-1],1.46*scale,51,.91)
+        for k in range(6):
+            u=phase+2.4*k
+            direction=V(cos(u),sin(u),0)
+            q=chain[2+k//2]
+            start=q+scale*(direction*.63+Z*.56)
+            fork=q+scale*(direction*1.61+Z*U(.7,1.3))
+            end=fork+scale*(direction*U(.34,.9)+Z*U(.3,.85))
+            for h,(v,w) in enumerate(zip([q,start,fork],[start,fork,end])):
+                m.tube(v,w,scale*(.24-.062*h),scale*(.19-.068*h),(77,80,97),7,True)
+            leaves(end,scale*U(.88,1.53),48,.83)
+            side=V(-direction[1],direction[0],0)
+            tip=fork+scale*(.65*side+.67*Z+.36*direction)
+            m.tube(fork,tip,.086*scale,.047*scale,(78,82,98),6)
+            leaves(tip,.85*scale,49,.96)
+    for j in range(18):
+        t=j*tau/18+.087*sin(j*5)
+        if sin(t)<-.49 or abs(cos(t))<.26:continue
+        r=U(13.7,19)
+        grove(V(cos(t)*r,sin(t)*r,U(-1.4,-.34)),U(.95,1.39),t+U(.31,1.5))
+    for x,y,z,size,rot in [(-11.9,-3.13,-.58,1.16,2.4),(-14.8,-7.54,-1.1,1.37,1.04),(-15.31,3.11,-.36,1.27,-.37)]:
+        grove(V(x,y,z),size,rot)
     # Keep distant limbs and leaf islands away from the camera orbit.
-    for j in range(54):
-        t=j*tau/54
+    for j in range(47):
+        t=j*tau/47
         r=U(9.1,11)
         a=V(cos(t)*r,sin(t)*r,U(-1.9,-.91))
-        for k in range(4):
+        for k in range(3):
             b=a+V(U(-.85,.85),U(-.85,.85),U(.5,1.5))
             if sin(t)<-.4:b[2]-=.39 if cos(t)>.39 else .16
             m.tube(a-Z,b,.098,.031,(54,68,83),6,False)
-            leaves(b,U(.53,.93),42,U(.42,.86))
-    for i in range(820):
+            leaves(b,U(.52,.85),42,U(.42,.86))
+    for i in range(728):
         t=U(0,tau);r=U(5.44,6.9)
         p=V(cos(t)*r,sin(t)*r,-.009 if r<6 else -.13)
         s=U(.046,.23) if r<6 else U(.17,.46)
@@ -244,7 +379,7 @@ def flora():
             v=V(cos(a),sin(a),0)*s*U(.35,.99)
             w=V(-v[1],v[0],0)*.11
             q=p+v*.4+Z*s*.7
-            col=tint(R.choice([(86,132,87),(48,109,95),(101,145,127)]),U(.59,1.22))
+            col=tint(R.choice([(72,104,83),(53,93,95),(82,116,108)]),U(.78,1.15))
             grass.face([p-w,p+w,q+w,q-w],tint(col,.69))
             grass.face([q-w,q+w,p+v+Z*s*U(.53,1.37)],col)
         if i%7==0:
@@ -289,14 +424,52 @@ def flora():
         mid=(lower+tip)*.5-Z*.18
         m.tube(lower,mid,.25,.17,(100,97,95),9)
         m.tube(mid,tip,.17,.041,(97,100,86),9)
-    for part in [m,l,grass]:part.write()
+    # Grass clumps along rock footings; retain GD-06 walking and pull lane.
+    for cx,cy,rx,ry in [(-2.65,-3.30,.93,.69),(-.60,-4.30,1.12,.87),(2.45,-3.8,1.01,.95)]:
+        for _ in range(54):
+            t=U(0,pi)
+            pos=V(cx+rx*cos(t)+U(-.19,.19),cy+ry*sin(t)+U(-.15,.18),-.015)
+            if pos[1]>-2.53:continue
+            for j in range(9):
+                a=j*tau/9
+                v=V(cos(a),sin(a),0)*U(.052,.196)
+                w=V(-v[1],v[0],0)*.094
+                q=pos+v*.25+Z*U(.054,.147)
+                grass.face([pos-w,pos+w,q+w,q-w],(54,82,68))
+                grass.face([q-w,q+w,q+v+Z*U(-.02,.07)],(112,142,95))
+    for k in range(157):
+        t=U(0,tau)
+        rad=U(3.4,5.83)
+        center=V(rad*cos(t),rad*sin(t),.002)
+        if abs(center[0])<1.67:continue
+        d=V(cos(k),sin(k),.04)*U(.024,.055)
+        w=V(-d[1],d[0],.006)*.38
+        grass.face([center-d,center+w,center+d,center-w],tint((134,133,78),U(.8,1.08)))
+    # Planar UVs preserve painted foliage density and avoid repeating the whole texture per triangle.
+    # Choose a non-degenerate UV plane per face.
+    for tri in np.array(l.ids).reshape(-1,3):
+        pts=np.array([l.pts[i] for i in tri])
+        k=np.abs(np.cross(pts[1]-pts[0],pts[2]-pts[0])).argmax()
+        for i in tri:l.uv[i]=(l.pts[i][(k+1)%3]*.55,-l.pts[i][(k+2)%3]*.55)
+    for part in [m,l,grass,sprays]:part.write()
+    # Eight dim olive leaves beside the two tree lines. WPO amplitude is in cm.
+    wind=Mesh('Breeze','Breeze')
+    for i,(x,y,z) in enumerate([(-5.1,-5.6,2.1),(-6.6,-1.3,1.68),(-6.8,.73,2.32),
+                                 (-6.88,-2.6,1.02),(-7.1,3.36,1.44),(6.94,-2.1,1.13),
+                                 (6.83,2.2,2.24),(7.82,-.7,1.93)]):
+        q=V(x,y,z)
+        d=V(.055*cos(i*1.51),.055*sin(i*1.51),.027*sin(i*3+1))
+        v=V(-d[1]*.31,d[0]*.31,.012)
+        wind.face([q-d,q+v,q+d,q-v],(85,115,91),[(i*.137,0)]*4)
+    wind.write()
 def village():
     m=Mesh('Courtyard')
     g=Mesh('Lanterns','Glow')
     for x,y,z,n in [(14,-21,-5,2),(19,-23,-4,2),(12,-18,-6,1),(17,-17,-5.4,1),(24,-24,-5,3),(-15,-24,-6,1)]:
         x=x*1.3-.94
         y=y*1.42-2.5
-        z-=2.92
+        z-=2.69
+        x-=2.22
         m.box(x,y,z-4,7,6,8,(19,43,69))
         for j in range(n):
             h=z+2*j; w=5-j*.6
@@ -324,7 +497,7 @@ def village():
                 m.tube(roof(sign,0),roof(sign*1.16,0)+Z*.28,.083,.047,(100,139,167),6)
     # A continuous tree-covered hillside hides the house plinths from high or side views.
     def hillside(u,v):
-        return V(19+u*15,-32+v*12,-10.4-4.7*(u*u+v*v)+.47*cos(u*11)+.36*cos(v*12))
+        return V(16.78+u*15,-32+v*12,-10.4-4.7*(u*u+v*v)+.47*cos(u*11)+.36*cos(v*12))
     for j in range(24):
         for k in range(20):
             m.face([hillside((j+a)/12-1,(k+b)/10-1) for a,b in [(0,0),(1,0),(1,1),(0,1)]],(26,60,86))
@@ -342,4 +515,3 @@ def village():
 if __name__=='__main__':
     sky();floor();target();landscape();flora();village()
     (out/'meshes.json').write_text(json.dumps(manifest,indent=2))
-
