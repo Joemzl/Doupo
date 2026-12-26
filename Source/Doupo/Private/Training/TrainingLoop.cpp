@@ -305,7 +305,9 @@ void FLoop::Advance(const FInput& In, double Dt)
         else if ((Stage==EStage::Ready || Stage==EStage::Recovery) && !Direction.IsNearlyZero())
         {
             if (Stage==EStage::Ready && !Camera.Locked) Facing = Direction;
-            Walking |= Slide(Direction*Rules.Speed*Slice*(Stage==EStage::Recovery ? .35 : 1.),true,In.Right==0 && In.Forward>0);
+            const double Step = Rules.Speed*Slice*(Stage==EStage::Recovery ? .35 : 1.);
+            const bool Orbited = Camera.Locked && In.Forward==0 && OrbitTarget(FMath::Sign(In.Right)*Step);
+            Walking |= Orbited || Slide(Direction*Step,true,In.Right==0 && In.Forward>0);
         }
         const double Seconds = Slice/Rate;
         Elapsed += Slice;

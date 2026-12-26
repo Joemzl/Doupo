@@ -10,14 +10,17 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTrainingEditorTest,"Doupo.M1.Editor",
 bool FTrainingEditorTest::RunTest(const FString& Parameters)
 {
     if (!GEditor || GEditor->PlayWorld || !GEditor->GetEditorWorldContext().World()) return false;
+    auto* EditorWorld = GEditor->GetEditorWorldContext().World();
+    const int32 Expected = FPackageName::DoesPackageExist(
+        TEXT("/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit")) ? 1 : 0;
+    TestTrue(TEXT("Training entry"),EditorWorld->GetMapName().EndsWith(TEXT("L_Training")));
+    TestEqual(TEXT("Preview only"),EditorWorld->GetStreamingLevels().Num(),Expected);
+    TestEqual(TEXT("Single environment"),EditorWorld->GetLevels().Num(),1+Expected);
+    for (const auto& Level : EditorWorld->GetStreamingLevels())
+        TestTrue(TEXT("Read-only environment"),Level && Level->IsLevelVisible() && Level->bLocked);
+    TestFalse(TEXT("Entry unmodified"),EditorWorld->GetPackage()->IsDirty());
     if (FParse::Param(FCommandLine::Get(),TEXT("M1EditorShot")))
     {
-        auto* EditorWorld = GEditor->GetEditorWorldContext().World();
-        TestEqual(TEXT("Preview only"),EditorWorld->GetStreamingLevels().Num(),1);
-        TestEqual(TEXT("Single environment"),EditorWorld->GetLevels().Num(),2);
-        for (const auto& Level : EditorWorld->GetStreamingLevels())
-            TestTrue(TEXT("Read-only environment"),Level && Level->IsLevelVisible() && Level->bLocked);
-        TestFalse(TEXT("Entry unmodified"),EditorWorld->GetPackage()->IsDirty());
         bool Saved = false;
         for (auto* View : GEditor->GetLevelViewportClients())
         {

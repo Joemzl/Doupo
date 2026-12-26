@@ -100,6 +100,7 @@ private:
     double Gate() const;
     double PhaseEnd() const;
     void Transition();
+    bool OrbitTarget(double Arc);
     bool Slide(FVector Delta, bool AllowSlide, bool Brake = false);
 };
 }
