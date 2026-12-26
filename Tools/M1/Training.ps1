@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Play','Tests','Replay','Shots','Movie','Profile','PIE','Audit','Rocks','Hits')][string]$Mode = 'Play',
+    [ValidateSet('Play','Tests','Replay','Shots','Movie','Profile','PIE','Audit','Rocks','Hits','Editor')][string]$Mode = 'Play',
     [string]$Engine = 'D:\Softwares\Epic Game\UE_5.8\Engine',
     [ValidateSet(30,60)][int]$FPS = 30,
     [int]$Width = 1280,
@@ -38,9 +38,11 @@ if ($Mode -eq 'Play') {
     return
 }
 $Flags = @('-ForceRes','-unattended','-NoSplash','-NoLiveCoding','-nosound','-nop4','-stdout','-NoRestoreOpenAssets',"-abslog=$Log")
-if ($Mode -in 'Tests','PIE') {
-    $Flags = @('/Game/Doupo/Maps/L_Training','-RenderOffscreen','-nullrhi') + $Flags
-    $Filter = if ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else { 'Doupo.' }
+if ($Mode -in 'Tests','PIE','Editor') {
+    $Flags += '-RenderOffscreen'
+    if ($Mode -eq 'Editor') { $Flags += '-M1EditorShot' }
+    else { $Flags = @('/Game/Doupo/Maps/L_Training','-nullrhi') + $Flags }
+    $Filter = if ($Mode -eq 'Editor') { 'Doupo.M1.Editor+Doupo.M1.PIE' } elseif ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else { 'Doupo.' }
     $Flags += @("-ExecCmds=Automation RunTests $Filter",'-TestExit=Automation Test Queue Empty')
 } else {
     $Flags += @('-game','-M1Replay','-usefixedtimestep',"-fps=$FPS",'-NoVSync','-ExecCmds=r.VSync 0,t.MaxFPS 0')
@@ -58,9 +60,9 @@ if ($Mode -in 'Tests','PIE') {
 $Start = Get-Date
 & $Editor $Project @Flags @Tune | Select-String 'M1Assets|M1Start|M1Lesson|M1Result|Test Completed|Fatal error'
 if ($LASTEXITCODE -ne 0) { throw "Engine failed, see $Log" }
-if ($Mode -in 'Tests','PIE') {
+if ($Mode -in 'Tests','PIE','Editor') {
     $Results = @(Select-String -LiteralPath $Log -SimpleMatch 'Test Completed. Result=')
-    $Required = if ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else { 'Doupo.Core.CombatRules','Doupo.M1.Training','Doupo.M1.PIE' }
+    $Required = if ($Mode -eq 'Editor') { 'Doupo.M1.Editor','Doupo.M1.PIE' } elseif ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else { 'Doupo.Core.CombatRules','Doupo.M1.Training','Doupo.M1.PIE' }
     foreach ($Test in $Required) {
         if (!($Results.Line -like "*Result={Success}*Path={$Test}*")) { throw "$Test missing or failed, see $Log" }
     }
