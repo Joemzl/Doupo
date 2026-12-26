@@ -1,0 +1,141 @@
+"""Local fixtures and math checks only. No UE build or game is launched."""
+import math
+import re
+import unittest
+
+import verify as qa
+
+
+def completion(result="Success", path=qa.CORE):
+    return ("LogAutomationController: Display: Test Completed. "
+            f"Result={{{result}}} Name={{CombatRules}} Path={{{path}}}\n")
+
+
+class Automation(unittest.TestCase):
+    def test_success_is_not_level_acceptance(self):
+        r = qa.inspect_log(["header\n", completion()], [qa.CORE], 0)
+        self.assertTrue(r["automation_ok"])
+        self.assertEqual(r["tests"][0]["line"], 2)
+        self.assertEqual(r["m1_acceptance"], "pending")
+
+    def test_missing_and_prefix(self):
+        for rows in ([], ["Automation RunTests Doupo.Core\n"], [completion(path=qa.CORE + ".Other")]):
+            self.assertFalse(qa.inspect_log(rows, [qa.CORE], 0)["automation_ok"])
+
+    def test_result_failures(self):
+        for result in ("Fail", "Skipped", "NotRun", "Unknown"):
+            rows = [completion(), completion(result, "Other")]
+            self.assertFalse(qa.inspect_log(rows, [qa.CORE], 0)["automation_ok"])
+
+    def test_malformed_and_truncated(self):
+        for extra in ("Test Completed. Result={Success}", completion() * 2):
+            self.assertFalse(qa.inspect_log([completion(), extra], [qa.CORE], 0)["automation_ok"])
+
+    def test_duplicate(self):
+        for result in ("Success", "Fail"):
+            self.assertFalse(qa.inspect_log([completion(result), completion()], [qa.CORE], 0)["automation_ok"])
+
+    def test_exit_status(self):
+        for code in (None, 1, -1):
+            self.assertFalse(qa.inspect_log([completion()], [qa.CORE], code)["automation_ok"])
+
+    def test_require_all(self):
+        paths = [qa.CORE, "Fixture"]
+        self.assertFalse(qa.inspect_log([completion()], paths, 0)["automation_ok"])
+        rows = [completion(), completion(path="Fixture")]
+        self.assertTrue(qa.inspect_log(rows, paths, 0)["automation_ok"])
+
+
+class Reference(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.r = qa.reference()
+
+    def test_checklist(self):
+        base = (qa.ROOT / "docs/design/GD-06.md").read_text(encoding="utf-8")
+        rows = qa.checklist()
+        self.assertEqual(list(rows), re.findall(r"^\| ([ABC]\d+) ", base, re.M))
+        self.assertTrue(all(v["status"] == "pending" for v in rows.values()))
+        self.assertIn(qa.CORE, rows["C2"]["action"])
+        self.assertIn("ANIM-02", rows["C3"]["action"])
+
+    def test_links(self):
+        for name in ("docs/design/GD-07.md", "docs/qa/GD-07/README.md",
+                     "docs/qa/GD-07/EVIDENCE.md", "docs/qa/GD-07/CONTACT.md",
+                     "docs/qa/GD-07/R1.md"):
+            f = qa.ROOT / name
+            for link in re.findall(r"\]\(([^)]+)\)", f.read_text(encoding="utf-8")):
+                self.assertTrue((f.parent / link).exists(), link)
+
+    def test_punch(self):
+        self.assertEqual(self.r["after_punch_cm"], [108, 82, 66])
+        self.assertEqual(self.r["first_hits"]["110"], [True, True, True, False])
+        self.assertEqual(self.r["first_hits"]["70"], [True, False, False, False])
+        self.assertEqual(self.r["chain_s"], [.48, .47, .67])
+
+    def test_resource_and_damage(self):
+        self.assertEqual((self.r["punch_gain"], self.r["skill_cost"]), (32, 50))
+        self.assertEqual(self.r["cooldown_s"], [5, 7])
+        self.assertEqual(self.r["free_qi_at_hit"], 1.989375)
+        self.assertEqual((self.r["tutorial_damage"], self.r["free_damage"]), (185, 85))
+
+    def test_pull(self):
+        self.assertEqual((self.r["pull_limit_cm"], self.r["pull_half_angle"]), (800, 25))
+        for mode, expected in [
+            ("free", (550, 330, .283125, .383125, .663125, .430625, 170)),
+            ("tutorial", (516, 296, .2725, .3725, .6525, .42, 170)),
+        ]:
+            self.assertEqual(tuple(self.r[mode].values()), expected)
+            self.assertGreater(self.r[mode]["cast_real_s"], .40)
+            self.assertLess(self.r[mode]["cast_real_s"] - self.r[mode]["arrival_s"], .40)
+        self.assertEqual(self.r["last_cast_after_arrival_s"], 1.0)
+
+    def test_cast_and_rejection(self):
+        snapshots = qa.edge_matrix()["B7"]
+        actual = [(a["outcome"], a["qi_after"], a["cd_after"]) for a in snapshots]
+        self.assertEqual(actual, [
+            ("low_qi", 19, 0), ("cast_miss", 0, 5), ("cooldown", 50, 1),
+            ("low_qi", 29, 0), ("cast_miss", 0, 7), ("cooldown", 50, 1)])
+
+    def test_chain_failures(self):
+        results = qa.edge_matrix()["B5_B6"]
+        self.assertEqual([r["case"] for r in results if r["combo"]], ["earliest", "inclusive"])
+        self.assertEqual(results[1]["resolved_s"], 1.28)
+
+    def test_reset_matrix(self):
+        reset = qa.edge_matrix()["A4"]
+        self.assertEqual(len(reset["modes"]) * len(reset["during"]) * len(reset["simultaneous"]), 50)
+        self.assertEqual(reset["after"]["qi"], self.r["skill_cost"])
+        self.assertEqual(reset["after"]["target_xy"][1] + self.r["free"]["pull_cm"], 130)
+
+    def test_frame_independent_follow(self):
+        for fps in (30, 60, 144):
+            # Solve the discrete recurrence separately from verify.reference_lag.
+            expected = 600 / fps * (1 - math.exp(-28)) / math.expm1(14 / fps)
+            self.assertAlmostEqual(qa.reference_lag(fps), expected, places=4)
+        self.assertAlmostEqual(qa.reference_lag(30, 8, 300), 33, delta=1)
+        self.assertAlmostEqual(qa.reference_lag(144, 8, 300), 37, delta=1)
+
+    def test_overlap_reference(self):
+        # Synthetic stress case. A later, longer impact must not be cleared by the first.
+        for fps in (30, 60, 144):
+            end, trauma, now = 0, 0, 0
+            pending = [(0, .05, .15), (.03, .09, .32)]
+            for frame in range(fps + 1):
+                t = frame / fps
+                while pending and pending[0][0] <= t:
+                    start, duration, strength = pending.pop(0)
+                    trauma = min(1, max(0, trauma - (start - now) * 1.7) + strength)
+                    now = start
+                    end = max(end, start + duration)
+                trauma = max(0, trauma - (t - now) * 1.7)
+                now = t
+                scale = .05 if t < end else 1
+                self.assertEqual(scale, .05 if t < .12 else 1)
+                if t >= .03 + 1 / 1.7:
+                    self.assertEqual(trauma, 0)
+            self.assertEqual(trauma, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
