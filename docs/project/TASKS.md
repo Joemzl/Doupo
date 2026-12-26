@@ -19,7 +19,7 @@
 | PM-14 | P0 | 制作人 | 待验收 | 后山环境、动作与命中音效及 UE 事件验证 | [音效来源与回放记录](../../SourceArt/Audio/HillCourt/README.md) · 13 份资源已释放，UE 零音量验证触发，待真人听感 |
 | PM-13 | P0 | 制作人 | 进行中 | M1 阶段验收、跨岗集成及 UE 试玩交付 | 4fe20e0 · 第一关分支，docs/project、README.md、AGENTS.md、Handoff/M1 · [协作表](M1.md) |
 | CL-11 | P0 | 客户端 | 进行中 | 主工程可玩入口、五步教学、自由练习与自动化回归 | e4000e3 · `Saved/W/CL-11` · [主工程联调](../engineering/CL-11.md) · 客户端续领 TrainingLoop、TrainingPose、TrainingScene、TrainingPawn、TrainingTests 复验短闪与锁定跑动 |
-| TA-09 | P0 | TA | 待验收 | 青衣试绑、动作导入、UE 骨骼与材质交接 | 7f22d94 · [v04、二版三拳、三版短闪](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/README.md) · 角色及八段动作已释放给制作人 |
+| TA-09 | P0 | TA | 进行中 | 青衣试绑、动作导入、UE 骨骼与材质交接 | 7f22d94 · [v04、二版三拳、三版短闪](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/README.md) · 八段动作已发布，TA 续领 Rig 及角色路径下 A_QY_RunLeft、A_QY_RunRight、A_QY_RunBack 三个新增包 |
 | ART-26 | P0 | 角色美术 | 待验收 | 青衣可编辑三维样件、分件、材质和双拳闭眼三键 | 27ee117 · [v04 模型与对照](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/V04/README.md) · 交 TA 接入，保留 v03 |
 | ENV-02 | P0 | 场景美术 | 待验收 | 修炼场与训练靶、古树远山、月夜灯光与独立工作地图 | 65df693 · [月下独练](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/README.md) · [近岩修剪](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/Review/R6/README.md) · [AGE 离线核验](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/Workflow/README.md)已释放 |
 | ANIM-02 | P0 | 动作设计 | 进行中 | 待机、跑、三拳、闪避、吸掌与八极崩动画 | ccf1f32 · `Saved/W/ANIM-02` · [原地短闪](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/V03/README.md)已发布。动作设计续领 Animation/Travel，补锁定移动对照 |
