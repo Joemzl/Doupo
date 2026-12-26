@@ -20,7 +20,7 @@
 | ANIM-02 | P0 | 动作设计 | 进行中 | 待机、跑、三拳、闪避、吸掌与八极崩动画 | 4fe20e0 · `Saved/W/ANIM-02` · SourceArt/Characters/XiaoYan/Teen/QingYi/Animation · [协作表](M1.md) |
 | ART-25 | P0 | 主美 | 进行中 | 四视图、月夜机位与木靶结构、实机审形 | 4fe20e0 · `Saved/W/ART-25` · SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25、SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25 · [协作表](M1.md) |
 | VFX-02 | P0 | 特效设计 | 进行中 | 斗气、牵引、命中效果与中断清理验证 | 4fe20e0 · `Saved/W/VFX-02` · Handoff/VFX02、Content/Doupo/VFX/VFX01 · [协作表](M1.md) |
-| GD-07 | P0 | 玩法设计 | 进行中 | 校对 GD-06、16 项实测与复练验收 | 4fe20e0 · `Saved/W/GD-07` · docs/design/GD-07.md、docs/qa/GD-07、Tools/QA/GD07 · [协作表](M1.md) |
+| GD-07 | P0 | 玩法设计 | 待验收 | 校对 GD-06、16 项实测与复练验收 | 4fe20e0 · `Saved/W/GD-07` · [教学与防卡](../design/GD-07.md) · [16 项清单](../qa/GD-07/README.md) · [Tools/QA/GD07 与证据](../qa/GD-07/EVIDENCE.md) 已释放，17 项自测与初版 30/60 六轮事件通过。[R1 遮挡与拳距复核](../qa/GD-07/R1.md)交制作人、CL-11，待复拍与失败补练 |
 | ART-23 | P0 | 主美（交接会话） | 待验收 | 统一跨章节美术制作规范，补齐场景概念图评审和交接 | [通用规范与交接模板](../art/ART_PIPELINE.md) · [后山示例](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md) · 已接入 AGENTS.md、项目首页和美术索引。只整理流程，场景方向已由 ART-24 确认 |
 | ART-22 | P0 | 主美（交接会话） | 待验收 | 萧炎 · 少年期 · 青衣配件，黑色古戒单次 H3.5 自动化测试 | [实测与模型](../art/ART-22.md) · 自动点击、云端成功、取回和 Blender 验孔通过。已释放测试文件。结算未知，拓扑与面数不适合直用，未接入 UE |
 | ART-21 | P0 | 主美（交接会话） | 待验收 | 清理 ART-12 H3.5 腰封本机输出，复核验证所需输入 | [清理后状态](../art/ART-20.md) · H3.5 输出和专属元数据已移除，四视图匹配 4/4。保留早期 H3.1 和历史回执，未重新提交 |
