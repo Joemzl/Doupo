@@ -594,6 +594,60 @@ bool FTrainingTests::RunTest(const FString& Parameters)
                 TestTrue(TEXT("travel stance error"),Slip<(Path.Radius ? 7. : .1));
         }
     }
+    // Keep the original stance windows, independent of the runtime anchor.
+    // Time the edges, not a rounded frame count (150 ms = 4.5 frames at 30 Hz).
+    Pose->Compensate = true;
+    for (int Hz : {30,60})
+    for (bool Repeat : {false,true})
+    {
+        S.Reset();
+        S.Camera.Locked = true;
+        S.P.Y = S.T.Y+108;
+        Pose->Travel = FTravelBlend{};
+        const double Dt = 1./Hz;
+        const FName Feet[] = {TEXT("foot_r"),TEXT("foot_l")};
+        FVector PreviousFeet[2] = {}, Anchor = FVector::ZeroVector;
+        double HipZ = 0, MaxHipZ = 0, Peak = 0, Low = 100, Slip = 0;
+        int Contact = -1, Samples = 0;
+        for (int I=0; I*Dt<(Repeat ? 1.8 : .45)-.000001; ++I)
+        {
+            FInput Axes;
+            const int Segment = FMath::FloorToInt((I*Dt+.000001)/.15);
+            Axes.Right = Segment && (!Repeat || Segment%2) ? -1 : 1;
+            const FVector Before = S.P;
+            S.Advance(Axes,Dt);
+            TestTrue(TEXT("reverse stays running"),Pose->Travel.Update(S,S.P-Before,Dt,false)==EMove::Run);
+            Near(TEXT("reverse radius"),S.Distance(),108);
+            Pose->Sample(Run,EMove::Run,S,I==0,Clips);
+            Probe->TickAnimation(0,false);
+            Probe->RefreshBoneTransforms();
+            const double Age = Pose->Travel.RunTime*60.;
+            const int Half = FMath::FloorToInt((Age+.0001)/18.);
+            const double NowZ = Probe->GetSocketLocation(TEXT("pelvis")).Z;
+            if (Segment) MaxHipZ = FMath::Max(MaxHipZ,FMath::Abs(NowZ-HipZ));
+            HipZ = NowZ;
+            for (int J=0; J<2; ++J)
+            {
+                const FVector Foot = S.P+S.Facing.Rotation().RotateVector(Probe->GetSocketLocation(Feet[J]));
+                if (Segment)
+                {
+                    Low = FMath::Min(Low,Foot.Z);
+                    Peak = FMath::Max(Peak,(Foot-PreviousFeet[J]).Size());
+                    if (J==Half%2 && Age-Half*18.<=6.0001)
+                    {
+                        if (Contact!=Half) { Anchor=Foot; Contact=Half; }
+                        Slip = FMath::Max(Slip,(Foot-Anchor).Size2D());
+                        ++Samples;
+                    }
+                }
+                PreviousFeet[J] = Foot;
+            }
+        }
+        AddInfo(FString::Printf(TEXT("TravelReverse hz=%d repeat=%d samples=%d slip=%.3f ankleStep=%.3f ankleLow=%.3f hipZStep=%.3f"),
+            Hz,Repeat,Samples,Slip,Peak,Low,MaxHipZ));
+        TestTrue(TEXT("reverse keeps support and stable heel"),Samples>=3 && Peak*Hz<1600 && Low>8. && MaxHipZ*Hz<100);
+        TestTrue(TEXT("bounded reversal drift"),Slip<(Repeat ? (Hz==30 ? 10. : 25.) : 3.));
+    }
     Probe->DestroyComponent();
 #endif
     return true;

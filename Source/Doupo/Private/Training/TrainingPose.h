@@ -13,6 +13,9 @@ struct FTravelBlend
     double Lead[4] = {1,0,0,0};
     double Quiet = 0, RunTime = 0;
     bool Running = false;
+    bool QuickTurn = false;
+    int LastSide = 0;
+    double SideTime = 0;
 
     EMove Update(const FLoop& Loop, const FVector& Displacement, double Dt, bool Reset);
 };
