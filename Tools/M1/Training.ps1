@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Play','Tests','Replay','Shots','Movie','Profile','PIE','Audit','Rocks','Hits','Editor','Checks')][string]$Mode = 'Play',
+    [ValidateSet('Play','Tests','Replay','Shots','Movie','Profile','PIE','Audit','Rocks','Hits','Editor','Checks','Dodge')][string]$Mode = 'Play',
     [string]$Engine = 'D:\Softwares\Epic Game\UE_5.8\Engine',
     [ValidateSet(30,60)][int]$FPS = 30,
     [int]$Width = 1280,
@@ -49,6 +49,7 @@ if ($Mode -in 'Tests','PIE','Editor') {
     if ($Mode -eq 'Replay') { $Flags += '-nullrhi' }
     else {
         $Flags += @('-RenderOffscreen') + $View
+        if ($Mode -eq 'Dodge') { $Flags += '-M1Dodge' }
         if ($Mode -eq 'Checks') { $Flags += @('-M1Audit','-M1Checks') }
         if ($Mode -eq 'Rocks') { $Flags += @('-M1Audit','-M1Rocks') }
         if ($Mode -eq 'Audit') { $Flags += '-M1Audit' }
@@ -71,10 +72,10 @@ if ($Mode -in 'Tests','PIE','Editor') {
 } elseif (!(Select-String -LiteralPath $Log -SimpleMatch 'M1Result PASS')) {
     throw "Replay failed, see $Log"
 }
-if ($Mode -in 'Shots','Movie','Audit','Rocks','Hits','Checks') {
-    $Dir = if ($Mode -eq 'Movie') { 'Frames' } elseif ($Mode -eq 'Checks') { 'Audit' } elseif ($Mode -in 'Audit','Rocks','Hits') { $Mode } else { 'Shots' }
+if ($Mode -in 'Shots','Movie','Audit','Rocks','Hits','Checks','Dodge') {
+    $Dir = if ($Mode -eq 'Movie') { 'Frames' } elseif ($Mode -eq 'Dodge') { if ($Unlocked) { 'FreeDodge' } else { 'Dodge' } } elseif ($Mode -eq 'Checks') { 'Audit' } elseif ($Mode -in 'Audit','Rocks','Hits') { $Mode } else { 'Shots' }
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
-    $Expected = if ($Mode -eq 'Movie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 19 } else { 18 }
+    $Expected = if ($Mode -eq 'Movie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 19 } else { 18 }
     if ($Frames.Count -ne $Expected) { throw "Expected $Expected captures, got $($Frames.Count). See $Log" }
     $Reader = [System.IO.File]::OpenRead($Frames[0].FullName)
     try {

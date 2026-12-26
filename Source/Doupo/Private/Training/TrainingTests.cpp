@@ -294,9 +294,24 @@ bool FTrainingTests::RunTest(const FString& Parameters)
         In.Forward = -1;
         S.Advance(In,FrameSeconds);
         TestTrue(TEXT("lock and retreat while camera is behind"),S.Camera.Locked && S.Distance()>108 &&
-            S.Camera.Yaw>0 && S.Facing.Y>.999);
+            S.Camera.Yaw>0 && S.Facing.Y<-.999 && S.DodgeAxis.Y>.999);
         S.Advance({},.28-FrameSeconds);
         Near(TEXT("fresh lock retreat distance"),S.Distance(),558);
+        for (bool Lock : {false,true})
+        {
+            S.Reset();
+            S.P.Y = S.T.Y+108;
+            S.Camera.Follow = S.P;
+            for (int I=0; I<FPS/2; ++I)
+            {
+                In = {};
+                if (!I) { In.Lock = Lock; In.Dodge = true; In.Forward = -1; }
+                S.Advance(In,FrameSeconds);
+                Near(TEXT("retreat speed"),S.Distance(),108+450*FMath::Min(1.,(I+1)*FrameSeconds/S.Rules.DodgeDuration));
+                TestTrue(TEXT("no back turn or lag spike"),S.Facing.Y<-.999 && (S.Camera.Follow-S.P).Size()<=30.001);
+            }
+            TestTrue(TEXT("exit settles"),(S.Camera.Follow-S.P).Size()<3);
+        }
         for (int Sign : {-1,1})
         {
             S.Reset();

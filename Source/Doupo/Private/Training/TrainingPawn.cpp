@@ -50,6 +50,12 @@ void ATrainingPawn::BeginPlay()
         CaptureDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("M1/Hits"));
         IFileManager::Get().MakeDirectory(*CaptureDir,true);
     }
+    if (FParse::Param(Args,TEXT("M1Dodge")))
+    {
+        const TCHAR* Folder = FParse::Param(Args,TEXT("M1Unlocked")) ? TEXT("M1/FreeDodge") : TEXT("M1/Dodge");
+        CaptureDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/Folder);
+        IFileManager::Get().MakeDirectory(*CaptureDir,true);
+    }
     if (Shots || Movie || Audit) IFileManager::Get().MakeDirectory(*CaptureDir,true);
     FString Error;
     if (!Loop.Initialize(Error))
@@ -351,6 +357,14 @@ void ATrainingPawn::Capture(double Delta)
         GPUTimes.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
     }
     bool Snap = Movie;
+    if (FParse::Param(FCommandLine::Get(),TEXT("M1Dodge")) &&
+        ReplayTime+1.e-5>=4.5 && ReplayTime+1.e-5<5.1)
+    {
+        Snap = true;
+        UE_LOG(LogTemp,Display,TEXT("M1Dodge frame=%d d=%.2f lag=%.2f face=%.3f lock=%d"),
+            Frame,Loop.Distance(),(Loop.Camera.Follow-Loop.P).Size(),
+            Loop.Facing | (Loop.T-Loop.P).GetSafeNormal(),Loop.Camera.Locked);
+    }
     if (FParse::Param(FCommandLine::Get(),TEXT("M1Hits")))
     {
         // Trigger from real hit events. Include two following frames even at 60 Hz.

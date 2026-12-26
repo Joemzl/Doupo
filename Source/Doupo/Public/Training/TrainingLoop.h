@@ -38,7 +38,7 @@ struct FView
     double Yaw = -90, Pitch = -14, Orbit = 0, Tilt = 0, Arm = 480, LockBlend = 0;
     bool Locked = false;
     void Look(const FInput& In, FVector ToTarget, double Dt);
-    void Update(FVector Player, FVector Target, double Dt, double Trauma, double Time, double Shoulder);
+    void Update(FVector Player, FVector Target, double Dt, double Trauma, double Time, double Shoulder, bool Dodging = false);
 };
 
 struct FCue
@@ -71,6 +71,7 @@ struct FLoop
     FView Camera;
     FGuide Guide;
     FVector P = FVector(0,350,0), T = FVector(0,-200,0), Facing = FVector(0,-1,0);
+    FVector DodgeAxis = FVector::ZeroVector;
     EMove Move = EMove::Idle, Buffer = EMove::Idle;
     EStage Stage = EStage::Ready;
     double Real = 0, Clock = 0, Elapsed = 0, Started = 0, Stop = 0, Trauma = 0;
