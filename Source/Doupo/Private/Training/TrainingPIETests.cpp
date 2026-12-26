@@ -3,6 +3,10 @@
 #if WITH_EDITOR && WITH_DEV_AUTOMATION_TESTS
 #include "Training/TrainingPawn.h"
 #include "Editor.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "EngineUtils.h"
+#include "NiagaraComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "InputKeyEventArgs.h"
 #include "Misc/AutomationTest.h"
@@ -19,7 +23,55 @@ class FExercisePIE : public IAutomationLatentCommand
     double Deadline = 0;
     int32 Step = 0;
     const int32 Session;
+    int32 Cycles = 1;
+    int32 Completed = 0;
+    int32 Resets = 0;
+    TWeakObjectPtr<ATrainingPawn> OriginalPawn;
     FVector Start;
+
+    // Check the actual scene after each F5, not just the combat counters.
+    void CheckReset(ATrainingPawn* Pawn)
+    {
+        if (Cycles==1) return;
+        UWorld* World = Pawn->GetWorld();
+        const FLoop& S = Pawn->GetLoop();
+        int32 Players = 0, Targets = 0, TransientMeshes = 0, Residue = 0;
+        for (TActorIterator<AActor> It(World); It; ++It)
+        {
+            if (It->IsA<ATrainingPawn>()) ++Players;
+            TInlineComponentArray<UStaticMeshComponent*> Meshes(*It);
+            for (UStaticMeshComponent* Part : Meshes)
+            {
+                if (Part->GetStaticMesh() && Part->GetStaticMesh()->GetFName()==TEXT("SM_TrainingTarget"))
+                {
+                    ++Targets;
+                    Test.TestTrue(TEXT("Reset restores the visible movable target"),
+                        Part->GetOwner()==Pawn && Part->IsVisible() && Part->GetComponentLocation().Equals(S.T,.01));
+                }
+                if (Part->GetOwner()==Pawn && (Part->GetFName()==TEXT("PullThread") || Part->GetFName()==TEXT("GroundWave")))
+                {
+                    ++TransientMeshes;
+                    if (Part->IsVisible()) ++Residue;
+                }
+            }
+        }
+        TInlineComponentArray<UNiagaraComponent*> Effects(Pawn);
+        for (const UNiagaraComponent* Part : Effects)
+            if (Part->IsActive() || Part->IsVisible()) ++Residue;
+
+        Test.TestTrue(TEXT("F5 preserves one court and the original player"),
+            World->GetStreamingLevels().Num()==1 && Players==1 && OriginalPawn.Get()==Pawn);
+        Test.TestTrue(TEXT("F5 clears the four Niagara components, thread and wave"),
+            Effects.Num()==4 && TransientMeshes==2 && Residue==0);
+        Test.TestTrue(TEXT("F5 restores the start positions and clears the impact"),
+            Targets==1 && S.P.Equals(FVector(0,350,0),.01) && S.T.Equals(FVector(0,-200,0),.01) &&
+            Pawn->LastImpact<0 && Pawn->LastDamage==0);
+        Test.TestTrue(TEXT("F5 clears the hit, cooldown and follow-up state"),
+            S.Hits==0 && S.Damage==0 && S.Chains==0 && S.Id==0 && S.ChainUntil<0 && S.BufferedUntil<0 &&
+            S.PullCD==0 && S.BurstCD==0 && S.DodgeCD==0 && !S.Camera.Locked);
+        ++Resets;
+    }
+
     void Capture(const TCHAR* Label) const
     {
         if (!FParse::Param(FCommandLine::Get(),TEXT("M1PIEShots")) ||
@@ -30,13 +82,17 @@ class FExercisePIE : public IAutomationLatentCommand
         FScreenshotRequest::RequestScreenshot(Dir/Name,false,false);
     }
 public:
-    FExercisePIE(FAutomationTestBase& Owner,int32 Run) : Test(Owner),Session(Run) {}
+    FExercisePIE(FAutomationTestBase& Owner,int32 Run) : Test(Owner),Session(Run)
+    {
+        FParse::Value(FCommandLine::Get(),TEXT("M1PIECycles="),Cycles);
+        Cycles = FMath::Clamp(Cycles,1,20);
+    }
     virtual bool Update() override
     {
         if (!Deadline) Deadline = FPlatformTime::Seconds()+35;
         if (FPlatformTime::Seconds()>Deadline)
         {
-            Test.AddError(FString::Printf(TEXT("PIE timed out at input step %d"),Step));
+            Test.AddError(FString::Printf(TEXT("PIE timeout session=%d cycle=%d step=%d"),Session,Completed+1,Step));
             return true;
         }
         UWorld* World = GEditor->PlayWorld;
@@ -50,15 +106,20 @@ public:
             PC->InputKey(FInputKeyEventArgs::CreateSimulated(K,Down ? IE_Pressed : IE_Released,Down ? 1.f : 0.f));
         };
         auto Tap = [&](FKey K) { Key(K,true); Key(K,false); };
+        const int32 RoundBase = Completed*4;
         switch (Step)
         {
         case 0:
             if (S.Real<.05) return false;
-            Test.TestTrue(TEXT("PIE defaults"),S.Round==1 && S.Guide.Step==ELesson::Approach && !S.Camera.Locked);
+            Test.TestTrue(TEXT("PIE defaults"),S.Round==RoundBase+1 && S.Guide.Step==ELesson::Approach && !S.Camera.Locked);
             Test.TestTrue(TEXT("Player HUD"),IsValid(Cast<ATrainingHUD>(PC->GetHUD())));
             Test.TestTrue(TEXT("Spawn eye"),PC->PlayerCameraManager->GetCameraLocation().Equals(S.Camera.Eye,1.));
             Start = S.P;
-            Capture(TEXT("Spawn"));
+            if (!Completed)
+            {
+                OriginalPawn = Pawn;
+                Capture(TEXT("Spawn"));
+            }
             Key(EKeys::W,true);
             PC->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::MouseX,IE_Axis,24.f,1));
             break;
@@ -81,7 +142,8 @@ public:
             Tap(EKeys::Two);
             break;
         case 4:
-            if (S.Round!=2) return false;
+            if (S.Round!=RoundBase+2) return false;
+            CheckReset(Pawn);
             Test.TestTrue(TEXT("F5 beats same-frame burst"),S.Stage==EStage::Ready && S.Damage==0 && S.BurstCD==0 && S.Guide.Step==ELesson::Free);
             Test.TestTrue(TEXT("F5 keeps lit viewport"),World->GetGameViewport() &&
                 !World->GetGameViewport()->EngineShowFlags.ShaderComplexity);
@@ -97,7 +159,8 @@ public:
             Tap(EKeys::F5);
             break;
         case 7:
-            if (S.Round!=3) return false;
+            if (S.Round!=RoundBase+3) return false;
+            CheckReset(Pawn);
             Tap(EKeys::SpaceBar);
             break;
         case 8:
@@ -105,7 +168,8 @@ public:
             Tap(EKeys::F5);
             break;
         case 9:
-            if (S.Round!=4) return false;
+            if (S.Round!=RoundBase+4) return false;
+            CheckReset(Pawn);
             Test.TestTrue(TEXT("PIE dodge reset"),S.DodgeCD==0 && S.Stage==EStage::Ready && S.Hits==0);
             // Return from free practice. The rest of this session uses only
             // simulated key edges and observations from the live player pawn.
@@ -146,8 +210,11 @@ public:
         case 17:
             if (S.Guide.Step!=ELesson::Complete) return false;
             Test.TestTrue(TEXT("PIE five-step tutorial"),S.Hits==5 && S.Damage==185 && S.Chains==1);
-            Test.AddInfo(FString::Printf(TEXT("M1PIE session=%d steps=5 hits=%d damage=%d chains=%d"),Session,S.Hits,S.Damage,S.Chains));
-            Capture(TEXT("Complete"));
+            if (Completed+1==Cycles)
+            {
+                Test.AddInfo(FString::Printf(TEXT("M1PIE session=%d steps=5 hits=%d damage=%d chains=%d"),Session,S.Hits,S.Damage,S.Chains));
+                Capture(TEXT("Complete"));
+            }
             break;
         case 18:
             if (S.Stage!=EStage::Ready) return false;
@@ -155,11 +222,21 @@ public:
             Tap(EKeys::F5);
             break;
         default:
-            if (S.Round!=5 || S.Real<.16) return false;
+            if (S.Round!=RoundBase+5 || S.Real<.16) return false;
+            CheckReset(Pawn);
             Test.TestTrue(TEXT("PIE F5 returns to first step without a held-key attack"),
                 S.Guide.Step==ELesson::Approach && S.Stage==EStage::Ready && S.Hits==0 &&
                 S.Damage==0 && S.Id==0 && S.PullCD==0 && S.BurstCD==0 && !S.Camera.Locked);
             Key(EKeys::LeftMouseButton,false);
+            ++Completed;
+            if (Cycles>1)
+                Test.AddInfo(FString::Printf(TEXT("M1Cycle session=%d index=%d round=%d resets=%d"),Session,Completed,S.Round,Resets));
+            if (Completed<Cycles)
+            {
+                Step = 0;
+                Deadline = 0;
+                return false;
+            }
             Test.AddInfo(TEXT("M1PIE movement, locks, H, free combo, full tutorial and resets passed"));
             return true;
         }
