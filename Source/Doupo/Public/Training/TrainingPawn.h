@@ -8,6 +8,7 @@
 class UNiagaraComponent;
 class ULevelStreamingDynamic;
 class UAnimSequence;
+class UMaterialInstanceDynamic;
 
 DECLARE_MULTICAST_DELEGATE_SixParams(FTrainingCue, FName, FName, int32, int32, FVector, double);
 
@@ -35,13 +36,19 @@ private:
     UPROPERTY() TObjectPtr<USkeletalMeshComponent> Body;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Dummy;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Thread;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Wave;
+    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> WaveMaterial;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> LeadHand;
     UPROPERTY() TObjectPtr<ULevelStreamingDynamic> Environment;
     UPROPERTY() TArray<TObjectPtr<UAnimSequence>> Clips;
     UPROPERTY() TArray<TObjectPtr<UNiagaraComponent>> FX;
     UPROPERTY() TArray<TObjectPtr<USceneComponent>> DevCourt;
     bool Ready = false, Replay = false, Shots = false, Movie = false, Completed = false;
-    double DummyLift = 0;
+    double DummyLift = 0, WaveStart = -1;
+    bool NoFX = false;
+    int32 PrewarmFrames = 0;
+    int32 LastFXEvent[4] = {-1,-1,-1,-1};
+    FVector Palm() const;
     bool Side = false, NoShake = false, Profile = false;
     int32 Frame = 0, Passes = 0, LastClip = -1, Warmup = 0;
     double ReplayTime = 0, LastFrameStamp = 0, LastCombat = 0;
