@@ -19,4 +19,3 @@ for name,info in json.loads((src/'meshes.json').read_text()).items():
     if name=='SM_TrainingTarget':obj.location.y=2
 (studio/'blender.json').write_text(json.dumps(report,indent=2))
 b.ops.wm.save_as_mainfile(filepath=str(studio/'Inspection.blend'))
-

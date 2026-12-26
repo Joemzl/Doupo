@@ -16,7 +16,7 @@
 | CL-11 | P0 | 客户端 | 进行中 | 主工程可玩入口、五步教学、自由练习与自动化回归 | 4fe20e0 · `Saved/W/CL-11` · Source/Doupo、Config、Doupo.uproject、Tools/M1、Content/Doupo/Maps · [协作表](M1.md) |
 | TA-09 | P0 | TA | 进行中 | 青衣试绑、动作导入、UE 骨骼与材质交接 | 4fe20e0 · `Saved/W/TA-09` · SourceArt/Characters/XiaoYan/Teen/QingYi/Rig、Content/Doupo/Characters/XiaoYan/Teen/QingYi · [协作表](M1.md) |
 | ART-26 | P0 | 角色美术 | 进行中 | 青衣可编辑三维样件、分件和材质 | 4fe20e0 · `Saved/W/ART-26` · SourceArt/Characters/XiaoYan/Teen/QingYi/Model · [协作表](M1.md) |
-| ENV-02 | P0 | 场景美术 | 待验收 | 修炼场与训练靶、古树远山、月夜灯光与独立工作地图 | 4fe20e0 · `Saved/W/ENV-02` · SourceArt/Environments/XiaoFamily/HillCourt/Moonlit、Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit · [UE 5.8.4 实拍、流载和资产清单](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/README.md) · 已释放，CL-11 复核青衣近身遮挡 |
+| ENV-02 | P0 | 场景美术 | 待验收 | 修炼场与训练靶、古树远山、月夜灯光与独立工作地图 | 4fe20e0 · `Saved/W/ENV-02` · SourceArt/Environments/XiaoFamily/HillCourt/Moonlit、Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit · [UE 5.8.4 实拍、流载和资产清单](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/README.md) · R2 复验已释放，15 张实拍与流载采样，主美审形、CL-11 核对动态近身 |
 | ANIM-02 | P0 | 动作设计 | 进行中 | 待机、跑、三拳、闪避、吸掌与八极崩动画 | 4fe20e0 · `Saved/W/ANIM-02` · SourceArt/Characters/XiaoYan/Teen/QingYi/Animation · [协作表](M1.md) |
 | ART-25 | P0 | 主美 | 进行中 | 四视图、月夜机位与木靶结构、实机审形 | 4fe20e0 · `Saved/W/ART-25` · SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25、SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25 · [协作表](M1.md) |
 | VFX-02 | P0 | 特效设计 | 进行中 | 斗气、牵引、命中效果与中断清理验证 | 4fe20e0 · `Saved/W/VFX-02` · Handoff/VFX02、Content/Doupo/VFX/VFX01 · [协作表](M1.md) |

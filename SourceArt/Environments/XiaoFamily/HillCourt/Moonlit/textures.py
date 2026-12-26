@@ -97,15 +97,25 @@ def soil():
     a=sum(noise(w,w,2**i,2**i)*.84**(i-3) for i in range(3,12))
     b=sum(noise(w,w,2**i,2**i)*.87**(i-5) for i in range(5,12))
     m=np.clip((r+.13*a-3.25)*.42,0,1)
-    grain=a*5+b*4+(a>2)*6-(a<-2)*7
+    grain=a*3.6+b*3.1+(a>2)*6-(a<-2)*7
     # faint twin runner marks, broken by dust
     grain-=np.clip((.028-abs(abs(x+.008*b)-.155))*1600,0,36)*((y>-2.3)&(y<1.4)&(a<1))
-    arr=np.array([180,167,162])+grain[:,:,None]-m[:,:,None]*[106,81,55]
+    arr=np.array([139,147,156])+grain[:,:,None]-m[:,:,None]*[74,62,47]
     for u,v,rx,ry in [(-2.65,-3.3,1.04,.74),(-.6,-4.3,1.21,.98),(2.45,-3.8,1.05,1.03)]:
-        arr*=1-.53*np.clip(1.4-np.hypot((x-u)/rx,(y-v)/ry),0,1)[:,:,None]
+        arr*=1-.37*np.clip(1.4-np.hypot((x-u)/rx,(y-v)/ry),0,1)[:,:,None]
+    # Wind-scoured patches of fine pale gravel.
+    edge=np.clip((r-2.6+.16*a+.16*b)/2,0,1)
+    crust=(noise(w,w,32,64)+noise(w,w,128,256)*.4+b*.19)
+    arr+=np.clip(crust-.39,-1,1)[:,:,None]*edge[:,:,None]*[14,11,6]
+    arr-=np.maximum(.2,edge)[:,:,None]*(crust>1.2)[:,:,None]*[9,8,7]
     # dark, cool damp margins, pebbles and scuffs
     arr*=1-(np.clip((r+.15*b-3.5)/2.5,0,1)[:,:,None]*[.34,.24,.08])
-    for i in range(3200):
+    # Wind-worn ochre dust through the cooler shale margin, varied by runoff.
+    run=np.clip((np.abs(x-.32*np.sin(y*.89)+a*.092)-1.03)/2.35,0,1)
+    arr-=run[:,:,None]*[13,8,2]
+    fines=np.clip((b/3+.6)*run,0,1)
+    arr+=fines[:,:,None]*[10,6,0]
+    for i in range(4600):
         u,v=rng.integers(4,w-5,2)
         if r[v,u]<2.7 and i%3:continue
         s=int(rng.random()**4*4)+1
@@ -118,9 +128,81 @@ def soil():
     warp=noise(n,n,8,6)*5+noise(n,n,16,10)*2
     wood=171+np.sin((x+warp)*.24)*19+noise(n,n,120,6)*26+noise(n,n,512,30)*12+noise(n,n,1024,1024)*6
     save('Grain',np.repeat(wood[:,:,None],3,axis=2))
-    facet=157+sum(noise(n,n,2**i,2**i)*.85**(i-3)*16 for i in range(3,11))
+    facet=171+sum(noise(n,n,2**i,2**i)*.85**(i-3)*6.2 for i in range(3,11))
     save('Crag',np.repeat(facet[:,:,None],3,axis=2))
+def paint():
+    # Irregular wood grain and lichen scales for mature bark.
+    n=1024
+    y,x=np.indices((n,n),dtype='f')
+    wide=noise(n,n,8,4)*17+noise(n,n,16,8)*9+noise(n,n,32,16)*3
+    fine=noise(n,n,256,128)*.82+noise(n,n,512,512)*.37
+    scale=noise(n,n,64,32)
+    u=x+wide+fine*1.8+scale*3
+    vein=np.zeros_like(x)
+    fleck=noise(n,n,64,64)+noise(n,n,128,128)*.74+fine*.52
+    for k,width in enumerate((53,97,37)):
+        band=(u+noise(n,n,16,8)*5+k*14)%width
+        vein+=np.exp(-np.abs(band-width*.48)/2.1)*24
+        vein-=np.exp(-np.abs(band-width*.36)/1.3)*12
+    bark=181+scale*5+fleck*3+noise(n,n,16,8)*13+np.sin(u*.048)*11-vein
+    moss=np.clip(noise(n,n,8,8)+fleck*.24-1.03,0,1)
+    save('Bark',bark[:,:,None]+moss[:,:,None]*np.array([2,24,-7]))
+    # Tiled painted sprays. Multiple leaf sizes, midribs and broken silver-blue tips.
+    field=np.zeros((n,n,3),'f')+[167,178,192]
+    cloud=noise(n,n,16,16)*8+noise(n,n,32,32)*5
+    for _ in range(930):
+        x0,y0=rng.uniform(0,n,2)
+        phi=rng.uniform(-2.8,-.3)
+        length=rng.uniform(38,94)
+        base=rng.uniform(157,194)
+        for j in range(7):
+            a=phi+(-1 if j%2 else 1)*rng.uniform(.43,1.01)
+            pos=np.array([x0,y0])+np.array([math.cos(phi),math.sin(phi)])*length*j/9
+            d=np.array([math.cos(a),math.sin(a)])*rng.uniform(18,42)
+            w=np.array([-d[1],d[0]])*rng.uniform(.14,.33)
+            points=np.array([pos,pos+.3*d+w,pos+.63*d+.9*w,pos+d,pos+.65*d-.83*w,pos+.27*d-.95*w])
+            ink=base+j*3+rng.uniform(-13,13)
+            for ix in ([0,n] if pos[0]<52 else [0,-n] if pos[0]>n-52 else [0]):
+                for iy in ([0,n] if pos[1]<52 else [0,-n] if pos[1]>n-52 else [0]):
+                    shape=(points+[ix,iy]).astype('i')
+                    cv2.fillConvexPoly(field,shape,(ink*.97,ink,ink+7))
+                    cv2.fillConvexPoly(field,shape[:4],(ink+10,ink+12,ink+14))
+    save('Crown',field+cloud[:,:,None])
+def spray():
+    # Alpha-tested outer twigs. Broad, grouped brush silhouettes around the solid boughs.
+    n=1024
+    arr=np.zeros((n,n,4),'uint8')
+    arr[:,:,:3]=[40,80,101]
+    def stem(base,end,r,tone):
+        cv2.line(arr,tuple(np.int32(base)),tuple(np.int32(end)),tuple(map(int,tone))+(255,),r)
+    def paint_leaf(p,d,f):
+        w=np.array([-d[1],d[0]])*rng.uniform(.23,.38)
+        tip=p+d
+        ctrl=p+d*.49
+        c=np.array([64,116,142])*f
+        a=np.int32([p,p+d*.14+w*.71,ctrl+w,p+d*.78+w*.57,tip,p+d*.64-w*.91,p+d*.28-w*.75])
+        cv2.fillConvexPoly(arr,a,tuple(map(int,c*.78))+(255,))
+        cv2.fillConvexPoly(arr,a[:5],tuple(map(int,c))+(255,))
+        stem(p,p+d*.76,2,c*.94)
+    base=np.array([512,985])
+    for k in range(7):
+        a=(k-3)*.34
+        v=np.array([math.sin(a),-math.cos(a)])
+        r=np.array([-v[1],v[0]])
+        h=705-118*abs(k-3)
+        start=base+np.array([0,-140 if abs(k-3)>1 else -16])
+        tip=start+v*h
+        stem(base,start,15,[35,53,61])
+        stem(start,tip,9,[37,70,80])
+        for j in range(11):
+            p=start+v*h*(.16+j*.079)
+            d=(v*rng.uniform(.4,.71)+r*((j%2)*2-1)*rng.uniform(.45,.83))*rng.uniform(115,208)
+            if min((p+d)[0],(p+d)[1],n-(p+d)[0])<46:continue
+            paint_leaf(p,d,rng.uniform(.71,1.13)*(.72+j*.032))
+        paint_leaf(tip-v*22,v*rng.uniform(105,155),1.04)
+    save('Spray',arr)
 if __name__=='__main__':
     sky()
     soil()
-
+    paint()
+    spray()
