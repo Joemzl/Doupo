@@ -7,6 +7,8 @@
 #include "Engine/LevelStreamingDynamic.h"
 #include "NiagaraComponent.h"
 #include "UnrealClient.h"
+#include "RenderTimer.h"
+#include "DynamicRHI.h"
 
 using namespace Doupo::Training;
 
@@ -14,11 +16,21 @@ void ATrainingPawn::BeginPlay()
 {
     Super::BeginPlay();
     const TCHAR* Args = FCommandLine::Get();
+    FFraming& Rig = Loop.Camera.Framing;
+    Rig.Legacy = FParse::Param(Args,TEXT("M1Legacy"));
+    Loop.Shoulder = Rig.Legacy ? 45 : 100;
+    FParse::Value(Args,TEXT("M1Arm="),Rig.FreeArm);
+    FParse::Value(Args,TEXT("M1LockArm="),Rig.LockArm);
+    FParse::Value(Args,TEXT("M1Height="),Rig.Height);
+    FParse::Value(Args,TEXT("M1Pitch="),Rig.BasePitch);
+    FParse::Value(Args,TEXT("M1Far="),Rig.FarAngle);
+    FParse::Value(Args,TEXT("M1Close="),Rig.CloseAngle);
     FParse::Value(Args,TEXT("M1Reach="),Loop.FistReach);
     FParse::Value(Args,TEXT("M1Shoulder="),Loop.Shoulder);
     Loop.FistReach = FMath::Clamp(Loop.FistReach,10.,200.);
     Loop.Shoulder = FMath::Clamp(Loop.Shoulder,-140.,140.);
     Replay = FParse::Param(Args,TEXT("M1Replay"));
+    Profile = FParse::Param(Args,TEXT("M1Profile"));
     Shots = FParse::Param(Args,TEXT("M1Shots"));
     Movie = FParse::Param(Args,TEXT("M1Movie"));
     Side = FParse::Param(Args,TEXT("M1Side"));
@@ -203,6 +215,12 @@ void ATrainingPawn::Capture(double Delta)
     const double Stamp = FPlatformTime::Seconds();
     if (LastFrameStamp!=0) FrameTimes.Add((Stamp-LastFrameStamp)*1000);
     LastFrameStamp = Stamp;
+    if (Profile && Frame>0)
+    {
+        GameTimes.Add(FPlatformTime::ToMilliseconds(GGameThreadTime));
+        DrawTimes.Add(FPlatformTime::ToMilliseconds(GRenderThreadTime));
+        GPUTimes.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
+    }
     bool Snap = Movie;
     if (Shots)
     {
@@ -219,6 +237,24 @@ void ATrainingPawn::Capture(double Delta)
     ReplayTime += Delta;
     if (ReplayTime+1.e-5>=15.2)
     {
+        if (Profile)
+        {
+            auto Summary = [](const TCHAR* Unit, TArray<double>& Values)
+            {
+                if (Values.IsEmpty()) return;
+                Values.Sort();
+                double Sum = 0;
+                int Over = 0;
+                for (double Sample : Values) { Sum += Sample; Over += Sample>1000./60; }
+                UE_LOG(LogTemp,Display,TEXT("M1Profile unit=%s n=%d avg=%.3f p95=%.3f p99=%.3f max=%.3f over60=%d"),
+                    Unit,Values.Num(),Sum/Values.Num(),Values[int((Values.Num()-1)*.95)],
+                    Values[int((Values.Num()-1)*.99)],Values.Last(),Over);
+            };
+            Summary(TEXT("Wall"),FrameTimes);
+            Summary(TEXT("Game"),GameTimes);
+            Summary(TEXT("Draw"),DrawTimes);
+            Summary(TEXT("GPU"),GPUTimes);
+        }
         FrameTimes.Sort();
         double Total = 0;
         for (double Value : FrameTimes) Total += Value;

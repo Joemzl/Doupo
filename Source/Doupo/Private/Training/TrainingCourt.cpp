@@ -98,7 +98,7 @@ void FView::Look(const FInput& In, FVector ToTarget, double Dt)
         Orbit = FMath::Clamp(Orbit+In.Yaw*.45,-35.,35.);
         Tilt = FMath::Clamp(Tilt+In.Pitch*.35,-18.,18.);
         Yaw += FMath::FindDeltaAngleDegrees(Yaw,ToTarget.Rotation().Yaw+Orbit)*Smooth(8,Dt);
-        Pitch = FMath::Lerp(Pitch,-14.+Tilt,Smooth(6,Dt));
+        Pitch = FMath::Lerp(Pitch,(Framing.Legacy ? -14. : Framing.BasePitch)+Tilt,Smooth(6,Dt));
     }
     else
     {
@@ -112,20 +112,47 @@ void FView::Look(const FInput& In, FVector ToTarget, double Dt)
 void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, double Time, double Shoulder)
 {
     Follow = FMath::Lerp(Follow,Player,Smooth(14,Dt));
-    const FRotator R(Pitch,Yaw,0);
-    const FVector Right = FRotator(0,Yaw+90,0).Vector();
-    const FVector Anchor = Player+FVector(0,0,170);
+    // The framing orbit only affects presentation. Keep input, attacks and lock-on
+    // in the control yaw basis, even when the lens looks across both subjects.
+    const FVector ToTarget = Target-Player;
+    const double Front = FRotator(0,Yaw,0).Vector() | ToTarget.GetSafeNormal();
+    const double Close = 1.-FMath::SmoothStep(115.,490.,ToTarget.Size2D());
+    const double Weight = FMath::SmoothStep(.36,.88,Front);
+    const double Goal = FMath::Lerp(Framing.FarAngle,Framing.CloseAngle,Close*Weight);
+    SideAngle = FMath::Lerp(SideAngle,Goal,Smooth(4.,Dt));
+    const double OpticalYaw = Yaw-(Framing.Legacy ? 0. : SideAngle);
+    const FRotator R(Pitch,OpticalYaw,0);
+    const FVector Right = FRotator(0,OpticalYaw+90,0).Vector();
+    const FVector Anchor = Player+FVector(0,0,Framing.Legacy ? 170. : Framing.Height);
     const FVector Offset = Follow-Player+Right*Shoulder;
     const FVector Pivot = Anchor+Offset*SweepRocks(Anchor,Offset,25,nullptr,true);
-    const double Desired = FMath::Lerp(480.,580.,LockBlend);
+    const double Desired = Framing.Legacy ? FMath::Lerp(480.,580.,LockBlend) : FMath::Lerp(Framing.FreeArm,Framing.LockArm,LockBlend);
     const double Probe = SweepRocks(Pivot,-R.Vector()*Desired,25,nullptr,true);
     const double Safe = Probe<1 ? FMath::Max(0.,Desired*Probe-15) : Desired;
     Arm = FMath::Min(Safe,FMath::Lerp(Arm,Desired,Smooth(6,Dt)));
     Eye = Pivot-R.Vector()*Arm;
+    if (!Framing.Legacy && Safe<Desired)
+    {
+        // At the rear rocks, raise the line of sight before a short boom
+        // would put the camera inside the actor. Test the full lifted path.
+        const double Lift = FMath::Clamp(1.-Safe/Desired,0.,1.);
+        const FVector Alternate = Pivot-R.Vector()*Desired+FVector(0,0,350*Lift);
+        const double Clear = SweepRocks(Anchor,Alternate-Anchor,25,nullptr,true);
+        if (Clear>=1 && Alternate.Z>Anchor.Z)
+        {
+            Eye = Alternate;
+            Arm = Desired;
+        }
+    }
     const FRotator LookAt = (Target+FVector(0,0,100)-Eye).Rotation();
     Angles = R;
-    Angles.Yaw += FMath::FindDeltaAngleDegrees(Yaw,LookAt.Yaw)*LockBlend;
-    Angles.Pitch += (LookAt.Pitch-Pitch)*LockBlend;
+    if (!Framing.Legacy && Eye.Z>Pivot.Z-R.Vector().Z*Arm+1)
+        Angles.Pitch = (Pivot-Eye).Rotation().Pitch;
+    if (Framing.Legacy)
+    {
+        Angles.Yaw += FMath::FindDeltaAngleDegrees(Yaw,LookAt.Yaw)*LockBlend;
+        Angles.Pitch += (LookAt.Pitch-Pitch)*LockBlend;
+    }
     const double A = Trauma*Trauma, Phase = 32*Time;
     Eye += A*(Right*30*FMath::Sin(Phase*1.7)+FVector::UpVector*24*FMath::Sin(Phase*2.3));
     Angles.Roll = A*FMath::RadiansToDegrees(.022)*FMath::Sin(Phase*2.9);

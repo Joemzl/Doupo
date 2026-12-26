@@ -23,6 +23,9 @@ bool ATrainingController::InputKey(const FInputKeyEventArgs& Params)
         Pending.Mode |= Key==EKeys::H;
         Pending.Reset |= Key==EKeys::F5;
     }
+    // F5 is also UE's ShaderComplexity shortcut in development builds.
+    // Consume both edges so resetting never changes the rendered view.
+    if (Params.Key==EKeys::F5) return true;
     return Super::InputKey(Params);
 }
 

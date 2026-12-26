@@ -24,6 +24,7 @@ void FLoop::Reset()
     const bool Free = Guide.Step==ELesson::Free;
     const int32 NextRound = Round+1;
     const FRules Saved = Rules;
+    const FFraming Framing = Camera.Framing;
     const double Offset = Shoulder, Reach = FistReach;
     *this = FLoop();
     Rules = Saved;
@@ -32,6 +33,13 @@ void FLoop::Reset()
     Round = NextRound;
     Qi = Rules.QiInitial;
     if (Free) Guide.Step = ELesson::Free;
+    Camera.Framing = Framing;
+    if (!Framing.Legacy)
+    {
+        Camera.Arm = Framing.FreeArm;
+        Camera.Pitch = Framing.BasePitch;
+        Camera.SideAngle = Framing.FarAngle;
+    }
     Camera.Update(P,T,0,0,0,Shoulder);
     Emit(TEXT("Reset"));
 }

@@ -42,11 +42,11 @@ private:
     UPROPERTY() TArray<TObjectPtr<USceneComponent>> DevCourt;
     bool Ready = false, Replay = false, Shots = false, Movie = false, Completed = false;
     double DummyLift = 0;
-    bool Side = false, NoShake = false;
+    bool Side = false, NoShake = false, Profile = false;
     int32 Frame = 0, Passes = 0, LastClip = -1, Warmup = 0;
     double ReplayTime = 0, LastFrameStamp = 0, LastCombat = 0;
     FString CaptureDir;
-    TArray<double> FrameTimes;
+    TArray<double> FrameTimes, GameTimes, DrawTimes, GPUTimes;
     void PrepareScene();
     void SyncPresentation(double Delta);
     void Present(const Doupo::Training::FCue& Cue);
