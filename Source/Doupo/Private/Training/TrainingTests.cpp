@@ -279,7 +279,73 @@ bool FTrainingTests::RunTest(const FString& Parameters)
     In.Forward = -1;
     S.Advance(In,.28);
     Near(TEXT("retreat 450"),S.Distance(),558);
-    for (int FPS : {30,60})
+    // V03: check the actual clock and sweep, not a second copy of the curve.
+    auto Dash = [&](double Forward, double Right, double Duration)
+    {
+        FInput Edge;
+        Edge.Forward = Forward;
+        Edge.Right = Right;
+        Edge.Dodge = true;
+        S.Advance(Edge,Duration);
+    };
+    S.Reset();
+    S.P.Y = S.T.Y+108;
+    Dash(-1,0,.001);
+    TestTrue(TEXT("immediate takeoff"),S.Distance()>109 && S.Distance()<110);
+    S.Advance({},.216);
+    const double Remaining = 558.-S.Distance();
+    TestTrue(TEXT("V03 landing budget"),Remaining>=10 && Remaining<=15);
+    TestTrue(TEXT("landing invulnerable but past perfect"),S.Invulnerable() && !S.Perfect());
+    S.Advance({},.034);
+    TestTrue(TEXT("recovery still moving without iframe"),S.Stage==EStage::Dodge && !S.Invulnerable() && S.Distance()<558);
+    S.Advance({},.029);
+    Near(TEXT("partitioned retreat"),S.Distance(),558);
+    Near(TEXT("cooldown consumed once"),S.DodgeCD,S.Rules.Cooldown-.28);
+    Dash(-1,0,.01);
+    TestTrue(TEXT("repeat rejected"),Has(TEXT("DodgeDenied")) && S.Stage==EStage::Ready);
+    AddInfo(FString::Printf(TEXT("V03 at 217ms remaining=%.4f cm"),Remaining));
+
+    for (const double Dt : {.28,1./30,1./60,1./120})
+    {
+        for (const FVector2D Axes : {FVector2D(1,0),FVector2D(-1,0),FVector2D(0,1),FVector2D(0,-1)})
+        {
+            S.Reset();
+            const FVector Begin(0,Axes.X*200.,0);
+            S.P = Begin;
+            S.T = Axes.X!=0 ? FVector(400,0,0) : FVector(0,400,0);
+            Dash(Axes.X,Axes.Y,Dt);
+            for (int N=1; N*Dt<.28-1.e-7; ++N) S.Advance({},Dt);
+            const FVector Expected = Begin+FVector(Axes.Y,-Axes.X,0)*450;
+            TestTrue(TEXT("cardinal dodge endpoint"),S.P.Equals(Expected,.001) && S.Stage==EStage::Ready);
+        }
+        S.Reset();
+        S.P = FVector(-60,-100,0);
+        S.T = FVector(400,0,0);
+        Dash(1,0,Dt);
+        for (int N=1; N*Dt<.28-1.e-7; ++N) S.Advance({},Dt);
+        Near(TEXT("rock sweep no tunnelling"),S.P.Y,-291.87);
+    }
+    S.Reset();
+    S.P.Y = S.T.Y+108;
+    Dash(1,0,.28);
+    Near(TEXT("contact cannot charge through"),S.Distance(),108);
+    S.Reset();
+    S.P.Y = 550;
+    Dash(-1,0,.28);
+    Near(TEXT("rim truncates travel"),S.P.Y,560);
+    S.Reset();
+    Dash(-1,0,.12);
+    In = {};
+    In.Reset = In.Dodge = true;
+    S.Advance(In,.04);
+    TestTrue(TEXT("reset cancels flight"),S.DodgeAxis.IsZero() && S.Stage==EStage::Ready &&
+        !S.Invulnerable() && S.DodgeCD==0 && S.P.Equals(FVector(0,350,0)));
+    Dash(1,0,.28);
+    Near(TEXT("clean retry"),S.P.Y,-92);
+
+    S.Camera.Framing.Legacy = false;
+    S.Shoulder = 100;
+    for (int FPS : {30,60,120})
     {
         S.Reset();
         const double FrameSeconds = 1./FPS;
@@ -302,15 +368,39 @@ bool FTrainingTests::RunTest(const FString& Parameters)
             S.Reset();
             S.P.Y = S.T.Y+108;
             S.Camera.Follow = S.P;
+            S.Camera.SideAngle = S.Camera.Framing.CloseAngle;
+            S.Camera.Update(S.P,S.T,0,0,0,S.Shoulder);
+            double PeakSpeed = 0, PeakYaw = 0, PeakLag = 0;
             for (int I=0; I<FPS/2; ++I)
             {
                 In = {};
                 if (!I) { In.Lock = Lock; In.Dodge = true; In.Forward = -1; }
+                const double Previous = S.Distance(), Yaw = S.Camera.Angles.Yaw;
                 S.Advance(In,FrameSeconds);
-                Near(TEXT("retreat speed"),S.Distance(),108+450*FMath::Min(1.,(I+1)*FrameSeconds/S.Rules.DodgeDuration));
+                const double Step = S.Distance()-Previous;
+                PeakSpeed = FMath::Max(PeakSpeed,Step*FPS);
+                PeakYaw = FMath::Max(PeakYaw,FMath::Abs(FMath::FindDeltaAngleDegrees(Yaw,S.Camera.Angles.Yaw)));
+                PeakLag = FMath::Max(PeakLag,(S.Camera.Follow-S.P).Size());
+                TestTrue(TEXT("smooth one-way motion"),Step>=-1.e-6 && S.Distance()<=558.001 && (I || Step>0));
                 TestTrue(TEXT("no back turn or lag spike"),S.Facing.Y<-.999 && (S.Camera.Follow-S.P).Size()<=30.001);
             }
+            Near(TEXT("retreat endpoint"),S.Distance(),558);
             TestTrue(TEXT("exit settles"),(S.Camera.Follow-S.P).Size()<3);
+            TestTrue(TEXT("bounded peak speed and camera turn"),PeakSpeed<2400 && PeakYaw*FPS<210);
+            AddInfo(FString::Printf(TEXT("V03 %d Hz lock=%d d=%.3f peak=%.2f yawStep=%.3f lag=%.3f"),
+                FPS,Lock,S.Distance(),PeakSpeed,PeakYaw,PeakLag));
+
+            S.Reset();
+            S.P.Y = S.T.Y+108;
+            S.Camera.Follow = S.P;
+            for (int I=0; I<FPS/3; ++I)
+            {
+                In = {};
+                if (!I) { In.Lock = Lock; In.Dodge = true; In.Forward = -1; }
+                else In.Yaw = 90.*FrameSeconds;
+                S.Advance(In,FrameSeconds);
+            }
+            TestTrue(TEXT("turn never steers an active dodge"),S.P.Equals(FVector(0,358,0),.001));
         }
         for (int Sign : {-1,1})
         {
