@@ -128,7 +128,10 @@ def inspect(mesh, skeleton, clips):
     (ROOT/"verified.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
 
 
-if lib.does_asset_exist(DEST+"/"+SK):
+if __name__ == 'qy_helpers':
+    # travel_ue.py owns the operation and may only add animation sequences.
+    assert ref.get('travel') is True
+elif lib.does_asset_exist(DEST+"/"+SK):
     mesh=lib.load_asset(DEST+"/"+SK)
     skeleton=mesh.get_editor_property("skeleton")
     missing=[name for name in ref["clips"] if not lib.does_asset_exist(DEST+"/"+name)]

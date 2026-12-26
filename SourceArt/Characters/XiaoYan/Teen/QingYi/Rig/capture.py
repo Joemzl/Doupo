@@ -83,6 +83,10 @@ def main():
     (root/"component.json").write_text(json.dumps(checks,indent=2))
 
     shots += [("Idle",.4,-12,152,44),("Idle",.4,-12,152,44),("Punch1",.22,-45,132,72),("Punch2",.2,50,126,72),("Punch1",.22,-45,132,72),("Punch2",.2,50,126,72)]
+    if ref.get("travel"):
+        assert not ref["probe"]
+        shots = [(name[5:], t, 75 if name.endswith("Back") else 0, 88, 175)
+                 for name in ref["clips"] for t in (0., .15, .30, .45)]
     for idx,(clip,t,az,z,width) in enumerate(shots):
         anim=u.load_asset(dest+"A_QY_"+clip)
         comp.play_animation(anim,False)
@@ -90,6 +94,8 @@ def main():
         comp.set_position(t,False)
         for key in ("Blink","Fist_L","Fist_R"):
             val = (0.5 if idx==10 else 1.0 if idx==11 else 0.0) if key=="Blink" else float(idx<14 and clip in ("Punch1","Punch2","Punch3","Burst") and (idx<12 or key==("Fist_L" if idx==12 else "Fist_R")))
+            if ref.get('travel'):
+                val = 0. if key=='Blink' else .58
             comp.set_morph_target(key,val)
         comp.override_animation_data(u.load_asset(dest+"A_QY_"+clip),False,False,t,0.)
         sc.set_editor_property("ortho_width",float(width))
