@@ -7,6 +7,77 @@
 #include "Engine/Texture2D.h"
 #include "TextureResource.h"
 
+namespace
+{
+bool NeedsSideStep(const Doupo::Training::FLoop& S)
+{
+    const FVector Away = (S.P-S.T).GetSafeNormal2D();
+    const double Retreat = S.Rules.PullStop-S.Distance()+40;
+    return S.Distance()<=S.Rules.PullStop+.001 &&
+        (S.P+Away*Retreat).Size2D()>=600-S.Rules.Radius;
+}
+
+const TCHAR* FollowUp(const Doupo::Training::FLoop& S)
+{
+    if (S.BurstCD>.000001) return TEXT("八极崩冷却中");
+    if (S.Qi+.000001<S.Rules.BurstCost) return TEXT("斗气不足，出拳回气");
+    return TEXT("现在按 2  ·  八极崩");
+}
+
+FString Objective(const Doupo::Training::FLoop& S)
+{
+    using namespace Doupo::Training;
+    const FGuide& G = S.Guide;
+    const double Distance = S.Distance();
+    if (G.Step==ELesson::Approach)
+    {
+        if (G.Walked && !G.Turned && Distance<=140.001)
+            return TEXT("轻移鼠标，或按 Tab 锁定木桩");
+        if (!G.Walked && Distance<=140.001)
+            return TEXT("按 A 或 D 侧移一步，转向木桩");
+        if (S.Camera.Locked) return TEXT("按 W 走到木桩前 1.4 米内");
+        const FVector Path = S.T-S.P;
+        const FVector Forward = FRotator(0,S.Camera.Yaw,0).Vector();
+        const double Ahead = Forward | Path;
+        if (Ahead<=0 || (Path-Forward*Ahead).Size2D()>S.StopDistance)
+            return TEXT("按 Tab 锁定木桩，再按 W 走近");
+        return TEXT("轻移鼠标转向，按 W 走近木桩");
+    }
+    if (G.Step==ELesson::Punch)
+    {
+        if (Distance>140.001) return TEXT("走回木桩前 1.4 米内，再连打三拳");
+        if (!S.Camera.Locked && ((S.T-S.P).GetSafeNormal2D() | FRotator(0,S.Camera.Yaw,0).Vector())<.77)
+            return TEXT("按 Tab 对准木桩，再点左键出拳");
+        return TEXT("面向木桩，每拳命中后再点左键");
+    }
+    if (G.Step==ELesson::Retreat && !G.Dodged)
+        return TEXT("按住 S 再按空格，向后闪避");
+    if (G.Step==ELesson::Retreat || G.Step==ELesson::Pull)
+    {
+        if (S.Move==EMove::Pull && (S.Stage==EStage::Travel || S.Stage==EStage::Windup))
+            return TEXT("等木桩到位，立刻按 2");
+        if (NeedsSideStep(S))
+            return S.Camera.Locked ? TEXT("贴边了，按 A 或 D 绕到侧面再后退") :
+                TEXT("按 Tab 锁定，用 A 或 D 绕到侧面");
+        if (Distance<=S.Rules.PullStop+.001) return TEXT("按 S 退到 2.2 米外，再用吸掌");
+        if (Distance>S.Rules.Pull.Range) return TEXT("靠近到 8 米内，再用吸掌");
+        if (S.PullCD>.0001 || S.BurstCD>.0001) return TEXT("等两招冷却结束，再按 1 牵引");
+        if (S.Qi+.0001<S.Rules.PullCost+S.Rules.BurstCost)
+            return FString::Printf(TEXT("等斗气回复到 %d，再连用两招"),int(S.Rules.PullCost+S.Rules.BurstCost));
+        if (!S.Camera.Locked) return TEXT("按 Tab 对准木桩，按 1 牵引再接 2");
+        return TEXT("按 1 拉近木桩，到位后立刻按 2");
+    }
+    if (G.Step==ELesson::Finish)
+    {
+        if (S.Following) return TEXT("保持朝向，等待八极崩命中");
+        if (S.BurstCD>.000001 || S.Qi+.000001<S.Rules.BurstCost)
+            return TEXT("等斗技和斗气恢复，再拉开重试");
+        return TEXT("趁木桩被牵引到身前，接上八极崩");
+    }
+    return TEXT("可继续练习，按 F5 重新教学");
+}
+}
+
 void ATrainingHUD::BeginPlay()
 {
     Super::BeginPlay();
@@ -93,10 +164,6 @@ void ATrainingHUD::DrawHUD()
     const float Pulse = .5f+.5f*FMath::Sin(S.Real*6.0);
     const TCHAR* Titles[] = {TEXT("自由练习"),TEXT("走近木桩"),TEXT("连续出拳"),TEXT("闪避拉开"),
         TEXT("吸掌牵引"),TEXT("八极崩"),TEXT("修炼完成")};
-    const TCHAR* Prompts[] = {TEXT(""),TEXT("轻移鼠标转向，按 W 走近木桩"),TEXT("面向木桩，每拳命中后再点左键"),
-        TEXT("按住 S 再按空格，向后闪避"),TEXT("按 1 拉近木桩，到位后立刻按 2"),
-        TEXT("趁木桩被牵引到身前，接上八极崩"),TEXT("可继续练习，按 F5 重新教学")};
-
     const float End = Free ? 342.f : 556.f;
     const float Base = Free ? 94.f : 146.f;
     Wash(0,26,End-200,Base,.86f,.81f);
@@ -123,12 +190,7 @@ void ATrainingHUD::DrawHUD()
         }
         Box(44,88,407,1,Faint);
         Box(44,88,80,1,Gold);
-        FString Task = Prompts[Step];
-        if (G.Step==ELesson::Approach && G.Walked && !G.Turned && S.Distance()<=140)
-            Task = TEXT("轻移鼠标，转动镜头看向木桩");
-        if (G.Step==ELesson::Retreat && G.Dodged) Task = TEXT("调整距离，离木桩 2.2 至 8 米");
-        if (G.Step==ELesson::Finish && S.Following) Task = TEXT("保持朝向，等待八极崩命中");
-        Text(Task,44,101,21,Ivory);
+        Text(Objective(S),44,101,21,Ivory);
     }
     Wash(W-486,27,W-368,88,0,.72f);
     Wash(W-368,27,W,88,.72f,.85f);
@@ -140,9 +202,12 @@ void ATrainingHUD::DrawHUD()
     Text(TEXT("重来"),W-64,46,18,Ivory);
 
     FVector2D Screen;
-    if (PlayerOwner->ProjectWorldLocationToScreen(S.T+FVector(0,0,175),Screen,true))
+    const bool Projected = PlayerOwner->ProjectWorldLocationToScreen(S.T+FVector(0,0,175),Screen,true);
+    const bool InView = Projected && Screen.X>42*Scale && Screen.X<(W-42)*Scale &&
+        Screen.Y>0 && Screen.Y<(H-130)*Scale;
+    if (InView)
     {
-        const float X = Screen.X/Scale, Y = Screen.Y/Scale;
+        const float X = Screen.X/Scale, Y = FMath::Max(60.f,float(Screen.Y/Scale));
         const FLinearColor Mark = S.Camera.Locked ? Gold : Ivory;
         if (S.Camera.Locked)
         {
@@ -151,6 +216,17 @@ void ATrainingHUD::DrawHUD()
         }
         else { Line(X-7,Y-4,X,Y+2,Mark,2); Line(X+7,Y-4,X,Y+2,Mark,2); }
         Text(FString::Printf(TEXT("%.1f 米"),S.Distance()/100),X,Y-41,19,Mark,true);
+    }
+    else
+    {
+        // Keep the target discoverable when a free turn takes it out of view.
+        const bool ToRight = FMath::FindDeltaAngleDegrees(S.Camera.Angles.Yaw,(S.T-S.P).Rotation().Yaw)>0;
+        const float Sign = ToRight ? 1 : -1, X = ToRight ? W-26 : 26, Y = H*.47f;
+        if (ToRight) Wash(X-136,Y-23,W,Y+23,0,.83f);
+        else Wash(0,Y-23,X+136,Y+23,.83f,0);
+        Line(X,Y,X-10*Sign,Y+11,Gold,2);
+        Line(X,Y,X-10*Sign,Y-11,Gold,2);
+        Text(TEXT("木桩"),X-46*Sign,Y-12,19,Ivory,true);
     }
     const double Age = S.Real-Pawn->LastImpact;
     if (Age>=0 && Age<.68 && PlayerOwner->ProjectWorldLocationToScreen(Pawn->ImpactPoint,Screen,true))
@@ -187,13 +263,14 @@ void ATrainingHUD::DrawHUD()
     {
         const float Window = S.Rules.Pull.Active+S.Rules.Pull.Recovery+.55;
         const float Remaining = FMath::Clamp((S.ChainUntil-S.Clock)/Window,0.,1.);
-        Text(TEXT("现在按 2  ·  八极崩"),Center,Foot-15,24,Gold,true);
+        Text(FollowUp(S),Center,Foot-15,24,Gold,true);
         Box(Center-116,Foot+23,232,3,Faint);
         Box(Center-116,Foot+23,232*Remaining,3,Gold);
     }
     else if (!G.Hint.IsEmpty())
     {
-        Text(G.Hint,Center,Foot-11,21,Complete ? Jade : Ivory,true);
+        const bool Blocked = NeedsSideStep(S) && (G.Step==ELesson::Pull || G.Step==ELesson::Retreat);
+        Text(Blocked ? FString(TEXT("侧移后再按 S 拉开距离")) : G.Hint,Center,Foot-11,21,Complete ? Jade : Ivory,true);
     }
     else
     {
@@ -206,7 +283,7 @@ void ATrainingHUD::DrawHUD()
 
     auto Ability = [&](int Index,float X,const TCHAR* Title,double CD,double Total,double Cost)
     {
-        const bool Ready = CD<=1.e-6 && S.Qi>=Cost;
+        const bool Ready = CD<=1.e-6 && S.Qi+1.e-6>=Cost;
         const bool Emphasize = Ready && (Index==1 ? Chain : G.Step==ELesson::Pull);
         const float R = Emphasize ? 53+Pulse*2 : 50;
         const auto Tone = Index==0 ? Jade : Gold;
@@ -233,7 +310,7 @@ void ATrainingHUD::DrawHUD()
             Text(FString::Printf(TEXT("%.1f"),FMath::CeilToInt(CD*10)/10.),X,Foot-17,24,Ivory,true);
         Key(X-48,Foot+18,31,Index==0 ? TEXT("1") : TEXT("2"),Emphasize);
         Text(Title,X+57,Foot-29,22,Emphasize ? Tone : Ivory);
-        Text(S.Qi<Cost && CD<=1.e-6 ? FString(TEXT("斗气不足")) :
+        Text(S.Qi+1.e-6<Cost && CD<=1.e-6 ? FString(TEXT("斗气不足")) :
             FString::Printf(TEXT("消耗 %d"),int(Cost)),X+57,Foot+8,17,Ready ? Tone : Dim);
     };
     Wash(W-493,Foot-51,W-380,Foot+52,0,.81f);
@@ -241,3 +318,50 @@ void ATrainingHUD::DrawHUD()
     Ability(0,W-350,TEXT("吸掌"),S.PullCD,S.Rules.PullCooldown,S.Rules.PullCost);
     Ability(1,W-161,TEXT("八极崩"),S.BurstCD,S.Rules.BurstCooldown,S.Rules.BurstCost);
 }
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTrainingPrompts,"Doupo.M1.Prompts",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FTrainingPrompts::RunTest(const FString& Parameters)
+{
+    using namespace Doupo::Training;
+    FLoop S;
+    FString Error;
+    if (!S.Initialize(Error)) { AddError(Error); return false; }
+    FInput Input;
+    Input.Yaw = 15;
+    S.Advance(Input,1./60);
+    TestTrue(TEXT("Warn when walking forward misses the target"),Objective(S).Contains(TEXT("Tab")));
+    S.Reset();
+    Input = {};
+    Input.Mode = true;
+    Input.Forward = 1;
+    S.Advance(Input,1.);
+    Input.Forward = 0;
+    Input.Yaw = 1;
+    S.Advance(Input,1./60);
+    TestTrue(TEXT("Re-entering while already close offers a side step"),
+        S.Guide.Step==ELesson::Approach && Objective(S).Contains(TEXT("侧移")));
+    S.Reset();
+    Input = {};
+    Input.Attack = EMove::Burst;
+    S.Advance(Input,1.20);
+    Input.Attack = EMove::Pull;
+    S.Advance(Input,.40);
+    TestTrue(TEXT("A pull with no burst available must explain cooldown"),
+        S.ChainUntil>S.Clock && FString(FollowUp(S)).Contains(TEXT("冷却")));
+    S.BurstCD = 0;
+    TestTrue(TEXT("No energy, no burst prompt"),FString(FollowUp(S)).Contains(TEXT("不足")));
+    S.Qi = S.Rules.BurstCost;
+    TestTrue(TEXT("The exact cost enables the follow-up"),FString(FollowUp(S)).Contains(TEXT("按 2")));
+    S.Guide.Step = ELesson::Pull;
+    S.Move = EMove::Idle;
+    S.P = FVector(0,560,0);
+    S.T = FVector(0,340,0);
+    TestTrue(TEXT("Pinned at the rim"),NeedsSideStep(S) && Objective(S).Contains(TEXT("侧面")));
+    return true;
+}
+#endif
