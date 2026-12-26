@@ -27,11 +27,27 @@ struct FTrainingLayout
     }
 };
 
+// The tenths display used to say 1.4 m for a 141 cm miss and 2.2 m
+// for a valid 221 cm pull. Preserve the side of each gameplay threshold.
+FString RangeLabel(const Doupo::Training::FLoop& S)
+{
+    const double Cm = S.Distance();
+    for (double Limit : {140.,double(S.Rules.PullStop),double(S.Rules.Pull.Range)})
+    {
+        if (FMath::Abs(Cm-Limit)>5.) continue;
+        const double Tolerance = Limit==140. ? .0001 : .000001;
+        int32 Rounded = FMath::RoundToInt(Cm);
+        if (Cm>Limit+Tolerance && Rounded<=Limit) ++Rounded;
+        return FString::Printf(TEXT("%.2f 米"),Rounded/100.);
+    }
+    return FString::Printf(TEXT("%.1f 米"),Cm/100.);
+}
+
 bool NeedsSideStep(const Doupo::Training::FLoop& S)
 {
     const FVector Away = (S.P-S.T).GetSafeNormal2D();
     const double Retreat = S.Rules.PullStop-S.Distance()+40;
-    return S.Distance()<=S.Rules.PullStop+.001 &&
+    return S.Distance()<=S.Rules.PullStop+.000001 &&
         (S.P+Away*Retreat).Size2D()>=600-S.Rules.Radius;
 }
 
@@ -60,9 +76,9 @@ FString Objective(const Doupo::Training::FLoop& S)
     const double Distance = S.Distance();
     if (G.Step==ELesson::Approach)
     {
-        if (G.Walked && !G.Turned && Distance<=140.001)
+        if (G.Walked && !G.Turned && Distance<=140.0001)
             return TEXT("轻移鼠标，或按 Tab 锁定木桩");
-        if (!G.Walked && Distance<=140.001)
+        if (!G.Walked && Distance<=140.0001)
             return TEXT("按 A 或 D 侧移一步，转向木桩");
         if (S.Camera.Locked) return TEXT("按 W 走到木桩前 1.4 米内");
         const FVector Path = S.T-S.P;
@@ -74,7 +90,7 @@ FString Objective(const Doupo::Training::FLoop& S)
     }
     if (G.Step==ELesson::Punch)
     {
-        if (Distance>140.001) return TEXT("走回木桩前 1.4 米内，再连打三拳");
+        if (Distance>140.0001) return TEXT("走回木桩前 1.4 米内，再连打三拳");
         if (!S.Camera.Locked && ((S.T-S.P).GetSafeNormal2D() | FRotator(0,S.Camera.Yaw,0).Vector())<.77)
             return TEXT("按 Tab 对准木桩，再点左键出拳");
         return TEXT("面向木桩，每拳命中后再点左键");
@@ -90,8 +106,8 @@ FString Objective(const Doupo::Training::FLoop& S)
         if (NeedsSideStep(S))
             return S.Camera.Locked ? TEXT("贴边了，按 A 或 D 绕到侧面再后退") :
                 TEXT("按 Tab 锁定，用 A 或 D 绕到侧面");
-        if (Distance<=S.Rules.PullStop+.001) return TEXT("按 S 退到 2.2 米外，再用吸掌");
-        if (Distance>S.Rules.Pull.Range) return TEXT("靠近到 8 米内，再用吸掌");
+        if (Distance<=S.Rules.PullStop+.000001) return TEXT("按 S 退到 2.2 米外，再用吸掌");
+        if (Distance>S.Rules.Pull.Range+.000001) return TEXT("靠近到 8 米内，再用吸掌");
         if (S.PullCD>.0001 || S.BurstCD>.0001) return TEXT("等两招冷却结束，再按 1 牵引");
         if (S.Qi+.0001<S.Rules.PullCost+S.Rules.BurstCost)
             return FString::Printf(TEXT("等斗气回复到 %d，再连用两招"),int(S.Rules.PullCost+S.Rules.BurstCost));
@@ -274,7 +290,7 @@ void ATrainingHUD::DrawHUD()
         const bool Beside = Compact && !Free && X<477 && Y<176;
         const float RangeX = Beside ? FMath::Min(X+65,W-46) : X;
         const float RangeY = Beside ? FMath::Max(Y-11,139.f) : Y-41;
-        Text(FString::Printf(TEXT("%.1f 米"),S.Distance()/100),RangeX,RangeY,19,Mark,true);
+        Text(RangeLabel(S),RangeX,RangeY,19,Mark,true);
     }
     else
     {
@@ -422,6 +438,31 @@ bool FTrainingPrompts::RunTest(const FString& Parameters)
     FLoop S;
     FString Error;
     if (!S.Initialize(Error)) { AddError(Error); return false; }
+    struct FRangeCase { double Cm; const TCHAR* Expected; };
+    const FRangeCase Labels[] = {
+        {108,TEXT("1.1 米")}, {550,TEXT("5.5 米")},
+        {139,TEXT("1.39 米")}, {140,TEXT("1.40 米")}, {140.05,TEXT("1.41 米")},
+        {141,TEXT("1.41 米")}, {144.9,TEXT("1.45 米")},
+        {219,TEXT("2.19 米")}, {220,TEXT("2.20 米")}, {220.05,TEXT("2.21 米")},
+        {221,TEXT("2.21 米")}, {224.9,TEXT("2.25 米")},
+        {799,TEXT("7.99 米")}, {800,TEXT("8.00 米")}, {800.05,TEXT("8.01 米")},
+        {801,TEXT("8.01 米")}, {804.9,TEXT("8.05 米")}
+    };
+    for (const auto& Label : Labels)
+    {
+        S.T.Y = S.P.Y-Label.Cm;
+        TestEqual(FString::Printf(TEXT("Range at %.2f cm"),Label.Cm),RangeLabel(S),FString(Label.Expected));
+    }
+    S.Guide.Step = ELesson::Punch;
+    S.T.Y = S.P.Y-141;
+    TestTrue(TEXT("Outside first punch"),Objective(S).Contains(TEXT("走回")));
+    S.Guide.Step = ELesson::Pull;
+    S.Camera.Locked = true;
+    S.T.Y = S.P.Y-221;
+    TestTrue(TEXT("Just outside pull stop"),Objective(S).Contains(TEXT("按 1")));
+    S.T.Y = S.P.Y-801;
+    TestTrue(TEXT("Outside pull reach"),Objective(S).Contains(TEXT("靠近")));
+    S.Reset();
     FInput Input;
     Input.Yaw = 15;
     S.Advance(Input,1./60);
