@@ -131,9 +131,15 @@ def inspect(mesh, skeleton, clips):
 if lib.does_asset_exist(DEST+"/"+SK):
     mesh=lib.load_asset(DEST+"/"+SK)
     skeleton=mesh.get_editor_property("skeleton")
+    missing=[name for name in ref["clips"] if not lib.does_asset_exist(DEST+"/"+name)]
+    if missing:
+        assert set(missing)=={"A_QY_Punch1","A_QY_Punch2","A_QY_Punch3"} and not ref["probe"]
+        for name in missing:
+            assert lib.save_loaded_asset(load_fbx(name,skeleton),only_if_is_dirty=False)
+        u.log("QY PUNCH IMPORT PASS")
     clips=[lib.load_asset(DEST+"/"+name) for name in ref["clips"]]
     inspect(mesh,skeleton,clips)
-    u.log("QY RELOAD PASS")
+    u.log("QY IMPORT CHECK PASS" if missing else "QY RELOAD PASS")
 else:
     reuse=lib.load_asset(DEST+"/"+SK+"_Skeleton") if lib.does_asset_exist(DEST+"/"+SK+"_Skeleton") else None
     mat=lib.load_asset(DEST+"/"+MAT) if reuse else material()

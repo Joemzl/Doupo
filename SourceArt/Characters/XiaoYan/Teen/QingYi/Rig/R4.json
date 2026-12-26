@@ -1,0 +1,224 @@
+{
+  "base": "cafd002",
+  "inputs": {
+    "XiaoYan_Teen_QingYi_v03.blend": "b20aa8a1e75ba990360612151b62b45f087cec6a725f278e950062478afb1830",
+    "XiaoYan_Teen_QingYi_ANIM02_v02.blend": "020563f5aea0146e3cbd9ff4613b7ba322797ebe4a417e209453aafd066ecabc",
+    "rig.py": "d3bd2921fdc8a971648ab03fb372ccaf2d949a869b0ceed719aa11cfd8108125"
+  },
+  "changed_packages": {
+    "A_QY_Punch1.uasset": "fc7b429dc8d00bc74adfc565b709578c6e0f4f22a9aea14a654b34c573d9863e",
+    "A_QY_Punch2.uasset": "fc43a10a9f44c225199b7d19e371166a8912a33de4e4741cb3b3cc145062de5c",
+    "A_QY_Punch3.uasset": "65df4c5ab182a29dec95fdc9b6c80665bf015b38a7d8b9696a974cf46994f0c8"
+  },
+  "samples": {
+    "A_QY_Idle": {
+      "samples": 217,
+      "peak_cm": 0.009132,
+      "root_cm": 0.0,
+      "shoe_min_cm": -0.0
+    },
+    "A_QY_Run": {
+      "samples": 37,
+      "peak_cm": 0.008952,
+      "root_cm": 0.0,
+      "shoe_min_cm": -0.0
+    },
+    "A_QY_Dodge": {
+      "samples": 18,
+      "peak_cm": 0.008609,
+      "root_cm": 0.0,
+      "shoe_min_cm": -0.0
+    },
+    "A_QY_Punch1": {
+      "samples": 38,
+      "peak_cm": 0.032793,
+      "root_cm": 0.0,
+      "shoe_min_cm": -0.0045
+    },
+    "A_QY_Punch2": {
+      "samples": 38,
+      "peak_cm": 0.072372,
+      "root_cm": 0.0,
+      "shoe_min_cm": -0.0057
+    },
+    "A_QY_Punch3": {
+      "samples": 54,
+      "peak_cm": 0.034179,
+      "root_cm": 0.0,
+      "shoe_min_cm": -0.0061
+    },
+    "A_QY_Pull": {
+      "samples": 45,
+      "peak_cm": 0.041029,
+      "root_cm": 0.0,
+      "shoe_min_cm": -0.0006
+    },
+    "A_QY_Burst": {
+      "samples": 55,
+      "peak_cm": 0.082315,
+      "root_cm": 0.0,
+      "shoe_min_cm": -0.0001
+    }
+  },
+  "cloth_intersections": {
+    "tail_pants": 0,
+    "ring_neck": 0,
+    "hem_pants": 0,
+    "cuffs_tunic": 0
+  },
+  "columns": [
+    "punch",
+    "R4_frame_or_event",
+    "forward_cm",
+    "right_cm",
+    "height_cm",
+    "gap_cm"
+  ],
+  "reconstructed": [
+    [
+      1,
+      "contact",
+      86.639,
+      -2.536,
+      112.634,
+      -0.503
+    ],
+    [
+      1,
+      86,
+      86.637,
+      -2.537,
+      112.632,
+      -0.5
+    ],
+    [
+      1,
+      87,
+      86.637,
+      -2.537,
+      112.632,
+      -0.5
+    ],
+    [
+      1,
+      88,
+      87.229,
+      -2.537,
+      112.632,
+      -0.472
+    ],
+    [
+      1,
+      89,
+      88.426,
+      -2.559,
+      112.632,
+      -0.202
+    ],
+    [
+      2,
+      "contact",
+      86.069,
+      2.986,
+      111.194,
+      -0.37
+    ],
+    [
+      2,
+      102,
+      86.069,
+      2.986,
+      111.194,
+      -0.37
+    ],
+    [
+      2,
+      103,
+      86.075,
+      2.984,
+      111.192,
+      -0.375
+    ],
+    [
+      2,
+      104,
+      86.123,
+      2.984,
+      111.192,
+      -0.423
+    ],
+    [
+      2,
+      105,
+      88.082,
+      2.984,
+      111.192,
+      -0.201
+    ],
+    [
+      3,
+      "contact",
+      86.49,
+      -2.283,
+      113.989,
+      -0.612
+    ],
+    [
+      3,
+      123,
+      86.526,
+      -2.283,
+      113.989,
+      -0.649
+    ],
+    [
+      3,
+      124,
+      86.618,
+      -2.283,
+      113.989,
+      -0.741
+    ],
+    [
+      3,
+      125,
+      86.71,
+      -2.283,
+      113.989,
+      -0.194
+    ],
+    [
+      3,
+      126,
+      88.185,
+      -2.284,
+      113.988,
+      -0.05
+    ]
+  ],
+  "game_snapshot": "f4f296e",
+  "dll": "ee3a808652e8f92e2505919b5e2c836b8ba87f68984616d2c06ad3f53bb66f3d",
+  "hit_events": {
+    "punch30": [
+      "frame=86 action=Punch1 d=108.00 L=1.000 R=0.880 wristL=X=-5.541 Y=-168.161 Z=114.664 wristR=X=28.927 Y=-115.263 Z=127.373",
+      "frame=102 action=Punch2 d=108.00 L=0.880 R=1.000 wristL=X=-28.868 Y=-111.719 Z=126.383 wristR=X=5.615 Y=-167.615 Z=111.901",
+      "frame=123 action=Punch3 d=108.00 L=1.000 R=0.940 wristL=X=-4.075 Y=-168.241 Z=114.402 wristR=X=28.913 Y=-111.642 Z=123.374"
+    ],
+    "punch60": [
+      "frame=172 action=Punch1 d=108.00 L=1.000 R=0.880 wristL=X=-5.541 Y=-168.161 Z=114.664 wristR=X=28.927 Y=-115.263 Z=127.373",
+      "frame=205 action=Punch2 d=108.00 L=0.880 R=1.000 wristL=X=-28.868 Y=-111.719 Z=126.383 wristR=X=5.615 Y=-167.615 Z=111.901",
+      "frame=247 action=Punch3 d=108.00 L=1.000 R=0.940 wristL=X=-4.075 Y=-168.241 Z=114.402 wristR=X=28.913 Y=-111.642 Z=123.374"
+    ],
+    "NoFX": [
+      "frame=86 action=Punch1 d=108.00 L=1.000 R=0.880 wristL=X=-5.541 Y=-168.161 Z=114.664 wristR=X=28.927 Y=-115.263 Z=127.373",
+      "frame=102 action=Punch2 d=108.00 L=0.880 R=1.000 wristL=X=-28.868 Y=-111.719 Z=126.383 wristR=X=5.615 Y=-167.615 Z=111.901",
+      "frame=123 action=Punch3 d=108.00 L=1.000 R=0.940 wristL=X=-4.075 Y=-168.241 Z=114.402 wristR=X=28.913 Y=-111.642 Z=123.374"
+    ]
+  },
+  "profile60": [
+    "unit=Wall n=911 avg=3.023 p95=4.858 p99=7.103 max=15.303 over60=0",
+    "unit=Game n=911 avg=1.378 p95=1.784 p99=2.288 max=14.248 over60=0",
+    "unit=Draw n=911 avg=3.022 p95=4.793 p99=8.219 max=15.803 over60=0",
+    "unit=GPU n=911 avg=2.616 p95=3.255 p99=4.635 max=4.907 over60=0"
+  ]
+}
