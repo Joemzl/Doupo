@@ -42,7 +42,7 @@ def material():
     return mat
 
 
-def load_fbx(name, skeleton=None):
+def load_fbx(name, skeleton=None, reuse=None):
     task=u.AssetImportTask()
     ui=u.FbxImportUI()
     is_clip=skeleton is not None
@@ -60,6 +60,8 @@ def load_fbx(name, skeleton=None):
         data.set_editor_property("custom_sample_rate",60)
         data.set_editor_property("import_custom_attribute",False)
     else:
+        if reuse:
+            ui.skeleton=reuse
         data=ui.get_editor_property("skeletal_mesh_import_data")
         data.set_editor_property("import_morph_targets",bool(ref.get("morphs")))
         data.set_editor_property("vertex_color_import_option",u.VertexColorImportOption.REPLACE)
@@ -92,6 +94,7 @@ def inspect(mesh, skeleton, clips):
         u.log("QY actual morph names "+str(targets))
         assert targets == set(ref["morphs"]), targets
         for key in ref["morphs"]:
+            assert abs(comp.get_morph_target(key))<.0001, key
             for value in (0.,.5,1.,0.):
                 comp.set_morph_target(key,value)
                 assert abs(comp.get_morph_target(key)-value)<.0001
@@ -132,14 +135,17 @@ if lib.does_asset_exist(DEST+"/"+SK):
     inspect(mesh,skeleton,clips)
     u.log("QY RELOAD PASS")
 else:
-    mat=material()
-    mesh=load_fbx(SK)
+    reuse=lib.load_asset(DEST+"/"+SK+"_Skeleton") if lib.does_asset_exist(DEST+"/"+SK+"_Skeleton") else None
+    mat=lib.load_asset(DEST+"/"+MAT) if reuse else material()
+    mesh=load_fbx(SK,reuse=reuse)
     slots=mesh.get_editor_property("materials")
     slots[0].set_editor_property("material_interface",mat)
     mesh.set_editor_property("materials",slots)
     skeleton=mesh.get_editor_property("skeleton")
-    clips=[load_fbx(name,skeleton) for name in ref["clips"]]
+    if reuse:
+        assert skeleton==reuse and mat
+    clips=[lib.load_asset(DEST+"/"+name) if reuse else load_fbx(name,skeleton) for name in ref["clips"]]
     inspect(mesh,skeleton,clips)
-    for asset in ([] if ref["probe"] else (mat,skeleton,mesh,*clips)):
+    for asset in ([] if ref["probe"] else (mesh,) if reuse else (mat,skeleton,mesh,*clips)):
         assert lib.save_loaded_asset(asset,only_if_is_dirty=False)
     u.log("QY IMPORT PASS")
