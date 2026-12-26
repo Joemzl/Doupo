@@ -51,5 +51,8 @@ private:
     void SyncPresentation(double Delta);
     void Present(const Doupo::Training::FCue& Cue);
     void Capture(double Delta);
+    void AuditFrame(double Dt);
+    bool Audit = false;
+    int32 AuditErrors = 0;
     void ClearFX();
 };

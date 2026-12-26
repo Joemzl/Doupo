@@ -1,5 +1,6 @@
 #include "TrainingReplay.h"
 #include "TrainingCourt.h"
+#include "TrainingPose.h"
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -185,6 +186,26 @@ bool FTrainingTests::RunTest(const FString& Parameters)
         Press(EMove::Punch1,.23);
         Near(TEXT("C3 lunge"),S.Distance(),D-32);
         TestTrue(TEXT("C3 fist"),S.Hits==(D==169 ? 0 : 1));
+    }
+    Near(TEXT("idle blink"),HandWeights(EMove::Idle,2.44).Z,1);
+    Near(TEXT("punch L"),HandWeights(EMove::Punch1,.22).X,1);
+    Near(TEXT("punch R"),HandWeights(EMove::Punch2,.20).Y,1);
+    Near(TEXT("third L"),HandWeights(EMove::Punch3,.32).X,1);
+    Near(TEXT("pull open"),HandWeights(EMove::Pull,.18).Y,0);
+    Near(TEXT("pull close"),HandWeights(EMove::Pull,.283125).Y,.64);
+    Near(TEXT("burst R"),HandWeights(EMove::Burst,.28).Y,1);
+    for (int D : {221,550,800})
+    {
+        S.Reset();
+        S.P.Y = 500;
+        S.T.Y = S.P.Y-D;
+        const double Travel = (D-220)/3200.;
+        Press(EMove::Pull,.18+Travel*.5);
+        Near(TEXT("Pull halfway"),SourceTime(EMove::Pull,S,0),.2315625);
+        S.Advance({},Travel*.5+.0475+.06);
+        Near(TEXT("Pull active"),SourceTime(EMove::Pull,S,0),.343125);
+        S.Advance({},.15);
+        Near(TEXT("Pull recovery"),SourceTime(EMove::Pull,S,0),.493125);
     }
     for (int FPS : {30,60})
     {
