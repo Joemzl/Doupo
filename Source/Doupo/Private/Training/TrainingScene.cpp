@@ -1,4 +1,5 @@
 #include "Training/TrainingPawn.h"
+#include "TrainingAudio.h"
 #include "TrainingCourt.h"
 #include "Animation/AnimSequence.h"
 #include "Components/CapsuleComponent.h"
@@ -31,6 +32,7 @@ ATrainingPawn::ATrainingPawn()
     Capsule->InitCapsuleSize(40,90);
     Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     SetRootComponent(Capsule);
+    CreateDefaultSubobject<UTrainingAudio>(TEXT("TrainingAudio"));
     Body = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("QingYi"));
     Body->SetupAttachment(RootComponent);
     Body->SetRelativeLocation(FVector(0,0,-90));

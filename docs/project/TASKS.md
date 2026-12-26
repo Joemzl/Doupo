@@ -12,6 +12,7 @@
 
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
+| PM-14 | P0 | 制作人 | 待验收 | 后山环境、动作与命中音效及 UE 事件验证 | [音效来源与回放记录](../../SourceArt/Audio/HillCourt/README.md) · 13 份资源已释放，UE 零音量验证触发，待真人听感 |
 | PM-13 | P0 | 制作人 | 进行中 | M1 阶段验收、跨岗集成及 UE 试玩交付 | 4fe20e0 · 第一关分支，docs/project、README.md、AGENTS.md、Handoff/M1 · [协作表](M1.md) |
 | CL-11 | P0 | 客户端 | 进行中 | 主工程可玩入口、五步教学、自由练习与自动化回归 | 4fe20e0 · `Saved/W/CL-11` · Source/Doupo、Config、Doupo.uproject、Tools/M1、Content/Doupo/Maps · [协作表](M1.md) |
 | TA-09 | P0 | TA | 进行中 | 青衣试绑、动作导入、UE 骨骼与材质交接 | 4fe20e0 · `Saved/W/TA-09` · SourceArt/Characters/XiaoYan/Teen/QingYi/Rig、Content/Doupo/Characters/XiaoYan/Teen/QingYi · [协作表](M1.md) |
