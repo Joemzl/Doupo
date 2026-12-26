@@ -21,4 +21,12 @@ $batch = (Get-ChildItem Saved/M1/Evidence -Directory | Sort-Object Name -Descend
 python -X utf8 -B Tools/QA/GD07/suite.py $batch --rocks
 ```
 
-按上面的完整参数运行后，再用[策划工具](../../../docs/qa/GD-07/README.md)独立核验落点、时刻、镜头和动作记录。要保留未剪切录像，另用 [PM-16](../PM16/README.md)。离屏跑批使用静音，设备听感和真人手感需单独验证。
+以上是兼容旧记录的检查。正式复验使用同一提交和同一编译结果，完成 [PM-16](../PM16/README.md) 的补练两档录制，再用[策划工具](../../../docs/qa/GD-07/PM18.md)独立核验落点、时刻、镜头、短闪曲线、三段锁定移动和补练。
+
+```powershell
+python -I Tools/QA/PM16/capture.py --practice --fps 30 --width 1280 --height 720
+python -I Tools/QA/PM16/capture.py --practice --fps 60 --width 1280 --height 720
+python -X utf8 -B Tools/QA/GD07/suite.py $batch --strict-practice --practice-root Saved/M1 --dodge --rocks
+```
+
+离屏跑批使用静音，设备听感和真人手感需单独验证。
