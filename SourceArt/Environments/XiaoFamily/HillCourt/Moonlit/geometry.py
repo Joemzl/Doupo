@@ -445,7 +445,17 @@ def flora():
         d=V(cos(k),sin(k),.04)*U(.024,.055)
         w=V(-d[1],d[0],.006)*.38
         grass.face([center-d,center+w,center+d,center-w],tint((134,133,78),U(.8,1.08)))
-    # Planar UVs preserve painted foliage density and avoid repeating the whole texture per triangle.
+    # Keep branches, crown and fringe welded through the rear camera sweep.
+    # The upper silhouette, trunk foot and distant groves stay in place.
+    for part in (m,l,sprays):
+        xyz=np.array(part.pts)
+        x,y,z=xyz.T
+        def ramp(t):
+            t=np.clip(t,0,1)
+            return t*t*(3-2*t)
+        weight=ramp((x+5.3)/1.5)*ramp((-y-2.35)/1.45+(x+3.8)/1.6)*ramp((2.6-x)/1.4)*ramp((-y-.25)/1.2)*ramp((y+7.4)/1.6)
+        z+=weight*np.interp(z,[1.35,2.15,3.5,4.6,5.25],[0,2.01,1.02,.28,0])
+        part.pts=list(xyz)
     # Choose a non-degenerate UV plane per face.
     for tri in np.array(l.ids).reshape(-1,3):
         pts=np.array([l.pts[i] for i in tri])
