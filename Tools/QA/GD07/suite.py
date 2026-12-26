@@ -33,10 +33,22 @@ def near(actual, wanted, eps=.005):
     require(math.isclose(float(actual), wanted, abs_tol=eps), f"{actual} != {wanted}")
 
 
-def check_tests(lines, *, strict=False):
+def check_boundary_markers(lines):
+    """Require the three UE_LOG records themselves, not automation summaries."""
+    found = [re.sub(r"^(?:\[[^\]]*\])+", "", line)
+             for line in lines if re.search(r"\bM1Boundary\b", line)]
+    expected = [f"LogTemp: Display: M1Boundary hz={hz} reset=50 through=1 dodge=442 "
+                "pull=8 chain=1/0 buffer=3" for hz in (30, 60, 120)]
+    require(sorted(found) == sorted(expected), f"boundary markers: {found}")
+
+
+def check_tests(lines, *, strict=False, boundaries=False):
+    strict = strict or boundaries
     paths = [verify.CORE] + ["Doupo.M1." + k for k in ("Editor", "PIE", "Prompts", "Recovery", "Training")]
     if strict:
         paths.append("Doupo.M1.Practice")
+    if boundaries:
+        paths.append("Doupo.M1.Boundaries")
     report = verify.inspect_log(lines, paths, None, log_only=True)
     require(report["log_ok"], report["issues"])
     markers = [f"M1PIE session={i} steps=5 hits=5 damage=185 chains=1" for i in (1, 2)]
@@ -49,7 +61,9 @@ def check_tests(lines, *, strict=False):
     require(int(recovery["hits"]) > 0 and int(recovery["resets"]) > 0, recovery)
     if strict:
         practice.check_markers(lines)
-        require(len(report["tests"]) == len(paths), "expected exactly seven automation tests")
+        require(len(report["tests"]) == len(paths), f"expected exactly {len(paths)} automation tests")
+        if boundaries:
+            check_boundary_markers(lines)
         issues = []
         try:
             replay.check_travel(lines, sessions=2)
@@ -177,13 +191,35 @@ def checks(lines, fps, *, r8=False):
     return f"9 checks, side d={steps[1]['distance']} Right=({steps[2]['p']},{steps[2]['Y']})", files
 
 
-def audit(lines):
-    check_events(lines, 19, {8: "Punch1 Start Hit", 9: "Punch1 Start Hit", 10: "Punch1 Start Miss",
-                             11: "Punch1 Start Miss", 12: "Burst Start Miss", 14: "Pull Start PullStart",
-                             16: "Pull Start PullStart Arrive Hit", 18: "Pull Start Near Hit"})
+def check_punch141(lines):
+    """The blink triplet shares round 19. Only the next setup may use round 20."""
+    trace = [line.split("Display: M1", 1)[1] for line in lines
+             if re.search(r"Display: M1(?:Event|Audit|Result) ", line)]
+    order = ("Audit case=BlinkOpenAgain ", "Event round=20 id=0 event=Reset action=Idle ",
+             "Event round=20 id=1 event=Start action=Punch1 ", "Event round=20 id=1 event=Miss action=Punch1 ",
+             "Audit case=Punch141 ", "Result PASS audit=20")
+    require(all(line.startswith(prefix) for line, prefix in zip(trace[-6:], order, strict=True)),
+            "expected fresh round 20 after BlinkOpenAgain, then Punch141 and PASS")
+    for row, distance in zip(rows(lines, "Event")[-3:], (550, 141, 109), strict=True):
+        require(row["hits"] == row["damage"] == "0", row)
+        require(float(row["d"]) == distance and replay.xy(row["target"]) == (0, -200)
+                and replay.xy(row["p"]) == (0, distance-200), row)
+
+
+def audit(lines, *, boundaries=False):
+    actions = {8: "Punch1 Start Hit", 9: "Punch1 Start Hit", 10: "Punch1 Start Miss",
+               11: "Punch1 Start Miss", 12: "Burst Start Miss", 14: "Pull Start PullStart",
+               16: "Pull Start PullStart Arrive Hit", 18: "Pull Start Near Hit"}
     names = ("Free550 Lock550 Free220 Lock220 Free170 Lock170 Punch127 Punch140 Punch168 Punch169 "
              "Empty Rock ExitRock ResetTravel ResetImpact NearPull BlinkOpen BlinkClosed BlinkOpenAgain").split()
     distances = [550, 550, 220, 220, 170, 170, 108, 108, 136, 137, 600, 488, 158, 550, 550, 220, 550, 550, 550]
+    if boundaries:
+        names.append("Punch141")
+        distances.append(109)
+        actions[20] = "Punch1 Start Miss"
+    check_events(lines, len(names), actions)
+    if boundaries:
+        check_punch141(lines)
     files = []
     # rows() retains the last Y/Z pair (camera) when the pawn also logs Y/Z.
     data = [line for line in lines if "Display: M1Audit " in line]
@@ -205,6 +241,9 @@ def audit(lines):
             near(row["camera"][2:], eye[0], .06)
             near(row["Y"], 350+eye[1], .06)
             near(z, eye[2], .06)
+        if name == "Punch141":
+            require(float(row["d"]) == 109 and row["hits"] == row["damage"] == "0"
+                    and " p=X=0.000 Y=-91.000 Z=0.000 " in line, line)
         if name == "Rock":
             require(265 <= arm < 270 and z > 300, "rock camera did not lift")
         if name == "ExitRock":
@@ -229,11 +268,13 @@ def rocks(lines, fps):
     return files
 
 
-def review(key, lines, *, r8=False, strict=False):
+def review(key, lines, *, r8=False, strict=False, boundaries=False):
+    require(not (boundaries and r8), "Boundaries cannot use R8 checks")
+    strict = strict or boundaries
     mode, hz = key.split("-")
     fps = int(hz)
     if mode == "Tests":
-        return check_tests(lines, strict=strict), []
+        return check_tests(lines, strict=strict, boundaries=boundaries), []
     result = check_header(lines, fps, movie=(mode == "Practice"))
     if mode == "Practice":
         description = practice.inspect(lines, fps)
@@ -245,8 +286,10 @@ def review(key, lines, *, r8=False, strict=False):
         require(result.endswith("checks=9 errors=0"), result)
         return checks(lines, fps, r8=r8)
     if mode == "Audit":
-        require(result.endswith("audit=19"), result)
-        return "19 setups", audit(lines)
+        count = 20 if boundaries else 19
+        suffix = "Display: M1Result PASS audit=20" if boundaries else "audit=19"
+        require(result.endswith(suffix), result)
+        return f"{count} setups", audit(lines, boundaries=boundaries)
     if mode == "Rocks":
         require(result.endswith("rocks=3"), result)
         return "9 sweeps", rocks(lines, fps)
@@ -270,16 +313,23 @@ def main():
     versions = parser.add_mutually_exclusive_group()
     versions.add_argument("--strict-practice", action="store_true",
                           help="require seven tests, Travel at each start, V03 and 30/60 Practice")
+    parser.add_argument("--boundaries", action="store_true",
+                        help="PM-21: require eight tests and all 20 Audit frames, implies --strict-practice")
     parser.add_argument("--practice-root", type=Path, help="folder containing Practice-30 and Practice-60")
     parser.add_argument("--practice-only", action="store_true", help="only Tests and both Practice logs")
     parser.add_argument("--dodge", action="store_true", help="also require two V03 Dodge logs")
     versions.add_argument("--r8", action="store_true", help="historical 83ec7bc tangent checks only")
     args = parser.parse_args()
+    if args.boundaries:
+        if args.r8 or args.practice_only:
+            parser.error("--boundaries requires full Audit and excludes --r8 and --practice-only")
+        args.strict_practice = True
     if (args.practice_only or args.practice_root or args.dodge) and not args.strict_practice:
         parser.error("practice and dodge options require --strict-practice")
     if args.practice_only and (args.rocks or args.dodge):
         parser.error("--practice-only excludes Rocks and Dodge")
-    print("baseline:", "strict Practice + Travel + V03" if args.strict_practice
+    print("baseline:", "strict Practice + Travel + V03 + Boundaries" if args.boundaries
+          else "strict Practice + Travel + V03" if args.strict_practice
           else "R8 tangent (historical)" if args.r8 else "64f3777 locked arc")
     keys = ["Tests-30", "Checks-30", "Checks-60", "Audit-60", "Shots-30", "Hits-60"]
     if args.strict_practice:
@@ -297,7 +347,7 @@ def main():
         try:
             raw = path.read_bytes()
             message, files = review(key, raw.decode("utf-8-sig").splitlines(), r8=args.r8,
-                                    strict=args.strict_practice)
+                                    strict=args.strict_practice, boundaries=args.boundaries)
             folder = key.split("-")[0]
             # Archived Checks use a dedicated folder. Training.ps1 writes flat runs to Audit.
             if folder == "Checks" and path.parent == args.root:

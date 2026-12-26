@@ -124,6 +124,65 @@ class Practice(unittest.TestCase):
             self.assertAlmostEqual(end["real"], 10.046667, places=6)
 
 
+class Boundaries(unittest.TestCase):
+    @staticmethod
+    def fixture():
+        markers = [f"[2026.12.26-22.00.00:000][ 42]LogTemp: Display: M1Boundary hz={hz} "
+                   "reset=50 through=1 dodge=442 pull=8 chain=1/0 buffer=3" for hz in (30, 60, 120)]
+        return Practice.fixture() + markers + [completion(path="Doupo.M1.Boundaries").strip()]
+
+    def test_version_is_explicit(self):
+        lines = self.fixture()
+        self.assertIn("8 tests", suite.review("Tests-30", lines, boundaries=True)[0])
+        with self.assertRaises(ValueError):
+            suite.review("Tests-30", lines, strict=True)
+        with self.assertRaises(ValueError):
+            suite.review("Tests-30", Practice.fixture(), boundaries=True)
+        with self.assertRaises(ValueError):
+            suite.review("Tests-30", lines, r8=True, boundaries=True)
+
+    def test_eight_unique_successes_and_strict_baseline(self):
+        lines = self.fixture()
+        for bad in (lines[:-1], lines + lines[-1:], lines + [completion(path="Other")],
+                    lines[:-1] + [lines[-1].replace("Success", "Fail")]):
+            with self.assertRaises(ValueError):
+                suite.check_tests(bad, boundaries=True)
+        for tag in ("M1Travel", "M1Limits", "M1Practice", "V03 at", "Path={Doupo.M1.Practice}"):
+            with self.subTest(tag=tag), self.assertRaises(ValueError):
+                suite.check_tests([line for line in lines if tag not in line], boundaries=True)
+
+    def test_boundary_markers(self):
+        lines = self.fixture()[-4:-1]
+        suite.check_boundary_markers(lines[::-1])
+        for i, row in enumerate(lines):
+            for bad in (lines[:i]+lines[i+1:], lines+[row]):
+                with self.assertRaises(ValueError):
+                    suite.check_boundary_markers(bad)
+        for old, new in (("LogTemp", "LogAutomationController"), ("Display:", "Warning:"),
+                         ("hz=120", "hz=60"), ("reset=50", "reset=5"), ("through=1", "through=0"),
+                         ("dodge=442", "dodge=450"), ("pull=8", "pull=9"), ("chain=1/0", "chain=0/1"),
+                         ("buffer=3", "buffer=30"), ("buffer=3", "buffer=3 buffer=3")):
+            with self.subTest(token=old), self.assertRaises(ValueError):
+                suite.check_boundary_markers(lines[:2]+[lines[-1].replace(old, new)])
+
+    def test_independent_punch141(self):
+        lines = ["Display: M1Audit case=BlinkOpenAgain d=550.000"]
+        for action, d in (("id=0 event=Reset action=Idle", 550), ("id=1 event=Start action=Punch1", 141),
+                          ("id=1 event=Miss action=Punch1", 109)):
+            lines.append(f"Display: M1Event round=20 {action} p=(0,{d-200}) target=(0,-200) "
+                         f"d={d}.000 hits=0 damage=0")
+        lines += ["Display: M1Audit case=Punch141 d=109.000", "Display: M1Result PASS audit=20"]
+        suite.check_punch141(lines)
+        for i in range(len(lines)):
+            with self.subTest(missing=i), self.assertRaises(ValueError):
+                suite.check_punch141(lines[:i]+lines[i+1:])
+        for before, after in (("event=Miss", "event=Hit"), ("141.000", "140.000"),
+                              ("109.000", "109.001"), ("p=(0,-91)", "p=(0,-92)"),
+                              ("hits=0", "hits=1"), ("damage=0", "damage=25")):
+            with self.subTest(before=before), self.assertRaises(ValueError):
+                suite.check_punch141([line.replace(before, after) for line in lines])
+
+
 class Reference(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
