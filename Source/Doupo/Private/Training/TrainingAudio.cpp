@@ -86,7 +86,7 @@ void UTrainingAudio::Play(FName Key, float Gain, float Pitch)
         if (UAudioComponent* Voice = UGameplayStatics::SpawnSound2D(this, Clip, Gain * BusGain, Pitch))
         {
             OneShots.Add(Voice);
-            UE_LOG(LogTemp, Verbose, TEXT("M1Audio cue=%s"), *Key.ToString());
+            UE_LOG(LogTemp, Verbose, TEXT("M1Audio cue=%s gain=%.3f pitch=%.3f"), *Key.ToString(), Gain, Pitch);
         }
     }
 }
