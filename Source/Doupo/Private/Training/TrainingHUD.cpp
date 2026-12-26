@@ -24,6 +24,17 @@ const TCHAR* FollowUp(const Doupo::Training::FLoop& S)
     return TEXT("现在按 2  ·  八极崩");
 }
 
+// Credit the last hit while it is active. The first frame that accepts a
+// dodge switches the title, instruction and highlighted key together.
+Doupo::Training::ELesson DisplayLesson(const Doupo::Training::FLoop& S)
+{
+    using namespace Doupo::Training;
+    if (S.Guide.Step==ELesson::Retreat && S.Guide.Punches==3 &&
+        S.Move==EMove::Punch3 && S.Stage==EStage::Active)
+        return ELesson::Punch;
+    return S.Guide.Step;
+}
+
 FString Objective(const Doupo::Training::FLoop& S)
 {
     using namespace Doupo::Training;
@@ -50,6 +61,8 @@ FString Objective(const Doupo::Training::FLoop& S)
             return TEXT("按 Tab 对准木桩，再点左键出拳");
         return TEXT("面向木桩，每拳命中后再点左键");
     }
+    if (DisplayLesson(S)==ELesson::Punch)
+        return TEXT("三拳命中，准备向后闪避");
     if (G.Step==ELesson::Retreat && !G.Dodged)
         return TEXT("按住 S 再按空格，向后闪避");
     if (G.Step==ELesson::Retreat || G.Step==ELesson::Pull)
@@ -158,7 +171,8 @@ void ATrainingHUD::DrawHUD()
         return;
     }
 
-    const int Step = int(G.Step);
+    const ELesson Display = DisplayLesson(S);
+    const int Step = int(Display);
     const bool Free = G.Step==ELesson::Free, Complete = G.Step==ELesson::Complete;
     const bool Chain = S.ChainUntil>=0;
     const float Pulse = .5f+.5f*FMath::Sin(S.Real*6.0);
@@ -176,7 +190,7 @@ void ATrainingHUD::DrawHUD()
     Text(Titles[Step],217,46,23,Complete ? Jade : Gold);
     if (!Free)
     {
-        const bool Count = G.Step==ELesson::Punch || (G.Step==ELesson::Retreat && S.Move==EMove::Punch3);
+        const bool Count = Display==ELesson::Punch;
         if (Count) Text(FString::Printf(TEXT("%d / 3"),G.Punches),362,47,21,Jade,true);
         for (int I=1; I<=5; ++I)
         {
@@ -276,7 +290,7 @@ void ATrainingHUD::DrawHUD()
     {
         Key(Center-136,Foot-12,61,TEXT("左键"),G.Step==ELesson::Punch);
         Text(TEXT("出拳"),Center-63,Foot-9,19,Ivory);
-        Key(Center+15,Foot-12,61,TEXT("空格"),G.Step==ELesson::Retreat);
+        Key(Center+15,Foot-12,61,TEXT("空格"),Display==ELesson::Retreat);
         Text(S.DodgeCD>0 ? FString::Printf(TEXT("%.1f 秒"),FMath::CeilToInt(S.DodgeCD*10)/10.) :
             FString(TEXT("闪避")),Center+88,Foot-9,19,S.DodgeCD>0 ? Gold : Ivory);
     }
@@ -362,6 +376,21 @@ bool FTrainingPrompts::RunTest(const FString& Parameters)
     S.P = FVector(0,560,0);
     S.T = FVector(0,340,0);
     TestTrue(TEXT("Pinned at the rim"),NeedsSideStep(S) && Objective(S).Contains(TEXT("侧面")));
+    S.Reset();
+    S.Guide.Step = ELesson::Retreat;
+    S.Guide.Punches = 3;
+    S.Move = EMove::Punch3;
+    S.Stage = EStage::Active;
+    TestTrue(TEXT("The third impact completes the punch counter under the punch title"),
+        DisplayLesson(S)==ELesson::Punch && Objective(S).Contains(TEXT("三拳命中")));
+    S.Stage = EStage::Recovery;
+    TestTrue(TEXT("Drop the counter as soon as the dodge can start"),
+        DisplayLesson(S)==ELesson::Retreat && Objective(S).Contains(TEXT("空格")));
+    S.Guide.Dodged = true;
+    S.Guide.Step = ELesson::Pull;
+    S.Stage = EStage::Active;
+    TestTrue(TEXT("A later free punch never reopens the punch tutorial"),
+        DisplayLesson(S)==ELesson::Pull);
     return true;
 }
 #endif
