@@ -15,7 +15,7 @@
 | PM-13 | P0 | 制作人 | 进行中 | M1 阶段验收、跨岗集成及 UE 试玩交付 | 4fe20e0 · 第一关分支，docs/project、README.md、AGENTS.md、Handoff/M1 · [协作表](M1.md) |
 | CL-11 | P0 | 客户端 | 进行中 | 主工程可玩入口、五步教学、自由练习与自动化回归 | 4fe20e0 · `Saved/W/CL-11` · Source/Doupo、Config、Doupo.uproject、Tools/M1、Content/Doupo/Maps · [协作表](M1.md) |
 | TA-09 | P0 | TA | 进行中 | 青衣试绑、动作导入、UE 骨骼与材质交接 | 4fe20e0 · `Saved/W/TA-09` · SourceArt/Characters/XiaoYan/Teen/QingYi/Rig、Content/Doupo/Characters/XiaoYan/Teen/QingYi · [协作表](M1.md) |
-| ART-26 | P0 | 角色美术 | 待验收 | 青衣可编辑三维样件、分件、材质和双拳闭眼三键 | 4fe20e0 · Saved/W/ART-26 · [模型、六视角和三键自测](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/README.md) · f20d26b 首版，6b19ac1 材质，根目录 v02 三键已释放，待 TA-09 导入及主美审阅 |
+| ART-26 | P0 | 角色美术 | 待验收 | 青衣可编辑三维样件、分件、材质和双拳闭眼三键 | 4fe20e0 · Saved/W/ART-26 · [模型、六视角和三键自测](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/README.md) · f20d26b 首版，6b19ac1 材质，根目录 v02 三键已释放，[a84564b 基线上 v03 可选对照已释放](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/V03/README.md)，待 TA-09 实机 A/B |
 | ENV-02 | P0 | 场景美术 | 进行中 | 修炼场与训练靶、古树远山、月夜灯光与独立工作地图 | 4fe20e0 · `Saved/W/ENV-02` · SourceArt/Environments/XiaoFamily/HillCourt/Moonlit、Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit · [协作表](M1.md) |
 | ANIM-02 | P0 | 动作设计 | 进行中 | 待机、跑、三拳、闪避、吸掌与八极崩动画 | 4fe20e0 · `Saved/W/ANIM-02` · SourceArt/Characters/XiaoYan/Teen/QingYi/Animation · [协作表](M1.md) |
 | ART-25 | P0 | 主美 | 进行中 | 四视图、月夜机位与木靶结构、实机审形 | 4fe20e0 · `Saved/W/ART-25` · SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25、SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25 · [协作表](M1.md) |
