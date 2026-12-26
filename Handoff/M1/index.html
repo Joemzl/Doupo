@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>萧家后山 · 月下独练 | Doupo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1L31 16L16 31L1 16Z' fill='%23121e27' stroke='%23e9c889'/%3E%3Cpath d='M6 18L12 12L16 16L20 10L26 18' fill='none' stroke='%2384e4d0' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--ink:#090f16;--light:#f6f1df;--muted:#afbdca;--metal:#e9c889;--jade:#84e4d0;--edge:#36434b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 75% 0%,#12273a,transparent 53rem),var(--ink);color:var(--light);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(92vw,1496px);margin:auto;padding:clamp(22px,3vw,50px) 0}
+a{color:var(--metal);text-decoration-thickness:1px;text-underline-offset:5px}
+a:hover{color:var(--light)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--jade);outline-offset:3px}
+header,.line,nav,.steps button,.keys,footer{display:flex;align-items:center}
+header,.line,footer{justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header{border-bottom:1px solid var(--edge);padding-bottom:20px}
+h1,h2,p,figure{margin:0}
+h1,h2,.steps b,figcaption{font-family:"Songti SC",STSong,SimSun,serif}
+h1{font-size:clamp(32px,3vw,52px);line-height:1.25;font-weight:500;letter-spacing:.115em}
+h1 span{font-size:.52em;color:var(--metal);letter-spacing:.32em;white-space:nowrap;margin-left:.6em}
+h2{font-weight:500;font-size:clamp(21px,1.6vw,28px);letter-spacing:.14em}
+.over,.meta,time,footer,small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.over{display:flex;align-items:center;gap:14px;letter-spacing:.16em;color:var(--metal);margin-bottom:9px}
+.over i{width:29px;height:1px;background:var(--metal)}
+.seal{width:48px;height:48px;margin-right:18px;flex-shrink:0;color:var(--metal)}
+.name{display:flex;align-items:center}
+.entrance{text-align:right;line-height:2}
+.entrance strong{font-weight:500}
+kbd{display:inline-block;font:500 13px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;border:1px solid #69716d;background:#121e27;color:var(--light);padding:0 7px;border-radius:3px;min-width:27px;text-align:center;white-space:nowrap}
+nav{justify-content:space-between;gap:10px;margin:18px 0;flex-wrap:wrap}
+nav>div{display:flex;flex-wrap:wrap;gap:clamp(12px,2vw,32px)}
+nav button{border-bottom:2px solid transparent;padding:5px 0;color:var(--muted);letter-spacing:.035em}
+nav button:hover{color:var(--light)}
+nav button[aria-pressed="true"]{color:var(--jade);border-color:var(--jade)}
+nav a{font-size:13px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(325px,26vw,410px);gap:clamp(24px,2.4vw,43px);align-items:start}
+.film{background:#040b13;position:relative;aspect-ratio:16/9;box-shadow:0 12px 36px #03081275}
+video{display:block;width:100%;height:100%;object-fit:contain}
+.playback,.playback div{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+.playback{position:relative;justify-content:space-between;margin-top:8px;border-bottom:1px solid var(--edge);padding-bottom:7px;gap:5px 14px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.playback button{padding:5px 10px;min-height:33px;border:1px solid transparent;border-radius:4px}
+.playback button:not(:disabled):hover{color:var(--light);border-color:var(--edge)}
+.playback button[aria-pressed="true"]{color:var(--jade);background:#1c3537}
+.playback button:disabled{opacity:.45;cursor:default}
+.playback span{padding-inline:9px}
+#counter{color:var(--metal);white-space:nowrap;min-width:86px;text-align:center}
+.info{margin-top:9px;color:var(--muted);line-height:1.8;font-size:14px}
+aside .line{padding-bottom:12px;border-bottom:1px solid var(--edge)}
+aside .line small{letter-spacing:.04em}
+.steps{position:relative;padding:5px 0}
+.steps button{width:100%;min-height:clamp(65px,5.05vw,84px);text-align:left;border-bottom:1px solid #283540;gap:15px;padding:6px 6px 6px 8px;position:relative}
+.steps button::before{content:"";width:8px;height:8px;border:1px solid #758490;rotate:45deg;flex:none}
+.steps button:hover{background:#ffffff06}
+.steps button[aria-current]{background:linear-gradient(95deg,#28555566,transparent)}
+.steps button[aria-current]::before{background:var(--jade);border-color:var(--jade);box-shadow:0 0 12px #7ce1cd81}
+.steps button[aria-current] b,.steps button[aria-current] time{color:var(--jade)}
+.steps b{display:block;font-size:19px;letter-spacing:.08em;color:var(--light);font-weight:600}
+.steps small{display:block;font-size:14px;line-height:1.6}
+time{margin-left:auto;white-space:nowrap;align-self:flex-start;padding-top:4px}
+.keys{gap:14px 26px;border-block:1px solid var(--edge);padding:16px 0;margin:24px 0 0;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.keys strong{font-size:15px;color:var(--metal);font-weight:500;letter-spacing:.12em}
+.keys kbd{margin-right:5px}
+section{padding:30px 0}
+section .line{margin-bottom:16px}
+section .line a{font-size:14px}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.gallery img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:contain;background:#070f17}
+.gallery a{text-decoration:none;color:var(--light)}
+.gallery a:hover img{outline:1px solid var(--metal)}
+figcaption{margin-top:8px;font-size:18px;letter-spacing:.08em}
+figcaption small{font-family:"Segoe UI","Microsoft YaHei",sans-serif;letter-spacing:normal;display:block;margin-top:2px}
+details{border-top:1px solid var(--edge)}
+summary{padding:14px 0;color:var(--metal);cursor:pointer;font-size:16px;letter-spacing:.04em}
+summary:hover{color:var(--light)}
+details[open] summary{color:var(--jade)}
+details .gallery{margin:4px 0 24px}
+.limits{grid-template-columns:1fr 1fr}
+.tips b{font-weight:500}
+.tips p{color:var(--muted);font-size:14px;margin-top:5px}
+.compare{max-width:1060px;margin:0 auto 24px}
+.compare .line{margin-bottom:10px;gap:7px 16px}
+.compare .line div{display:flex;gap:8px;flex-wrap:wrap}
+.compare button{border:1px solid var(--edge);padding:6px 12px;font-size:14px;border-radius:4px}
+.compare button[aria-pressed=true]{border-color:var(--jade);color:var(--jade);background:#142b31}
+.compare button:hover{color:var(--light)}
+.reveal{position:relative;aspect-ratio:16 / 9;--split:46%;background:#0c1824;overflow:hidden}
+.reveal img{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#gray{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.reveal::after{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:var(--metal);content:"";pointer-events:none}
+.reveal input{appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;cursor:ew-resize}
+.reveal input:focus-visible{outline:2px solid var(--jade);outline-offset:-2px}
+.reveal input::-webkit-slider-thumb{appearance:none;width:1px;height:1px;border:0;background:transparent}
+.reveal input::-moz-range-thumb{width:1px;height:1px;border:0;background:transparent}
+.reveal span{position:absolute;top:50%;left:clamp(19px,var(--split),calc(100% - 19px));transform:translate(-50%,-50%);width:37px;border-radius:50%;border:1px solid var(--metal);color:var(--metal);background:#0b141fee;font-size:20px;line-height:35px;text-align:center;z-index:1;pointer-events:none}
+.compare .caption{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;margin-top:9px;text-align:center}
+.caption a{white-space:nowrap}
+footer{border-top:1px solid var(--edge);padding:18px 0;align-items:start}
+footer div{display:flex;gap:20px;flex-wrap:wrap}
+@media(max-width:1060px){
+ .stage{grid-template-columns:minmax(0,1fr)}
+ .steps{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+ .keys{margin-top:12px}
+ .entrance{text-align:left}
+}
+@media(max-width:715px){
+ main{width:91vw}
+ .seal{width:36px;height:36px;margin-right:12px}
+ .over{font-size:11px;letter-spacing:.12em;gap:9px}
+ .entrance{font-size:14px}
+ h1{font-size:27px}
+ .steps,.gallery{grid-template-columns:1fr}
+ .steps button{min-height:63px}
+ nav,nav button{font-size:13px}
+ nav>div{display:grid;grid-template-columns:1fr 1fr;gap:6px 15px;width:100%}
+ nav button{text-align:left;min-height:40px}
+ nav a{margin-left:auto}
+ .keys{gap:12px}
+ .keys strong{width:100%}
+ .info{font-size:13px}
+ .playback{justify-content:space-around}
+ .playback button{padding:5px 8px;min-height:37px}
+ .gallery{gap:18px}
+}
+@media(max-width:360px){
+ h1{font-size:23px}
+ .entrance{font-size:13px}
+ .steps small{font-size:13px}
+}
+</style>
+<main>
+<header>
+ <div class="name">
+  <svg class="seal" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+   <path d="M26 1L50 26 26 51 2 26Z M26 7L44 26 26 45 8 26Z" stroke="currentColor"/>
+   <path d="M9 31L18 21 23 26 30 16 43 31M19 32L29 22 37 31" stroke="#84e4d0" stroke-width="1.5"/>
+   <path d="M19 14A8 8 0 0 0 29 9A7 7 0 0 1 19 14" fill="currentColor"/>
+   <path d="M23 36H30" stroke="currentColor"/>
+  </svg>
+  <div><div class="over">斗破苍穹 <i></i> 乌坦城 &nbsp; 1-3</div>
+   <h1>萧家后山<span>月下独练</span></h1>
+  </div>
+ </div>
+ <div class="entrance">
+  <div>打开 <strong>Doupo.uproject</strong>　<kbd>Alt</kbd> + <kbd>P</kbd> 开始试玩</div>
+  <div class="meta">UE 5.8.4　/　L_Training　/　M1 阶段验收</div>
+ </div>
+</header>
+<nav aria-label="选择实机录像">
+ <div>
+  <button data-film="tour" aria-pressed="true">环视与教学</button>
+  <button data-film="practice" aria-pressed="false">失误与补练</button>
+  <button data-film="slow" aria-pressed="false">连续复练 · 30 帧</button>
+  <button data-film="fast" aria-pressed="false">连续复练 · 60 帧</button>
+ </div>
+ <a href="Training.mp4" id="open">单独打开录像 ↗</a>
+</nav>
+<div class="stage">
+ <div>
+  <div class="film"><video controls playsinline preload="metadata" id="movie" poster="Court.png" src="Training.mp4" aria-label="后山实机录像">请直接打开 MP4 文件观看。</video></div>
+  <div class="playback">
+   <div role="group" aria-label="控制播放速度">
+    <span>速度</span>
+    <button data-rate="0.25" aria-pressed="false">0.25×</button>
+    <button data-rate="0.5" aria-pressed="false">0.5×</button>
+    <button data-rate="1" aria-pressed="true">原速</button>
+   </div>
+   <div role="group" aria-label="暂停逐帧查看">
+    <button id="prev" disabled>‹ 上一帧</button>
+    <span id="counter" aria-label="当前帧序号，从零开始" title="按录像时间定位，首帧为 0">—</span>
+    <button id="next" disabled>下一帧 ›</button>
+   </div>
+  </div>
+  <p id="summary" class="info" aria-live="polite"></p>
+ </div>
+ <aside>
+  <div class="line"><h2>修炼指引</h2><small>点击步骤回看</small></div>
+  <div class="steps" id="steps"></div>
+ </aside>
+</div>
+<div class="keys">
+ <strong>场内操作</strong>
+ <span><kbd>WASD</kbd> 移动</span>
+ <span><kbd>鼠标</kbd> 转镜</span>
+ <span><kbd>Tab</kbd> 锁定或解锁</span>
+ <span><kbd>H</kbd> 切换教学</span>
+ <span><kbd>F5</kbd> 重置当前模式</span>
+ <span><kbd>Esc</kbd> 结束试玩</span>
+</div>
+<section>
+ <div class="line"><h2>实机细节</h2><span class="meta">点击查看原帧</span></div>
+ <div class="gallery">
+  <a href="QingYi.png"><figure><img src="QingYi.png" width="1920" height="1080" alt="月下青衣少年的正面近景"><figcaption>少年青衣<small>特写机位，复核刘海、眼神和立领。</small></figcaption></figure></a>
+  <a href="Pull.png"><figure><img src="Pull.png" width="1280" height="720" alt="青绿气流从木桩向掌心收拢"><figcaption>吸掌牵引<small>拉开至 2.2 米外，在 8 米内对准木桩。</small></figcaption></figure></a>
+  <a href="Burst.png"><figure><img src="Burst.png" width="1280" height="720" alt="木桩接触侧绽开金色气浪"><figcaption>八极崩<small>到位后 1 秒内起手，命中同一木桩。</small></figcaption></figure></a>
+  <a href="Moonlit.png"><figure><img loading="lazy" src="Moonlit.png" width="1280" height="720" alt="出生时左侧的青衣少年和正前方的木桩"><figcaption>起手站位<small>按 Tab 锁定，按 W 走到桩前 1.4 米内。</small></figcaption></figure></a>
+  <a href="Punch.png"><figure><img loading="lazy" src="Punch.png" width="1280" height="720" alt="普通拳第三击和左上角三拳计数"><figcaption>三拳连贯<small>每拳命中再点左键。第三拳后准备闪避。</small></figcaption></figure></a>
+  <a href="Dodge.png"><figure><img loading="lazy" src="Dodge.png" width="1280" height="720" alt="保持锁定，面向木桩向后闪避"><figcaption>后撤留距<small>按住 S 再按空格。贴边时先向侧面绕开。</small></figcaption></figure></a>
+ </div>
+</section>
+<details>
+ <summary>试玩遇到困难时</summary>
+ <div class="gallery tips">
+  <div><b>到木桩前还没进入出拳</b><p>先单击试玩视口。走动和转向都要做一次。轻移鼠标或按 Tab 锁定，已经贴桩时再按 A 或 D 横移一步。</p></div>
+  <div><b>三拳断了，或者闪不出去</b><p>等收招后停一拍。点左键，命中再点。第三拳后等空格键提示亮起，按住 S 点空格。身后没空地时先绕到侧面。</p></div>
+  <div><b>吸掌没有接上八极崩</b><p>退到 2.2 米外、8 米内，等两招冷却结束、斗气回到 50。按 1，木桩一到就按 2。可以留在这一轮重试。</p></div>
+ </div>
+</details>
+<details>
+ <summary>首拳判定对照 · 相差 1 厘米</summary>
+ <div class="gallery limits">
+  <a href="Range/Range_Lock_140.png"><figure><img loading="lazy" src="Range/Range_Lock_140.png" width="1280" height="720" alt="1.40 米时左上提示连续出拳"><figcaption>1.40 米 · 可以出拳<small>锁定并面向木桩，单击鼠标左键。</small></figcaption></figure></a>
+  <a href="Range/Range_Lock_141.png"><figure><img loading="lazy" src="Range/Range_Lock_141.png" width="1280" height="720" alt="1.41 米时左上提示再走近一点"><figcaption>1.41 米 · 先靠近<small>上方距离多出 1 厘米，左上指令同步改变。</small></figcaption></figure></a>
+  <a href="Punch140.png"><figure><img src="Punch140.png" width="1920" height="1080" alt="起拳距离 140 厘米，绳带前出现命中火花"><figcaption>命中 · 25 伤害<small>从 140 厘米起拳，前冲后距桩心 108 厘米。绳带处亮起火花。</small></figcaption></figure></a>
+  <a href="Punch141.png"><figure><img src="Punch141.png" width="1920" height="1080" alt="起拳距离 141 厘米，挥空没有命中火花"><figcaption>挥空 · 0 伤害<small>从 141 厘米起拳，前冲后距桩心 109 厘米。再靠近一步就能打中。</small></figcaption></figure></a>
+ </div>
+ <p class="info" style="margin-bottom:20px">出手前的界面来自独立摆位复拍。吸掌也有两道边界，点开原帧比较
+  <a href="Range/Range_Lock_220.png">2.20 米</a> 与 <a href="Range/Range_Lock_221.png">2.21 米</a>，
+  <a href="Range/Range_Lock_800.png">8.00 米</a> 与 <a href="Range/Range_Lock_801.png">8.01 米</a>。
+ </p>
+</details>
+<details id="views">
+ <summary>从灰盒到月夜 · 同机位对照</summary>
+ <div class="compare">
+  <div class="line">
+   <div role="group" aria-label="自由镜头下的两种站位">
+    <button data-camera="A" aria-pressed="true">出生 · 5.50 米</button>
+    <button data-camera="B" aria-pressed="false">拉近 · 2.20 米</button>
+   </div>
+   <small>左右拖动分界线，或用方向键调整</small>
+  </div>
+  <div class="reveal">
+   <img id="live" src="Court.png" loading="lazy" width="1920" height="1080" alt="后山月夜实机，出生时的木桩">
+   <img id="gray" src="BlockoutA.png" loading="lazy" width="1920" height="1080" alt="同一机位的 AGE 灰盒，青色胶囊代表碰撞范围">
+   <input id="wipe" type="range" min="0" max="100" value="46" aria-label="左侧灰盒占画面百分比">
+   <span aria-hidden="true">‹ ›</span>
+  </div>
+  <div class="caption"><a id="grayFile" href="BlockoutA.png">灰盒原图</a><p id="viewNote" aria-live="polite">后方三岩保留原布局。青色胶囊标示角色碰撞范围。</p><a id="liveFile" href="Court.png">实机原帧</a></div>
+ </div>
+</details>
+<footer>
+ <p>UE 离屏连续渲染，声音按同场音效事件合成。真人手感和设备听感待试玩。</p>
+ <div><a href="README.md">操作说明</a><a href="Verification.md">验证记录</a><a href="Verification.json">测试数据</a></div>
+</footer>
+</main>
+<script>
+"use strict";
+const film = document.getElementById("movie");
+const steps = document.getElementById("steps");
+const options = Array.from(document.querySelectorAll("nav button"));
+const films = {
+  tour: {src: "Training.mp4", intro: "22 秒 · 1080p / 60 帧　完整教学 5 击 185 伤害。重置后，直接用吸掌接八极崩打出 85 伤害。"},
+  practice: {src: "Practice.mp4", intro: "22 秒 · 720p / 60 帧　故意断拳、错过接招，同一轮补练成功后再重置。首轮累计 7 击 240 伤害。"},
+  slow: {src: "QA30.mp4", intro: "15.2 秒 · 720p / 30 帧　首轮 5 击 185 伤害，连续三轮自由练习各 2 击 85 伤害。"},
+  fast: {src: "QA60.mp4", intro: "15.2 秒 · 720p / 60 帧　首轮 5 击 185 伤害，连续三轮自由练习各 2 击 85 伤害。"}
+};
+const cues = [
+  [0, 0, "月下独练", "转动鼠标，观察身后与木桩位置。"],
+  [7.82, 1.3, "走近木桩", "按 W 靠近，按 Tab 锁定。"],
+  [9.4, 2.5, "连续出拳", "点左键，命中后再点，连续打中三拳。"],
+  [12.06, 4.48, "闪避拉开", "按住 S 点空格，向后撤出拳距。"],
+  [13.10, 5.34, "吸掌牵引", "对准木桩按 1，留意气流与木桩落点。"],
+  [13.98, 5.81, "八极崩", "木桩到身前，立刻按 2 收招。"],
+  [16.42, 7.46, "自由练习", "H 切换模式，F5 重置，直接练两招。"]
+];
+const retry = [
+  [0, "绕桩走位", "锁定后左右横移，用 S 退开，再靠近。"],
+  [5.72, "故意断拳", "打中第一拳后停手，观察计数回到零。"],
+  [7.46, "重打三拳", "每拳命中再点左键，连打三次。"],
+  [9.60, "后闪吸掌", "向后闪避，再按 1 把木桩拉过来。"],
+  [11.10, "错过接招", "暂不按 2。后退，等两招冷却结束。"],
+  [15.78, "再次牵引", "按 1 拉近木桩，立即接 2 完成修炼。"],
+  [18.32, "重练两招", "按 H 进入自由练习，再按 F5 重置。"]
+];
+const rateButtons = document.querySelectorAll("button[data-rate]");
+const prev = document.getElementById("prev");
+const next = document.getElementById("next");
+const counter = document.getElementById("counter");
+let times, fps;
+function syncSpeed() {
+  for (const button of rateButtons)
+    button.setAttribute("aria-pressed", String(film.playbackRate === Number(button.dataset.rate)));
+}
+for (const button of rateButtons) button.addEventListener("click", () => {
+  film.defaultPlaybackRate = film.playbackRate = Number(button.dataset.rate);
+  syncSpeed();
+});
+film.addEventListener("ratechange", syncSpeed);
+function maxFrame() {
+  return film.readyState && Number.isFinite(film.duration) ? Math.round(film.duration * fps) - 1 : -1;
+}
+function frameIndex() {
+  return Math.min(maxFrame(), Math.floor(film.currentTime * fps + .0001));
+}
+function refreshFrame() {
+  const n = frameIndex(), last = maxFrame();
+  prev.disabled = n <= 0;
+  next.disabled = n < 0 || n >= last;
+  counter.textContent = n < 0 ? "—" : "F " + n.toString().padStart(String(last).length, "0") + " / " + last;
+}
+function nudge(amount) {
+  if (maxFrame() < 0) return;
+  film.pause();
+  const target = Math.max(0, Math.min(maxFrame(), frameIndex() + amount));
+  film.currentTime = (target + .5) / fps;
+  refreshFrame();
+}
+prev.addEventListener("click", () => nudge(-1));
+next.addEventListener("click", () => nudge(1));
+film.addEventListener("loadedmetadata", refreshFrame);
+film.addEventListener("pause", refreshFrame);
+function highlight() {
+  refreshFrame();
+  let active = 0;
+  for (let i = 1; i < times.length; i++) if (film.currentTime >= times[i] - .015) active = i;
+  Array.from(steps.children).forEach((row, index) => {
+    if (index === active) row.setAttribute("aria-current","step");
+    else row.removeAttribute("aria-current");
+  });
+}
+function selectFilm(id) {
+  const entry = films[id];
+  fps = id === "slow" ? 30 : 60;
+  const tour = id === "tour";
+  if (film.getAttribute("src") !== entry.src) {
+    film.pause();
+    film.poster = tour ? "Court.png" : "Moonlit.png";
+    film.src = entry.src;
+    film.load();
+  }
+  syncSpeed();
+  document.getElementById("summary").textContent = entry.intro;
+  document.getElementById("open").href = entry.src;
+  for (const button of options) button.setAttribute("aria-pressed", String(button.dataset.film === id));
+  const standard = id === "slow" || id === "fast";
+  const rows = id === "practice" ? retry : cues.map(c => [c[tour ? 0 : 1], c[2], c[3]]);
+  times = rows.map(row => row[0]);
+  steps.replaceChildren();
+  rows.forEach((cue,i) => {
+    const row = document.createElement("button");
+    const copy = document.createElement("span");
+    const title = document.createElement("b");
+    const hint = document.createElement("small");
+    const clock = document.createElement("time");
+    clock.textContent = "00:" + times[i].toFixed(1).padStart(4, "0");
+    title.textContent = standard && i === 0 ? "出生机位" : cue[1];
+    hint.textContent = standard && i === 0 ? "起点距木桩 5.5 米，轻移鼠标转向。" : cue[2];
+    if (standard && i === 6) hint.textContent = "切换自由练习，每次重置后再拉再打。";
+    copy.append(title,hint);
+    row.append(copy,clock);
+    row.addEventListener("click", () => {
+      const bounds = film.getBoundingClientRect();
+      if (bounds.top < 0 || bounds.bottom > innerHeight) film.scrollIntoView({block:"nearest"});
+      film.currentTime = times[i];
+      film.play().catch(error => {
+        if (error.name !== "AbortError")
+          document.getElementById("summary").textContent = "当前浏览器未能播放，请单独打开录像。";
+      });
+      highlight();
+    });
+    steps.append(row);
+  });
+  highlight();
+}
+options.forEach(button => button.addEventListener("click",() => selectFilm(button.dataset.film)));
+film.addEventListener("timeupdate", highlight);
+film.addEventListener("seeked", highlight);
+selectFilm("tour");
+function openViews() {
+  if (location.hash !== "#views") return;
+  const panel = document.getElementById("views");
+  panel.open = true;
+  panel.scrollIntoView({block:"start"});
+}
+window.addEventListener("hashchange", openViews);
+window.addEventListener("load", openViews);
+const wipe = document.getElementById("wipe");
+const viewButtons = document.querySelectorAll("[data-camera]");
+function showSplit() {
+  wipe.parentElement.style.setProperty("--split", wipe.value + "%");
+  wipe.setAttribute("aria-valuetext", "灰盒 " + wipe.value + "%，实机 " + (100 - wipe.value) + "%");
+}
+wipe.addEventListener("input", showSplit);
+showSplit();
+for (const button of viewButtons) button.addEventListener("click", () => {
+  const near = button.dataset.camera === "B";
+  for (const b of viewButtons) b.setAttribute("aria-pressed", String(b === button));
+  const live = document.getElementById("live");
+  const gray = document.getElementById("gray");
+  live.src = near ? "Court220.png" : "Court.png";
+  live.alt = near ? "后山月夜实机，木桩拉近到 2.2 米" : "后山月夜实机，出生时的木桩";
+  gray.src = near ? "BlockoutB.png" : "BlockoutA.png";
+  document.getElementById("grayFile").href = gray.src;
+  document.getElementById("liveFile").href = live.src;
+  document.getElementById("viewNote").textContent = near
+    ? "木桩沿中轴拉近 3.3 米，镜头转到侧后方，露出靶底和绳圈。"
+    : "后方三岩保留原布局。青色胶囊标示角色碰撞范围。";
+});
+</script>
+</html>

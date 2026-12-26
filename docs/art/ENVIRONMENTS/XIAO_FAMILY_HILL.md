@@ -1,6 +1,26 @@
 # 萧家后山 · 修炼场 · 月夜
 
-第一章第 1 关 1-3 后山修炼。**2026-12-27 用户选定 C「月下独练」v01 为 M1 视觉基准。** 保留弯月、冷蓝林地、远山云雾与山下萧家暖灯。A、B 仅作备选留档。灰盒导入已验，正式制作未启动。
+第一章第 1 关 1-3 后山修炼。**2026-12-27 用户选定 C「月下独练」v01 为 M1 视觉基准。** 保留弯月、冷蓝林地、远山云雾与山下萧家暖灯。A、B 仅作备选留档。M1 样板已接入主工程，最终实机表现待用户确认。
+
+## M1 · 实机试制
+
+| 检查项 | 资料和范围 |
+| --- | --- |
+| 布局与灰盒 | [ENV-01 俯视图](../../../Handoff/ENV01/Plan.png)和独立导入用于核对场地和障碍物。原灰盒中的固定桩不进入玩法地图 |
+| 主美确认依据 | [ART-25 出生、牵引与木靶结构](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/README.md)沿用 C 稿。演示镜头与战斗镜头分别评审 |
+| 场景制作 | [ENV-02](../../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/README.md)保留后山工作图、布景、贴图、材质与重建流程。沿用 AGE 布局依据，在本地制作月夜，未追加 Genesis 云端任务 |
+| 玩法与视觉 | 主工程使用 `L_Training` 加载一个 `L_Moonlit` 环境层。人物、活动木桩和技能在运行时出现。[主美 R16 复核](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/R16.md)与[集成实拍](../../../Handoff/M1/README.md)分开留档 |
+
+## 交付版的同机位对照
+
+| 视觉与构图依据 | 既有 AGE 灰盒按交付镜头复拍 | UE 交付镜头 |
+| --- | --- | --- |
+| ![确认稿 C](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/HillCourt_C_v01.png) | ![出生时的空间关系](../../../Handoff/M1/BlockoutA.png) | ![5.5 米出生](../../../Handoff/M1/Court.png) |
+| ![拉近设计板](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/HillCourt_B220_v01.png) | ![拉近后的空间关系](../../../Handoff/M1/BlockoutB.png) | ![2.2 米拉近](../../../Handoff/M1/Court220.png) |
+
+中、右两列取 R16 无锁定机位，左列保留选稿和原构图研究。C 稿未标定，B220 研究采用早期长臂镜头。UE 里肩偏为 100 厘米，自由臂缩至 320 厘米，出生时仍让青衣靠左。木靶与中岩重叠，靠绳圈明度和背光分离。拉近时偏航由 −104° 转到 −139.78°，木桩与人物肩部错开，远处屋檐和月牙离开画面。三岩、圆场与活动木靶的尺寸依据未改。胶囊只表示角色占地。
+
+[拖动回看页内的分界线](../../../Handoff/M1/index.html#views) · [复拍参数与复现步骤](../../../Handoff/M1/Verification.md#出生与拉近的同机位对照) · [两机位投影](../../../Handoff/M1/Views.json)
 
 ## ART-24 · 玩家视角风格提案 v01
 
@@ -12,7 +32,7 @@
 | [B 晴昼青林](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/HillCourt_B_v01.png) | P173 青绿林地与晴空。靶后树干需错开，避免轮廓相连。 |
 | [C 月下独练](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/HillCourt_C_v01.png) | P226、228 练功与弯月，增加山下灯火。用户已确认，需复核暗部青衣与青绿斗气的区分。 |
 
-三图已释放。正式启动后由主美按选定方向补 A/B 机位，场景美术核布局拆件，客户端验近身遮挡。未改地图或玩法。
+三图已释放。当时的交付不含玩法。本轮补充的 A/B 机位、布局和实机对照见上文。
 
 ## 现有证据
 
@@ -23,7 +43,7 @@
 
 两图用途和机位不同，不能直接作为还原度对照。[ENV-01 俯视布局与四机位](../../../Handoff/ENV01/README.md)为 Blender 检查资料。旧客户端白模已在 CL-10 清理，[CL-07](../../engineering/CL-07.md) 仅供复盘。
 
-## 概念评审还缺什么
+## ART-24 启动时的评审要求（留档）
 
 | 制作人启动后要补的资料 | 可沿用的依据 | 主美与接手岗位要核对的内容 |
 | --- | --- | --- |
@@ -34,4 +54,4 @@
 
 ## 下一次交接
 
-沿用[场景概念图规范](../ART_PIPELINE.md#场景概念图)。主美先登记确认图号、适用机位与待改项。场景美术再按同机位补灰盒与最终实机截图，主美审视觉、TA 核材质与性能、客户端验近身遮挡。若复用后山制作其他时段，保留地形出处并单列灯光和物件差异。排期与当前编辑人见[任务清单](../../project/TASKS.md)。
+沿用[场景概念图规范](../ART_PIPELINE.md#场景概念图)。主美先登记确认图号、适用机位与待改项。场景美术沿用本页方法复拍同机位灰盒与实机，主美审视觉、TA 核材质与性能、客户端验近身遮挡。若复用后山制作其他时段，保留地形出处并单列灯光和物件差异。排期与当前编辑人见[任务清单](../../project/TASKS.md)。
