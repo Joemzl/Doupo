@@ -23,6 +23,9 @@ bool FTrainingTests::RunTest(const FString& Parameters)
     auto Near = [&](const TCHAR* Label, double Actual, double Expected) {
         if (!FMath::IsNearlyEqual(Actual,Expected,.0001)) AddError(FString::Printf(TEXT("%s: %f vs %f"),Label,Actual,Expected));
     };
+    S.StopDistance = 66;
+    S.FistReach = 110;
+    for (auto& Punch : S.Rules.Combo) Punch.Range = 110;
     Near(TEXT("A1 distance"),S.Distance(),550);
     TestTrue(TEXT("A1 eye"),S.Camera.Eye.Equals(FVector(45,816,286),1));
     FInput In;
@@ -207,6 +210,75 @@ bool FTrainingTests::RunTest(const FString& Parameters)
         S.Advance({},.15);
         Near(TEXT("Pull recovery"),SourceTime(EMove::Pull,S,0),.493125);
     }
+    S.StopDistance = 108;
+    S.FistReach = 82;
+    for (auto& Punch : S.Rules.Combo) Punch.Range = 82;
+    for (int D : {127,130,140,141,168,169})
+    {
+        S.Reset();
+        S.P.Y = S.T.Y+D;
+        Press(EMove::Punch1,.29);
+        Near(TEXT("R1 clipped lunge"),S.Distance(),FMath::Max(108,D-32));
+        TestTrue(TEXT("R1 entry"),S.Hits==(D<=140 ? 1 : 0));
+    }
+    // Check the no-lock novice path, holding W past arrival with a small
+    // mouse correction. A deliberate lateral input must still circle the post.
+    for (int Angle : {-5,0,5})
+    {
+        S.Reset();
+        In = {};
+        In.Yaw = Angle;
+        In.Pitch = .2;
+        In.Forward = 1;
+        S.Advance(In,1./60);
+        In.Yaw = In.Pitch = 0;
+        for (int I=0; I<120; ++I) S.Advance(In,1./60);
+        Near(TEXT("held W stops"),S.Distance(),108);
+        TestTrue(TEXT("unlocked turn and walk"),S.Guide.Step==ELesson::Punch && !S.Camera.Locked);
+        Press(EMove::Punch1,.26);
+        TestEqual(TEXT("unlocked fist"),S.Hits,1);
+    }
+    S.Reset();
+    S.Advance({1},1.);
+    TestTrue(TEXT("turn still required"),S.Guide.Step==ELesson::Approach);
+    In = {};
+    In.Lock = true;
+    S.Advance(In,.02);
+    TestTrue(TEXT("lock as camera input"),S.Guide.Step==ELesson::Punch);
+    const FVector ContactPosition = S.P;
+    for (int I=0; I<30; ++I)
+    {
+        S.Advance({0,1},1./60);
+        TestTrue(TEXT("tangent cannot cut across"),S.Distance()>=107.9999);
+    }
+    TestTrue(TEXT("can strafe away"),(S.P-ContactPosition).Size()>100);
+    S.Reset();
+    S.P.Y = S.T.Y+86;
+    S.Advance({1},.1);
+    Near(TEXT("no push if already inside"),S.Distance(),86);
+    S.Advance({-1},.1);
+    Near(TEXT("leave inner gap"),S.Distance(),146);
+    S.Reset();
+    S.P = FVector(0,560,0);
+    S.T = FVector(0,452,0);
+    S.Advance({0,1},.2);
+    TestTrue(TEXT("edge escape"),S.P.X>50 && S.P.Size()<=560.0001 && S.Distance()>=108-.001);
+    S.Reset();
+    S.P = FVector(0,560,0);
+    S.T = FVector(0,452,0);
+    S.Advance({0,-1},.2);
+    TestTrue(TEXT("edge escape left"),S.P.X<-50 && S.P.Size()<=560.0001 && S.Distance()>=108-.001);
+    S.Reset();
+    In = {};
+    In.Forward = 1;
+    In.Dodge = true;
+    S.Advance(In,.28);
+    Near(TEXT("forward dodge clips"),S.P.Y,-92);
+    S.Reset();
+    S.P.Y = S.T.Y+108;
+    In.Forward = -1;
+    S.Advance(In,.28);
+    Near(TEXT("retreat 450"),S.Distance(),558);
     for (int FPS : {30,60})
     {
         S.Reset();
@@ -222,6 +294,16 @@ bool FTrainingTests::RunTest(const FString& Parameters)
         TestTrue(TEXT("B8 complete"),Complete);
         TestEqual(TEXT("C2 rounds"),Passes,3);
         AddInfo(FString::Printf(TEXT("Replay %d Hz complete=%d free=%d"),FPS,Complete,Passes));
+        S.Reset();
+        S.Guide = {};
+        for (int I=0; I<7*FPS; ++I)
+        {
+            FInput Live = Replay(double(I)/FPS,1./FPS);
+            Live.Lock = false;
+            S.Advance(Live,1./FPS);
+        }
+        TestTrue(TEXT("unlocked lesson"),S.Guide.Step==ELesson::Complete && S.Damage==185 && !S.Camera.Locked);
+        AddInfo(FString::Printf(TEXT("Free camera %d Hz hits=%d damage=%d"),FPS,S.Hits,S.Damage));
     }
     return true;
 }
