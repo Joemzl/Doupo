@@ -12,7 +12,7 @@
 
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
-| PM-18 | P0 | 制作人 | 进行中 | 锁定移动与断招后的连续补练回放 | 00d5ba7 · `Saved/W/PM-18` · TrainingReplay.h、TrainingPracticeTests.cpp、Tools/QA/PM16、Tools/M1/Training.ps1 · 验证同轮恢复和切换复练 |
+| PM-18 | P0 | 制作人 | 待验收 | 锁定移动与断招后的连续补练回放 | [补练回放](../../Tools/QA/PM16/README.md) · [失误与资源边界](../../Source/Doupo/Private/Training/TrainingPracticeTests.cpp) · 30/60/120 Hz 同轮补练 7 击 240 和资源边界通过，已释放。提示同步 GD-06，待总装复测 |
 | PM-17 | P0 | 制作人 | 待验收 | 失误恢复、混合输入与完整 PIE 控制器回归 | [恢复用例](../../Source/Doupo/Private/Training/TrainingRecoveryTests.cpp) · [PIE 控制器回归](../../Source/Doupo/Private/Training/TrainingPIETests.cpp) · [整合复验工具](../../Tools/QA/PM17/README.md) · 六项回归、双轮渲染 PIE、19 组初验与缺失日志反例通过，补双档绕岩归档后待主工程复测 |
 | PM-16 | P0 | 制作人 | 待验收 | 后山环视、五步教学和复练的 UE 原帧与音效事件记录 | [录制工具](../../Tools/QA/PM16/README.md) · 22 秒环视实拍 30/60 两档通过，标准教学 30 档通过，待最终重录 |
 | PM-15 | P0 | 制作人 | 待验收 | 训练 HUD、斗技图标和脱困提示 | [图集与 UE 接入](../../SourceArt/UI/Training/README.md) · R8 六项回归及双帧率九项专项通过，第三击提示与后撤可用帧同步，已释放 |

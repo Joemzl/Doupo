@@ -10,11 +10,13 @@ PM-16，UE 5.8.4。这个工具录制原关卡连续渲染的帧序列，把游�
 ./Tools/M1/Training.ps1 -Build -Mode Tests
 python -I Tools/QA/PM16/capture.py --fps 30 --width 1920 --height 1080
 python -I Tools/QA/PM16/capture.py --standard --fps 60 --width 1280 --height 720
+python -I Tools/QA/PM16/capture.py --practice --fps 60 --width 1280 --height 720
 ```
 
 - 第一种录 22 秒。出生后环视一周，走近并锁定，打完三拳，后闪，吸掌接八极崩。H 转自由练习、F5 重来，再直接用两招。结果须完成教学和一次自由连招。
-- `--standard` 录 15.2 秒。完整教学一次，连续三次复练。与 [GD-07](../../../docs/qa/GD-07/README.md) 对照。两种录制都能用 `--fps 30` 或 `--fps 60`。引擎目录不同时追加 `--engine` 和本机 Engine 目录。
-- 输出为 `Saved/M1/Tour-30/` 或 `Saved/M1/Standard-60/` 等目录。每次输出 Training.mp4、Recording.json、Training.wav、Run.log 和 Console.txt。日志含本机路径，提交前只提取验收所需字段。
+- `--standard` 录 15.2 秒。完整教学一次，连续三次复练。与 [GD-07](../../../docs/qa/GD-07/README.md) 对照。
+- `--practice` 录 22 秒。先锁定横移，故意断拳，重新连出三拳。后闪再吸掌，第一次不按 2，等接招超时，退开后重试。首轮累计 7 击 240，完成后才切换并复位，自由练习 2 击 85。见 [PM-18 自动化](../../../Source/Doupo/Private/Training/TrainingPracticeTests.cpp)。
+- 三条路线都能用 `--fps 30` 或 `--fps 60`。引擎目录不同时追加 `--engine` 和本机 Engine 目录。输出为 `Saved/M1/Tour-30/`、`Saved/M1/Standard-60/` 或 `Saved/M1/Practice-60/` 等目录。每次输出 Training.mp4、Recording.json、Training.wav、Run.log 和 Console.txt。日志含本机路径，提交前只提取验收所需字段。
 
 ## 核验方式
 

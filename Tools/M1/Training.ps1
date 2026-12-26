@@ -67,7 +67,7 @@ if ($CurrentLog.LastWriteTime -lt $Start -or $CurrentLog.Length -eq 0) { throw "
 if ($Mode -in 'Tests','PIE','Editor') {
     $Results = @(Select-String -LiteralPath $Log -SimpleMatch 'Test Completed. Result=')
     $Required = if ($Mode -eq 'Editor') { 'Doupo.M1.Editor','Doupo.M1.PIE' } elseif ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else {
-        'Doupo.Core.CombatRules','Doupo.M1.Editor','Doupo.M1.PIE','Doupo.M1.Prompts','Doupo.M1.Recovery','Doupo.M1.Training'
+        'Doupo.Core.CombatRules','Doupo.M1.Editor','Doupo.M1.PIE','Doupo.M1.Practice','Doupo.M1.Prompts','Doupo.M1.Recovery','Doupo.M1.Training'
     }
     foreach ($Test in $Required) {
         if (!($Results.Line -like "*Result={Success}*Path={$Test}*")) { throw "$Test missing or failed, see $Log" }

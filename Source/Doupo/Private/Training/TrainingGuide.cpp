@@ -38,7 +38,7 @@ void FGuide::OnCue(const FCue& C)
     if (Event==TEXT("Interrupted"))
     {
         if (Step==ELesson::Finish) Step = ELesson::Pull;
-        Prompt(TEXT("退远再拉，靶一到就按 2"),C.Real);
+        Prompt(TEXT("连招中断，退开再用吸掌"),C.Real);
     }
     if (Step==ELesson::Punch)
     {
@@ -47,11 +47,20 @@ void FGuide::OnCue(const FCue& C)
         {
             if (++Punches==3) Step = ELesson::Retreat;
         }
-        else if ((Event==TEXT("Start") && Index!=Punches+1) || Event==TEXT("Miss") ||
-                 (Event==TEXT("Break") && Punches>0))
+        else if (Event==TEXT("Miss") && Index>=1 && Index<=3)
+        {
+            // The miss prompt above already explains how to regain contact.
+            Punches = 0;
+        }
+        else if (Punches>0 && (Event==TEXT("Break") ||
+                 (Event==TEXT("Start") && Index!=Punches+1)))
         {
             Punches = 0;
-            Prompt(TEXT("靠近些，拳打中后再点"),C.Real);
+            Prompt(TEXT("连拳中断，重新打出三拳"),C.Real);
+        }
+        else if (Event==TEXT("Start") && Punches==0 && (Index==2 || Index==3))
+        {
+            Prompt(TEXT("等收招后停一拍，再打三拳"),C.Real);
         }
     }
     if (Step==ELesson::Retreat && Event==TEXT("DodgeEnd"))
