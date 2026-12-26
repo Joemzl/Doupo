@@ -30,5 +30,9 @@ class ATrainingHUD : public AHUD
 {
     GENERATED_BODY()
 public:
+    virtual void BeginPlay() override;
     virtual void DrawHUD() override;
+private:
+    UPROPERTY(Transient)
+    TObjectPtr<class UTexture2D> Abilities;
 };
