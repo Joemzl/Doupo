@@ -27,17 +27,22 @@ def unchanged():
             assert sha(parent / folder / file) == digest, file
 
 
-def poses(seq, bones):
+def poses(seq, bones, mode, hz=60):
     assert abs(seq.get_play_length() - .6) < 1e-5
     ext = u.AnimPoseExtensions
     options = u.AnimPoseEvaluationOptions()
+    options.set_editor_property("evaluation_type", mode)
     rows = []
-    for i in range(37):
-        pose = ext.get_anim_pose_at_time(seq, min(i/60,seq.get_play_length()), options)
+    for i in range(round(.6*hz)+1):
+        pose = ext.get_anim_pose_at_time(seq, min(i/hz,seq.get_play_length()), options)
         row = {}
         for bone in bones:
             tr = ext.get_bone_pose(pose, bone, u.AnimPoseSpaces.WORLD)
             p,q = tr.translation,tr.rotation
+            scale = tr.scale3d
+            assert max(abs(s-1) for s in (scale.x,scale.y,scale.z)) < .001
+            if bone == "root":
+                assert p.length() < .001 and abs(q.w) > .9999
             row[bone] = [p.x,p.y,p.z,q.w,q.x,q.y,q.z]
         rows.append(row)
     return rows
@@ -64,7 +69,21 @@ if not existing:
 else:
     bones = json.loads((root/"verified.json").read_text(encoding="utf8"))["bones"]
     seqs.append(lib.load_asset(dest+"A_QY_Run"))
-    motion = {seq.get_name():poses(seq,bones) for seq in seqs}
+    ext = u.AnimPoseExtensions
+    initial = ext.get_anim_pose_at_time(seqs[0], 0., u.AnimPoseEvaluationOptions())
+    rest = {}
+    for bone in bones:
+        tr = ext.get_ref_bone_pose(initial, bone, u.AnimPoseSpaces.WORLD)
+        p,q = tr.translation,tr.rotation
+        rest[bone] = [p.x,p.y,p.z,q.w,q.x,q.y,q.z]
+    (root/"travel_rest.json").write_text(json.dumps(rest),encoding="utf8")
+    modes = u.AnimDataEvalType
+    motion = {}
+    for label,mode in (("raw", modes.RAW), ("compressed", modes.COMPRESSED)):
+        data = {seq.get_name():poses(seq,bones,mode,120) for seq in seqs}
+        (root/(label+".json")).write_text(json.dumps(data),encoding="utf8")
+        if label=="compressed":
+            motion = {name:rows[::2] for name,rows in data.items()}
     (root/"travel_poses.json").write_text(json.dumps(motion),encoding="utf8")
 unchanged()
 expected = set(ref["baseline"]) | {n+".uasset" for n in names}

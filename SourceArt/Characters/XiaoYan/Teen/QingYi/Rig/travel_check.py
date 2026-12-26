@@ -14,7 +14,7 @@ AXES = {"":(1,0), "Left":(0,-1), "Right":(0,1), "Back":(-1,0)}
 
 
 def samples(rows):
-    assert len(rows) == 37
+    assert len(rows) in (37,73)
     for row in rows:
         assert set(row) == set(BONES)
         yield {k:Matrix.LocRotScale(Vector(v[:3]),Quaternion(v[3:]),None) for k,v in row.items()}
@@ -42,11 +42,10 @@ def analyze(rows, direction):
         last[k].to_quaternion()).angle) for k in BONES)
     stats = dict(loop_cm=round(gap,5),loop_deg=round(angle,4),feet={})
     for side in ("l","r"):
-        # Low ankle AND toe relative to QY_01 rest. This is a support proxy, not sole contact.
+        # ANIM-02 Travel specifies right F1..7 and left F19..25, including endpoints.
         ankles = [row["foot_"+side].translation for row in rows]
-        toes = [row["ball_"+side].translation for row in rows]
-        low = [a.z<=9.8 and t.z<=4.4 for a,t in zip(ankles,toes)]
-        indices = [i for i in range(36) if low[i] and low[i+1]]
+        start = 18 if side=="l" else 0
+        indices = list(range(start,start+6))
         delta = [(ankles[i+1]-ankles[i]).xy for i in indices]
         stats["feet"][side] = dict(
             intervals=indices, min_ankle_cm=round(min(p.z for p in ankles),3),

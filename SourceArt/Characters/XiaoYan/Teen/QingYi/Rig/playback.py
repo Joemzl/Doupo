@@ -18,6 +18,10 @@ def main():
     actor.skeletal_mesh_component.set_skeletal_mesh_asset(u.load_asset(dest+'SK_XiaoYan_Teen_QingYi'))
     names = "Idle Run Dodge Punch1 Punch2 Punch3 Pull Burst".split()
     begin = time.monotonic()
+    ref = json.loads((root/"reference.json").read_text(encoding="utf8"))
+    if ref.get("travel"):
+        assert not ref["probe"]
+        names = [n[5:] for n in ref["clips"]]
     clips = {n:u.load_asset(dest+'A_QY_'+n) for n in names}
     report = {}
     current = None

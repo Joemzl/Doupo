@@ -1,0 +1,349 @@
+{
+  "source_sha256": "7389695f59ed79c9fc357307a2bbf99ff2d22467730f3bfbaefd285325518b60",
+  "rest_peak_cm": 6.743973703049407e-05,
+  "table_sha256": "69d2afbb5da7cccb845311aeaf24638f72d4cfafa7c09551ae4a267ca07c6e48",
+  "axes": {
+    "A_QY_Run": {
+      "compressed_loop": {
+        "cm": 0.0,
+        "deg": 0.0
+      },
+      "raw_to_compressed": {
+        "cm": 0.009104,
+        "deg": 0.193436
+      },
+      "stance": {
+        "r": {
+          "max_cm": 0.06305,
+          "delta_xy_cm": [
+            -60.001,
+            0.0006
+          ]
+        },
+        "l": {
+          "max_cm": 0.06434,
+          "delta_xy_cm": [
+            -59.9998,
+            -0.0011
+          ]
+        }
+      },
+      "source_to_raw": null
+    },
+    "A_QY_RunLeft": {
+      "compressed_loop": {
+        "cm": 0.0,
+        "deg": 0.0
+      },
+      "raw_to_compressed": {
+        "cm": 0.009465,
+        "deg": 0.12024
+      },
+      "stance": {
+        "r": {
+          "max_cm": 0.05712,
+          "delta_xy_cm": [
+            -0.0012,
+            59.999
+          ]
+        },
+        "l": {
+          "max_cm": 0.05099,
+          "delta_xy_cm": [
+            0.0007,
+            60.0
+          ]
+        }
+      },
+      "source_to_raw": {
+        "frames": 37,
+        "secs": 0.6000000238418579,
+        "source": 0.6,
+        "contact": -1.0,
+        "peak_cm": 0.000398350782717504,
+        "scale_error": 6.4373016357421875e-06,
+        "root_cm": 0.0
+      }
+    },
+    "A_QY_RunRight": {
+      "compressed_loop": {
+        "cm": 0.0,
+        "deg": 0.0
+      },
+      "raw_to_compressed": {
+        "cm": 0.009623,
+        "deg": 0.112501
+      },
+      "stance": {
+        "r": {
+          "max_cm": 0.05917,
+          "delta_xy_cm": [
+            0.0008,
+            -60.0014
+          ]
+        },
+        "l": {
+          "max_cm": 0.04895,
+          "delta_xy_cm": [
+            -0.0003,
+            -59.9986
+          ]
+        }
+      },
+      "source_to_raw": {
+        "frames": 37,
+        "secs": 0.6000000238418579,
+        "source": 0.6,
+        "contact": -1.0,
+        "peak_cm": 0.0005248655548603515,
+        "scale_error": 7.450580149281905e-06,
+        "root_cm": 0.0
+      }
+    },
+    "A_QY_RunBack": {
+      "compressed_loop": {
+        "cm": 0.0,
+        "deg": 0.0
+      },
+      "raw_to_compressed": {
+        "cm": 0.009855,
+        "deg": 0.152438
+      },
+      "stance": {
+        "r": {
+          "max_cm": 0.0603,
+          "delta_xy_cm": [
+            60.004,
+            -0.0
+          ]
+        },
+        "l": {
+          "max_cm": 0.06029,
+          "delta_xy_cm": [
+            60.0055,
+            0.0026
+          ]
+        }
+      },
+      "source_to_raw": {
+        "frames": 37,
+        "secs": 0.6000000238418579,
+        "source": 0.6,
+        "contact": -1.0,
+        "peak_cm": 0.0006607494044925478,
+        "scale_error": 6.4373016357421875e-06,
+        "root_cm": 0.0
+      }
+    }
+  },
+  "blends": {
+    "Forward_Left": {
+      "0.125": {
+        "direct_cm": 6.83583,
+        "estimated_cm": 0.85516,
+        "offset_cm": 4.1162
+      },
+      "0.25": {
+        "direct_cm": 12.15939,
+        "estimated_cm": 0.07167,
+        "offset_cm": 7.0611
+      },
+      "0.375": {
+        "direct_cm": 15.38295,
+        "estimated_cm": 0.44155,
+        "offset_cm": 8.9039
+      },
+      "0.5": {
+        "direct_cm": 16.21685,
+        "estimated_cm": 0.07717,
+        "offset_cm": 9.4343
+      },
+      "0.625": {
+        "direct_cm": 14.70279,
+        "estimated_cm": 0.44216,
+        "offset_cm": 8.5595
+      },
+      "0.75": {
+        "direct_cm": 11.10656,
+        "estimated_cm": 0.06804,
+        "offset_cm": 6.4552
+      },
+      "0.875": {
+        "direct_cm": 6.01663,
+        "estimated_cm": 0.85396,
+        "offset_cm": 3.5133
+      }
+    },
+    "Forward_Right": {
+      "0.125": {
+        "direct_cm": 6.48852,
+        "estimated_cm": 0.85409,
+        "offset_cm": 4.0836
+      },
+      "0.25": {
+        "direct_cm": 11.62004,
+        "estimated_cm": 0.06982,
+        "offset_cm": 6.9451
+      },
+      "0.375": {
+        "direct_cm": 14.86432,
+        "estimated_cm": 0.44202,
+        "offset_cm": 8.7591
+      },
+      "0.5": {
+        "direct_cm": 15.80783,
+        "estimated_cm": 0.07527,
+        "offset_cm": 9.2707
+      },
+      "0.625": {
+        "direct_cm": 14.38078,
+        "estimated_cm": 0.44134,
+        "offset_cm": 8.4297
+      },
+      "0.75": {
+        "direct_cm": 10.9108,
+        "estimated_cm": 0.07009,
+        "offset_cm": 6.4695
+      },
+      "0.875": {
+        "direct_cm": 5.93824,
+        "estimated_cm": 0.8539,
+        "offset_cm": 3.6338
+      }
+    },
+    "Back_Left": {
+      "0.125": {
+        "direct_cm": 7.27252,
+        "estimated_cm": 0.85502,
+        "offset_cm": 4.3885
+      },
+      "0.25": {
+        "direct_cm": 13.27908,
+        "estimated_cm": 0.08257,
+        "offset_cm": 8.0645
+      },
+      "0.375": {
+        "direct_cm": 17.29446,
+        "estimated_cm": 0.44055,
+        "offset_cm": 10.565
+      },
+      "0.5": {
+        "direct_cm": 18.64699,
+        "estimated_cm": 0.08415,
+        "offset_cm": 11.4531
+      },
+      "0.625": {
+        "direct_cm": 17.08352,
+        "estimated_cm": 0.44269,
+        "offset_cm": 10.5686
+      },
+      "0.75": {
+        "direct_cm": 12.96621,
+        "estimated_cm": 0.06884,
+        "offset_cm": 8.0848
+      },
+      "0.875": {
+        "direct_cm": 7.02704,
+        "estimated_cm": 0.85354,
+        "offset_cm": 4.4296
+      }
+    },
+    "Back_Right": {
+      "0.125": {
+        "direct_cm": 7.68734,
+        "estimated_cm": 0.85715,
+        "offset_cm": 4.5861
+      },
+      "0.25": {
+        "direct_cm": 13.96978,
+        "estimated_cm": 0.09166,
+        "offset_cm": 8.341
+      },
+      "0.375": {
+        "direct_cm": 18.0891,
+        "estimated_cm": 0.44014,
+        "offset_cm": 10.8875
+      },
+      "0.5": {
+        "direct_cm": 19.36681,
+        "estimated_cm": 0.09089,
+        "offset_cm": 11.7845
+      },
+      "0.625": {
+        "direct_cm": 17.60192,
+        "estimated_cm": 0.44421,
+        "offset_cm": 10.8565
+      },
+      "0.75": {
+        "direct_cm": 13.25088,
+        "estimated_cm": 0.06812,
+        "offset_cm": 8.2674
+      },
+      "0.875": {
+        "direct_cm": 7.12583,
+        "estimated_cm": 0.85301,
+        "offset_cm": 4.4748
+      }
+    }
+  },
+  "component": {
+    "A_QY_RunLeft": {
+      "samples": 37,
+      "component_peak_cm": 0.00920878429132589
+    },
+    "A_QY_RunRight": {
+      "samples": 37,
+      "component_peak_cm": 0.009695949673790984
+    },
+    "A_QY_RunBack": {
+      "samples": 37,
+      "component_peak_cm": 0.00966880890875148
+    }
+  },
+  "playback": {
+    "RunLeft": {
+      "ticks": 84,
+      "last": 0.6000000238418579,
+      "left_range_cm": 24.564110224636533,
+      "right_range_cm": 31.7816918702626,
+      "root_peak_cm": 0.0
+    },
+    "RunRight": {
+      "ticks": 73,
+      "last": 0.6000000238418579,
+      "left_range_cm": 9.383142040572015,
+      "right_range_cm": 8.944482454097304,
+      "root_peak_cm": 0.0
+    },
+    "RunBack": {
+      "ticks": 73,
+      "last": 0.6000000238418579,
+      "left_range_cm": 15.908116802294348,
+      "right_range_cm": 15.909979501101565,
+      "root_peak_cm": 0.0
+    }
+  },
+  "source": "028d8ec",
+  "baseline": "44854f9",
+  "commit": "5d9eb8f",
+  "packages": {
+    "A_QY_RunBack.uasset": "387abc6d76d0b4553c0fa7124441ed8e1887ca328ef6d9d31cb62fcf1c3115f1",
+    "A_QY_RunLeft.uasset": "c3b1b4ae6ab7eadae56336a5e5ffe02ff11fb80c3f27c00326c56b391d531731",
+    "A_QY_RunRight.uasset": "12a143eaac4e77346d0e8dba29c3034dfb1470ede19f14396c283d50fb1d59e2"
+  },
+  "unchanged": {
+    "A_QY_Burst.uasset": "1f5cf971c3c2a4433472e11e6a3f3226f07c89e63621b28aa7f1a37c4091468e",
+    "A_QY_Dodge.uasset": "ad27d268841ef2cf279c194d8276e4149b768f6868e81b18bd22a1864fb03622",
+    "A_QY_Idle.uasset": "bf082e0afff80dd040f90abeea87892f9e97dbfb4abb615bb53052def6221a61",
+    "A_QY_Pull.uasset": "27be134730c424db516973ca83f99f295d0ce67f56e69e2bb87a5dce053adf81",
+    "A_QY_Punch1.uasset": "fc7b429dc8d00bc74adfc565b709578c6e0f4f22a9aea14a654b34c573d9863e",
+    "A_QY_Punch2.uasset": "fc43a10a9f44c225199b7d19e371166a8912a33de4e4741cb3b3cc145062de5c",
+    "A_QY_Punch3.uasset": "65df4c5ab182a29dec95fdc9b6c80665bf015b38a7d8b9696a974cf46994f0c8",
+    "A_QY_Run.uasset": "a400f74a9fca6b40edb2b91c7ea128e4d6562613ee1531af8c0d9ff02e49df64",
+    "M_QY_Palette.uasset": "071400b4518e9a2ffcbe0a164d88ec7433c7d01ed0c92545258587f6d42f0f03",
+    "SK_XiaoYan_Teen_QingYi.uasset": "4a830c6cc9d0ee597d7c32135dc1c80f85126df43c072289f766f503848fb204",
+    "SK_XiaoYan_Teen_QingYi_Skeleton.uasset": "ff4b4b637c46b582f12adec88fb8bf25b407eef799846c90f371fd04e0c19c0f"
+  },
+  "reference_bones": 22,
+  "armature_root_samples": 111
+}
