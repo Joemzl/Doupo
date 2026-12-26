@@ -12,14 +12,14 @@
 
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
-| PM-18 | P0 | 制作人 | 待验收 | 锁定移动与断招后的连续补练回放 | [补练回放](../../Tools/QA/PM16/README.md) · [失误与资源边界](../../Source/Doupo/Private/Training/TrainingPracticeTests.cpp) · 30/60/120 Hz 同轮补练 7 击 240 和资源边界通过，已释放。提示同步 GD-06，待总装复测 |
+| PM-18 | P0 | 制作人 | 进行中 | 锁定移动与断招后的连续补练回放 | [补练回放](../../Tools/QA/PM16/README.md) · [失误与资源边界](../../Source/Doupo/Private/Training/TrainingPracticeTests.cpp) · 30/60/120 Hz 同轮补练 7 击 240 和资源边界通过，提示同步 GD-06。续领 Tools/QA/PM16、PM17，核对十一段动作、三种窗口和录像使用的构建 |
 | PM-17 | P0 | 制作人 | 待验收 | 失误恢复、混合输入与完整 PIE 控制器回归 | [恢复用例](../../Source/Doupo/Private/Training/TrainingRecoveryTests.cpp) · [PIE 控制器回归](../../Source/Doupo/Private/Training/TrainingPIETests.cpp) · [整合复验工具](../../Tools/QA/PM17/README.md) · 六项回归、双轮渲染 PIE、19 组初验与缺失日志反例通过，补双档绕岩归档后待主工程复测 |
 | PM-16 | P0 | 制作人 | 待验收 | 后山环视、五步教学和复练的 UE 原帧与音效事件记录 | [录制工具](../../Tools/QA/PM16/README.md) · 22 秒环视实拍 30/60 两档通过，标准教学 30 档通过，待最终重录 |
 | PM-15 | P0 | 制作人 | 待验收 | 训练 HUD、斗技图标和脱困提示 | [图集与 UE 接入](../../SourceArt/UI/Training/README.md) · R8 六项回归及双帧率九项专项通过，第三击提示与后撤可用帧同步，已释放 |
 | PM-14 | P0 | 制作人 | 待验收 | 后山环境、动作与命中音效及 UE 事件验证 | [音效来源与回放记录](../../SourceArt/Audio/HillCourt/README.md) · 13 份资源已释放，UE 零音量验证触发，待真人听感 |
 | PM-13 | P0 | 制作人 | 进行中 | M1 阶段验收、跨岗集成及 UE 试玩交付 | 4fe20e0 · 第一关分支，docs/project、README.md、AGENTS.md、Handoff/M1 · [协作表](M1.md) |
 | CL-11 | P0 | 客户端 | 进行中 | 主工程可玩入口、五步教学、自由练习与自动化回归 | b880c4c · `Saved/W/CL-11` · [主工程联调](../engineering/CL-11.md) · 客户端已交短闪，续领 TrainingPose、TrainingScene、TrainingPawn、TrainingTests 接锁定跑动 |
-| TA-09 | P0 | TA | 进行中 | 青衣试绑、动作导入、UE 骨骼与材质交接 | 7f22d94 · [v04、二版三拳、三版短闪](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/README.md) · 八段动作已发布，TA 续领 Rig 及角色路径下 A_QY_RunLeft、A_QY_RunRight、A_QY_RunBack 三个新增包 |
+| TA-09 | P0 | TA | 待验收 | 青衣试绑、动作导入、UE 骨骼与材质交接 | 7f22d94 · [v04、二版三拳、三版短闪](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/README.md) · 84ad1fb · [三段锁定移动](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/Travel.md)，旧 11 包哈希不变，Rig 和新增包已释放 |
 | ART-26 | P0 | 角色美术 | 待验收 | 青衣可编辑三维样件、分件、材质和双拳闭眼三键 | 27ee117 · [v04 模型与对照](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/V04/README.md) · 交 TA 接入，保留 v03 |
 | ENV-02 | P0 | 场景美术 | 待验收 | 修炼场与训练靶、古树远山、月夜灯光与独立工作地图 | 65df693 · [月下独练](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/README.md) · [近岩修剪](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/Review/R6/README.md) · [AGE 离线核验](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/Workflow/README.md)已释放 |
 | ANIM-02 | P0 | 动作设计 | 待验收 | 待机、跑、三拳、闪避、吸掌与八极崩动画 | 028d8ec · [三拳 V02](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/V02/README.md) · [短闪 V03](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/V03/README.md) · [锁定跑动](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/Travel/README.md)已交 TA 和客户端 |
