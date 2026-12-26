@@ -1,0 +1,55 @@
+{
+  "flow": "Doupo_ART22_XiaoYan_Teen_QingYi_Ring_H35",
+  "node": "m_ring",
+  "model": "tripo-3d-3.5",
+  "stage": "ART-22 test only",
+  "asset": "萧炎 · 少年期 · 青衣 · 黑色古戒",
+  "source": "Blender 5.3 ring_views.py, user-supplied manga F284, ART-15",
+  "scale_mm": {
+    "depth": 7.2,
+    "inner": 18,
+    "outer": 26
+  },
+  "approved_for_release": false,
+  "output": {
+    "run_id": "15905def-6307-4236-b86e-0412e9de73b4",
+    "tool": "MagicLomix 1.4.8 / Tripo H3.5",
+    "file": "XiaoYan_Teen_QingYi_Ring_H35_v01.glb",
+    "sha256": "703d3d6fb913691eaa12c2657d94430bb6657d760d688031c1964aeb1ffa7f67",
+    "local": "succeeded",
+    "cloud": "succeeded",
+    "reused": true,
+    "observed_original_request": true,
+    "settlement": "unknown",
+    "geometry": "geometry.json",
+    "in_engine_reviewed": false,
+    "release_blockers": ["extra topological handle", "unscaled high-poly mesh", "texture budget"]
+  },
+  "variants": [
+    "no cord"
+  ],
+  "license": "internal pipeline test only",
+  "views": {
+    "main_view": {
+      "file": "Views/main_view.png",
+      "sha256": "08c55fc1ed44ddf95de15d9c721d4457c2d77a04f33423b9a3f1dff2d1c0ee40",
+      "asset": "imported/c4142ff7-410a-45be-9608-cd36ee61179a/main_view.png"
+    },
+    "back_view": {
+      "file": "Views/back_view.png",
+      "sha256": "631e41b7ac000aadcd02c9053e3367e44f63f1ffd033a2930aefe08ada111c5b",
+      "asset": "imported/2988cc59-bc83-4fb2-bdba-135427ce528e/back_view.png"
+    },
+    "left_view": {
+      "file": "Views/left_view.png",
+      "sha256": "9a525743f588ccb60569a9b94f3db4f0fa795500e43bb22cdd86a703b7dd696e",
+      "asset": "imported/bc62bc8a-7eed-4a1d-a144-6cb9bc4a6fd5/left_view.png"
+    },
+    "right_view": {
+      "file": "Views/right_view.png",
+      "sha256": "c714bf37eab520b1ef2ce54c6a1103812414082b1d89e016659c00f80c0ab4ab",
+      "asset": "imported/52e80a5f-0784-4db2-a350-6e000237e50b/right_view.png"
+    }
+  },
+  "recipe_sha256": "3964DB9FD279D819B6C805FC8D3CA8C74327E2017EBD4913A4D2263BC686EB20"
+}

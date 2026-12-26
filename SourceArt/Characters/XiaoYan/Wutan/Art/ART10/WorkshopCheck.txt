@@ -1,0 +1,9 @@
+请在 MagicLomix 美术工坊执行一次建模前检查，不运行生成。
+
+读取 D:/myProject/OtherGame/Doupo/SourceArt/Characters/XiaoYan/Wutan/Art/ART10/Tripo.mutations.json。核对 input.image、gen3d.image_to_high 的实时合同和 Tripo H3.1 的能力。只使用本目录 Views 里的四张 PNG，禁止调用生图或改图。正面 main_view，背面 back_view，角色左侧 left_view，角色右侧 right_view。
+
+若已有 Doupo_ART10_Sash，先检查，勿重复创建。否则新建独立画布 Doupo_ART10_Sash，使用创建返回的 relative_path 和文件中的 mutations，按实时合同绑定本地文件并检查四路接线，保存测试画布。不改其他画布或全局配置。若绑定时需要上传，先停止并说明。
+
+确认该 Tripo 节点实际可用的积分渠道、选中渠道和单次报价。只允许 MagicLomix 赠送的免费积分，禁止团队积分、个人付费额度、其他渠道或自动回退。无法确认时明确指出缺少哪项证据。不运行节点、不发起云任务、不扣积分。
+
+请给出画布路径、四个输入、实时模型、积分渠道与预估消耗或具体阻塞。若允许写入，请将检查结果另存至 D:/myProject/OtherGame/Doupo/Saved/ART10/WorkshopCheck.txt。

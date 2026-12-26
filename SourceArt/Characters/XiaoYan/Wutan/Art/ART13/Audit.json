@@ -1,0 +1,21 @@
+{
+  "blender": "5.3.0",
+  "source_gltf_matches_glb": true,
+  "mesh_objects": 82,
+  "vertices": 9239,
+  "triangles": 12546,
+  "materials": 15,
+  "meshes_with_uv": 82,
+  "meshes_with_weights": 0,
+  "armatures": 0,
+  "skin_count": 0,
+  "animation_count": 0,
+  "images": 0,
+  "dimensions_xyz_m": [
+    1.606,
+    0.30492,
+    1.745
+  ],
+  "min_z_m": 0.0,
+  "max_z_m": 1.745
+}

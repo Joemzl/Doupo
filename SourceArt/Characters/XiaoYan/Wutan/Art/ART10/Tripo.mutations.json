@@ -1,0 +1,133 @@
+{
+  "mutations": [
+    {
+      "position": {
+        "x": 20,
+        "y": 40
+      },
+      "kind": "add_node",
+      "node_id": "input_front",
+      "capability_id": "input.image",
+      "parameters": {
+        "asset_input": {
+          "path": "D:/myProject/OtherGame/Doupo/SourceArt/Characters/XiaoYan/Wutan/Art/ART10/Views/main_view.png",
+          "type": "path"
+        }
+      }
+    },
+    {
+      "position": {
+        "x": 20,
+        "y": 410
+      },
+      "kind": "add_node",
+      "node_id": "input_back",
+      "capability_id": "input.image",
+      "parameters": {
+        "asset_input": {
+          "path": "D:/myProject/OtherGame/Doupo/SourceArt/Characters/XiaoYan/Wutan/Art/ART10/Views/back_view.png",
+          "type": "path"
+        }
+      }
+    },
+    {
+      "position": {
+        "x": 20,
+        "y": 780
+      },
+      "kind": "add_node",
+      "node_id": "input_left",
+      "capability_id": "input.image",
+      "parameters": {
+        "asset_input": {
+          "path": "D:/myProject/OtherGame/Doupo/SourceArt/Characters/XiaoYan/Wutan/Art/ART10/Views/left_view.png",
+          "type": "path"
+        }
+      }
+    },
+    {
+      "position": {
+        "x": 20,
+        "y": 1150
+      },
+      "kind": "add_node",
+      "node_id": "input_right",
+      "capability_id": "input.image",
+      "parameters": {
+        "asset_input": {
+          "path": "D:/myProject/OtherGame/Doupo/SourceArt/Characters/XiaoYan/Wutan/Art/ART10/Views/right_view.png",
+          "type": "path"
+        }
+      }
+    },
+    {
+      "position": {
+        "x": 620,
+        "y": 400
+      },
+      "kind": "add_node",
+      "node_id": "m_sash",
+      "capability_id": "gen3d.image_to_high",
+      "parameters": {
+        "export_uv": true,
+        "face_budget_id": "high",
+        "face_limit": 80000,
+        "geometry_quality": "detailed",
+        "model": "sanqian:tripo-3d-h3.1",
+        "pbr": true,
+        "smart_low_poly": false,
+        "texture": true,
+        "texture_alignment": "original_image",
+        "texture_quality": "detailed"
+      }
+    },
+    {
+      "to": {
+        "port_id": "main_view",
+        "node_id": "m_sash"
+      },
+      "kind": "connect",
+      "connection_id": "edge_input_front",
+      "from": {
+        "port_id": "out",
+        "node_id": "input_front"
+      }
+    },
+    {
+      "to": {
+        "port_id": "back_view",
+        "node_id": "m_sash"
+      },
+      "kind": "connect",
+      "connection_id": "edge_input_back",
+      "from": {
+        "port_id": "out",
+        "node_id": "input_back"
+      }
+    },
+    {
+      "to": {
+        "port_id": "left_view",
+        "node_id": "m_sash"
+      },
+      "kind": "connect",
+      "connection_id": "edge_input_left",
+      "from": {
+        "port_id": "out",
+        "node_id": "input_left"
+      }
+    },
+    {
+      "to": {
+        "port_id": "right_view",
+        "node_id": "m_sash"
+      },
+      "kind": "connect",
+      "connection_id": "edge_input_right",
+      "from": {
+        "port_id": "out",
+        "node_id": "input_right"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Keep reference originals and working copies local.
+/*
+!/.gitignore
+!/README.md
+!/Manga/
+/Manga/*
+!/Manga/.gitkeep

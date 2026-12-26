@@ -1,0 +1,50 @@
+{
+  "meshes": [
+    {
+      "vertices": 42496,
+      "triangles": 77738,
+      "uv": 1,
+      "nonmanifold_after_weld": 0,
+      "euler_after_weld": -2
+    }
+  ],
+  "images": [
+    [
+      4096,
+      4096
+    ],
+    [
+      4096,
+      4096
+    ],
+    [
+      4096,
+      4096
+    ]
+  ],
+  "materials": 1,
+  "dimensions": [
+    0.2609821076452594,
+    0.9793311833163627,
+    0.9795609738968174
+  ],
+  "center_open": true,
+  "first_hit_pct_of_outer_radius": [
+    69,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    69,
+    69,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    69
+  ]
+}
