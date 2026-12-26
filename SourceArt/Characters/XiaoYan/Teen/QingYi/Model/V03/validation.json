@@ -1,0 +1,32 @@
+{
+  "mesh": {
+    "nonmanifold": 0,
+    "degenerate": 0,
+    "vertices": 26572,
+    "triangles": 52696,
+    "self_intersections": {},
+    "z": [
+      0.0,
+      1.7502423524856567
+    ]
+  },
+  "identical_topology_bones_transforms_and_morphs": true,
+  "source_sha256": "3ffe17cde0e8dec3b24df046d7651602d27876368a1c9f321eb4d8b2aa1b1731",
+  "candidate_sha256": "b20aa8a1e75ba990360612151b62b45f087cec6a725f278e950062478afb1830",
+  "assembly": {
+    "vertices": 26572,
+    "triangles": 52696,
+    "components": 114,
+    "swatches": 80,
+    "height": 175.02423524856567,
+    "max_weights": 3,
+    "floor_correction_cm": -0.0,
+    "morphs": {
+      "Fist_L": 670,
+      "Fist_R": 670,
+      "Blink": 2980
+    }
+  },
+  "weight_changes": 0,
+  "export_sha256": "181213d42d8a60eda50229a53ad2192c8ce90256caefd02f69bd2ba9646074a2"
+}
