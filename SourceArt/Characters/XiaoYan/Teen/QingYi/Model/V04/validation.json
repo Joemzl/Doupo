@@ -1,0 +1,72 @@
+{
+  "v03": {
+    "sha256": "b20aa8a1e75ba990360612151b62b45f087cec6a725f278e950062478afb1830",
+    "nonmanifold": 0,
+    "degenerate": 0,
+    "triangles": 52696,
+    "vertices": 26572,
+    "parts": 114,
+    "swatches": 80,
+    "self_intersections": {},
+    "z": [
+      0.0,
+      1.7502423524856567
+    ]
+  },
+  "v04": {
+    "sha256": "b117d8270ed3c8e40958743429cfa801ea26031422a24c30575f8240ab52dfaf",
+    "nonmanifold": 0,
+    "degenerate": 0,
+    "triangles": 52696,
+    "vertices": 26572,
+    "parts": 114,
+    "swatches": 102,
+    "self_intersections": {},
+    "z": [
+      0.0,
+      1.7502423524856567
+    ]
+  },
+  "identical_topology_transforms_bones_and_shape_keys": true,
+  "moved": {
+    "Brow": 130,
+    "Brow.001": 130,
+    "Lock": 97,
+    "Lock.001": 97,
+    "Lock.002": 97,
+    "Lock.003": 97,
+    "Lock.004": 97,
+    "Lock.005": 97,
+    "Lock.006": 97,
+    "Lock.007": 97,
+    "Lock.008": 97,
+    "Lock.009": 97,
+    "Lock.010": 97,
+    "Lock.011": 97,
+    "Lock.012": 97,
+    "Lock.013": 97,
+    "Lock.014": 97,
+    "Lock.015": 97,
+    "Lock.016": 97,
+    "Lock.017": 97,
+    "Lock.018": 97,
+    "Lock.019": 109,
+    "Lock.020": 97,
+    "Lock.021": 109,
+    "Lock.022": 109,
+    "Lock.023": 109,
+    "Lock.025": 60,
+    "Lock.026": 109,
+    "Lock.028": 97,
+    "Lock.029": 97,
+    "Neck": 14,
+    "Chest": 21,
+    "Lapel": 40,
+    "Lapel.001": 40
+  },
+  "keys": {
+    "Blink": 2980,
+    "Fist_L": 694,
+    "Fist_R": 694
+  }
+}
