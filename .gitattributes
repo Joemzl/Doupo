@@ -6,4 +6,5 @@ SourceArt/**/*.glb filter=lfs diff=lfs merge=lfs -text
 SourceArt/**/*.png filter=lfs diff=lfs merge=lfs -text
 Handoff/**/*.png filter=lfs diff=lfs merge=lfs -text
 SourceArt/**/*.wav filter=lfs diff=lfs merge=lfs -text
+SourceArt/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
 Handoff/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
