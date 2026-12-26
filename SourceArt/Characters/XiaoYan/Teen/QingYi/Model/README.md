@@ -1,6 +1,6 @@
 # ART-26 · 萧炎 · 少年期 · 青衣 · TA-09 交接
 
-**当前交付为 [含双拳与闭眼的 v02](XiaoYan_Teen_QingYi_v02.blend)**，见[三档预览](Morphs.png)及文末检查记录。
+**当前 UE 试制用 [v04](V04/README.md)**，核对[绑定、材质与动作版本](../Rig/README.md)。[v03](V03/README.md) 保留作对照。以下记录为 [v02 双拳与闭眼](XiaoYan_Teen_QingYi_v02.blend)，见[三档预览](Morphs.png)及文末检查记录。
 
 ## 联调 v01
 

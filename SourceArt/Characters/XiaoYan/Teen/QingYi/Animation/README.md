@@ -1,5 +1,7 @@
 # ANIM-02 · 萧炎 · 少年期 · 青衣
 
+**接入版本**　原地待机、前跑、吸掌和八极崩沿用本页基础动作。普通拳见 [V02](V02/README.md)，短闪见 [V03](V03/README.md)，锁定左移、右移、后退见 [Travel](Travel/README.md)。实机采用的版本及未验项见 [TA 交接](../Rig/README.md)。
+
 第一章第 1 关后山修炼，依据 [青衣 v01](../Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 与 GD-06。使用 TA-09 发布的 QY_01 试绑脚本生成独立副本，22 骨，rig.py SHA-256 为 `d3bd2921fdc8a971648ab03fb372ccaf2d949a869b0ceed719aa11cfd8108125`。角色造型和蒙皮由 ART-26、TA-09 维护。
 
 [双机位视频](XiaoYan_Teen_QingYi_Review.mp4) · [八段姿态图](XiaoYan_Teen_QingYi_Poses.png) · [手型时序](HANDS.md) · [资产清单](asset-manifest.json)

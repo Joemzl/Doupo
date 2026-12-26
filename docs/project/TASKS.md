@@ -22,7 +22,7 @@
 | TA-09 | P0 | TA | 进行中 | 青衣试绑、动作导入、UE 骨骼与材质交接 | 7f22d94 · [v04、二版三拳、三版短闪](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/README.md) · 八段动作已发布，TA 续领 Rig 及角色路径下 A_QY_RunLeft、A_QY_RunRight、A_QY_RunBack 三个新增包 |
 | ART-26 | P0 | 角色美术 | 待验收 | 青衣可编辑三维样件、分件、材质和双拳闭眼三键 | 27ee117 · [v04 模型与对照](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/V04/README.md) · 交 TA 接入，保留 v03 |
 | ENV-02 | P0 | 场景美术 | 待验收 | 修炼场与训练靶、古树远山、月夜灯光与独立工作地图 | 65df693 · [月下独练](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/README.md) · [近岩修剪](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/Review/R6/README.md) · [AGE 离线核验](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/Workflow/README.md)已释放 |
-| ANIM-02 | P0 | 动作设计 | 进行中 | 待机、跑、三拳、闪避、吸掌与八极崩动画 | ccf1f32 · `Saved/W/ANIM-02` · [原地短闪](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/V03/README.md)已发布。动作设计续领 Animation/Travel，补锁定移动对照 |
+| ANIM-02 | P0 | 动作设计 | 待验收 | 待机、跑、三拳、闪避、吸掌与八极崩动画 | 028d8ec · [三拳 V02](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/V02/README.md) · [短闪 V03](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/V03/README.md) · [锁定跑动](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/Travel/README.md)已交 TA 和客户端 |
 | ART-25 | P0 | 主美 | 待验收 | 四视图、月夜机位与木靶结构、实机审形 | 8a60c21 · [R6 审形](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/R6.md) · [四路输入工作流](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25/Workflow/README.md)已释放 |
 | VFX-02 | P0 | 特效设计 | 待验收 | 斗气、牵引、命中效果与中断清理验证 | 058a5b8 · [特效接入](../../Handoff/VFX02/R2/README.md) · [收束气流](../../Handoff/VFX02/R7/README.md)已释放，主工程两档专项通过 |
 | GD-07 | P0 | 玩法设计 | 进行中 | 校对 GD-06、16 项实测与复练验收 | b435a3b · [教学与失误补练](../design/GD-07.md) · [R10 复测](../qa/GD-07/R10.md) · 30/60 Hz 横移、事件与错误对照通过，续领 Tools/QA/GD07 与 docs/qa/GD-07 核验同轮补练 |
@@ -30,22 +30,22 @@
 | ART-22 | P0 | 主美（交接会话） | 待验收 | 萧炎 · 少年期 · 青衣配件，黑色古戒单次 H3.5 自动化测试 | [实测与模型](../art/ART-22.md) · 自动点击、云端成功、取回和 Blender 验孔通过。已释放测试文件。结算未知，拓扑与面数不适合直用，未接入 UE |
 | ART-21 | P0 | 主美（交接会话） | 待验收 | 清理 ART-12 H3.5 腰封本机输出，复核验证所需输入 | [清理后状态](../art/ART-20.md) · H3.5 输出和专属元数据已移除，四视图匹配 4/4。保留早期 H3.1 和历史回执，未重新提交 |
 | ART-20 | P0 | 主美（交接会话） | 待验收 | 核查 MagicLomix 与 AGE 的模型生成、落盘、项目归档和 UE 接入证据 | [主美交接与实测](../art/ART-20.md) · 两条链路 Blender 读回通过，AGE 灰盒有独立 UE 导入记录。工坊单件自动提交及归档见 ART-22 |
-| ART-19 | P0 | 主美（交接会话） | 待验收 | 统一重要角色的时期与服装标注，整理萧炎·少年期·青衣概念稿 | [角色资产规范](../art/ART_DIRECTION.md#重要角色的时期与服装) · [第一章第 1 关概念稿 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 已归档并释放，原图校验一致，制作未启动 |
-| ART-18 | P0 | 主美（交接会话） | 待验收 | 清理已废弃的白衣萧炎资产及专用缓存 | [清理与动作归档核验](../art/ART-18.md) · 已移除 1,122 个文件。下方 ART-08 修补法线、TA-05 迁移源已删除，旧版交接仅供复盘。青衣未启动 |
+| ART-19 | P0 | 主美（交接会话） | 待验收 | 统一重要角色的时期与服装标注，整理萧炎·少年期·青衣概念稿 | [角色资产规范](../art/ART_DIRECTION.md#重要角色的时期与服装) · [第一章第 1 关概念稿 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 已归档并释放，原图校验一致，现供 ART-25、ART-26 使用 |
+| ART-18 | P0 | 主美（交接会话） | 待验收 | 清理已废弃的白衣萧炎资产及专用缓存 | [清理与动作归档核验](../art/ART-18.md) · 已移除 1,122 个文件。下方 ART-08 修补法线、TA-05 迁移源已删除，旧版交接仅供复盘。青衣另按 ART-17 推进 |
 | TA-08 | P1 | 技术美术（Codex） | 待验收 | 试建免费人形绑定、蒙皮与导出工具链并清理临时资源 | [工具与复测](../../Tools/TechArt/README.md) · 基于 TA-07，Blender 5.3.0 → UE 5.8.4 通用人模两种传递通过，临时目录已清理。交制作人评估，正式角色与动作未验 |
-| TA-07 | P1 | 技术美术（Codex） | 待验收 | 调研免费绑定、蒙皮、动作复用与衣物工具 | [免费工具对照与本机验证](../tech-art/TA-07.md) · Blender 5.3.0 内存小样通过。第三方插件及 UE 5.8.4 实机待验，交制作人选型，未启动角色制作 |
-| ART-17 | P0 | 主美（交接会话） | 待验收 | 萧炎 · 少年期 · 青衣（第一章第 1 关）制作方案，前置白衣版问题检查 | [方案与各阶段验收](../art/ART-17.md) · 白衣版废弃，仅供复盘。仅方案待验收，制作未启动，等制作人通知 |
+| TA-07 | P1 | 技术美术（Codex） | 待验收 | 调研免费绑定、蒙皮、动作复用与衣物工具 | [免费工具对照与本机验证](../tech-art/TA-07.md) · Blender 5.3.0 内存小样通过。第三方插件及 UE 5.8.4 实机待验。本轮青衣由 TA-09 用本地流程试制 |
+| ART-17 | P0 | 主美（交接会话） | 待验收 | 萧炎 · 少年期 · 青衣（第一章第 1 关）制作方案，前置白衣版问题检查 | [方案与各阶段验收](../art/ART-17.md) · 白衣版废弃，仅供复盘。已按青衣 v01 在 ART-26、TA-09 试制。综合体验待用户确认 |
 | ART-16 | P0 | 主美（交接会话） | 待验收 | 建立本地美术参考库、漫画投放目录与第一关索引 | [参考库](../../SourceArt/References/README.md) · 已验证 PDF 和分卷图片的 Git 忽略规则。原件放入后由主美按 ART-15 核对版本和页序 |
 | ART-15 | P0 | 主美（交接会话） | 待验收 | 第一关乌坦城概念风格与后山镜头提案 | [七人参考与萧炎造型稿](../art/ART-15.md) · 用户已确认 v01 青衣整体造型，四视图和实机效果待验，未替换模型 |
 | ART-14 | P0 | 主美（交接会话） | 待验收 | 记录用户确定的角色与场景工具分工，向相关岗位交接脚本和连接方法 | [操作入口](../art/ART_DIRECTION.md#建模工具与交接) · [八岗已回执](PROGRESS_LOG.md#art-14) · 不改变排期，自动提交见 ART-22，结算待核 |
-| GD-06 | P0 | 主策划 | 待验收 | 明确单人教学、徒手战斗、闪避、吸掌接八极崩、训练靶复位与验收规格 | [GD-06 v0.1 与 16 项用例](../design/GD-06.md) · 已核算，待 CL-07 实测、ENV-01 与 ANIM-01 复核视野和拳距、VFX-01 对时，主策划组织试玩 |
+| GD-06 | P0 | 主策划 | 待验收 | 明确单人教学、徒手战斗、闪避、吸掌接八极崩、训练靶复位与验收规格 | [GD-06 v0.1 与 16 项用例](../design/GD-06.md) · CL-07 已清理。由 [GD-07](../qa/GD-07/README.md) 与 CL-11 在主工程复验，见 [M1 交接](M1.md) |
 | ART-11 | P0 | 角色美术 | 待验收 | 乌坦少年 ART-07/08 ClothShapes 副本精修，近景、全身、越肩同光对照 | [ART11 已释放，四组对照及验证](../../SourceArt/Characters/XiaoYan/Wutan/Art/ART11/HANDOFF.md) · 待主美与制作人审阅、TA 复核动态、客户端验 UE |
 | ANIM-01 | P0 | 动作设计 | 待验收 | 在 TA-05 对应绑定副本上交付自然待机、跑步、徒手直拳样例和关键帧表 | [源文件、预览、时序与实测](../../SourceArt/Characters/XiaoYan/Wutan/Animation/ANIM01/README.md) · TA-04 副本已释放，37 骨一致。TA 复核衣摆，CL-07 与主策划复验拳距和时点 |
 | TA-06 | P0 | 技术美术（Codex） | 待验收 | 在 TA-04 独立副本验证垂臂、交替抬膝、摆臂和出拳，修正动态服装 | [TA06 已释放，副本、对照与眼控评估](../../SourceArt/Characters/XiaoYan/Wutan/TA/TA06/README.md) · 自备 481 点及原动作 677 点通过，UE 复用 TA-05 骨架。ANIM-01 跑步试验仍有局部相交，待主美审形、动作与 TA 复修，客户端暂用 TA-05 |
 | CL-07 | P0 | 客户端 | 待验收 | 基于 CL-06 建独立后山训练白模，验证角色、训练靶移动和复位 | [历史复测记录](../engineering/CL-07.md) · CL-10 已清理旧版，仅供复盘 |
 | CL-08 | P0 | UE 客户端主程 | 待验收 | 评估 Lua 与 TypeScript，选定客户端业务脚本语言并更新架构交接 | [后续派单按 TypeScript + PuerTS 分层](../engineering/CL-08.md) · C++ 保留战斗结算。UE 5.8.4 Win64 接入与打包待制作人派单验证 |
-| CL-09 | P0 | UE 客户端主程 | 待验收 | 将 UE 模块和可复用规则纳入主仓库，具体玩法等制作人派单 | [主工程与验证](../engineering/README.md) · Source/Doupo、Tools/VerifyClient.ps1。Win64 DoupoEditor 编译与 Doupo.Core.CombatRules 通过。旧角色、地图和内容专用代码未接入 |
-| CL-10 | P0 | UE 客户端主程 | 待验收 | 保留 CL-09 可复用代码，清理旧关卡和外部客户端 | [客户端交接](../engineering/README.md) · 已删除外部副本、迁移缓存及失效快捷方式。主工程构建与规则测试通过，后续等制作人派单 |
+| CL-09 | P0 | UE 客户端主程 | 待验收 | 将 UE 模块和可复用规则纳入主仓库，具体玩法见 CL-11 | [主工程与验证](../engineering/README.md) · Source/Doupo、Tools/VerifyClient.ps1。Win64 DoupoEditor 编译与 Doupo.Core.CombatRules 通过。旧角色、地图和内容专用代码未接入 |
+| CL-10 | P0 | UE 客户端主程 | 待验收 | 保留 CL-09 可复用代码，清理旧关卡和外部客户端 | [客户端交接](../engineering/README.md) · 已删除外部副本、迁移缓存及失效快捷方式。主工程构建与规则测试通过，后山入口见 CL-11 |
 | ENV-01 | P0 | 场景美术 | 待验收 | 复核 ART-10 灰盒，交俯视布局、三机位、资产清单和独立 UE 导入检查 | [布局、四视角与 UE 导入证据](../../Handoff/ENV01/README.md) · SourceArt/Environments/ENV01/ 已释放，GD-06 v0.1 试摆，CL-07 复核近身遮挡 |
 | VFX-01 | P1 | 特效设计 | 待验收 | 在独立环境验证斗气、吸掌牵引、八极崩命中样例，交触发与时长记录 | [UE 5.8 样例 v0.1、九帧与触发表](../../Handoff/VFX01/README.md) · 四资产已释放，GD-06 B4 理论复算与读回通过。主美审色及遮挡，TA 核兼容，CL-07 待验事件与帧耗 |
 | GD-03 | P0 | 主策划 | 待验收 | 编写转向、连段、爆步取消、受击无敌与破韧引爆用例 | [20 项用例及记录表](../design/GD-03.md) · CL-02 可验 A–C，CL-06 接入后对照 V，D–F 待对应能力就绪。实机结果待填 |
@@ -54,9 +54,9 @@
 | ART-12 | P0 | 主美（交接会话） | 待验收 | 验证 MagicLomix 的 OpenAI 订阅与 Tripo H3.5 建模及计费边界 | [H3.5 回执与自动化预检](../art/ART-12.md) · 腰封手动运行成功。自动点击已由 ART-22 验证，订阅归属与扣分待账单 |
 | ART-10 | P0 | 主美（Codex） | 受阻 | 验证自备四视图到 MagicLomix Tripo 建模、AGE 工作流与 Genesis 场景 | [AGE 灰盒与工坊接线](../art/ART-10.md) · AGE 已验证导出，H3.1 已有成功回执，结算来源未知。见 [ART-12](../art/ART-12.md) |
 | ART-09 | P0 | 主美（Codex） | 待验收 | 只读核查 Codex 到 MagicLomix 美术工坊、AGE Studio 工作流与 Genesis 的操作路径 | [路径、实测与复跑](../art/ART-09.md) · 腰封 9 个文件校验通过，AGE 通用库为空，Genesis 会话未验。制作人验收，角色及场景美术分别接手软件内核查 |
-| ART-08 | P0 | 美术（Codex） | 待验收 | 修复前襟、腋下及腰封动态变形，检查袖口与裤腿反光 | [造型对照与 170 帧复测](../../SourceArt/Characters/XiaoYan/Wutan/Art/ClothFit/HANDOFF.md) · [二次修补法线](../../SourceArt/Characters/XiaoYan/Wutan/Art/ClothFit/Baked/T_XiaoYan_Wutan_SeamFix_NormalGL.png) · 待制作人审阅、TA-04 核对 UE 动作和材质 |
+| ART-08 | P0 | 美术（Codex） | 待验收 | 修复前襟、腋下及腰封动态变形，检查袖口与裤腿反光 | [造型对照与 170 帧复测](../../SourceArt/Characters/XiaoYan/Wutan/Art/ClothFit/HANDOFF.md) · 白衣版修补法线已按 [ART-18](../art/ART-18.md) 清理，原验收项留档 |
 | TA-04 | P0 | 技术美术（Codex） | 待验收 | 配合 ART-08 修复服装变形，复核蒙皮、中间帧和引擎表现 | [整合绑定、677 点检查与 UE 对照](../tech-art/WUTAN_CLOTH.md) · 待制作人审阅。UE 已验静态姿势，正式骨骼动作混合待接入 |
-| TA-05 | P0 | 技术美术（Codex） | 待验收 | 将 TA-04 绑定版导入独立 UE 工程，交付骨骼网格、物理资产、材质、纠正曲线和动作样例 | [迁移源](../../Handoff/TA05/WutanRig.uproject) · [接入与实拍](../tech-art/TA-05.md) · `/Game/Doupo/Characters/XiaoYan/Wutan/Rig` 整目录迁移，+X 朝前，脚底 Z 0，半高 90 cm 胶囊下移 90 cm，循环 A_Wutan_Idle，A_Wutan_Check 验形变。待 CL-06 实机回归 |
+| TA-05 | P0 | 技术美术（Codex） | 待验收 | 将 TA-04 绑定版导入独立 UE 工程，交付骨骼网格、物理资产、材质、纠正曲线和动作样例 | 迁移源已按 [ART-18](../art/ART-18.md) 清理 · [接入与实拍](../tech-art/TA-05.md) · `/Game/Doupo/Characters/XiaoYan/Wutan/Rig` 整目录迁移，+X 朝前，脚底 Z 0，半高 90 cm 胶囊下移 90 cm，循环 A_Wutan_Idle，A_Wutan_Check 验形变。原验收项留档，禁止沿用白衣版 |
 | TA-01 | P0 | 技术美术（Codex） | 待验收 | 在 UE 视口核对乌坦少年材质、法线与比例，给出截图和修复建议 | [UE 三视角与 ART-07 同光对照](../tech-art/WUTAN_VALIDATION.md) · 待制作人审阅远眼遮挡和领口，主工程保留原版 |
 | TA-02 | P0 | 技术美术（Codex） | 待验收 | 给低模工作副本绑定骨架，检查抬臂、屈肘、抬腿和出拳变形 | [首轮基线与颈部复测](../tech-art/WUTAN_VALIDATION.md) · 袖口、衣摆与腰封返修见 [TA-04](../tech-art/WUTAN_CLOTH.md) |
 | CL-02 | P0 | UE 客户端主程 | 待验收 | 在白模平台中实现移动、越肩镜头、锁定、三段普攻和爆步，可对目标连续出招 | [历史回归](../engineering/CL-01.md) · CL-10 已清理地图，基础规则与测试保留在主工程 |
