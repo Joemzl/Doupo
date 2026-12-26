@@ -3,6 +3,9 @@
     "EngineAssociation": "5.8",
     "Category": "Games",
     "Description": "Doupo",
+    "Modules": [
+        { "Name": "Doupo", "Type": "Runtime", "LoadingPhase": "Default" }
+    ],
     "Plugins": [
         {
             "Name": "AndroidFileServer",

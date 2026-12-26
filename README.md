@@ -6,7 +6,7 @@
 
 ## 打开工程
 
-安装 Git LFS 后用 `git lfs pull` 取回二进制文件。打开 [Doupo.uproject](Doupo.uproject)，启动地图使用引擎模板。战斗流程与操作见下方设计文档。
+安装 Git LFS 后用 `git lfs pull` 取回二进制文件。正式客户端源码在 [Source/Doupo](Source/Doupo/)。首次使用请按[客户端交接](docs/engineering/README.md)编译 DoupoEditor，再打开 [Doupo.uproject](Doupo.uproject)。启动地图使用引擎模板，主工程暂未接入可玩关卡。
 
 - [青衣萧炎制作方案](docs/art/ART-17.md) 待制作人通知启动。[白衣版资产已清理](docs/art/ART-18.md)，主工程暂时没有角色预览。
 - `SourceArt/Characters/` 存放原画、Blender 工程、烘焙图和导出文件。`Content/Doupo/Characters/` 存放 UE 资产。重要角色统一按[角色、时期、服装](docs/art/ART_DIRECTION.md#重要角色的时期与服装)分目录，例如[萧炎 · 少年期 · 青衣](SourceArt/Characters/XiaoYan/Teen/QingYi/)。
