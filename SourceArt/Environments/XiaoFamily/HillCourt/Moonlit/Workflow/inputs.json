@@ -1,0 +1,22 @@
+{
+  "workflow": "../../../ART10/AGE.workflow.json",
+  "portable": "../../../ART10/HillCourt.glb",
+  "workflow_id": "doupo-art10-genesis-probe",
+  "axes": "glTF_m_XZY_to_UE_cm",
+  "court_top": [0, 0, 0],
+  "court_size": [1200, 1200, 24],
+  "timber_base": [-32, -52, 0],
+  "target_size": [52, 52, 160],
+  "capsule_center": [0, 350, 90],
+  "radius_halfheight": [40, 90],
+  "spawn_yaw": -90,
+  "target_base": [0, -200, 0],
+  "pulled_base": [0, 130, 0],
+  "target_front": [0, 1, 0],
+  "lane_xmin_ymin_xmax_ymax": [-150, -250, 150, 450],
+  "rocks_center_size": {
+    "RearStone_L": [[-265, -330, 40], [207.41, 148.70, 122.49]],
+    "RearStone_C": [[-60, -430, 70], [242.52, 196.24, 193.95]],
+    "RearStone_R": [[245, -380, 31], [210.57, 206.25, 93.57]]
+  }
+}
