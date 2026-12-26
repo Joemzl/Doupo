@@ -1,0 +1,76 @@
+{
+  "Qi": {
+    "bursts": [
+      [
+        0.0,
+        8
+      ],
+      [
+        0.03,
+        8
+      ],
+      [
+        0.06,
+        8
+      ]
+    ],
+    "spawn_total": 24,
+    "last_particle_upper_s": 0.18
+  },
+  "Pull": {
+    "bursts": [
+      [
+        0.0,
+        7
+      ],
+      [
+        0.005,
+        7
+      ],
+      [
+        0.01,
+        7
+      ]
+    ],
+    "spawn_total": 21,
+    "last_particle_upper_s": 0.103
+  },
+  "Impact": {
+    "bursts": [
+      [
+        0.0,
+        1
+      ]
+    ],
+    "spawn_total": 1,
+    "last_particle_upper_s": 0.21
+  },
+  "Punch": {
+    "bursts": [
+      [
+        0.0,
+        1
+      ]
+    ],
+    "spawn_total": 1,
+    "last_particle_upper_s": 0.125
+  },
+  "B4_theory_s": [
+    0.18,
+    0.283125,
+    0.383125,
+    0.663125
+  ],
+  "sha256": {
+    "M_GroundWave.uasset": "0b76a0dfe6a2741aa6d0ce2d1e11bfa2eb6e2cf99a254521f35562b9316c1399",
+    "M_ImpactStroke.uasset": "292e7e12e17741044170492b926a8429ff287627d3a685a388da2430c71a46db",
+    "M_PullStroke.uasset": "a202b19dd8a4426ce3111a1a99b7db52ebb2b41d326489e4e09c23ff557c7722",
+    "M_PullThread.uasset": "254f7a8f524eab87c8da8bce3e495cad48e362977aefb7cedb51e30e06f652d4",
+    "M_PunchStroke.uasset": "dc35a918bb1545ed457288a9ef21d59bc94bdb7f75147686cddffa0fb277ffba",
+    "M_QiStroke.uasset": "8515d8eb787760d0cb65dba924f9c83bf34e42a2082d4cfaf1b52dcedb87a592",
+    "NS_Impact.uasset": "b622b6ed85b129883e85260e43d9b289d9ca47d989896c4158ffa2cc0c864089",
+    "NS_Pull.uasset": "a974ebc2c5fc61b9ba48eeb3f85e774de0adb3913db41efb6ff2bff240412d50",
+    "NS_Punch.uasset": "747fe46e94fce013878eacdb325d9225f762e7bd92f012dab4ad32529ab19c72",
+    "NS_Qi.uasset": "2a6f7f74870042e81c712188eec7db6e064a44f9ae99771821f751f8a01d9851"
+  }
+}

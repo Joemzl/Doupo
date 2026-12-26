@@ -1,0 +1,51 @@
+[2026.12.26-19.13.20:626][279]LogPython: VFX02 shot ('Punch', 0.002, 98, 'Punch1')
+[2026.12.26-19.13.21:096][327]LogPython: VFX02 shot ('Punch', 0.048, 98, 'Punch1')
+[2026.12.26-19.13.21:579][375]LogPython: VFX02 shot ('Punch', 0.093, 66, 'Punch3')
+[2026.12.26-19.13.22:061][414]LogPython: VFX02 shot ('Impact', 0.002, 170, 'Burst')
+[2026.12.26-19.13.22:547][462]LogPython: VFX02 shot ('Impact', 0.05, 170, 'Burst')
+[2026.12.26-19.13.23:016][510]LogPython: VFX02 shot ('Impact', 0.129, 170, 'Burst')
+[2026.12.26-19.13.23:497][550]LogPython: VFX02 shot ('Pull', 0.002, 550, 'Pull')
+[2026.12.26-19.13.23:963][598]LogPython: VFX02 shot ('Pull', 0.041, 419, 'Pull')
+[2026.12.26-19.13.24:429][645]LogPython: VFX02 shot ('Pull', 0.086, 241, 'Pull')
+[2026.12.26-19.13.24:893][692]LogPython: VFX02 shot ('Arrive', 0, 220, 'Pull')
+[2026.12.26-19.13.25:369][739]LogPython: VFX02 shot ('Interrupt', 0, 419, 'Pull')
+[2026.12.26-19.13.25:831][787]LogPython: VFX02 shot ('Miss', 0, 500, 'Burst')
+[2026.12.26-19.13.26:302][834]LogPython: VFX02 shot ('Idle', 0, 98, 'Punch1')
+[2026.12.26-19.13.26:771][882]LogPython: VFX02 shot ('Idle', 0, 170, 'Burst')
+[2026.12.26-19.13.27:233][921]LogPython: VFX02 shot ('Qi', 0.092, 550, 'Pull')
+[2026.12.26-19.13.27:692][968]LogPython: VFX02 shot ('Reset', 0, 550, 'Idle')
+[2026.12.26-19.13.28:153][ 15]LogPython: VFX02 shot ('Punch', 0.002, 72, 'Punch2')
+[2026.12.26-19.13.28:620][ 63]LogPython: VFX02 shot ('Punch', 0.002, 66, 'Punch3')
+[2026.12.26-19.13.29:090][111]LogPython: VFX02 shot ('Idle', 0.002, 550, 'Pull')
+[2026.12.26-19.13.29:659][157]LogPython: VFX02 shot ('Idle', 0.05, 170, 'Burst')
+[2026.12.26-19.13.30:133][205]LogPython: VFX02 shot ('Idle', 0.002, 98, 'Punch1')
+[2026.12.26-19.13.30:601][252]LogPython: VFX02 shot ('Idle', 0.002, 170, 'Burst')
+[2026.12.26-19.13.32:226][254]LogExit: Exiting.
+[2026.12.26-19.13.42:509][  0]LogPython: VFX02 readback passed
+[2026.12.26-19.13.42:509][  0]LogInit: Display: Success - 0 error(s), 0 warning(s)
+[2026.12.26-19.13.42:793][  0]LogExit: Exiting.
+[2026.12.26-19.13.51:588][  0]LogContentValidation: Display: Starting to validate 42 assets (0 associated objects such as actors)
+[2026.12.26-19.13.51:936][  0]LogInit: Display: Success - 0 error(s), 0 warning(s)
+[2026.12.26-19.13.52:808][  0]LogExit: Exiting.
+[2026.12.26-19.16.01:445][ 75]LogPython: VFX02 replay passed: 58 samples, 4 reused components, zero active after cleanup
+[2026.12.26-19.16.04:180][ 77]LogExit: Exiting.
+[2026.12.26-19.16.22:961][181]LogPython: VFX02 natural [False, False, False, False]
+[2026.12.26-19.16.25:413][458]LogPython: VFX02 bench {'run': 1, 'key': 'Punch', 'enabled': False, 'samples': 200, 'mean_ms': 8.986, 'p95_ms': 9.771, 'active': [], 'visible': []}
+[2026.12.26-19.16.27:757][734]LogPython: VFX02 bench {'run': 1, 'key': 'Punch', 'enabled': True, 'samples': 200, 'mean_ms': 8.526, 'p95_ms': 9.554, 'active': ['Punch'], 'visible': ['Punch']}
+[2026.12.26-19.16.30:106][ 10]LogPython: VFX02 bench {'run': 1, 'key': 'Pull', 'enabled': False, 'samples': 200, 'mean_ms': 8.547, 'p95_ms': 9.511, 'active': [], 'visible': []}
+[2026.12.26-19.16.32:465][286]LogPython: VFX02 bench {'run': 1, 'key': 'Pull', 'enabled': True, 'samples': 200, 'mean_ms': 8.565, 'p95_ms': 10.254, 'active': ['Pull'], 'visible': ['Pull']}
+[2026.12.26-19.16.34:811][562]LogPython: VFX02 bench {'run': 1, 'key': 'Impact', 'enabled': False, 'samples': 200, 'mean_ms': 8.484, 'p95_ms': 10.08, 'active': [], 'visible': []}
+[2026.12.26-19.16.37:156][838]LogPython: VFX02 bench {'run': 1, 'key': 'Impact', 'enabled': True, 'samples': 200, 'mean_ms': 8.529, 'p95_ms': 9.437, 'active': ['Impact'], 'visible': ['Impact']}
+[2026.12.26-19.16.39:498][114]LogPython: VFX02 bench {'run': 2, 'key': 'Punch', 'enabled': False, 'samples': 200, 'mean_ms': 8.576, 'p95_ms': 9.461, 'active': [], 'visible': []}
+[2026.12.26-19.16.41:848][390]LogPython: VFX02 bench {'run': 2, 'key': 'Punch', 'enabled': True, 'samples': 200, 'mean_ms': 8.578, 'p95_ms': 9.414, 'active': ['Punch'], 'visible': ['Punch']}
+[2026.12.26-19.16.44:201][666]LogPython: VFX02 bench {'run': 2, 'key': 'Pull', 'enabled': False, 'samples': 200, 'mean_ms': 8.583, 'p95_ms': 9.446, 'active': [], 'visible': []}
+[2026.12.26-19.16.46:647][942]LogPython: VFX02 bench {'run': 2, 'key': 'Pull', 'enabled': True, 'samples': 200, 'mean_ms': 9.068, 'p95_ms': 9.611, 'active': ['Pull'], 'visible': ['Pull']}
+[2026.12.26-19.16.48:988][218]LogPython: VFX02 bench {'run': 2, 'key': 'Impact', 'enabled': False, 'samples': 200, 'mean_ms': 8.549, 'p95_ms': 9.116, 'active': [], 'visible': []}
+[2026.12.26-19.16.51:338][494]LogPython: VFX02 bench {'run': 2, 'key': 'Impact', 'enabled': True, 'samples': 200, 'mean_ms': 8.578, 'p95_ms': 9.702, 'active': ['Impact'], 'visible': ['Impact']}
+[2026.12.26-19.16.53:703][770]LogPython: VFX02 bench {'run': 3, 'key': 'Punch', 'enabled': False, 'samples': 200, 'mean_ms': 8.654, 'p95_ms': 9.764, 'active': [], 'visible': []}
+[2026.12.26-19.16.56:223][ 46]LogPython: VFX02 bench {'run': 3, 'key': 'Punch', 'enabled': True, 'samples': 200, 'mean_ms': 9.367, 'p95_ms': 11.834, 'active': ['Punch'], 'visible': ['Punch']}
+[2026.12.26-19.16.58:580][322]LogPython: VFX02 bench {'run': 3, 'key': 'Pull', 'enabled': False, 'samples': 200, 'mean_ms': 8.588, 'p95_ms': 9.773, 'active': [], 'visible': []}
+[2026.12.26-19.17.00:932][598]LogPython: VFX02 bench {'run': 3, 'key': 'Pull', 'enabled': True, 'samples': 200, 'mean_ms': 8.537, 'p95_ms': 9.248, 'active': ['Pull'], 'visible': ['Pull']}
+[2026.12.26-19.17.03:369][874]LogPython: VFX02 bench {'run': 3, 'key': 'Impact', 'enabled': False, 'samples': 200, 'mean_ms': 8.578, 'p95_ms': 9.433, 'active': [], 'visible': []}
+[2026.12.26-19.17.05:719][150]LogPython: VFX02 bench {'run': 3, 'key': 'Impact', 'enabled': True, 'samples': 200, 'mean_ms': 8.587, 'p95_ms': 9.781, 'active': ['Impact'], 'visible': ['Impact']}
+[2026.12.26-19.17.09:190][247]LogExit: Exiting.
