@@ -226,7 +226,12 @@ void ATrainingPawn::Present(const FCue& C)
             Wave->SetVisibility(true);
         }
         if (C.Move>=EMove::Punch1 && C.Move<=EMove::Punch3)
-            Fire(3,Outward+FVector(0,0,130),-Axis);
+        {
+            // ANIM-02 v02 leading knuckle heights on the wrapped post,
+            // independent of gameplay, HUD coordinates and target recoil.
+            constexpr double Heights[] = {112.63,111.19,113.99};
+            Fire(3,Outward+FVector(0,0,Heights[int(C.Move)-int(EMove::Punch1)]),-Axis);
+        }
     }
     const bool AtTarget = C.Kind==TEXT("Hit") || C.Kind==TEXT("PullStart") || C.Kind==TEXT("Arrive");
     OnTrainingCue.Broadcast(C.Kind,FName(Doupo::Training::Name(C.Move)),C.Round,C.Id,AtTarget ? Contact : C.Player,C.Clock);
