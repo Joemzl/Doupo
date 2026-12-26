@@ -11,6 +11,20 @@ const TCHAR* Name(EMove Move)
     return Names[int(Move)];
 }
 
+// M1 / ANIM-02 V03. Integrate a smooth velocity ramp, a short cruise and
+// a longer landing brake. Start at the original speed and finish at rest.
+// The area under each smoothstep is 1/2, so the whole curve travels one unit.
+static double DodgeProgress(double U)
+{
+    constexpr double Ramp = .15, Brake = .40;
+    constexpr double Peak = (2.-Ramp)/(1.+Brake-Ramp); // 1.48
+    auto Integral = [](double X) { return X*X*X*X*(2.5-X*(3.-X)); };
+    U = FMath::Clamp(U,0.,1.);
+    if (U<Ramp) return U+(Peak-1.)*Ramp*Integral(U/Ramp);
+    if (U<Brake) return .5*Ramp+Peak*(U-.5*Ramp);
+    return 1.-Peak*(1.-Brake)*Integral((1.-U)/(1.-Brake));
+}
+
 bool FLoop::Initialize(FString& Error)
 {
     if (!Rules.Read(Error)) return false;
@@ -299,7 +313,10 @@ void FLoop::Advance(const FInput& In, double Dt)
         }
         else if (Stage==EStage::Dodge)
         {
-            Slide(DodgeAxis*(Rules.DodgeDistance*Slice/Rules.DodgeDuration),false);
+            const double From = DodgeProgress(Elapsed/Rules.DodgeDuration);
+            const double To = DodgeProgress((Elapsed+Slice)/Rules.DodgeDuration);
+            // Consume this interval even if blocked. No displacement debt on release.
+            Slide(DodgeAxis*(Rules.DodgeDistance*(To-From)),false);
             if (Camera.Locked) Facing = Aim();
         }
         else if ((Stage==EStage::Ready || Stage==EStage::Recovery) && !Direction.IsNearlyZero())
