@@ -6,6 +6,6 @@ public class Doupo : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PublicDependencyModuleNames.Add("Core");
-        PrivateDependencyModuleNames.AddRange(new[] { "CoreUObject", "Engine", "Json" });
+        PrivateDependencyModuleNames.AddRange(new[] { "CoreUObject", "Engine", "Json", "InputCore", "Niagara", "SlateCore" });
     }
 }

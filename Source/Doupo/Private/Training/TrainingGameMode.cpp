@@ -1,0 +1,43 @@
+#include "TrainingGameMode.h"
+#include "Training/TrainingPawn.h"
+#include "InputKeyEventArgs.h"
+
+ATrainingGameMode::ATrainingGameMode()
+{
+    DefaultPawnClass = ATrainingPawn::StaticClass();
+    PlayerControllerClass = ATrainingController::StaticClass();
+    HUDClass = ATrainingHUD::StaticClass();
+}
+
+bool ATrainingController::InputKey(const FInputKeyEventArgs& Params)
+{
+    using namespace Doupo::Training;
+    if (Params.Event==IE_Pressed || Params.Event==IE_DoubleClick)
+    {
+        const FKey Key = Params.Key;
+        if (Key==EKeys::LeftMouseButton) Pending.Attack = EMove::Punch1;
+        if (Key==EKeys::One) Pending.Attack = EMove::Pull;
+        if (Key==EKeys::Two) Pending.Attack = EMove::Burst;
+        Pending.Lock |= Key==EKeys::Tab || Key==EKeys::MiddleMouseButton;
+        Pending.Dodge |= Key==EKeys::SpaceBar;
+        Pending.Mode |= Key==EKeys::H;
+        Pending.Reset |= Key==EKeys::F5;
+    }
+    return Super::InputKey(Params);
+}
+
+void ATrainingController::PlayerTick(float DeltaTime)
+{
+    Super::PlayerTick(DeltaTime);
+    if (ATrainingPawn* Body = Cast<ATrainingPawn>(GetPawn()))
+    {
+        Pending.Forward = int(IsInputKeyDown(EKeys::W))-int(IsInputKeyDown(EKeys::S));
+        Pending.Right = int(IsInputKeyDown(EKeys::D))-int(IsInputKeyDown(EKeys::A));
+        double X, Y;
+        GetInputMouseDelta(X,Y);
+        Pending.Yaw = X*FMath::RadiansToDegrees(.0026);
+        Pending.Pitch = Y*FMath::RadiansToDegrees(.0026);
+        Body->PlayFrame(Pending,DeltaTime);
+    }
+    Pending = {};
+}

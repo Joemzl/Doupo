@@ -58,6 +58,26 @@ bool FRules::Read(FString& Error)
             || !ReadPositive(*Node,TEXT("arc_deg"),S.Arc) || S.Arc>360 || !ReadPositive(*Node,TEXT("atk_mult"),S.Damage,Attack)
             || !ReadPositive(*Node,TEXT("hitstop_sec"),S.Stop)) return false;
     }
+    if (!ReadPositive(P,TEXT("douqi_max"),QiMax) || !ReadPositive(P,TEXT("douqi_init_after_altar"),QiInitial)
+        || !ReadPositive(P,TEXT("douqi_regen_per_sec"),Regen)) return false;
+    for (int32 I=0; I<3; ++I)
+        if (!ReadPositive((*Sequence)[I]->AsObject(),TEXT("douqi_gain"),Gain[I])) return false;
+
+    auto Skill = [&](FNode Node, FStrike& S, float& Cost, float& CD) {
+        FNode Normal = Child(Node,TEXT("normal"));
+        return ReadPositive(Node,TEXT("douqi_cost"),Cost) && ReadPositive(Node,TEXT("cooldown_sec"),CD)
+            && ReadPositive(Node,TEXT("windup_sec"),S.Windup) && ReadPositive(Node,TEXT("active_sec"),S.Active)
+            && ReadPositive(Node,TEXT("recovery_sec"),S.Recovery) && ReadPositive(Node,TEXT("range_m"),S.Range,100)
+            && ReadPositive(Normal,TEXT("atk_mult"),S.Damage,Attack) && ReadPositive(Normal,TEXT("hitstop_sec"),S.Stop);
+    };
+    FNode X = Child(Skills,TEXT("skill_1_xizhang")), B = Child(Skills,TEXT("skill_2_bajibeng"));
+    Pull.Lunge = 0;
+    if (!Skill(X,Pull,PullCost,PullCooldown) || !Skill(B,Burst,BurstCost,BurstCooldown)
+        || !ReadPositive(X,TEXT("stop_distance_m"),PullStop,100) || !ReadPositive(X,TEXT("dash_speed_mps"),PullSpeed,100)
+        || !ReadPositive(X,TEXT("aim_half_angle_deg"),Pull.Arc,2) || !ReadPositive(B,TEXT("arc_deg"),Burst.Arc)
+        || !ReadPositive(B,TEXT("lunge_m"),Burst.Lunge,100)) return false;
+    Error = TEXT("invalid skill or resource bounds");
+    if (QiInitial>QiMax || PullStop<=Radius+26 || PullStop>=Pull.Range || Pull.Arc>360 || Burst.Arc>360) return false;
     Error.Empty();
     return true;
 }

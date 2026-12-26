@@ -1,0 +1,180 @@
+#include "Training/TrainingPawn.h"
+#include "TrainingCourt.h"
+#include "Animation/AnimSequence.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/LevelStreamingDynamic.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/PackageName.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
+
+namespace
+{
+template<class T>
+T* TrainingAsset(const FString& Folder, const FString& Asset)
+{
+    const FString Package = Folder/Asset;
+    if (!FPackageName::DoesPackageExist(Package)) return nullptr;
+    return LoadObject<T>(nullptr,*(Package+TEXT(".")+Asset));
+}
+}
+
+ATrainingPawn::ATrainingPawn()
+{
+    auto* Capsule = CreateDefaultSubobject<UCapsuleComponent>(TEXT("TrainingBody"));
+    Capsule->InitCapsuleSize(40,90);
+    Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    SetRootComponent(Capsule);
+    Body = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("QingYi"));
+    Body->SetupAttachment(RootComponent);
+    Body->SetRelativeLocation(FVector(0,0,-90));
+    Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Dummy = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WoodTarget"));
+    Thread = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PullThread"));
+    for (auto* Mesh : {Dummy.Get(),Thread.Get()})
+    {
+        Mesh->SetupAttachment(RootComponent);
+        Mesh->SetAbsolute(true,true,true);
+        Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    }
+    Thread->SetCastShadow(false);
+    Thread->SetVisibility(false);
+}
+
+void ATrainingPawn::PrepareScene()
+{
+    using namespace Doupo::Training;
+    const FString Court = TEXT("/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit");
+    const FString Character = TEXT("/Game/Doupo/Characters/XiaoYan/Teen/QingYi");
+    const FString Effect = TEXT("/Game/Doupo/VFX/VFX01");
+    bool Loaded = false;
+    if (FPackageName::DoesPackageExist(Court/TEXT("L_Moonlit")))
+    {
+        Environment = ULevelStreamingDynamic::LoadLevelInstance(this,Court/TEXT("L_Moonlit"),
+            FVector::ZeroVector,FRotator::ZeroRotator,Loaded);
+    }
+
+    auto* Cylinder = LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    auto* Cube = LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
+    auto* Sphere = LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    auto* Material = LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+    auto Tint = [Material](UStaticMeshComponent* Part,FLinearColor Color)
+    {
+        if (Material)
+        {
+            auto* MI = Part->CreateDynamicMaterialInstance(0,Material);
+            if (MI) MI->SetVectorParameterValue(TEXT("Color"),Color);
+        }
+    };
+    auto Shape = [&](UStaticMesh* Mesh, FVector Pos, FVector Size, FLinearColor Color, USceneComponent* Parent = nullptr)
+    {
+        auto* Part = NewObject<UStaticMeshComponent>(this);
+        Part->SetStaticMesh(Mesh);
+        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Tint(Part,Color);
+        Part->SetupAttachment(Parent ? Parent : RootComponent.Get());
+        if (!Parent) { Part->SetAbsolute(true,true,true); DevCourt.Add(Part); }
+        Part->SetRelativeLocation(Pos);
+        Part->SetRelativeScale3D(Size/100.);
+        Part->RegisterComponent();
+        return Part;
+    };
+    if (!Loaded)
+    {
+        Shape(Cylinder,{0,0,-12},{1200,1200,24},{.092f,.13f,.18f});
+        for (const auto& R : Rocks()) Shape(Sphere,R.Center,R.Extent*2,{.055f,.08f,.12f});
+        auto Light = [&](FRotator Rotation,FLinearColor Color,float Power)
+        {
+            auto* Sun = NewObject<UDirectionalLightComponent>(this);
+            Sun->SetMobility(EComponentMobility::Movable);
+            Sun->SetWorldRotation(Rotation);
+            Sun->SetLightColor(Color);
+            Sun->SetIntensity(Power);
+            Sun->RegisterComponent();
+            DevCourt.Add(Sun);
+        };
+        Light({-44,128,0},{.58f,.78f,1.f},5.f);
+        Light({-28,-45,0},{1.f,.78f,.52f},2.f);
+        auto* Fog = NewObject<UExponentialHeightFogComponent>(this);
+        Fog->SetFogInscatteringColor({.018f,.045f,.09f});
+        Fog->SetFogDensity(.04f);
+        Fog->RegisterComponent();
+        DevCourt.Add(Fog);
+    }
+
+    auto* Target = TrainingAsset<UStaticMesh>(Court,TEXT("SM_TrainingTarget"));
+    Dummy->SetStaticMesh(Target ? Target : Cylinder);
+    DummyLift = Target ? 0 : 80;
+    if (!Target)
+    {
+        Dummy->SetWorldScale3D({.52f,.52f,1.6});
+        Tint(Dummy,{.45f,.19f,.07f});
+        Shape(Cylinder,{0,0,-44},{125,125,12},{.21f,.08f,.03f},Dummy);
+        Shape(Cylinder,{0,0,22},{106,106,8},{.76f,.07f,.035f},Dummy);
+        Shape(Cylinder,{0,0,39},{103,103,3},{.93f,.54f,.15f},Dummy);
+    }
+    Dummy->SetWorldRotation(FRotator(0,90,0));
+
+    auto* Skin = TrainingAsset<USkeletalMesh>(Character,TEXT("SK_XiaoYan_Teen_QingYi"));
+    int32 AnimCount = 0;
+    if (Skin)
+    {
+        Body->SetSkeletalMesh(Skin);
+        Body->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+        // The single node is sampled by combat time. Keep the component's pose refresh enabled.
+        Body->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+        for (int I=0; I<int(EMove::Count); ++I)
+        {
+            UAnimSequence* Sequence = TrainingAsset<UAnimSequence>(Character,FString(TEXT("A_QY_"))+Doupo::Training::Name(EMove(I)));
+            Clips.Add(Sequence);
+            if (Sequence) ++AnimCount;
+        }
+    }
+    else
+    {
+        const FLinearColor Jade(.025f,.23f,.21f), Ink(.015f,.035f,.064f);
+        for (int Sign : {-1,1})
+        {
+            Shape(Cylinder,{0,Sign*12.,-55},{17,17,70},Ink,RootComponent);
+            Shape(Sphere,{6,Sign*12.,-84},{29,17,12},Ink,RootComponent);
+        }
+        Shape(Cylinder,{0,0,-13},{46,46,42},Jade,RootComponent);
+        Shape(Sphere,{0,0,21},{45,55,72},Jade,RootComponent);
+        Shape(Cylinder,{0,0,0},{47,47,10},Ink,RootComponent);
+        Shape(Cylinder,{0,0,4},{48,48,2},{.9f,.55f,.14f},RootComponent);
+        Shape(Sphere,{0,0,64},{34,32,39},Ink,RootComponent);
+        Shape(Sphere,{-9,0,81},{18,18,18},Ink,RootComponent);
+        Shape(Sphere,{10,-26,22},{21,19,52},Jade,RootComponent);
+        LeadHand = Shape(Sphere,{12,26,22},{21,19,52},Jade,RootComponent);
+    }
+
+    Thread->SetStaticMesh(Cylinder);
+    auto* Line = TrainingAsset<UMaterialInterface>(Effect,TEXT("M_PullThread"));
+    if (Line) Thread->SetMaterial(0,Line);
+    else Tint(Thread,{.06f,.95f,.73f});
+    int Count = 0;
+    for (const TCHAR* Key : {TEXT("NS_Qi"),TEXT("NS_Pull"),TEXT("NS_Impact")})
+    {
+        auto* FXAsset = TrainingAsset<UNiagaraSystem>(Effect,Key);
+        UNiagaraComponent* Part = nullptr;
+        if (FXAsset && !FParse::Param(FCommandLine::Get(),TEXT("M1NoFX")))
+        {
+            Part = NewObject<UNiagaraComponent>(this);
+            Part->SetAutoActivate(false);
+            Part->SetAsset(FXAsset);
+            Part->SetForceSolo(true);
+            Part->SetAutoDestroy(false);
+            Part->RegisterComponent();
+            ++Count;
+        }
+        FX.Add(Part);
+    }
+    UE_LOG(LogTemp,Display,TEXT("M1Assets environment=%d target=%d skin=%d animations=%d effects=%d line=%d"),
+        Loaded,Target!=nullptr,Skin!=nullptr,AnimCount,Count,Line!=nullptr);
+}
