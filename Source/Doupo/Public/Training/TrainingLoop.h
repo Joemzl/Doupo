@@ -32,7 +32,7 @@ struct FFraming
 struct FView
 {
     FFraming Framing;
-    double SideAngle = 0;
+    double SideAngle = 0, Rise = 0;
     FVector Follow = FVector(0,350,0), Eye = FVector::ZeroVector;
     FRotator Angles = FRotator::ZeroRotator;
     double Yaw = -90, Pitch = -14, Orbit = 0, Tilt = 0, Arm = 480, LockBlend = 0;
@@ -76,7 +76,7 @@ struct FLoop
     double Real = 0, Clock = 0, Elapsed = 0, Started = 0, Stop = 0, Trauma = 0;
     double Qi = 0, Regen = 0, PullCD = 0, BurstCD = 0, DodgeCD = 0;
     double BufferedUntil = -1, ChainUntil = -1, PunchUntil = -1;
-    double Shoulder = 45, FistReach = 110;
+    double Shoulder = 45, FistReach = 82, StopDistance = 108;
     int32 Round = 0, Id = 0, Hits = 0, Damage = 0, Chains = 0, LastPunch = 0;
     bool Connected = false, Following = false, Walking = false;
     TArray<FCue, TInlineAllocator<12>> Events;
@@ -99,6 +99,6 @@ private:
     double Gate() const;
     double PhaseEnd() const;
     void Transition();
-    bool Slide(FVector Delta, bool AllowSlide);
+    bool Slide(FVector Delta, bool AllowSlide, bool Brake = false);
 };
 }

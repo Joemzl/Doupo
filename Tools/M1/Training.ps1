@@ -4,7 +4,8 @@ param(
     [ValidateSet(30,60)][int]$FPS = 30,
     [int]$Width = 1280,
     [int]$Height = 720,
-    [ValidateRange(10,200)][int]$Reach = 110,
+    [ValidateRange(10,200)][double]$Reach = 82,
+    [ValidateRange(66,108)][double]$StopCm = 108,
     [ValidateRange(-140,140)][int]$Shoulder = 100,
     [int]$Arm = 320, [int]$LockArm = 315, [int]$HeightCm = 119, [int]$Pitch = -11,
     [int]$FarAngle = 14, [int]$CloseAngle = 60, [switch]$Legacy,
@@ -21,7 +22,7 @@ if ($Build) {
     & (Join-Path $Engine 'Build/BatchFiles/Build.bat') DoupoEditor Win64 Development "-Project=$Project" -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=4 "-Log=$Out/UBT.log"
     if ($LASTEXITCODE -ne 0) { throw 'DoupoEditor build failed' }
 }
-$Tune = @("-M1Reach=$Reach")
+$Tune = @("-M1Reach=$Reach","-M1Stop=$StopCm")
 if ($Legacy) { $Tune += '-M1Legacy' }
 else {
     $Tune += @("-M1Shoulder=$Shoulder","-M1Arm=$Arm","-M1LockArm=$LockArm","-M1Height=$HeightCm","-M1Pitch=$Pitch","-M1Far=$FarAngle","-M1Close=$CloseAngle")

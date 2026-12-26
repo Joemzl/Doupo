@@ -27,6 +27,8 @@ void ATrainingPawn::BeginPlay()
     FParse::Value(Args,TEXT("M1Far="),Rig.FarAngle);
     FParse::Value(Args,TEXT("M1Close="),Rig.CloseAngle);
     FParse::Value(Args,TEXT("M1Reach="),Loop.FistReach);
+    FParse::Value(Args,TEXT("M1Stop="),Loop.StopDistance);
+    Loop.StopDistance = FMath::Clamp(Loop.StopDistance,66.,108.);
     FParse::Value(Args,TEXT("M1Shoulder="),Loop.Shoulder);
     Loop.FistReach = FMath::Clamp(Loop.FistReach,10.,200.);
     Loop.Shoulder = FMath::Clamp(Loop.Shoulder,-140.,140.);
@@ -58,6 +60,7 @@ void ATrainingPawn::BeginPlay()
     Ready = true;
     for (const FCue& Cue : Loop.Events) Present(Cue);
     SyncPresentation(0);
+    UE_LOG(LogTemp,Display,TEXT("M1Contact stop=%.2f reach=%.2f"),Loop.StopDistance,Loop.FistReach);
     UE_LOG(LogTemp,Display,TEXT("M1Start map=%s reach=%.1f shoulder=%.1f replay=%d"),
         *GetWorld()->GetMapName(),Loop.FistReach,Loop.Shoulder,Replay);
 }
@@ -102,7 +105,7 @@ void ATrainingPawn::Present(const FCue& C)
     const FVector Axis = (C.Target-C.Player).GetSafeNormal();
     const double Level = C.Move==EMove::Punch3 ? 138 : C.Move==EMove::Punch1 || C.Move==EMove::Punch2 ? 130 :
         C.Move==EMove::Burst ? 121 : 110;
-    const FVector Contact = C.Target-Axis*26+FVector(0,0,Level);
+    const FVector Contact = C.Target-Axis*(C.Move==EMove::Pull ? 26 : 18.5)+FVector(0,0,Level);
     const FVector Hand = C.Player+C.Facing*79+FVector(-C.Facing.Y,C.Facing.X,0)*12+FVector(0,0,134);
     auto Fire = [&](int Index, FVector Location, FVector Direction)
     {
@@ -139,7 +142,8 @@ void ATrainingPawn::SyncPresentation(double Delta)
 {
     SetActorLocationAndRotation(Loop.P+FVector(0,0,90),Loop.Facing.Rotation());
     const double ImpactAge = Loop.Real-LastImpact;
-    const double Rock = ImpactAge<.33 ? FMath::Sin(ImpactAge*38)*FMath::Exp(-ImpactAge*10)*5 : 0;
+    const double SwayTime = FMath::Max(0.,ImpactAge-.075);
+    const double Rock = SwayTime<.33 ? FMath::Sin(SwayTime*38)*FMath::Exp(-SwayTime*10)*1.6 : 0;
     const FVector N = (Loop.T-Loop.P).GetSafeNormal();
     const FQuat Tilt(N ^ FVector::UpVector,FMath::DegreesToRadians(-Rock));
     const FVector Anchor = Loop.T;
@@ -239,7 +243,8 @@ void ATrainingPawn::Capture(double Delta)
             *Loop.Camera.Eye.ToString(),Loop.Camera.Arm,Loop.Distance(),Loop.Camera.Locked);
     }
     ReplayTime += Delta;
-    if (ReplayTime+1.e-5>=15.2)
+    const bool Touring = FParse::Param(FCommandLine::Get(),TEXT("M1Tour"));
+    if (ReplayTime+1.e-5>=(Touring ? 22. : 15.2))
     {
         if (Profile)
         {
@@ -263,7 +268,8 @@ void ATrainingPawn::Capture(double Delta)
         double Total = 0;
         for (double Value : FrameTimes) Total += Value;
         const int32 Num = FrameTimes.Num();
-        const bool Pass = Completed && Passes==3 && Loop.Chains==1 && Loop.Round==5;
+        const bool Pass = Touring ? Completed && Passes==1 && Loop.Chains==1 && Loop.Round==2 :
+            Completed && Passes==3 && Loop.Chains==1 && Loop.Round==5;
         UE_LOG(LogTemp,Display,TEXT("M1Result %s tutorial=%d free=%d rounds=%d frames=%d wallAvgMs=%.3f wallP95Ms=%.3f"),
             Pass ? TEXT("PASS") : TEXT("FAIL"),Completed,Passes,Loop.Round,Frame+1,
             Num ? Total/Num : 0,Num ? FrameTimes[int32((Num-1)*.95)] : 0);

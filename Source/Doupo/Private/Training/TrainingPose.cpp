@@ -108,7 +108,7 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     auto& Proxy = GetProxyOnGameThread<FPoseSampler>();
     if (Previous.Get()!=Sequence || LastId!=Loop.Id || Reset)
     {
-        SwitchTime = Move<=EMove::Run ? Loop.Clock : Loop.Started;
+        SwitchTime = Reset ? 0. : Move<=EMove::Run ? Loop.Clock : Loop.Started;
         LastId = Loop.Id;
         Previous = Sequence;
         Proxy.Asset = Sequence;

@@ -47,17 +47,20 @@ double SweepRocks(FVector Origin, FVector Delta, double Radius, FVector* Normal,
     return Result;
 }
 
-bool FLoop::Slide(FVector Delta, bool AllowSlide)
+bool FLoop::Slide(FVector Delta, bool AllowSlide, bool Brake)
 {
     const FVector Before = P;
     for (int Iter=0; Iter<3 && Delta.SizeSquared()>1.e-10; ++Iter)
     {
         FVector N;
+        bool AtTarget = false;
         double Fraction = SweepRocks(P,Delta,Rules.Radius,&N);
         const FVector Relative = P-T;
         const double D = Relative | Delta;
         const double Square = Delta.SizeSquared();
-        const double Body = Rules.Radius+26;
+        // A walking stop is not a depenetration. Existing short gaps can only
+        // hold, open or be exited sideways. The original body remains the floor.
+        const double Body = FMath::Max(double(Rules.Radius)+26,StopDistance);
         const double Disc = D*D-Square*(Relative.SizeSquared()-Body*Body);
         if (D<0 && Disc>0)
         {
@@ -65,6 +68,7 @@ bool FLoop::Slide(FVector Delta, bool AllowSlide)
             if (Contact<Fraction)
             {
                 Fraction = Contact;
+                AtTarget = true;
                 N = (Relative+Delta*Contact).GetSafeNormal();
             }
         }
@@ -73,11 +77,31 @@ bool FLoop::Slide(FVector Delta, bool AllowSlide)
         {
             const double B = P | Delta;
             Fraction = FMath::Max(0.,(FMath::Sqrt(FMath::Max(0.,B*B+Square*(Radius*Radius-P.SizeSquared())))-B)/Square);
+            AtTarget = false;
             N = -(P+Delta*Fraction).GetSafeNormal();
         }
         P += Delta*Fraction;
         if (!AllowSlide || Fraction>=1) break;
+        // A small mouse correction while holding W must not slowly orbit past
+        // the post. Keep A/D, glancing approaches and all retreat directions.
+        if (AtTarget && Brake && (N | Delta.GetSafeNormal())<-.80) break;
         Delta = FVector::VectorPlaneProject(Delta*(1-Fraction),N);
+        // At the tangent between two circles, every straight chord can begin
+        // inside one obstacle. Follow the rim only if the arc moves away from
+        // the target, and expand rock probes by the arc-to-chord sagitta.
+        if (P.Size()>=Radius-.001 && FMath::Abs(P.GetSafeNormal() | Delta.GetSafeNormal())<.001 &&
+            (T | Delta)<=1.e-6 && !Delta.IsNearlyZero())
+        {
+            const double Angle = FMath::Min(.5,Delta.Size()/Radius);
+            const double Sign = FMath::Sign((P ^ Delta).Z);
+            const FVector Goal = P.RotateAngleAxis(Sign*FMath::RadiansToDegrees(Angle),FVector::UpVector);
+            const double Sagitta = Radius*(1-FMath::Cos(Angle*.5));
+            if ((Goal-T).Size()>=Body && SweepRocks(P,Goal-P,Rules.Radius+Sagitta)>=1)
+            {
+                P = Goal;
+                break;
+            }
+        }
         // Project a tangential walking step back onto the court.
         if ((P+Delta).SizeSquared()>Radius*Radius)
             Delta = (P+Delta).GetSafeNormal()*Radius-P;
@@ -129,25 +153,30 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
     const double Desired = Framing.Legacy ? FMath::Lerp(480.,580.,LockBlend) : FMath::Lerp(Framing.FreeArm,Framing.LockArm,LockBlend);
     const double Probe = SweepRocks(Pivot,-R.Vector()*Desired,25,nullptr,true);
     const double Safe = Probe<1 ? FMath::Max(0.,Desired*Probe-15) : Desired;
-    Arm = FMath::Min(Safe,FMath::Lerp(Arm,Desired,Smooth(6,Dt)));
-    Eye = Pivot-R.Vector()*Arm;
-    if (!Framing.Legacy && Safe<Desired)
+    // The pivot can itself be obstructed when strafing alongside a rear rock.
+    // Shorten immediately, then lift the boom above the cover if staying at the
+    // pivot would obscure the pawn. Lower and extend on independent real clocks.
+    const double Limit = Framing.Legacy ? Safe : FMath::Max(Safe,FMath::Min(265.,Desired));
+    Arm = FMath::Min(Limit,FMath::Lerp(Arm,Desired,Smooth(6,Dt)));
+    const FVector OpticPivot = Framing.Legacy ? Pivot : Anchor+Offset;
+    Eye = OpticPivot-R.Vector()*Arm;
+    Angles = R;
+    if (!Framing.Legacy)
     {
-        // At the rear rocks, raise the line of sight before a short boom
-        // would put the camera inside the actor. Test the full lifted path.
-        const double Lift = FMath::Clamp(1.-Safe/Desired,0.,1.);
-        const FVector Alternate = Pivot-R.Vector()*Desired+FVector(0,0,350*Lift);
-        const double Clear = SweepRocks(Anchor,Alternate-Anchor,25,nullptr,true);
-        if (Clear>=1 && Alternate.Z>Anchor.Z)
+        double Required = 0;
+        const FVector Boom = Eye-Anchor;
+        if (SweepRocks(Anchor,Boom,25,nullptr,true)<1 || Safe<Arm)
         {
-            Eye = Alternate;
-            Arm = Desired;
+            // 167 is the highest of the three blocking rocks. Keep an extra
+            // 25 cm probe radius and 15 cm clearance along the raised section.
+            Required = FMath::Max(0.,207.-FMath::Min(Eye.Z,Anchor.Z));
+            Required += 85.*(1.-FMath::Clamp(Safe/Arm,0.,1.));
         }
+        Rise = FMath::Max(Required,FMath::Lerp(Rise,0.,Smooth(6,Dt)));
+        Eye.Z += Rise;
+        if (Rise>0) Angles.Pitch = (OpticPivot-Eye).Rotation().Pitch;
     }
     const FRotator LookAt = (Target+FVector(0,0,100)-Eye).Rotation();
-    Angles = R;
-    if (!Framing.Legacy && Eye.Z>Pivot.Z-R.Vector().Z*Arm+1)
-        Angles.Pitch = (Pivot-Eye).Rotation().Pitch;
     if (Framing.Legacy)
     {
         Angles.Yaw += FMath::FindDeltaAngleDegrees(Yaw,LookAt.Yaw)*LockBlend;

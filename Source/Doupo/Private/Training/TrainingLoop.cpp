@@ -25,11 +25,12 @@ void FLoop::Reset()
     const int32 NextRound = Round+1;
     const FRules Saved = Rules;
     const FFraming Framing = Camera.Framing;
-    const double Offset = Shoulder, Reach = FistReach;
+    const double Offset = Shoulder, Reach = FistReach, Standoff = StopDistance;
     *this = FLoop();
     Rules = Saved;
     Shoulder = Offset;
     FistReach = Reach;
+    StopDistance = Standoff;
     Round = NextRound;
     Qi = Rules.QiInitial;
     if (Free) Guide.Step = ELesson::Free;
@@ -154,7 +155,7 @@ void FLoop::Resolve()
     if (Move!=EMove::Pull)
     {
         Slide(Facing*S.Lunge,false);
-        if (SweepRocks(P,T-P,0)<1 || !Combat::FAction::Intersects(S,Facing,T-P,26)) Miss(TEXT("Miss"));
+        if (SweepRocks(P,T-P,0)<1 || !Combat::FAction::Intersects(S,Facing,T-P,26.00001f)) Miss(TEXT("Miss"));
         else Hit();
         return;
     }
@@ -251,7 +252,8 @@ void FLoop::Advance(const FInput& In, double Dt)
             BufferedUntil = Real+.40;
         }
     }
-    Guide.Observe(Distance(),false,In.Yaw!=0 || In.Pitch!=0,Real);
+    // Switching to target tracking is another explicit camera action.
+    Guide.Observe(Distance(),false,In.Yaw!=0 || In.Pitch!=0 || In.Lock,Real);
     // Advance to the nearest phase, cancel gate, sweep contact or end of hit-stop.
     // Consume the real remainder with the new rate, including buffered starts at frame end.
     for (int Guard=0; Guard<48; ++Guard)
@@ -293,7 +295,7 @@ void FLoop::Advance(const FInput& In, double Dt)
         else if ((Stage==EStage::Ready || Stage==EStage::Recovery) && !Direction.IsNearlyZero())
         {
             if (Stage==EStage::Ready && !Camera.Locked) Facing = Direction;
-            Walking |= Slide(Direction*Rules.Speed*Slice*(Stage==EStage::Recovery ? .35 : 1.),true);
+            Walking |= Slide(Direction*Rules.Speed*Slice*(Stage==EStage::Recovery ? .35 : 1.),true,In.Right==0 && In.Forward>0);
         }
         const double Seconds = Slice/Rate;
         Elapsed += Slice;
