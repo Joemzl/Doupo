@@ -1,0 +1,453 @@
+{
+  "pixel_pairs": {
+    "01-11": {
+      "changed_over_16": 17574,
+      "percent": 1.9069,
+      "peak": 228,
+      "all_channels_over_240": 2
+    },
+    "02-11": {
+      "changed_over_16": 6865,
+      "percent": 0.7449,
+      "peak": 215,
+      "all_channels_over_240": 0
+    },
+    "03-09": {
+      "changed_over_16": 15389,
+      "percent": 1.6698,
+      "peak": 226,
+      "all_channels_over_240": 0
+    },
+    "04-09": {
+      "changed_over_16": 6541,
+      "percent": 0.7097,
+      "peak": 225,
+      "all_channels_over_240": 0
+    },
+    "05-07": {
+      "changed_over_16": 12572,
+      "percent": 1.3641,
+      "peak": 240,
+      "all_channels_over_240": 0
+    },
+    "06-07": {
+      "changed_over_16": 6417,
+      "percent": 0.6963,
+      "peak": 227,
+      "all_channels_over_240": 0
+    },
+    "08-09": {
+      "changed_over_16": 6541,
+      "percent": 0.7097,
+      "peak": 225,
+      "all_channels_over_240": 0
+    },
+    "10-11": {
+      "changed_over_16": 6865,
+      "percent": 0.7449,
+      "peak": 215,
+      "all_channels_over_240": 0
+    },
+    "HDR_551.6": 14190,
+    "HDR_414": 12687,
+    "HDR_280.67": 9651
+  },
+  "mean_and_p95_ms": [
+    {
+      "run": 1,
+      "key": "551.6",
+      "version": "Old",
+      "frames": 180,
+      "FrameTime": [
+        8.352,
+        8.338
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.28,
+        1.367
+      ]
+    },
+    {
+      "run": 1,
+      "key": "551.6",
+      "version": "New",
+      "frames": 180,
+      "FrameTime": [
+        8.334,
+        8.338
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.366,
+        1.378
+      ]
+    },
+    {
+      "run": 1,
+      "key": "414",
+      "version": "Old",
+      "frames": 180,
+      "FrameTime": [
+        8.334,
+        8.34
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.254,
+        1.263
+      ]
+    },
+    {
+      "run": 1,
+      "key": "414",
+      "version": "New",
+      "frames": 180,
+      "FrameTime": [
+        8.333,
+        8.337
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.355,
+        1.372
+      ]
+    },
+    {
+      "run": 1,
+      "key": "280.67",
+      "version": "Old",
+      "frames": 180,
+      "FrameTime": [
+        8.381,
+        8.346
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.003
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.375,
+        1.458
+      ]
+    },
+    {
+      "run": 1,
+      "key": "280.67",
+      "version": "New",
+      "frames": 180,
+      "FrameTime": [
+        8.347,
+        8.339
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.604,
+        3.384
+      ]
+    },
+    {
+      "run": 2,
+      "key": "551.6",
+      "version": "Old",
+      "frames": 180,
+      "FrameTime": [
+        8.337,
+        8.339
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.489,
+        3.386
+      ]
+    },
+    {
+      "run": 2,
+      "key": "551.6",
+      "version": "New",
+      "frames": 180,
+      "FrameTime": [
+        8.334,
+        8.337
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.26,
+        1.272
+      ]
+    },
+    {
+      "run": 2,
+      "key": "414",
+      "version": "Old",
+      "frames": 180,
+      "FrameTime": [
+        8.333,
+        8.337
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.254,
+        1.262
+      ]
+    },
+    {
+      "run": 2,
+      "key": "414",
+      "version": "New",
+      "frames": 180,
+      "FrameTime": [
+        8.334,
+        8.336
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.342,
+        1.372
+      ]
+    },
+    {
+      "run": 2,
+      "key": "280.67",
+      "version": "Old",
+      "frames": 180,
+      "FrameTime": [
+        8.757,
+        8.345
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.256,
+        1.263
+      ]
+    },
+    {
+      "run": 2,
+      "key": "280.67",
+      "version": "New",
+      "frames": 180,
+      "FrameTime": [
+        8.334,
+        8.338
+      ],
+      "RenderThreadTime": [
+        0.002,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.361,
+        2.038
+      ]
+    },
+    {
+      "run": 3,
+      "key": "551.6",
+      "version": "Old",
+      "frames": 180,
+      "FrameTime": [
+        8.469,
+        8.48
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.43,
+        2.428
+      ]
+    },
+    {
+      "run": 3,
+      "key": "551.6",
+      "version": "New",
+      "frames": 180,
+      "FrameTime": [
+        8.334,
+        8.338
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.263,
+        1.281
+      ]
+    },
+    {
+      "run": 3,
+      "key": "414",
+      "version": "Old",
+      "frames": 180,
+      "FrameTime": [
+        8.334,
+        8.34
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.271,
+        1.343
+      ]
+    },
+    {
+      "run": 3,
+      "key": "414",
+      "version": "New",
+      "frames": 180,
+      "FrameTime": [
+        8.334,
+        8.337
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.266,
+        1.29
+      ]
+    },
+    {
+      "run": 3,
+      "key": "280.67",
+      "version": "Old",
+      "frames": 180,
+      "FrameTime": [
+        8.557,
+        8.34
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.271,
+        1.284
+      ]
+    },
+    {
+      "run": 3,
+      "key": "280.67",
+      "version": "New",
+      "frames": 180,
+      "FrameTime": [
+        8.335,
+        8.338
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        1.265,
+        1.27
+      ]
+    }
+  ]
+}
