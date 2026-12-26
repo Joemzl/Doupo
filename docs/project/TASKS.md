@@ -12,20 +12,20 @@
 
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
-| PM-18 | P0 | 制作人 | 进行中 | 锁定移动与断招后的连续补练回放 | 00d5ba7 · `Saved/W/PM-18` · TrainingReplay.h、TrainingPracticeTests.cpp、Tools/QA/PM16、Tools/M1/Training.ps1 · 验证同轮恢复和切换复练 |
+| PM-18 | P0 | 制作人 | 进行中 | 锁定移动与断招后的连续补练回放 | 6b8f9d0 · `Saved/W/PM-18` · TrainingReplay.h、TrainingGuide.cpp、TrainingPracticeTests.cpp、Tools/QA/PM16、Tools/QA/PM17、Tools/M1/Training.ps1 · 验证同轮恢复和切换复练 |
 | PM-17 | P0 | 制作人 | 待验收 | 失误恢复、混合输入与完整 PIE 控制器回归 | [恢复用例](../../Source/Doupo/Private/Training/TrainingRecoveryTests.cpp) · [PIE 控制器回归](../../Source/Doupo/Private/Training/TrainingPIETests.cpp) · [整合复验工具](../../Tools/QA/PM17/README.md) · 六项回归、双轮渲染 PIE、19 组初验与缺失日志反例通过，补双档绕岩归档后待主工程复测 |
 | PM-16 | P0 | 制作人 | 待验收 | 后山环视、五步教学和复练的 UE 原帧与音效事件记录 | [录制工具](../../Tools/QA/PM16/README.md) · 22 秒环视实拍 30/60 两档通过，标准教学 30 档通过，待最终重录 |
 | PM-15 | P0 | 制作人 | 待验收 | 训练 HUD、斗技图标和脱困提示 | [图集与 UE 接入](../../SourceArt/UI/Training/README.md) · R8 六项回归及双帧率九项专项通过，第三击提示与后撤可用帧同步，已释放 |
 | PM-14 | P0 | 制作人 | 待验收 | 后山环境、动作与命中音效及 UE 事件验证 | [音效来源与回放记录](../../SourceArt/Audio/HillCourt/README.md) · 13 份资源已释放，UE 零音量验证触发，待真人听感 |
 | PM-13 | P0 | 制作人 | 进行中 | M1 阶段验收、跨岗集成及 UE 试玩交付 | 4fe20e0 · 第一关分支，docs/project、README.md、AGENTS.md、Handoff/M1 · [协作表](M1.md) |
-| CL-11 | P0 | 客户端 | 进行中 | 主工程可玩入口、五步教学、自由练习与自动化回归 | e4000e3 · `Saved/W/CL-11` · [主工程联调](../engineering/CL-11.md) · 客户端续领 TrainingLoop、TrainingPose、TrainingScene、TrainingPawn、TrainingTests 复验短闪与锁定跑动 |
+| CL-11 | P0 | 客户端 | 进行中 | 主工程可玩入口、五步教学、自由练习与自动化回归 | b880c4c · `Saved/W/CL-11` · [主工程联调](../engineering/CL-11.md) · 客户端已交短闪，续领 TrainingPose、TrainingScene、TrainingPawn、TrainingTests 接锁定跑动 |
 | TA-09 | P0 | TA | 进行中 | 青衣试绑、动作导入、UE 骨骼与材质交接 | 7f22d94 · [v04、二版三拳、三版短闪](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/README.md) · 八段动作已发布，TA 续领 Rig 及角色路径下 A_QY_RunLeft、A_QY_RunRight、A_QY_RunBack 三个新增包 |
 | ART-26 | P0 | 角色美术 | 待验收 | 青衣可编辑三维样件、分件、材质和双拳闭眼三键 | 27ee117 · [v04 模型与对照](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/V04/README.md) · 交 TA 接入，保留 v03 |
 | ENV-02 | P0 | 场景美术 | 待验收 | 修炼场与训练靶、古树远山、月夜灯光与独立工作地图 | 65df693 · [月下独练](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/README.md) · [近岩修剪](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/Review/R6/README.md) · [AGE 离线核验](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/Workflow/README.md)已释放 |
 | ANIM-02 | P0 | 动作设计 | 进行中 | 待机、跑、三拳、闪避、吸掌与八极崩动画 | ccf1f32 · `Saved/W/ANIM-02` · [原地短闪](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/V03/README.md)已发布。动作设计续领 Animation/Travel，补锁定移动对照 |
 | ART-25 | P0 | 主美 | 待验收 | 四视图、月夜机位与木靶结构、实机审形 | 8a60c21 · [R6 审形](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/R6.md) · [四路输入工作流](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25/Workflow/README.md)已释放 |
 | VFX-02 | P0 | 特效设计 | 待验收 | 斗气、牵引、命中效果与中断清理验证 | 058a5b8 · [特效接入](../../Handoff/VFX02/R2/README.md) · [收束气流](../../Handoff/VFX02/R7/README.md)已释放，主工程两档专项通过 |
-| GD-07 | P0 | 玩法设计 | 待验收 | 校对 GD-06、16 项实测与复练验收 | b435a3b · [教学与失误补练](../design/GD-07.md) · [R10 复测](../qa/GD-07/R10.md) · 30/60 Hz 横移、事件与错误对照通过，待总装 |
+| GD-07 | P0 | 玩法设计 | 进行中 | 校对 GD-06、16 项实测与复练验收 | b435a3b · [教学与失误补练](../design/GD-07.md) · [R10 复测](../qa/GD-07/R10.md) · 30/60 Hz 横移、事件与错误对照通过，续领 Tools/QA/GD07 与 docs/qa/GD-07 核验同轮补练 |
 | ART-23 | P0 | 主美（交接会话） | 待验收 | 统一跨章节美术制作规范，补齐场景概念图评审和交接 | [通用规范与交接模板](../art/ART_PIPELINE.md) · [后山示例](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md) · 已接入 AGENTS.md、项目首页和美术索引。只整理流程，场景方向已由 ART-24 确认 |
 | ART-22 | P0 | 主美（交接会话） | 待验收 | 萧炎 · 少年期 · 青衣配件，黑色古戒单次 H3.5 自动化测试 | [实测与模型](../art/ART-22.md) · 自动点击、云端成功、取回和 Blender 验孔通过。已释放测试文件。结算未知，拓扑与面数不适合直用，未接入 UE |
 | ART-21 | P0 | 主美（交接会话） | 待验收 | 清理 ART-12 H3.5 腰封本机输出，复核验证所需输入 | [清理后状态](../art/ART-20.md) · H3.5 输出和专属元数据已移除，四视图匹配 4/4。保留早期 H3.1 和历史回执，未重新提交 |
