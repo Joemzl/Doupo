@@ -1,0 +1,507 @@
+{
+  "pixel_pairs": {
+    "09-10": {
+      "changed_over_16": 451,
+      "percent": 0.087,
+      "peak": 183,
+      "all_channels_over_240": 0
+    },
+    "11-20": {
+      "changed_over_16": 389,
+      "percent": 0.075,
+      "peak": 191,
+      "all_channels_over_240": 0
+    },
+    "11-17": {
+      "changed_over_16": 7,
+      "percent": 0.0014,
+      "peak": 37,
+      "all_channels_over_240": 0
+    },
+    "12-19": {
+      "changed_over_16": 11,
+      "percent": 0.0021,
+      "peak": 30,
+      "all_channels_over_240": 0
+    },
+    "10-21": {
+      "changed_over_16": 10,
+      "percent": 0.0019,
+      "peak": 66,
+      "all_channels_over_240": 0
+    },
+    "HDR_Qi": 440,
+    "HDR_Pull": 315,
+    "HDR_Impact": 253
+  },
+  "mean_and_p95_ms": [
+    {
+      "run": 1,
+      "key": "Qi",
+      "enabled": false,
+      "frames": 180,
+      "FrameTime": [
+        8.346,
+        8.339
+      ],
+      "GameThreadTime": [
+        530.426,
+        530.426
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.606,
+        0.616
+      ]
+    },
+    {
+      "run": 1,
+      "key": "Qi",
+      "enabled": true,
+      "frames": 180,
+      "FrameTime": [
+        8.334,
+        8.34
+      ],
+      "GameThreadTime": [
+        1503.348,
+        1503.348
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.718,
+        0.734
+      ]
+    },
+    {
+      "run": 1,
+      "key": "Pull",
+      "enabled": false,
+      "frames": 180,
+      "FrameTime": [
+        8.334,
+        8.339
+      ],
+      "GameThreadTime": [
+        1503.348,
+        1503.348
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.602,
+        0.611
+      ]
+    },
+    {
+      "run": 1,
+      "key": "Pull",
+      "enabled": true,
+      "frames": 180,
+      "FrameTime": [
+        8.333,
+        8.337
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.012,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.716,
+        0.728
+      ]
+    },
+    {
+      "run": 1,
+      "key": "Impact",
+      "enabled": false,
+      "frames": 180,
+      "FrameTime": [
+        8.333,
+        8.338
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.605,
+        0.639
+      ]
+    },
+    {
+      "run": 1,
+      "key": "Impact",
+      "enabled": true,
+      "frames": 180,
+      "FrameTime": [
+        8.338,
+        8.338
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.715,
+        0.726
+      ]
+    },
+    {
+      "run": 2,
+      "key": "Qi",
+      "enabled": false,
+      "frames": 180,
+      "FrameTime": [
+        8.342,
+        8.338
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.612,
+        0.62
+      ]
+    },
+    {
+      "run": 2,
+      "key": "Qi",
+      "enabled": true,
+      "frames": 180,
+      "FrameTime": [
+        8.894,
+        8.34
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.682,
+        0.7
+      ]
+    },
+    {
+      "run": 2,
+      "key": "Pull",
+      "enabled": false,
+      "frames": 180,
+      "FrameTime": [
+        8.334,
+        8.34
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.599,
+        0.609
+      ]
+    },
+    {
+      "run": 2,
+      "key": "Pull",
+      "enabled": true,
+      "frames": 180,
+      "FrameTime": [
+        8.34,
+        8.345
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.718,
+        0.749
+      ]
+    },
+    {
+      "run": 2,
+      "key": "Impact",
+      "enabled": false,
+      "frames": 180,
+      "FrameTime": [
+        9.551,
+        15.848
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.003
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.596,
+        0.606
+      ]
+    },
+    {
+      "run": 2,
+      "key": "Impact",
+      "enabled": true,
+      "frames": 180,
+      "FrameTime": [
+        8.362,
+        8.384
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.002,
+        0.003
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.718,
+        0.747
+      ]
+    },
+    {
+      "run": 3,
+      "key": "Qi",
+      "enabled": false,
+      "frames": 180,
+      "FrameTime": [
+        8.334,
+        8.34
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.595,
+        0.604
+      ]
+    },
+    {
+      "run": 3,
+      "key": "Qi",
+      "enabled": true,
+      "frames": 180,
+      "FrameTime": [
+        8.342,
+        8.339
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.712,
+        0.721
+      ]
+    },
+    {
+      "run": 3,
+      "key": "Pull",
+      "enabled": false,
+      "frames": 180,
+      "FrameTime": [
+        8.333,
+        8.338
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.6,
+        0.609
+      ]
+    },
+    {
+      "run": 3,
+      "key": "Pull",
+      "enabled": true,
+      "frames": 180,
+      "FrameTime": [
+        8.342,
+        8.338
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.714,
+        0.721
+      ]
+    },
+    {
+      "run": 3,
+      "key": "Impact",
+      "enabled": false,
+      "frames": 180,
+      "FrameTime": [
+        8.44,
+        8.339
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.6,
+        0.609
+      ]
+    },
+    {
+      "run": 3,
+      "key": "Impact",
+      "enabled": true,
+      "frames": 180,
+      "FrameTime": [
+        8.644,
+        8.345
+      ],
+      "GameThreadTime": [
+        10.07,
+        10.07
+      ],
+      "RenderThreadTime": [
+        0.001,
+        0.002
+      ],
+      "RHIThreadTime": [
+        0.001,
+        0.001
+      ],
+      "GPUTime": [
+        0.715,
+        0.724
+      ]
+    }
+  ]
+}
