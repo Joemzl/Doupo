@@ -3,18 +3,36 @@
 #include "Training/TrainingLoop.h"
 #include "TrainingPose.generated.h"
 
+namespace Doupo::Training
+{
+// Direction slots are Run, RunLeft, RunRight and RunBack. Only the latter
+// three are optional. The gameplay move stays Run across direction changes.
+struct FTravelBlend
+{
+    double Weight[4] = {1,0,0,0};
+    double Lead[4] = {1,0,0,0};
+    double Quiet = 0, RunTime = 0;
+    bool Running = false;
+
+    EMove Update(const FLoop& Loop, const FVector& Displacement, double Dt, bool Reset);
+};
+}
+
 UCLASS(Transient)
 class UTrainingPose : public UAnimInstance
 {
     GENERATED_BODY()
 public:
     virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override;
-    void Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move, const Doupo::Training::FLoop& Loop, bool Reset);
+    Doupo::Training::FTravelBlend Travel;
+    bool Compensate = true;
+    void Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move, const Doupo::Training::FLoop& Loop,
+        bool Reset, TConstArrayView<TObjectPtr<UAnimSequence>> Variants);
 private:
     TWeakObjectPtr<UAnimSequence> Previous;
     FVector Weights = FVector::ZeroVector, Incoming = FVector::ZeroVector;
-    double SwitchTime = 0;
-    int32 LastId = -1;
+    double SwitchTime = 0, PreviousTime = 0;
+    int32 LastId = -1, Pelvis = INDEX_NONE;
     bool HasLeft = false, HasRight = false, HasBlink = false;
     virtual void NativeInitializeAnimation() override;
 };

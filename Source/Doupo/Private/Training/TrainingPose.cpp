@@ -1,4 +1,5 @@
 #include "TrainingPose.h"
+#include "TrainingPoseOffsets.h"
 #include "Animation/AnimInstanceProxy.h"
 #include "Animation/AnimationPoseData.h"
 #include "Animation/AnimSequence.h"
@@ -48,23 +49,176 @@ double SourceTime(EMove Move, const FLoop& Loop, double SinceSwitch)
     return .383125+Loop.Elapsed;
 }
 
+EMove FTravelBlend::Update(const FLoop& Loop, const FVector& Displacement, double Dt, bool Reset)
+{
+    if (Reset || Loop.Stage!=EStage::Ready || Dt<=0)
+    {
+        *this = FTravelBlend{};
+        return Loop.Move;
+    }
+
+    // Use resolved movement after sliding/orbiting. Ignore contact jitter and
+    // bridge a short neutral input during A/D reversals without restarting Run.
+    const double Speed = Loop.Walking ? Displacement.Size2D()/Dt : 0.;
+    if (Speed<(Running ? 12. : 24.))
+    {
+        if (Running && Loop.Camera.Locked && (Quiet+=Dt)<.05) return EMove::Run;
+        *this = FTravelBlend{};
+        return EMove::Idle;
+    }
+
+    const FVector Axis = Displacement.GetSafeNormal2D();
+    // Reconstruct the same pre-step heading used by FLoop::Aim. The end
+    // heading would bias close diagonals toward the back clip at low FPS.
+    const FVector Heading = (Loop.T-Loop.P+Displacement).GetSafeNormal2D();
+    const double Forward = Loop.Camera.Locked ? (Axis | Heading) : 1.;
+    const double Right = Loop.Camera.Locked ? (Axis | FVector(-Heading.Y,Heading.X,0)) : 0.;
+    // The chord of a close orbit has a small radial component.
+    const double X = FMath::Abs(Forward)<.12 ? 0. : Forward;
+    const double Y = FMath::Abs(Right)<.12 ? 0. : Right;
+    const double Target[] = {FMath::Max(0.,X),FMath::Max(0.,-Y),FMath::Max(0.,Y),FMath::Max(0.,-X)};
+    const double Sum = Target[0]+Target[1]+Target[2]+Target[3];
+    if (Sum<=UE_SMALL_NUMBER) return Running ? EMove::Run : EMove::Idle;
+    // Exact critically damped response to a new direction. No overshoot or
+    // discontinuous weight velocity, even when interrupted by another turn.
+    const double Step = Dt/.030, Decay = Running ? FMath::Exp(-Step) : 0.;
+    for (int I=0; I<4; ++I)
+    {
+        const double Goal = Target[I]/Sum;
+        Weight[I] = Goal+Decay*(Weight[I]-Goal+Step*(Lead[I]-Goal));
+        Lead[I] = Goal+Decay*(Lead[I]-Goal);
+    }
+    if (Running)
+        RunTime += Dt*(Loop.Camera.Locked ? FMath::Clamp(Speed/Loop.Rules.Speed,0.,1.) : 1.);
+    Quiet = 0;
+    Running = true;
+    return EMove::Run;
+}
+
+// ANIM-02 Travel. Evaluate each adjacent pair at a common phase. Products of
+// actual weights fade the offset out on the axes, including interrupted turns.
+static FVector PelvisOffset(double Phase, const float* Weight)
+{
+    const double Sample = Phase*36.;
+    const int Frame = FMath::FloorToInt(Sample);
+    FVector Offset = FVector::ZeroVector;
+    for (int Pair=0; Pair<4; ++Pair)
+    {
+        const double X = Weight[Pair<2 ? 0 : 3], Y = Weight[1+Pair%2];
+        if (X<.001 || Y<.001) continue;
+        const double T = Y/(X+Y)-.5;
+        auto At = [Pair,T](int Index)
+        {
+            const auto& C = TravelOffsets[Pair][Index%36];
+            auto Axis = [&](int I) { return C[0][I]+T*(C[1][I]+T*C[2][I]); };
+            return FVector(Axis(0),Axis(1),Axis(2));
+        };
+        Offset += X*Y*FMath::Lerp(At(Frame),At(Frame+1),Sample-Frame);
+    }
+    return Offset;
+}
+
 // Blend from the actual last rendered local pose, including interrupted blends.
 // No root extraction, timers, notifications or gameplay callbacks run here.
 struct FPoseSampler : FAnimInstanceProxy
 {
     explicit FPoseSampler(UAnimInstance* Owner) : FAnimInstanceProxy(Owner) {}
-    TWeakObjectPtr<UAnimSequence> Asset;
-    double Time = 0;
+    TWeakObjectPtr<UAnimSequence> Assets[4];
+    float Weights[4] = {};
+    double Phase = 0;
+    int32 PelvisIndex = INDEX_NONE;
+    FVector Offset = FVector::ZeroVector;
     float Alpha = 1;
     TArray<FTransform> Last, From;
     bool Switch = false;
+    // Follow the planted ankle only during its authored support window.
+    // Clamp both offset and rate: a reversal cannot drag the whole body
+    // across the capsule. Release during the airborne part of the cycle.
+    int32 FootIndex[2] = {INDEX_NONE,INDEX_NONE};
+    FTransform BodyFrame;
+    FVector Anchor = FVector::ZeroVector, Follow = FVector::ZeroVector;
+    int32 Support = -1;
+    double SinceLast = 0;
+    bool Stabilize = false;
+
+    FVector StabilizeStep(FCompactPose& Pose)
+    {
+        const double Frame = Phase*36.;
+        const int32 Side = Frame<18 ? 0 : 1;
+        const double Age = Frame-18*Side;
+        if (!Stabilize || Switch || SinceLast>.1)
+        {
+            Support = -1;
+            Follow = FVector::ZeroVector;
+        }
+        if (!Stabilize || FootIndex[Side]==INDEX_NONE) return FVector::ZeroVector;
+        FVector Goal = FVector::ZeroVector;
+        if (Age<=6.0001)
+        {
+            auto Bone = Pose.GetBoneContainer().MakeCompactPoseIndex(FMeshPoseBoneIndex(FootIndex[Side]));
+            if (Bone.GetInt()==INDEX_NONE) return FVector::ZeroVector;
+            FVector Ankle = FVector::ZeroVector;
+            while (Bone.GetInt()!=INDEX_NONE)
+            {
+                Ankle = Pose[Bone].TransformPosition(Ankle);
+                Bone = Pose.GetParentBoneIndex(Bone);
+            }
+            Ankle += Offset;
+            if (Support!=Side) Anchor = BodyFrame.TransformPosition(Ankle);
+            Support = Side;
+            Goal = BodyFrame.InverseTransformPosition(Anchor)-Ankle;
+            Goal.Z = 0;
+            Goal = Goal.GetClampedToMaxSize(10.);
+            // QY_01 resting ankle height. Opposite stride blends can dip.
+            Goal.Z = FMath::Clamp(8.8-Ankle.Z,0.,5.);
+        }
+        else Support = -1;
+        Follow += (Goal-Follow).GetClampedToMaxSize(SinceLast*(Support<0 ? 80. : 135.));
+        return Follow;
+    }
+
 
     virtual bool Evaluate(FPoseContext& Output) override
     {
-        const auto* Clip = Asset.Get();
-        if (!Clip) { Output.ResetToRefPose(); return true; }
-        FAnimationPoseData Data(Output);
-        Clip->GetAnimationPose(Data,FAnimExtractContext(Time));
+        float Total = 0;
+        for (int I=0; I<4; ++I)
+        {
+            if (Weights[I]<.001f) continue;
+            const auto* Clip = Assets[I].Get();
+            if (!Clip) continue;
+            const FAnimExtractContext Context(Phase*Clip->GetPlayLength());
+            if (Total==0)
+            {
+                FAnimationPoseData Data(Output);
+                Clip->GetAnimationPose(Data,Context);
+            }
+            else
+            {
+                FPoseContext Other(Output);
+                FAnimationPoseData Data(Other);
+                Clip->GetAnimationPose(Data,Context);
+                const float Fraction = Weights[I]/(Total+Weights[I]);
+                for (const FCompactPoseBoneIndex Index : Output.Pose.ForEachBoneIndex())
+                {
+                    FTransform& Bone = Output.Pose[Index];
+                    Bone.SetRotation(FQuat::Slerp(Bone.GetRotation(),Other.Pose[Index].GetRotation(),Fraction));
+                    Bone.SetTranslation(FMath::Lerp(Bone.GetTranslation(),Other.Pose[Index].GetTranslation(),Fraction));
+                }
+            }
+            Total += Weights[I];
+        }
+        if (Total==0) { Output.ResetToRefPose(); return true; }
+        const FVector Shift = Offset+StabilizeStep(Output.Pose);
+        SinceLast = 0;
+        if (PelvisIndex!=INDEX_NONE && !Shift.IsNearlyZero())
+        {
+            const auto Hip = Output.Pose.GetBoneContainer().MakeCompactPoseIndex(FMeshPoseBoneIndex(PelvisIndex));
+            if (Hip.GetInt()!=INDEX_NONE)
+            {
+                const auto Root = Output.Pose.GetParentBoneIndex(Hip);
+                if (Root.GetInt()==0) Output.Pose[Hip].AddToTranslation(Output.Pose[Root].InverseTransformVector(Shift));
+            }
+        }
         const int32 Num = Output.Pose.GetNumBones();
         if (Switch) { From = Last; Switch = false; }
         Last.SetNumUninitialized(Num);
@@ -94,6 +248,11 @@ void UTrainingPose::NativeInitializeAnimation()
     Super::NativeInitializeAnimation();
     if (auto* Mesh = GetSkelMeshComponent()->GetSkeletalMeshAsset())
     {
+        Pelvis = GetSkelMeshComponent()->GetBoneIndex(TEXT("pelvis"));
+        auto& Proxy = GetProxyOnGameThread<Doupo::Training::FPoseSampler>();
+        Proxy.FootIndex[0] = GetSkelMeshComponent()->GetBoneIndex(TEXT("foot_r"));
+        Proxy.FootIndex[1] = GetSkelMeshComponent()->GetBoneIndex(TEXT("foot_l"));
+        Compensate = !FParse::Param(FCommandLine::Get(),TEXT("M1NoPelvis"));
         HasLeft = Mesh->FindMorphTarget(TEXT("Fist_L"))!=nullptr;
         HasRight = Mesh->FindMorphTarget(TEXT("Fist_R"))!=nullptr;
         HasBlink = Mesh->FindMorphTarget(TEXT("Blink"))!=nullptr;
@@ -102,7 +261,7 @@ void UTrainingPose::NativeInitializeAnimation()
 }
 
 void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
-    const Doupo::Training::FLoop& Loop, bool Reset)
+    const Doupo::Training::FLoop& Loop, bool Reset, TConstArrayView<TObjectPtr<UAnimSequence>> Variants)
 {
     using namespace Doupo::Training;
     auto& Proxy = GetProxyOnGameThread<FPoseSampler>();
@@ -111,7 +270,7 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
         SwitchTime = Reset ? 0. : Move<=EMove::Run ? Loop.Clock : Loop.Started;
         LastId = Loop.Id;
         Previous = Sequence;
-        Proxy.Asset = Sequence;
+        Proxy.Assets[0] = Sequence;
         Proxy.Switch = true;
         Incoming = Reset ? FVector::ZeroVector : Weights;
     }
@@ -119,9 +278,27 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     const double Elapsed = Loop.Clock-SwitchTime;
     const double Duration = Move<=EMove::Run ? .13 : Move==EMove::Dodge ? .055 : .085;
     const double Alpha = Reset ? 1 : FMath::SmoothStep(0.,Duration,Elapsed);
-    const double Age = SourceTime(Move,Loop,Elapsed);
+    const double Age = SourceTime(Move,Loop,Move==EMove::Run ? Travel.RunTime : Elapsed);
     Proxy.Alpha = float(Alpha);
-    Proxy.Time = FMath::Clamp(Age/Lengths[int(Move)],0.,1.)*Sequence->GetPlayLength();
+    Proxy.Phase = FMath::Clamp(Age/Lengths[int(Move)],0.,1.);
+    Proxy.Weights[0] = 1;
+    for (int I=1; I<4; ++I)
+    {
+        Proxy.Assets[I] = Variants[I-1].Get();
+        Proxy.Weights[I] = Move==EMove::Run && Variants[I-1] ? float(Travel.Weight[I]) : 0.f;
+        Proxy.Weights[0] -= Proxy.Weights[I];
+    }
+    Proxy.PelvisIndex = Pelvis;
+    Proxy.Offset = Move==EMove::Run && Compensate && Variants[0] && Variants[1] && Variants[2]
+        ? PelvisOffset(Proxy.Phase,Proxy.Weights) : FVector::ZeroVector;
+    Proxy.Stabilize = Move==EMove::Run && Loop.Camera.Locked && Compensate && Variants[0] && Variants[1] && Variants[2];
+    Proxy.BodyFrame = FTransform(Loop.Facing.Rotation(),Loop.P);
+    Proxy.SinceLast = FMath::Max(0.,Loop.Clock-PreviousTime);
+    PreviousTime = Loop.Clock;
+    static const bool Trace = FParse::Param(FCommandLine::Get(),TEXT("M1TravelTrace"));
+    if (Trace && Move==EMove::Run)
+        UE_LOG(LogTemp,Display,TEXT("M1Gait clock=%.4f phase=%.4f forward=%.4f left=%.4f right=%.4f back=%.4f"),
+            Loop.Clock,Proxy.Phase,Proxy.Weights[0],Proxy.Weights[1],Proxy.Weights[2],Proxy.Weights[3]);
     Weights = Reset ? FVector::ZeroVector : FMath::Lerp(Incoming,HandWeights(Move,Age),Alpha);
     if (HasLeft) GetSkelMeshComponent()->SetMorphTarget(TEXT("Fist_L"),float(Weights.X));
     if (HasRight) GetSkelMeshComponent()->SetMorphTarget(TEXT("Fist_R"),float(Weights.Y));

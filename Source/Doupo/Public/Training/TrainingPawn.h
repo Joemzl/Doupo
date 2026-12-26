@@ -41,6 +41,7 @@ private:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> LeadHand;
     UPROPERTY() TObjectPtr<ULevelStreamingDynamic> Environment;
     UPROPERTY() TArray<TObjectPtr<UAnimSequence>> Clips;
+    UPROPERTY() TObjectPtr<UAnimSequence> TravelClips[3];
     UPROPERTY() TArray<TObjectPtr<UNiagaraComponent>> FX;
     UPROPERTY() TArray<TObjectPtr<USceneComponent>> DevCourt;
     bool Ready = false, Replay = false, Shots = false, Movie = false, Completed = false;
