@@ -1,51 +1,36 @@
 # Doupo
 
-《斗破苍穹》3D 第三人称动作游戏，计划直接在 Unreal Engine（UE）中实现。当前已整理第一章「加玛帝国篇」第 2 关「魔兽山脉 · 紫晶翼狮王」的设计与战斗基线，待 UE 复现。
+《斗破苍穹》UE 5.8 第三人称动作 RPG。首个综合可玩样板为第一章第 1 关「乌坦城 · 萧家后山修炼」。
 
-## 文档导航
+**[项目任务清单](docs/project/TASKS.md)** 记录每项工作的负责人、状态、完成条件和交付依据。新对话从 [协作约定](AGENTS.md) 和对应专业入口接手。
 
-- [`docs/WORLDBUILDING.md`](docs/WORLDBUILDING.md) 记录世界观、章节目录和原著改编决策
-- [`docs/GAME_DESIGN_DOC.md`](docs/GAME_DESIGN_DOC.md) 定义视角、键位、关卡流程、技能与 Boss 规格
-- [`data/combat_params.json`](data/combat_params.json) 保存战斗与关卡的结构化数值，距离以米计
-- [`docs/COMBAT_FEEL.md`](docs/COMBAT_FEEL.md) 记录镜头、动作衔接、命中反馈和关卡边界等复现基线
-- [`docs/ACCEPTANCE_LIST.md`](docs/ACCEPTANCE_LIST.md) 记录试玩验收标准、调优记录和尺度确认表
-- [`docs/PROGRESS_LOG.md`](docs/PROGRESS_LOG.md) 记录已确认的设计决策和当前进度
+## 打开工程
 
-## 魔兽山脉试炼复现范围
+安装 Git LFS 后用 `git lfs pull` 取回二进制文件。打开 [Doupo.uproject](Doupo.uproject)，启动地图使用引擎模板。战斗流程与操作见下方设计文档。
 
-- **四段线性白模关卡**：出生点石阶 → 异火祭坛（按 `E` 引动骨灵冷火解锁异火槽并开启山道）→ 过渡山道 → 直径 28m 圆形 Boss 平台（进圈触发登场与空气墙）
-- **主角动作与战斗**：
-  - 第三人称越肩镜头，按 `Tab` 或中键锁定目标
-  - 玄重尺三段普攻（扇形判定、顿帧、震屏、闪白、飘字、连段窗口）
-  - `Space` 爆步闪避（无敌帧、极限闪避慢放与回双资源、后摇取消）
-  - `Shift` 加速跑、`右键` 正面格挡（爪击/吐息可挡，冲锋/陨石/吼叫不可挡）、`Ctrl` 跳跃（空中可出招）
-- **异火与三大斗技**（均含常态与骨灵冷火强化版）：
-  - `1` 吸掌 / 寒焰吸掌：8m 内突进贴身拍掌；强化版 3m 小爆发并叠 2 层灼烧
-  - `2` 八极崩 / 八极寒心崩：近身重击高削韧；强化版引爆并清空全部灼烧
-  - `3` 焰分噬浪尺 / 冷火噬浪尺：穿透尺芒；强化版更宽更远并留下 3s 灼烧带
-  - `R` 骨灵冷火：异火满 100 开启，持续 10s，全斗技进化，普攻每段叠灼烧
-- **紫晶翼狮王（两阶段 Boss）**：
-  - 地面红区预警（扇形/矩形向外扩散；紫火陨落延迟圆圈先满后向中心收缩）
-  - 一阶段：紫晶扑击、狮王冲锋（撞墙额外 +0.5s 后摇）、紫火吐息
-  - 二阶段（HP ≤ 50% 紫晶狂化）：震地吼叫、常规招式首段前摇缩短 15%、新增紫火陨落
-  - 破韧 2.5s 倒地易伤 +30%；击杀后平台中央掉落异火核心（按 `E` 炼化通关统计，防重入）
-- **死亡与重开**：Boss 战死亡按 `F5` 在平台入口前 `z = 15.5` 重生（保留祭坛进度）；其他状态按 `F5` 全量重置
+- [青衣萧炎制作方案](docs/art/ART-17.md) 待制作人通知启动。[白衣版资产已清理](docs/art/ART-18.md)，主工程暂时没有角色预览。
+- `SourceArt/Characters/` 存放原画、Blender 工程、烘焙图和导出文件。`Content/Doupo/Characters/` 存放 UE 资产。重要角色统一按[角色、时期、服装](docs/art/ART_DIRECTION.md#重要角色的时期与服装)分目录，例如[萧炎 · 少年期 · 青衣](SourceArt/Characters/XiaoYan/Teen/QingYi/)。
 
-## 操作
+## 项目与进度
 
-| 按键 | 功能 |
-|---|---|
-| `W / A / S / D` | 移动（相对镜头） |
-| `鼠标移动` | 旋转视角 |
-| `Tab` / `鼠标中键` | 锁定 / 取消锁定目标 |
-| `鼠标左键` | 三段普攻 |
-| `Space` | 爆步闪避 |
-| `Shift` | 按住加速跑 |
-| `鼠标右键` | 按住正面格挡 |
-| `Ctrl` | 跳跃（空中可出招） |
-| `1` / `2` / `3` | 吸掌 / 八极崩 / 焰分噬浪尺 |
-| `R` | 骨灵冷火（异火满 100） |
-| `E` | 交互（引动骨灵冷火 / 炼化异火核心） |
-| `F5` | Boss 战死亡时入口重生 / 其他情况全量重置 |
-| `F8` | 调试：斗气与异火回满，斗技冷却清零 |
-| `Esc` | 释放 / 捕获鼠标 |
+| 想了解什么 | 查看 |
+| --- | --- |
+| 本轮要做什么，谁在做 | [任务清单](docs/project/TASKS.md) |
+| 开发顺序与交付条件 | [开发路线](docs/project/ROADMAP.md) · [里程碑](docs/project/MILESTONES.md) |
+| 已经做过什么，哪些结论已确认 | [进度记录](docs/project/PROGRESS_LOG.md) · [决策记录](docs/project/DECISIONS.md) |
+
+## 专业文档
+
+| 方向 | 入口 |
+| --- | --- |
+| 主策划 | [战斗设计与键位](docs/design/COMBAT.md) · [技能](docs/design/SKILLS.md) · [成长](docs/design/CHARACTER_GROWTH.md) |
+| 关卡与 Boss | [魔兽山脉试炼](docs/design/LEVELS/MOUNTAIN_TRIAL.md) · [紫晶翼狮王](docs/design/BOSS/AMETHYST_LION.md) |
+| 数值与手感 | [战斗数值](data/combat_params.json) · [手感基线](docs/design/COMBAT_FEEL.md) |
+| 美术 | [制作规范与交接模板](docs/art/ART_PIPELINE.md) · [方向与资产索引](docs/art/ART_DIRECTION.md) · [青衣萧炎](docs/art/ART-17.md) · [萧家后山](docs/art/ENVIRONMENTS/XIAO_FAMILY_HILL.md) |
+| 客户端与技术美术 | [客户端交接](docs/engineering/README.md) · [TA 交接](docs/tech-art/README.md) |
+| 剧情与演出 | [世界观与章节规划](docs/narrative/WORLDBUILDING.md) |
+| QA | [验收、三局试玩和调优记录](docs/qa/ACCEPTANCE_LIST.md) |
+
+## 首个可玩目标
+
+操控乌坦少年萧炎在后山修炼，移动、徒手普攻、闪避，以吸掌拉近训练靶并接八极崩。见[首个样板验收](docs/project/MILESTONES.md)。保留[魔兽山脉](docs/design/LEVELS/MOUNTAIN_TRIAL.md)白模用于战斗回归。
