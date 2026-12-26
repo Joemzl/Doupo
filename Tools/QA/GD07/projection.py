@@ -1,5 +1,6 @@
 """Static projection for CL-11. World axes here are right, forward, up."""
-from math import atan2, cos, degrees, hypot, radians, sin, tan
+import sys
+from math import exp, atan2, cos, degrees, hypot, radians, sin, tan
 
 
 def camera(d, arm, shoulder, pivot, pitch, orbit, lock, limit_pitch=False):
@@ -35,7 +36,35 @@ def trial(d):
     return 335 + 30*t, -24*(1-t)
 
 
-if __name__ == "__main__":
+def view(distance, locked, front=1., audit=False):
+    """83ec7bc, control yaw -90, no shake, cover, tilt or lag. Eye relative to feet."""
+    def smooth(t):
+        u = max(0., min(1., t))
+        return u*u*(3-2*u)
+
+    side = 14 + 46*(1-smooth((distance-115)/375))*smooth((front-.36)/.52)
+    arm = 315 if locked else 320
+    if audit:
+        # TrainingAudit captures after advancing tick 48 inclusive, from SideAngle=14.
+        side = 14 + (side-14)*(1-exp(-4*49/60))
+        arm = 320.
+        if locked:
+            for tick in range(1, 50):
+                desired = 315 + 5*exp(-8*tick/60)
+                arm += (desired-arm)*(1-exp(-12/60))
+    yaw = -90 - side
+    a, p = radians(yaw), radians(-11)
+    eye = (-100*sin(a)-arm*cos(p)*cos(a), 100*cos(a)-arm*cos(p)*sin(a), 119-arm*sin(p))
+    return arm, yaw, eye
+
+
+if __name__ == "__main__" and "--r1" not in sys.argv:
+    for d in (550, 220, 170, 108):
+        for lock in (False, True):
+            length, angle, offset = view(d, lock)
+            print(d, "lock" if lock else "free", length, round(angle, 2),
+                  "eye minus player (cm)", tuple(round(x, 3) for x in offset))
+elif __name__ == "__main__":
     print("d mode       headX postX axisGap faceGap footY pitch (screen %, degrees)")
     for distance in (550, 220, 170, 136, 108, 98, 72, 66):
         arm, orbit = trial(distance)

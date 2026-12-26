@@ -4,6 +4,8 @@ import re
 import unittest
 
 import verify as qa
+import projection
+import suite
 
 
 def completion(result="Success", path=qa.CORE):
@@ -60,7 +62,7 @@ class Reference(unittest.TestCase):
         self.assertIn("ANIM-02", rows["C3"]["action"])
 
     def test_links(self):
-        for name in ("docs/design/GD-07.md", "docs/qa/GD-07/README.md",
+        for name in ("docs/design/GD-06.md", "docs/design/GD-07.md", "docs/qa/GD-07/R8.md", "docs/qa/GD-07/README.md",
                      "docs/qa/GD-07/EVIDENCE.md", "docs/qa/GD-07/CONTACT.md",
                      "docs/qa/GD-07/R1.md"):
             f = qa.ROOT / name
@@ -68,10 +70,21 @@ class Reference(unittest.TestCase):
                 self.assertTrue((f.parent / link).exists(), link)
 
     def test_punch(self):
-        self.assertEqual(self.r["after_punch_cm"], [108, 82, 66])
-        self.assertEqual(self.r["first_hits"]["110"], [True, True, True, False])
-        self.assertEqual(self.r["first_hits"]["70"], [True, False, False, False])
+        self.assertEqual(self.r["after_punch_cm"], [108, 108, 108])
+        self.assertEqual(self.r["first_end_cm"], [108, 108, 108, 109, 136, 137])
+        self.assertEqual(self.r["first_hits"], [True]*3 + [False]*3)
+        self.assertEqual(qa.approach(86, 32), 86)
+        self.assertEqual(qa.approach(550, 450), 108)
         self.assertEqual(self.r["chain_s"], [.48, .47, .67])
+
+    def test_near_and_miss(self):
+        self.assertEqual([(r["outcome"], r["travel_cm"]) for r in qa.edge_matrix()["B3"]],
+                         [("near", 0), ("near", 0), ("pull", 1), ("pull", 580), ("miss", 0)])
+
+    def test_log_only(self):
+        report = qa.inspect_log([completion()], [qa.CORE], None, log_only=True)
+        self.assertTrue(report["log_ok"])
+        self.assertFalse(report["automation_ok"])
 
     def test_resource_and_damage(self):
         self.assertEqual((self.r["punch_gain"], self.r["skill_cost"]), (32, 50))
@@ -83,7 +96,7 @@ class Reference(unittest.TestCase):
         self.assertEqual((self.r["pull_limit_cm"], self.r["pull_half_angle"]), (800, 25))
         for mode, expected in [
             ("free", (550, 330, .283125, .383125, .663125, .430625, 170)),
-            ("tutorial", (516, 296, .2725, .3725, .6525, .42, 170)),
+            ("tutorial", (558, 338, .285625, .385625, .665625, .433125, 170)),
         ]:
             self.assertEqual(tuple(self.r[mode].values()), expected)
             self.assertGreater(self.r[mode]["cast_real_s"], .40)
@@ -107,6 +120,27 @@ class Reference(unittest.TestCase):
         self.assertEqual(len(reset["modes"]) * len(reset["during"]) * len(reset["simultaneous"]), 50)
         self.assertEqual(reset["after"]["qi"], self.r["skill_cost"])
         self.assertEqual(reset["after"]["target_xy"][1] + self.r["free"]["pull_cm"], 130)
+
+    def test_camera_capture_and_settled(self):
+        for distance, frame_yaw in ((550, -104.), (220, -139.78), (170, -145.67)):
+            arm, yaw, _ = projection.view(distance, True, audit=True)
+            self.assertAlmostEqual(yaw, frame_yaw, delta=.01)
+            self.assertAlmostEqual(arm, 315.02, delta=.01)
+        self.assertAlmostEqual(projection.view(220, False)[1], -141.2, delta=.01)
+        self.assertAlmostEqual(projection.view(108, False, front=-1)[1], -104)
+
+    def test_rocks_synthetic(self):
+        for fps in (30, 60):
+            steps = [f"Display: M1Rock index={i} yaw={yaw} tick={tick} step={1800/fps}"
+                     for i in range(3) for yaw in (45, 90, 135) for tick in range(1, fps)]
+            files = suite.rocks(steps, fps)
+            self.assertEqual(len(set(files)), 27)
+            self.assertEqual(files[-1], f"M1_R2_135_{fps}_{fps-1}.png")
+            with self.assertRaises(ValueError):
+                suite.rocks(steps[1:], fps)
+            steps[0] = steps[0].split(" step=")[0] + " step=60.01"
+            with self.assertRaises(ValueError):
+                suite.rocks(steps, fps)
 
     def test_frame_independent_follow(self):
         for fps in (30, 60, 144):

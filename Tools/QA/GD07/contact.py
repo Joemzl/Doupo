@@ -9,7 +9,7 @@ from pathlib import Path
 def estimate(raw):
     actions = json.loads(raw)["actions"]
     rows = []
-    for i, (t, route, replay) in enumerate(zip((.22, .20, .32), (108, 82, 66), (98, 72, 66)), 1):
+    for i, t in enumerate((.22, .20, .32), 1):
         key = f"Punch{i}"
         action = actions[key]
         if not math.isclose(action["t"], t, abs_tol=.00001):
@@ -22,8 +22,7 @@ def estimate(raw):
         rows.append(dict(action=key, radius_cm=round(radius, 3),
                          gap_cm={d: round(d + y - half, 2) for d in (66, 108, 136)},
                          beyond_back_at_66_cm=round(max(0, -y - half - 66), 2),
-                         tutorial_gap_cm=round(route + y - half, 2),
-                         replay_gap_cm=round(replay + y - half, 2)))
+                         m1_axis_gap_cm=round(108 + y - half, 2)))
     return dict(mesh_checks_sha256=hashlib.sha256(raw).hexdigest(), estimates=rows)
 
 
