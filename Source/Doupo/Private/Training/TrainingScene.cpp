@@ -37,12 +37,17 @@ ATrainingPawn::ATrainingPawn()
     Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Dummy = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WoodTarget"));
     Thread = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PullThread"));
-    for (auto* Mesh : {Dummy.Get(),Thread.Get()})
+    Wave = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("GroundWave"));
+    for (auto* Mesh : {Dummy.Get(),Thread.Get(),Wave.Get()})
     {
         Mesh->SetupAttachment(RootComponent);
         Mesh->SetAbsolute(true,true,true);
         Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     }
+    Wave->SetCastShadow(false);
+    Wave->SetVisibility(false);
+    Wave->SetCanEverAffectNavigation(false);
+    Thread->SetCanEverAffectNavigation(false);
     Thread->SetCastShadow(false);
     Thread->SetVisibility(false);
 }
@@ -154,27 +159,37 @@ void ATrainingPawn::PrepareScene()
         LeadHand = Shape(Sphere,{12,26,22},{21,19,52},Jade,RootComponent);
     }
 
+    if (!NoFX)
+    {
+        if (auto* Ground = TrainingAsset<UMaterialInterface>(Effect,TEXT("M_GroundWave")))
+        {
+            Wave->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Plane.Plane")));
+            Wave->SetWorldScale3D({2.9,2.9,1});
+            WaveMaterial = Wave->CreateDynamicMaterialInstance(0,Ground);
+        }
+    }
     Thread->SetStaticMesh(Cylinder);
-    auto* Line = TrainingAsset<UMaterialInterface>(Effect,TEXT("M_PullThread"));
+    auto* Line = NoFX ? nullptr : TrainingAsset<UMaterialInterface>(Effect,TEXT("M_PullThread"));
     if (Line) Thread->SetMaterial(0,Line);
     else Tint(Thread,{.06f,.95f,.73f});
     int Count = 0;
-    for (const TCHAR* Key : {TEXT("NS_Qi"),TEXT("NS_Pull"),TEXT("NS_Impact")})
+    for (const TCHAR* Key : {TEXT("NS_Qi"),TEXT("NS_Pull"),TEXT("NS_Impact"),TEXT("NS_Punch")})
     {
-        auto* FXAsset = TrainingAsset<UNiagaraSystem>(Effect,Key);
+        auto* FXAsset = NoFX ? nullptr : TrainingAsset<UNiagaraSystem>(Effect,Key);
         UNiagaraComponent* Part = nullptr;
-        if (FXAsset && !FParse::Param(FCommandLine::Get(),TEXT("M1NoFX")))
+        if (FXAsset)
         {
             Part = NewObject<UNiagaraComponent>(this);
             Part->SetAutoActivate(false);
             Part->SetAsset(FXAsset);
             Part->SetForceSolo(true);
             Part->SetAutoDestroy(false);
+            Part->SetVisibility(false);
             Part->RegisterComponent();
             ++Count;
         }
         FX.Add(Part);
     }
-    UE_LOG(LogTemp,Display,TEXT("M1Assets environment=%d target=%d skin=%d animations=%d effects=%d line=%d"),
-        Loaded,Target!=nullptr,Skin!=nullptr,AnimCount,Count,Line!=nullptr);
+    UE_LOG(LogTemp,Display,TEXT("M1Assets environment=%d target=%d skin=%d animations=%d effects=%d line=%d wave=%d"),
+        Loaded,Target!=nullptr,Skin!=nullptr,AnimCount,Count,Line!=nullptr,WaveMaterial!=nullptr);
 }

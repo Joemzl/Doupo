@@ -7,6 +7,7 @@
 #include "Engine/LevelStreamingDynamic.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "UnrealClient.h"
 #include "RenderTimer.h"
 #include "DynamicRHI.h"
@@ -39,6 +40,7 @@ void ATrainingPawn::BeginPlay()
     Movie = FParse::Param(Args,TEXT("M1Movie"));
     Side = FParse::Param(Args,TEXT("M1Side"));
     HideOverlay = FParse::Param(Args,TEXT("M1Clean"));
+    NoFX = FParse::Param(Args,TEXT("M1NoFX"));
     NoShake = FParse::Param(Args,TEXT("M1NoShake"));
     CaptureDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("M1")/(Movie ? TEXT("Frames") : TEXT("Shots")));
     if (Audit) CaptureDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("M1/Audit"));
@@ -62,10 +64,39 @@ void ATrainingPawn::BeginPlay()
     for (UNiagaraComponent* Part : FX)
         if (Part && Part->GetAsset()) Part->GetAsset()->WaitForCompilationComplete(false,false);
 #endif
+    for (const auto& Part : FX)
+        if (Part && Part->GetAsset())
+            UE_LOG(LogTemp,Display,TEXT("M1FX ready=%d name=%s"),Part->GetAsset()->IsReadyToRun(),*Part->GetAsset()->GetName());
     if (!Clips.IsEmpty()) Body->SetAnimInstanceClass(UTrainingPose::StaticClass());
     Ready = true;
     for (const FCue& Cue : Loop.Events) Present(Cue);
     SyncPresentation(0);
+    // Register the translucent render proxies during level streaming, below
+    // the floor. Clear them before sampling any input or dispatching cues.
+    if (!NoFX && FApp::CanEverRender() && !GUsingNullRHI)
+    {
+        const FVector Below(0,-100,-800);
+        for (const auto& Part : FX)
+        {
+            if (!Part || !Part->GetAsset()->IsReadyToRun()) continue;
+            Part->SetWorldLocation(Below);
+            Part->SetVisibility(true);
+            Part->Activate(true);
+        }
+        // Prime the forward pass inside the frustum, at sub-pixel size.
+        // Out-of-frustum meshes may defer their first draw until gameplay.
+        if (WaveMaterial)
+        {
+            WaveMaterial->SetScalarParameterValue(TEXT("Phase"),1);
+            Wave->SetWorldLocation(FVector(0,100,4));
+            Wave->SetVisibility(true);
+        }
+        Thread->SetWorldLocation(FVector(0,100,4));
+        Thread->SetWorldScale3D(FVector(.0001));
+        Thread->SetVisibility(true);
+        PrewarmFrames = 3;
+        Ready = false;
+    }
     UE_LOG(LogTemp,Display,TEXT("M1Contact stop=%.2f reach=%.2f"),Loop.StopDistance,Loop.FistReach);
     UE_LOG(LogTemp,Display,TEXT("M1Start map=%s reach=%.1f shoulder=%.1f replay=%d"),
         *GetWorld()->GetMapName(),Loop.FistReach,Loop.Shoulder,Replay);
@@ -110,7 +141,15 @@ void ATrainingPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 
 void ATrainingPawn::ClearFX()
 {
-    for (UNiagaraComponent* Part : FX) if (IsValid(Part)) Part->DeactivateImmediate();
+    for (UNiagaraComponent* Part : FX) if (IsValid(Part))
+    {
+        Part->SetVisibility(false);
+        Part->DeactivateImmediate();
+    }
+    for (auto& Id : LastFXEvent) Id = -1;
+    WaveStart = -1;
+    Wave->SetVisibility(false);
+    if (WaveMaterial) WaveMaterial->SetScalarParameterValue(TEXT("Phase"),0);
     Thread->SetVisibility(false);
     LastImpact = -10;
     LastDamage = 0;
@@ -118,27 +157,48 @@ void ATrainingPawn::ClearFX()
     LastCombat = 0;
 }
 
+FVector ATrainingPawn::Palm() const
+{
+    static const FName Wrist(TEXT("hand_r"));
+    if (Body->GetSkeletalMeshAsset() && Body->GetBoneIndex(Wrist)!=INDEX_NONE)
+        return Body->GetSocketLocation(Wrist)+Loop.Facing*8+FVector(0,0,4);
+    return Loop.P+Loop.Facing*82+FVector(-Loop.Facing.Y,Loop.Facing.X,0)*16+FVector(0,0,125);
+}
+
 void ATrainingPawn::Present(const FCue& C)
 {
+    if (C.Round!=Loop.Round) return;
     const FVector Axis = (C.Target-C.Player).GetSafeNormal();
     const double Level = C.Move==EMove::Punch3 ? 138 : C.Move==EMove::Punch1 || C.Move==EMove::Punch2 ? 130 :
         C.Move==EMove::Burst ? 121 : 110;
     const FVector Contact = C.Target-Axis*(C.Move==EMove::Pull ? 26 : 18.5)+FVector(0,0,Level);
-    const FVector Hand = C.Player+C.Facing*79+FVector(-C.Facing.Y,C.Facing.X,0)*12+FVector(0,0,134);
+    const FVector Surface = C.Target-Axis*26;
     auto Fire = [&](int Index, FVector Location, FVector Direction)
     {
+        if (LastFXEvent[Index]==C.Id) return false;
+        LastFXEvent[Index] = C.Id;
         if (auto* Part = FX[Index].Get())
         {
             Part->SetWorldLocationAndRotation(Location,Direction.Rotation());
+            Part->SetVisibility(true);
             Part->Activate(true);
+            if (Index>=2 && Part->IsActive() && Part->GetAsset()->IsReadyToRun())
+                Part->AdvanceSimulation(1,.002f);
+            if (Replay) UE_LOG(LogTemp,Display,TEXT("M1FX frame=%d round=%d id=%d index=%d active=%d pos=%s"),
+                Frame,C.Round,C.Id,Index,Part->IsActive(),*Location.ToString());
         }
+        return true;
     };
     if (C.Kind==TEXT("Reset")) ClearFX();
-    if (C.Kind==TEXT("Start") && C.Move==EMove::Pull) Fire(0,Hand,C.Facing);
+    if (C.Kind==TEXT("Start") && C.Move==EMove::Pull) Fire(0,Palm(),C.Facing);
     if (C.Kind==TEXT("PullStart")) Fire(1,Contact,-Axis);
     if (C.Kind==TEXT("Arrive") || C.Kind==TEXT("Blocked"))
     {
-        if (FX[1]) FX[1]->DeactivateImmediate();
+        if (FX[1])
+        {
+            FX[1]->SetVisibility(false);
+            FX[1]->DeactivateImmediate();
+        }
         Thread->SetVisibility(false);
     }
     if (C.Kind==TEXT("Hit"))
@@ -147,7 +207,16 @@ void ATrainingPawn::Present(const FCue& C)
         ImpactPoint = Contact;
         LastDamage = FMath::RoundToInt(C.Move==EMove::Burst ? Loop.Rules.Burst.Damage :
             C.Move==EMove::Pull ? Loop.Rules.Pull.Damage : Loop.Rules.Combo[int(C.Move)-int(EMove::Punch1)].Damage);
-        if (C.Move==EMove::Burst) Fire(2,Contact,-Axis);
+        const FVector Outward = Surface-Axis*6;
+        if (C.Move==EMove::Burst && Fire(2,Outward+FVector(0,0,117),-Axis) && WaveMaterial)
+        {
+            WaveStart = C.Clock;
+            Wave->SetWorldLocation(C.Target+FVector(0,0,3));
+            WaveMaterial->SetScalarParameterValue(TEXT("Phase"),0);
+            Wave->SetVisibility(true);
+        }
+        if (C.Move>=EMove::Punch1 && C.Move<=EMove::Punch3)
+            Fire(3,Outward+FVector(0,0,130),-Axis);
     }
     const bool AtTarget = C.Kind==TEXT("Hit") || C.Kind==TEXT("PullStart") || C.Kind==TEXT("Arrive");
     OnTrainingCue.Broadcast(C.Kind,FName(Doupo::Training::Name(C.Move)),C.Round,C.Id,AtTarget ? Contact : C.Player,C.Clock);
@@ -190,16 +259,26 @@ void ATrainingPawn::SyncPresentation(double Delta)
                 Loop.Stage==EStage::Recovery ? 1-Loop.Elapsed/Loop.Spec().Recovery : 1;
         LeadHand->SetRelativeLocationAndRotation({12+37*Extend,26-13*Extend,22+5*Extend},FRotator(85*Extend,0,0));
     }
-    const FVector Hand = Loop.P+Loop.Facing*79+FVector(-Loop.Facing.Y,Loop.Facing.X,0)*12+FVector(0,0,134);
+    if (WaveStart>=0 && WaveMaterial)
+    {
+        const double Phase = FMath::Clamp((Loop.Clock-WaveStart)/.24,0.,1.);
+        WaveMaterial->SetScalarParameterValue(TEXT("Phase"),Phase);
+        if (Phase>=1)
+        {
+            WaveStart = -1;
+            Wave->SetVisibility(false);
+        }
+    }
+    const FVector Hand = !NoFX && Loop.Move==EMove::Pull ? Palm() : FVector::ZeroVector;
     if (Loop.Move==EMove::Pull && Loop.Stage==EStage::Windup && FX[0])
         FX[0]->SetWorldLocationAndRotation(Hand,Loop.Facing.Rotation());
-    const bool Linked = Loop.Stage==EStage::Travel && !FParse::Param(FCommandLine::Get(),TEXT("M1NoFX"));
+    const bool Linked = Loop.Stage==EStage::Travel && !NoFX;
     Thread->SetVisibility(Linked);
     if (Linked)
     {
         const FVector End = Loop.T-N*26+FVector(0,0,110);
         Thread->SetWorldLocationAndRotation((Hand+End)*.5,FRotationMatrix::MakeFromZ(End-Hand).Rotator());
-        Thread->SetWorldScale3D({.019,.019,(End-Hand).Size()/100});
+        Thread->SetWorldScale3D({.36,.36,(End-Hand).Size()/100});
     }
     const float Rate = Delta>0 ? float(FMath::Clamp((Loop.Clock-LastCombat)/Delta,.05,1.)) : 1;
     for (UNiagaraComponent* Part : FX) if (Part && Part->IsActive()) Part->SetCustomTimeDilation(Rate);
@@ -208,6 +287,12 @@ void ATrainingPawn::SyncPresentation(double Delta)
 
 void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
 {
+    if (PrewarmFrames>0)
+    {
+        if (--PrewarmFrames>0) return;
+        ClearFX();
+        Ready = true;
+    }
     if (!Ready || Delta<=0) return;
     if (Environment && !Environment->IsLevelVisible())
     {
