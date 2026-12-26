@@ -147,6 +147,7 @@ void ATrainingPawn::ClearFX()
         Part->DeactivateImmediate();
     }
     for (auto& Id : LastFXEvent) Id = -1;
+    for (auto& End : FXUntil) End = -1;
     WaveStart = -1;
     Wave->SetVisibility(false);
     if (WaveMaterial) WaveMaterial->SetScalarParameterValue(TEXT("Phase"),0);
@@ -179,6 +180,8 @@ void ATrainingPawn::Present(const FCue& C)
         LastFXEvent[Index] = C.Id;
         if (auto* Part = FX[Index].Get())
         {
+            static constexpr double Lifetime[] = {.180,.103,.210,.125};
+            FXUntil[Index] = C.Clock+Lifetime[Index];
             Part->SetWorldLocationAndRotation(Location,Direction.Rotation());
             Part->SetVisibility(true);
             Part->Activate(true);
@@ -196,6 +199,7 @@ void ATrainingPawn::Present(const FCue& C)
     {
         if (FX[1])
         {
+            FXUntil[1] = -1;
             FX[1]->SetVisibility(false);
             FX[1]->DeactivateImmediate();
         }
@@ -235,7 +239,7 @@ void ATrainingPawn::SyncPresentation(double Delta)
     const FQuat Tilt(N ^ FVector::UpVector,FMath::DegreesToRadians(-Rock));
     const FVector Anchor = Loop.T;
     Dummy->SetWorldLocationAndRotation(Anchor+Tilt.RotateVector(FVector(0,0,DummyLift)),
-        Tilt*FRotator(0,90,0).Quaternion());
+        Tilt*FRotator(0,-80,0).Quaternion());
     if (!Clips.IsEmpty())
     {
         const EMove Current = Loop.Stage==EStage::Ready && Loop.Walking ? EMove::Run : Loop.Move;
@@ -281,7 +285,20 @@ void ATrainingPawn::SyncPresentation(double Delta)
         Thread->SetWorldScale3D({.36,.36,(End-Hand).Size()/100});
     }
     const float Rate = Delta>0 ? float(FMath::Clamp((Loop.Clock-LastCombat)/Delta,.05,1.)) : 1;
-    for (UNiagaraComponent* Part : FX) if (Part && Part->IsActive()) Part->SetCustomTimeDilation(Rate);
+    // A stateless emitter can exhaust its sprites before the reusable
+    // component goes inactive. Cap activity at the authored combat duration.
+    for (int32 Index=0; Index<FX.Num(); ++Index)
+    {
+        auto* Part = FX[Index].Get();
+        if (!Part || FXUntil[Index]<0) continue;
+        if (Loop.Clock+1.e-6>=FXUntil[Index])
+        {
+            Part->SetVisibility(false);
+            Part->DeactivateImmediate();
+            FXUntil[Index] = -1;
+        }
+        else Part->SetCustomTimeDilation(Rate);
+    }
     LastCombat = Loop.Clock;
 }
 

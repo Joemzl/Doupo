@@ -29,7 +29,7 @@ FVector HandWeights(EMove Move, double Age)
         if (Age<=Row[I].X) break;
     }
     const double Blink = Move==EMove::Idle ?
-        FMath::SmoothStep(2.38,2.44,Age)*(1-FMath::SmoothStep(2.44,2.53,Age)) : 0;
+        FMath::SmoothStep(2.38,2.42,Age)*(1-FMath::SmoothStep(2.47,2.53,Age)) : 0;
     return {Result.Y,Result.Z,Blink};
 }
 

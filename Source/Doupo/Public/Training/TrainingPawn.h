@@ -48,6 +48,7 @@ private:
     bool NoFX = false;
     int32 PrewarmFrames = 0;
     int32 LastFXEvent[4] = {-1,-1,-1,-1};
+    double FXUntil[4] = {-1,-1,-1,-1};
     FVector Palm() const;
     bool Side = false, NoShake = false, Profile = false;
     int32 Frame = 0, Passes = 0, LastClip = -1, Warmup = 0;

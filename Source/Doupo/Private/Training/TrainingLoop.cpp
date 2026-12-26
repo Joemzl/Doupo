@@ -238,7 +238,9 @@ void FLoop::Advance(const FInput& In, double Dt)
         Emit(TEXT("Mode"));
     }
     Camera.Look(In,T-P,Dt);
-    const FVector Forward = FRotator(0,Camera.Yaw,0).Vector();
+    // A fresh lock may be facing 180 degrees away. Movement and retreat
+    // use the target immediately, independently of optical recentering.
+    const FVector Forward = Aim();
     const FVector Direction = (Forward*In.Forward+FVector(-Forward.Y,Forward.X,0)*In.Right).GetSafeNormal();
     Walking = false;
     if (In.Dodge && DodgeCD<=Eps && (Stage==EStage::Ready || Stage==EStage::Recovery))
