@@ -1,0 +1,115 @@
+{
+  "vertices": 26572,
+  "triangles": 52696,
+  "components": 114,
+  "swatches": 16,
+  "height": 175.02423524856567,
+  "max_weights": 3,
+  "floor_correction_cm": -0.0,
+  "inputs": {
+    "XiaoYan_Teen_QingYi_v01.blend": "74665a16b148f1bacae5a987c7a4a37a6842eb50dbefbc774cd4abcc853590f2",
+    "XiaoYan_Teen_QingYi_ANIM02.blend": "697d2b69720b223fb96c374781e00cbb96e8dc6ce7c52fcd7a1f53a668b4fc23",
+    "rig.py": "d3bd2921fdc8a971648ab03fb372ccaf2d949a869b0ceed719aa11cfd8108125"
+  },
+  "probe": false,
+  "ue_height_cm": 175.02423095703125,
+  "ue_base_cm": 0.0,
+  "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "neck",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r"
+  ],
+  "animations": {
+    "A_QY_Idle": {
+      "frames": 217,
+      "secs": 3.5999999046325684,
+      "source": 3.6,
+      "contact": -1.0,
+      "peak_cm": 0.00028625814336818696,
+      "scale_error": 6.079673767089844e-06,
+      "root_cm": 0.0
+    },
+    "A_QY_Run": {
+      "frames": 37,
+      "secs": 0.6000000238418579,
+      "source": 0.6,
+      "contact": -1.0,
+      "peak_cm": 0.000553946583924152,
+      "scale_error": 6.556510925292969e-06,
+      "root_cm": 0.0
+    },
+    "A_QY_Dodge": {
+      "frames": 18,
+      "secs": 0.28333333134651184,
+      "source": 0.28,
+      "contact": -1.0,
+      "peak_cm": 0.0002580348863333296,
+      "scale_error": 6.079673767089844e-06,
+      "root_cm": 0.0
+    },
+    "A_QY_Punch1": {
+      "frames": 38,
+      "secs": 0.6166666746139526,
+      "source": 0.62,
+      "contact": 0.22,
+      "peak_cm": 0.03014665734044614,
+      "scale_error": 6.079673767089844e-06,
+      "root_cm": 0.0
+    },
+    "A_QY_Punch2": {
+      "frames": 38,
+      "secs": 0.6166666746139526,
+      "source": 0.62,
+      "contact": 0.2,
+      "peak_cm": 0.026435167767798144,
+      "scale_error": 6.079673767089844e-06,
+      "root_cm": 0.0
+    },
+    "A_QY_Punch3": {
+      "frames": 54,
+      "secs": 0.8833333253860474,
+      "source": 0.88,
+      "contact": 0.32,
+      "peak_cm": 0.03792328742738267,
+      "scale_error": 6.079673767089844e-06,
+      "root_cm": 0.0
+    },
+    "A_QY_Pull": {
+      "frames": 45,
+      "secs": 0.7333333492279053,
+      "source": 0.733125,
+      "contact": 0.18,
+      "peak_cm": 0.038584800738108334,
+      "scale_error": 6.079673767089844e-06,
+      "root_cm": 0.0
+    },
+    "A_QY_Burst": {
+      "frames": 55,
+      "secs": 0.8999999761581421,
+      "source": 0.9,
+      "contact": 0.28,
+      "peak_cm": 0.07920032997874142,
+      "scale_error": 6.079673767089844e-06,
+      "root_cm": 0.0
+    }
+  }
+}

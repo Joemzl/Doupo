@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "docs/art/ART_DIRECTION.md",
+  "assets": [
+    {
+      "id": "A_QY_Idle",
+      "role": "自然待机",
+      "path": "XiaoYan_Teen_QingYi_ANIM02.blend",
+      "status": "review",
+      "technical": {
+        "fps": 60,
+        "duration_s": 3.6,
+        "anchor": "root",
+        "contact_s": null,
+        "units": "m",
+        "rig": "QY_01"
+      },
+      "visual_locks": [
+        "青衣 v01",
+        "-Y forward",
+        "Z up",
+        "feet on origin plane"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3",
+        "creator": "ANIM-02",
+        "created_at": "2026-12-27",
+        "license": "项目提供素材，仅供本项目制作与评审",
+        "attribution": "TA-09 QY_01 / ART-26 v02",
+        "prompt_or_source_record": "build_actions.py / beats.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "A_QY_Run",
+      "role": "跑步",
+      "path": "XiaoYan_Teen_QingYi_ANIM02.blend",
+      "status": "review",
+      "technical": {
+        "fps": 60,
+        "duration_s": 0.6,
+        "anchor": "root",
+        "contact_s": null,
+        "units": "m",
+        "rig": "QY_01"
+      },
+      "visual_locks": [
+        "青衣 v01",
+        "-Y forward",
+        "Z up",
+        "feet on origin plane"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3",
+        "creator": "ANIM-02",
+        "created_at": "2026-12-27",
+        "license": "项目提供素材，仅供本项目制作与评审",
+        "attribution": "TA-09 QY_01 / ART-26 v02",
+        "prompt_or_source_record": "build_actions.py / beats.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "A_QY_Dodge",
+      "role": "闪避",
+      "path": "XiaoYan_Teen_QingYi_ANIM02.blend",
+      "status": "review",
+      "technical": {
+        "fps": 60,
+        "duration_s": 0.28,
+        "anchor": "root",
+        "contact_s": null,
+        "units": "m",
+        "rig": "QY_01"
+      },
+      "visual_locks": [
+        "青衣 v01",
+        "-Y forward",
+        "Z up",
+        "feet on origin plane"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3",
+        "creator": "ANIM-02",
+        "created_at": "2026-12-27",
+        "license": "项目提供素材，仅供本项目制作与评审",
+        "attribution": "TA-09 QY_01 / ART-26 v02",
+        "prompt_or_source_record": "build_actions.py / beats.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "A_QY_Punch1",
+      "role": "左直拳",
+      "path": "XiaoYan_Teen_QingYi_ANIM02.blend",
+      "status": "review",
+      "technical": {
+        "fps": 60,
+        "duration_s": 0.62,
+        "anchor": "root",
+        "contact_s": 0.22,
+        "units": "m",
+        "rig": "QY_01"
+      },
+      "visual_locks": [
+        "青衣 v01",
+        "-Y forward",
+        "Z up",
+        "feet on origin plane"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3",
+        "creator": "ANIM-02",
+        "created_at": "2026-12-27",
+        "license": "项目提供素材，仅供本项目制作与评审",
+        "attribution": "TA-09 QY_01 / ART-26 v02",
+        "prompt_or_source_record": "build_actions.py / beats.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "A_QY_Punch2",
+      "role": "右直拳",
+      "path": "XiaoYan_Teen_QingYi_ANIM02.blend",
+      "status": "review",
+      "technical": {
+        "fps": 60,
+        "duration_s": 0.62,
+        "anchor": "root",
+        "contact_s": 0.2,
+        "units": "m",
+        "rig": "QY_01"
+      },
+      "visual_locks": [
+        "青衣 v01",
+        "-Y forward",
+        "Z up",
+        "feet on origin plane"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3",
+        "creator": "ANIM-02",
+        "created_at": "2026-12-27",
+        "license": "项目提供素材，仅供本项目制作与评审",
+        "attribution": "TA-09 QY_01 / ART-26 v02",
+        "prompt_or_source_record": "build_actions.py / beats.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "A_QY_Punch3",
+      "role": "左斜上拳",
+      "path": "XiaoYan_Teen_QingYi_ANIM02.blend",
+      "status": "review",
+      "technical": {
+        "fps": 60,
+        "duration_s": 0.88,
+        "anchor": "root",
+        "contact_s": 0.32,
+        "units": "m",
+        "rig": "QY_01"
+      },
+      "visual_locks": [
+        "青衣 v01",
+        "-Y forward",
+        "Z up",
+        "feet on origin plane"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3",
+        "creator": "ANIM-02",
+        "created_at": "2026-12-27",
+        "license": "项目提供素材，仅供本项目制作与评审",
+        "attribution": "TA-09 QY_01 / ART-26 v02",
+        "prompt_or_source_record": "build_actions.py / beats.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "A_QY_Pull",
+      "role": "吸掌",
+      "path": "XiaoYan_Teen_QingYi_ANIM02.blend",
+      "status": "review",
+      "technical": {
+        "fps": 60,
+        "duration_s": 0.733125,
+        "anchor": "root",
+        "contact_s": 0.18,
+        "units": "m",
+        "rig": "QY_01"
+      },
+      "visual_locks": [
+        "青衣 v01",
+        "-Y forward",
+        "Z up",
+        "feet on origin plane"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3",
+        "creator": "ANIM-02",
+        "created_at": "2026-12-27",
+        "license": "项目提供素材，仅供本项目制作与评审",
+        "attribution": "TA-09 QY_01 / ART-26 v02",
+        "prompt_or_source_record": "build_actions.py / beats.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "A_QY_Burst",
+      "role": "八极崩",
+      "path": "XiaoYan_Teen_QingYi_ANIM02.blend",
+      "status": "review",
+      "technical": {
+        "fps": 60,
+        "duration_s": 0.9,
+        "anchor": "root",
+        "contact_s": 0.28,
+        "units": "m",
+        "rig": "QY_01"
+      },
+      "visual_locks": [
+        "青衣 v01",
+        "-Y forward",
+        "Z up",
+        "feet on origin plane"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3",
+        "creator": "ANIM-02",
+        "created_at": "2026-12-27",
+        "license": "项目提供素材，仅供本项目制作与评审",
+        "attribution": "TA-09 QY_01 / ART-26 v02",
+        "prompt_or_source_record": "build_actions.py / beats.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    }
+  ]
+}

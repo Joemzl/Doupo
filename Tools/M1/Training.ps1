@@ -1,0 +1,68 @@
+param(
+    [ValidateSet('Play','Tests','Replay','Shots','Movie','Profile')][string]$Mode = 'Play',
+    [string]$Engine = 'D:\Softwares\Epic Game\UE_5.8\Engine',
+    [ValidateSet(30,60)][int]$FPS = 30,
+    [int]$Width = 1280,
+    [int]$Height = 720,
+    [ValidateRange(10,200)][int]$Reach = 110,
+    [ValidateRange(-140,140)][int]$Shoulder = 45,
+    [switch]$Build, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake
+)
+$ErrorActionPreference = 'Stop'
+$Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$Project = Join-Path $Root 'Doupo.uproject'
+$Out = Join-Path $Root 'Saved/M1'
+$Log = Join-Path $Out "$Mode-$FPS.log"
+$Editor = Join-Path $Engine 'Binaries/Win64/UnrealEditor-Cmd.exe'
+New-Item -ItemType Directory -Force -Path $Out | Out-Null
+if ($Build) {
+    & (Join-Path $Engine 'Build/BatchFiles/Build.bat') DoupoEditor Win64 Development "-Project=$Project" -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=4 "-Log=$Out/UBT.log"
+    if ($LASTEXITCODE -ne 0) { throw 'DoupoEditor build failed' }
+}
+$Tune = @("-M1Shoulder=$Shoulder","-M1Reach=$Reach")
+if ($NoFX) { $Tune += '-M1NoFX' }
+if ($Clean) { $Tune += '-M1Clean' }
+if ($Side) { $Tune += '-M1Side' }
+if ($NoShake) { $Tune += '-M1NoShake' }
+$View = @('-windowed',"-ResX=$Width","-ResY=$Height",'-NoScreenMessages')
+if ($Mode -eq 'Play') {
+    & (Join-Path $Engine 'Binaries/Win64/UnrealEditor.exe') $Project -game -nosplash @Tune @View
+    return
+}
+$Flags = @('-unattended','-NoSplash','-NoLiveCoding','-nosound','-nop4','-stdout','-NoRestoreOpenAssets',"-abslog=$Log")
+if ($Mode -eq 'Tests') {
+    $Flags += @('-nullrhi','-ExecCmds=Automation RunTests Doupo.','-TestExit=Automation Test Queue Empty')
+} else {
+    $Flags += @('-game','-M1Replay','-usefixedtimestep',"-fps=$FPS",'-NoVSync','-ExecCmds=r.VSync 0,t.MaxFPS 0')
+    if ($Mode -eq 'Replay') { $Flags += '-nullrhi' }
+    else {
+        $Flags += @('-RenderOffscreen') + $View
+        if ($Mode -eq 'Shots') { $Flags += '-M1Shots' }
+        if ($Mode -eq 'Movie') { $Flags += '-M1Movie' }
+    }
+}
+$Start = Get-Date
+& $Editor $Project @Flags @Tune | Select-String 'M1Assets|M1Start|M1Lesson|M1Result|Test Completed|Fatal error'
+if ($LASTEXITCODE -ne 0) { throw "Engine failed, see $Log" }
+if ($Mode -eq 'Tests') {
+    $Results = @(Select-String -LiteralPath $Log -SimpleMatch 'Test Completed. Result=')
+    foreach ($Test in 'Doupo.Core.CombatRules','Doupo.M1.Training') {
+        if (!($Results.Line -like "*Result={Success}*Path={$Test}*")) { throw "$Test missing or failed, see $Log" }
+    }
+    if ($Results.Line -notmatch 'Result=\{Success\}') { throw "Failed tests, see $Log" }
+} elseif (!(Select-String -LiteralPath $Log -SimpleMatch 'M1Result PASS')) {
+    throw "Replay failed, see $Log"
+}
+if ($Mode -in 'Shots','Movie') {
+    $Dir = if ($Mode -eq 'Movie') { 'Frames' } else { 'Shots' }
+    $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
+    $Expected = if ($Mode -eq 'Movie') { [int](15.2*$FPS) } else { 18 }
+    if ($Frames.Count -ne $Expected) { throw "Expected $Expected captures, got $($Frames.Count). See $Log" }
+    if ($Mode -eq 'Movie') {
+        $Video = Join-Path $Out "Training-$FPS.mp4"
+        & ffmpeg -v error -y -framerate $FPS -i "$Out/Frames/M1_%05d.png" -frames:v $Expected -c:v libx264 -threads 4 -preset fast -crf 18 -pix_fmt yuv420p -movflags +faststart $Video
+        if ($LASTEXITCODE -ne 0) { throw 'ffmpeg failed. Frames retained.' }
+        Write-Output $Video
+    }
+}
+Write-Output $Log

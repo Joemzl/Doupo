@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "README.md",
+  "assets": [
+    {
+      "id": "XiaoYan_Teen_QingYi_Ortho_v01",
+      "role": "ART-25 internal design review only",
+      "path": "SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25/XiaoYan_Teen_QingYi_Ortho_v01.png",
+      "status": "review",
+      "sha256": "eab2a0a013f96c104da9aba2a69d93126f9207b882cc3e418153aa269919e925",
+      "technical": {
+        "dimensions": "1920x1200",
+        "alpha": false,
+        "anchor": "top-left",
+        "frames": 1,
+        "filtering": "native",
+        "collision": "none",
+        "max_colors": 500000
+      },
+      "visual_locks": [
+        "QingYi v01",
+        "HillCourt C v01",
+        "GD-06 v0.1"
+      ],
+      "source": {
+        "kind": "local vector board with project references",
+        "url_or_tool": "boards.cjs / sharp 0.35.6",
+        "creator": "主美 ART-25",
+        "created_at": "2026-12-27",
+        "license": "Project internal use only. External rights not reviewed.",
+        "references": [
+          {
+            "path": "SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25/../XiaoYan_Teen_QingYi_Concept_v01.png",
+            "sha256": "2aec6de5092a2b4343c94ad3215059fe8fd26278f70167c8d8522b902c1a0338"
+          }
+        ]
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "scope": "PNG dimensions and RGB format only",
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "HillCourt_Post_v01",
+      "role": "ART-25 internal design review only",
+      "path": "SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/HillCourt_Post_v01.png",
+      "status": "review",
+      "sha256": "5076aec84139886923ea4f7e143e37bf0335b5845881d4aa4de87b98d99f4245",
+      "technical": {
+        "dimensions": "1920x1200",
+        "alpha": false,
+        "anchor": "top-left",
+        "frames": 1,
+        "filtering": "native",
+        "collision": "none",
+        "max_colors": 500000
+      },
+      "visual_locks": [
+        "QingYi v01",
+        "HillCourt C v01",
+        "GD-06 v0.1"
+      ],
+      "source": {
+        "kind": "local vector board with project references",
+        "url_or_tool": "boards.cjs / sharp 0.35.6",
+        "creator": "主美 ART-25",
+        "created_at": "2026-12-27",
+        "license": "Project internal use only. External rights not reviewed.",
+        "references": [
+          {
+            "path": "SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/../Concept/HillCourt_C_v01.png",
+            "sha256": "89a5054bc03a53a442365554b069e70d22c2f70902efe420845bc74c05187ce2"
+          },
+          {
+            "path": "SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25/../XiaoYan_Teen_QingYi_Concept_v01.png",
+            "sha256": "2aec6de5092a2b4343c94ad3215059fe8fd26278f70167c8d8522b902c1a0338"
+          }
+        ]
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "scope": "PNG dimensions and RGB format only",
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "HillCourt_A550_v01",
+      "role": "ART-25 internal design review only",
+      "path": "SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/HillCourt_A550_v01.png",
+      "status": "review",
+      "sha256": "06f2d19c200094062e16a95b416d7c66fbd309d1ab2238e1fbebf51c8047e003",
+      "technical": {
+        "dimensions": "1920x1200",
+        "alpha": false,
+        "anchor": "top-left",
+        "frames": 1,
+        "filtering": "native",
+        "collision": "none",
+        "max_colors": 500000
+      },
+      "visual_locks": [
+        "QingYi v01",
+        "HillCourt C v01",
+        "GD-06 v0.1"
+      ],
+      "source": {
+        "kind": "local vector board with project references",
+        "url_or_tool": "boards.cjs / sharp 0.35.6",
+        "creator": "主美 ART-25",
+        "created_at": "2026-12-27",
+        "license": "Project internal use only. External rights not reviewed.",
+        "references": [
+          {
+            "path": "SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/../Concept/HillCourt_C_v01.png",
+            "sha256": "89a5054bc03a53a442365554b069e70d22c2f70902efe420845bc74c05187ce2"
+          },
+          {
+            "path": "SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25/../XiaoYan_Teen_QingYi_Concept_v01.png",
+            "sha256": "2aec6de5092a2b4343c94ad3215059fe8fd26278f70167c8d8522b902c1a0338"
+          }
+        ]
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "scope": "PNG dimensions and RGB format only",
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "HillCourt_B220_v01",
+      "role": "ART-25 internal design review only",
+      "path": "SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/HillCourt_B220_v01.png",
+      "status": "review",
+      "sha256": "fe6c42a08b116c19c1145e197b475c84d9c9d297a63d945eb3abbe1e13efad15",
+      "technical": {
+        "dimensions": "1920x1200",
+        "alpha": false,
+        "anchor": "top-left",
+        "frames": 1,
+        "filtering": "native",
+        "collision": "none",
+        "max_colors": 500000
+      },
+      "visual_locks": [
+        "QingYi v01",
+        "HillCourt C v01",
+        "GD-06 v0.1"
+      ],
+      "source": {
+        "kind": "local vector board with project references",
+        "url_or_tool": "boards.cjs / sharp 0.35.6",
+        "creator": "主美 ART-25",
+        "created_at": "2026-12-27",
+        "license": "Project internal use only. External rights not reviewed.",
+        "references": [
+          {
+            "path": "SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/ART25/../Concept/HillCourt_C_v01.png",
+            "sha256": "89a5054bc03a53a442365554b069e70d22c2f70902efe420845bc74c05187ce2"
+          },
+          {
+            "path": "SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART25/../XiaoYan_Teen_QingYi_Concept_v01.png",
+            "sha256": "2aec6de5092a2b4343c94ad3215059fe8fd26278f70167c8d8522b902c1a0338"
+          }
+        ]
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "scope": "PNG dimensions and RGB format only",
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "approved_by": ""
+      }
+    }
+  ]
+}

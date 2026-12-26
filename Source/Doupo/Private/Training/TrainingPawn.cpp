@@ -1,0 +1,232 @@
+#include "Training/TrainingPawn.h"
+#include "TrainingReplay.h"
+#include "Animation/AnimSequence.h"
+#include "Animation/AnimSingleNodeInstance.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/LevelStreamingDynamic.h"
+#include "NiagaraComponent.h"
+#include "UnrealClient.h"
+
+using namespace Doupo::Training;
+
+void ATrainingPawn::BeginPlay()
+{
+    Super::BeginPlay();
+    const TCHAR* Args = FCommandLine::Get();
+    FParse::Value(Args,TEXT("M1Reach="),Loop.FistReach);
+    FParse::Value(Args,TEXT("M1Shoulder="),Loop.Shoulder);
+    Loop.FistReach = FMath::Clamp(Loop.FistReach,10.,200.);
+    Loop.Shoulder = FMath::Clamp(Loop.Shoulder,-140.,140.);
+    Replay = FParse::Param(Args,TEXT("M1Replay"));
+    Shots = FParse::Param(Args,TEXT("M1Shots"));
+    Movie = FParse::Param(Args,TEXT("M1Movie"));
+    Side = FParse::Param(Args,TEXT("M1Side"));
+    HideOverlay = FParse::Param(Args,TEXT("M1Clean"));
+    NoShake = FParse::Param(Args,TEXT("M1NoShake"));
+    CaptureDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("M1")/(Movie ? TEXT("Frames") : TEXT("Shots")));
+    if (Shots || Movie) IFileManager::Get().MakeDirectory(*CaptureDir,true);
+    FString Error;
+    if (!Loop.Initialize(Error))
+    {
+        UE_LOG(LogTemp,Error,TEXT("M1 config failed: %s"),*Error);
+        if (Replay) FPlatformMisc::RequestExit(false);
+        return;
+    }
+    PrepareScene();
+    Ready = true;
+    for (const FCue& Cue : Loop.Events) Present(Cue);
+    SyncPresentation(0);
+    UE_LOG(LogTemp,Display,TEXT("M1Start map=%s reach=%.1f shoulder=%.1f replay=%d"),
+        *GetWorld()->GetMapName(),Loop.FistReach,Loop.Shoulder,Replay);
+}
+
+void ATrainingPawn::EndPlay(const EEndPlayReason::Type Reason)
+{
+    ClearFX();
+    OnTrainingCue.Clear();
+    Super::EndPlay(Reason);
+}
+
+float ATrainingPawn::GetTrainingSpeed() const
+{
+    return !Loop.Walking ? 0.f : Loop.Rules.Speed*(Loop.Stage==EStage::Recovery ? .35f : 1.f);
+}
+
+void ATrainingPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
+{
+    OutResult.FOV = 68;
+    OutResult.Location = Loop.Camera.Eye;
+    OutResult.Rotation = Loop.Camera.Angles;
+    if (Side)
+    {
+        const FVector Point = (Loop.P+Loop.T)*.5+FVector(0,0,95);
+        OutResult.Location = Point+FVector(560,0,45);
+        OutResult.Rotation = (Point-OutResult.Location).Rotation();
+    }
+}
+
+void ATrainingPawn::ClearFX()
+{
+    for (UNiagaraComponent* Part : FX) if (IsValid(Part)) Part->DeactivateImmediate();
+    Thread->SetVisibility(false);
+    LastImpact = -10;
+    LastDamage = 0;
+    LastClip = -1;
+    LastCombat = 0;
+}
+
+void ATrainingPawn::Present(const FCue& C)
+{
+    const FVector Axis = (C.Target-C.Player).GetSafeNormal();
+    const FVector Contact = C.Target-Axis*26+FVector(0,0,110);
+    const FVector Hand = C.Player+C.Facing*82+FVector(-C.Facing.Y,C.Facing.X,0)*16+FVector(0,0,116);
+    auto Fire = [&](int Index, FVector Location, FVector Direction)
+    {
+        if (auto* Part = FX[Index].Get())
+        {
+            Part->SetWorldLocationAndRotation(Location,Direction.Rotation());
+            Part->Activate(true);
+        }
+    };
+    if (C.Kind==TEXT("Reset")) ClearFX();
+    if (C.Kind==TEXT("Start") && C.Move==EMove::Pull) Fire(0,Hand,C.Facing);
+    if (C.Kind==TEXT("PullStart")) Fire(1,Contact,-Axis);
+    if (C.Kind==TEXT("Arrive") || C.Kind==TEXT("Blocked"))
+    {
+        if (FX[1]) FX[1]->DeactivateImmediate();
+        Thread->SetVisibility(false);
+    }
+    if (C.Kind==TEXT("Hit"))
+    {
+        LastImpact = C.Real;
+        ImpactPoint = Contact;
+        LastDamage = FMath::RoundToInt(C.Move==EMove::Burst ? Loop.Rules.Burst.Damage :
+            C.Move==EMove::Pull ? Loop.Rules.Pull.Damage : Loop.Rules.Combo[int(C.Move)-int(EMove::Punch1)].Damage);
+        if (C.Move==EMove::Burst) Fire(2,Contact,-Axis);
+    }
+    const bool AtTarget = C.Kind==TEXT("Hit") || C.Kind==TEXT("PullStart") || C.Kind==TEXT("Arrive");
+    OnTrainingCue.Broadcast(C.Kind,FName(Doupo::Training::Name(C.Move)),C.Round,C.Id,AtTarget ? Contact : C.Player,C.Clock);
+    UE_LOG(LogTemp,Display,TEXT("M1Event round=%d id=%d event=%s action=%s t=%.6f real=%.6f p=(%.3f,%.3f) target=(%.3f,%.3f) d=%.3f qi=%.3f regen=%.3f hits=%d damage=%d frame=%d"),
+        C.Round,C.Id,*C.Kind.ToString(),Doupo::Training::Name(C.Move),C.Clock,C.Real,C.Player.X,C.Player.Y,
+        C.Target.X,C.Target.Y,C.Range,C.Qi,C.Regen,C.Hits,C.Damage,Frame);
+}
+
+void ATrainingPawn::SyncPresentation(double Delta)
+{
+    SetActorLocationAndRotation(Loop.P+FVector(0,0,90),Loop.Facing.Rotation());
+    const double ImpactAge = Loop.Real-LastImpact;
+    const double Rock = ImpactAge<.33 ? FMath::Sin(ImpactAge*38)*FMath::Exp(-ImpactAge*10)*5 : 0;
+    const FVector N = (Loop.T-Loop.P).GetSafeNormal();
+    const FQuat Tilt(N ^ FVector::UpVector,FMath::DegreesToRadians(-Rock));
+    const FVector Anchor = Loop.T;
+    Dummy->SetWorldLocationAndRotation(Anchor+Tilt.RotateVector(FVector(0,0,DummyLift)),
+        Tilt*FRotator(0,90,0).Quaternion());
+    if (!Clips.IsEmpty())
+    {
+        const EMove Current = Loop.Stage==EStage::Ready && Loop.Walking ? EMove::Run : Loop.Move;
+        const int Clip = Clips[int(Current)] ? int(Current) : 0;
+        if (auto* Animation = Clips[Clip].Get())
+        {
+            if (Clip!=LastClip)
+            {
+                Body->SetAnimation(Animation);
+                if (UAnimSingleNodeInstance* Single = Body->GetSingleNodeInstance())
+                    Single->SetPlaying(false);
+                LastClip = Clip;
+            }
+            double Age = Loop.Clock-Loop.Started;
+            if (Clip<=int(EMove::Run)) Age = FMath::Fmod(Loop.Clock,FMath::Max(.001,double(Animation->GetPlayLength())));
+            if (Current==EMove::Pull && Clip==int(EMove::Pull) && Loop.Stage!=EStage::Windup)
+                Age = Loop.Rules.Pull.Windup+(Loop.Stage==EStage::Travel ? 0. : Loop.Elapsed)
+                    +(Loop.Stage==EStage::Recovery ? Loop.Rules.Pull.Active : 0.);
+            Body->SetPosition(float(FMath::Min(Age,double(Animation->GetPlayLength()))),false);
+            Body->TickAnimation(0.f,false);
+            Body->RefreshBoneTransforms();
+        }
+    }
+    if (LeadHand)
+    {
+        double Extend = 0;
+        if (Loop.Move>=EMove::Punch1)
+            Extend = Loop.Stage==EStage::Windup ? Loop.Elapsed/Loop.Spec().Windup :
+                Loop.Stage==EStage::Recovery ? 1-Loop.Elapsed/Loop.Spec().Recovery : 1;
+        LeadHand->SetRelativeLocationAndRotation({12+37*Extend,26-13*Extend,22+5*Extend},FRotator(85*Extend,0,0));
+    }
+    const FVector Hand = Loop.P+Loop.Facing*82+FVector(-Loop.Facing.Y,Loop.Facing.X,0)*16+FVector(0,0,116);
+    if (Loop.Move==EMove::Pull && Loop.Stage==EStage::Windup && FX[0])
+        FX[0]->SetWorldLocationAndRotation(Hand,Loop.Facing.Rotation());
+    const bool Linked = Loop.Stage==EStage::Travel && !FParse::Param(FCommandLine::Get(),TEXT("M1NoFX"));
+    Thread->SetVisibility(Linked);
+    if (Linked)
+    {
+        const FVector End = Loop.T-N*26+FVector(0,0,110);
+        Thread->SetWorldLocationAndRotation((Hand+End)*.5,FRotationMatrix::MakeFromZ(End-Hand).Rotator());
+        Thread->SetWorldScale3D({.019,.019,(End-Hand).Size()/100});
+    }
+    const float Rate = Delta>0 ? float(FMath::Clamp((Loop.Clock-LastCombat)/Delta,.05,1.)) : 1;
+    for (UNiagaraComponent* Part : FX) if (Part && Part->IsActive()) Part->SetCustomTimeDilation(Rate);
+    LastCombat = Loop.Clock;
+}
+
+void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
+{
+    if (!Ready || Delta<=0) return;
+    if (Environment && !Environment->IsLevelVisible())
+    {
+        if (++Warmup<1800) return;
+        UE_LOG(LogTemp,Error,TEXT("M1 environment failed to stream"));
+        if (Replay) FPlatformMisc::RequestExit(false);
+        Ready = false;
+        return;
+    }
+    if (Replay && Warmup++<45) return;
+    const FInput Input = Replay ? Doupo::Training::Replay(ReplayTime,Delta) : LiveInput;
+    const ELesson Before = Loop.Guide.Step;
+    Loop.Advance(Input,Delta);
+    if (NoShake) Loop.Camera.Update(Loop.P,Loop.T,0,0,Loop.Real,Loop.Shoulder);
+    for (const FCue& C : Loop.Events)
+    {
+        Present(C);
+        if (C.Kind==TEXT("Chain") && Loop.Guide.Step==ELesson::Free && C.Hits==2 && C.Damage==85) ++Passes;
+    }
+    SyncPresentation(Delta);
+    if (Loop.Guide.Step!=Before)
+        UE_LOG(LogTemp,Display,TEXT("M1Lesson step=%d t=%.6f frame=%d"),int(Loop.Guide.Step),Loop.Clock,Frame);
+    Completed |= Loop.Guide.Step==ELesson::Complete;
+    if (Replay) Capture(Delta);
+    ++Frame;
+}
+
+void ATrainingPawn::Capture(double Delta)
+{
+    const double Stamp = FPlatformTime::Seconds();
+    if (LastFrameStamp!=0) FrameTimes.Add((Stamp-LastFrameStamp)*1000);
+    LastFrameStamp = Stamp;
+    bool Snap = Movie;
+    if (Shots)
+    {
+        for (double Sec : {.5,2.18,2.6,2.9,3.46,4.16,4.82,5.6,5.73,5.83,6.28,7.1,7.8,8.95,9.16,9.31,9.65,14.5})
+            Snap |= ReplayTime+1.e-5>=Sec && ReplayTime-Delta+1.e-5<Sec;
+    }
+    if (Snap)
+    {
+        const FString Path = CaptureDir/FString::Printf(TEXT("M1_%05d.png"),Frame);
+        FScreenshotRequest::RequestScreenshot(Path,false,false);
+        if (!Movie) UE_LOG(LogTemp,Display,TEXT("M1Shot frame=%d eye=%s arm=%.1f d=%.2f locked=%d"),Frame,
+            *Loop.Camera.Eye.ToString(),Loop.Camera.Arm,Loop.Distance(),Loop.Camera.Locked);
+    }
+    ReplayTime += Delta;
+    if (ReplayTime+1.e-5>=15.2)
+    {
+        FrameTimes.Sort();
+        double Total = 0;
+        for (double Value : FrameTimes) Total += Value;
+        const int32 Num = FrameTimes.Num();
+        const bool Pass = Completed && Passes==3 && Loop.Chains==1 && Loop.Round==5;
+        UE_LOG(LogTemp,Display,TEXT("M1Result %s tutorial=%d free=%d rounds=%d frames=%d wallAvgMs=%.3f wallP95Ms=%.3f"),
+            Pass ? TEXT("PASS") : TEXT("FAIL"),Completed,Passes,Loop.Round,Frame+1,
+            Num ? Total/Num : 0,Num ? FrameTimes[int32((Num-1)*.95)] : 0);
+        FPlatformMisc::RequestExit(false);
+    }
+}
