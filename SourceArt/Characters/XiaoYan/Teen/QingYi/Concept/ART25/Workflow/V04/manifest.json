@@ -1,0 +1,566 @@
+{
+  "schema": 1,
+  "asset": "XiaoYan_Teen_QingYi",
+  "period": "M1 / 1-3",
+  "version": "V04",
+  "purpose": "Reverse study only. Not concept approval or generation authorization.",
+  "license": "Project internal review only",
+  "revision": "27ee117fad7c9eac8883246080cd9b5b33ee0fe3",
+  "source": "XiaoYan_Teen_QingYi_v04.blend",
+  "source_sha256": "b117d8270ed3c8e40958743429cfa801ea26031422a24c30575f8240ab52dfaf",
+  "concept": "XiaoYan_Teen_QingYi_Concept_v01.png",
+  "concept_sha256": "2aec6de5092a2b4343c94ad3215059fe8fd26278f70167c8d8522b902c1a0338",
+  "renderer_lf_sha256": "36b30557d773f43ec1718b15a15dda1b938499466741605efd01df4de62c24f6",
+  "blender": "5.3.0",
+  "size": 1024,
+  "meters_per_unit": 1.0,
+  "height_cm": 175.02423524856567,
+  "floor": 0.0,
+  "mesh_count": 114,
+  "pose": "source basis, all non-basis shape weights zero",
+  "forward": "-Y",
+  "up": "+Z",
+  "actor_left": "+X",
+  "marker": "SashTail",
+  "side": "left",
+  "marker_center": [
+    0.19271180033683777,
+    -0.05718281865119934,
+    0.8055000305175781
+  ],
+  "head_bone": "head",
+  "hair_pattern": "(?:Cap|Lock)(?:\\.\\d+)?",
+  "ports": [
+    "main_view",
+    "back_view",
+    "left_view",
+    "right_view"
+  ],
+  "sets": {
+    "Full": {
+      "center": [
+        0.0,
+        0.0,
+        0.8751211762428284
+      ],
+      "ortho_scale": 1.9889117641882463,
+      "parts": [
+        "BootLeg_l",
+        "BootLeg_r",
+        "BootTop_l",
+        "BootTop_r",
+        "Brow",
+        "Brow.001",
+        "Calf_l",
+        "Calf_r",
+        "Cap",
+        "Catchlight",
+        "Catchlight.001",
+        "Catchlight.002",
+        "Catchlight.003",
+        "Chest",
+        "Collar",
+        "CollarLip",
+        "Cord",
+        "Cord.001",
+        "CrossBinding",
+        "Ear",
+        "Ear.001",
+        "EarConcha",
+        "EarConcha.001",
+        "EarFold",
+        "EarFold.001",
+        "Face",
+        "Finger0_l",
+        "Finger0_r",
+        "Finger1_l",
+        "Finger1_r",
+        "Finger2_l",
+        "Finger2_r",
+        "Finger3_l",
+        "Finger3_r",
+        "Forearm_l",
+        "Forearm_r",
+        "FrontEdge",
+        "Girdle",
+        "Hem",
+        "Iris",
+        "Iris.001",
+        "IrisLight",
+        "IrisLight.001",
+        "IrisRim",
+        "IrisRim.001",
+        "Knot",
+        "Lapel",
+        "Lapel.001",
+        "Lash",
+        "Lash.001",
+        "Lash.002",
+        "Lash.003",
+        "Lock",
+        "Lock.001",
+        "Lock.002",
+        "Lock.003",
+        "Lock.004",
+        "Lock.005",
+        "Lock.006",
+        "Lock.007",
+        "Lock.008",
+        "Lock.009",
+        "Lock.010",
+        "Lock.011",
+        "Lock.012",
+        "Lock.013",
+        "Lock.014",
+        "Lock.015",
+        "Lock.016",
+        "Lock.017",
+        "Lock.018",
+        "Lock.019",
+        "Lock.020",
+        "Lock.021",
+        "Lock.022",
+        "Lock.023",
+        "Lock.024",
+        "Lock.025",
+        "Lock.026",
+        "Lock.027",
+        "Lock.028",
+        "Lock.029",
+        "Neck",
+        "Nostril",
+        "Nostril.001",
+        "Palm_l",
+        "Palm_r",
+        "Peplum",
+        "Pupil",
+        "Pupil.001",
+        "Ring",
+        "SashChevron",
+        "SashKnot",
+        "SashTail",
+        "Sclera",
+        "Sclera.001",
+        "Shoe_l",
+        "Shoe_r",
+        "Sleeve_l",
+        "Sleeve_r",
+        "Smile",
+        "Sole_l",
+        "Sole_r",
+        "Thumb_l",
+        "Thumb_r",
+        "Trouser_l",
+        "Trouser_r",
+        "Tunic",
+        "Turnback_l",
+        "Turnback_r",
+        "Wrap",
+        "Wrap.001",
+        "Wrap.002",
+        "Wrap.003"
+      ],
+      "views": {
+        "main_view": {
+          "file": "Full/main_view.png",
+          "sha256": "02653c129abd0c1e903b6e122b1653d18636dd245685f312f4e2157eb340f86f",
+          "camera_direction_from_center": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "screen_right": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "marker_u": 0.5968930868662699
+        },
+        "back_view": {
+          "file": "Full/back_view.png",
+          "sha256": "d8322c348a3cfee9e5a076edf88ffc2b257b9d834f0fed58f1c26f67e957214d",
+          "camera_direction_from_center": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "screen_right": [
+            -1.0,
+            0.0,
+            1.5099580252808664e-07
+          ],
+          "marker_u": 0.4031069078481759
+        },
+        "left_view": {
+          "file": "Full/left_view.png",
+          "sha256": "0624b3601c88f7f0242846e8fca8dd1a6d3edbcc946fb8fb2f502cdc1fac2208",
+          "camera_direction_from_center": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "screen_right": [
+            -4.371138828673793e-08,
+            1.0,
+            0.0
+          ],
+          "marker_u": 0.47124918857411563
+        },
+        "right_view": {
+          "file": "Full/right_view.png",
+          "sha256": "00064af57cd3ab770638cbf84dd52d422e0203b7fa39faa702eb49824b013a73",
+          "camera_direction_from_center": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "screen_right": [
+            -4.371138828673793e-08,
+            -1.0,
+            0.0
+          ],
+          "marker_u": 0.528750802955222
+        }
+      }
+    },
+    "Head": {
+      "center": [
+        0.007650658488273621,
+        0.02875567600131035,
+        1.6113390922546387
+      ],
+      "ortho_scale": 0.36101602017879486,
+      "parts": [
+        "Brow",
+        "Brow.001",
+        "Cap",
+        "Catchlight",
+        "Catchlight.001",
+        "Catchlight.002",
+        "Catchlight.003",
+        "Ear",
+        "Ear.001",
+        "EarConcha",
+        "EarConcha.001",
+        "EarFold",
+        "EarFold.001",
+        "Face",
+        "Iris",
+        "Iris.001",
+        "IrisLight",
+        "IrisLight.001",
+        "IrisRim",
+        "IrisRim.001",
+        "Lash",
+        "Lash.001",
+        "Lash.002",
+        "Lash.003",
+        "Lock",
+        "Lock.001",
+        "Lock.002",
+        "Lock.003",
+        "Lock.004",
+        "Lock.005",
+        "Lock.006",
+        "Lock.007",
+        "Lock.008",
+        "Lock.009",
+        "Lock.010",
+        "Lock.011",
+        "Lock.012",
+        "Lock.013",
+        "Lock.014",
+        "Lock.015",
+        "Lock.016",
+        "Lock.017",
+        "Lock.018",
+        "Lock.019",
+        "Lock.020",
+        "Lock.021",
+        "Lock.022",
+        "Lock.023",
+        "Lock.024",
+        "Lock.025",
+        "Lock.026",
+        "Lock.027",
+        "Lock.028",
+        "Lock.029",
+        "Nostril",
+        "Nostril.001",
+        "Pupil",
+        "Pupil.001",
+        "Sclera",
+        "Sclera.001",
+        "Smile"
+      ],
+      "views": {
+        "main_view": {
+          "file": "Head/main_view.png",
+          "sha256": "e73d376c3c07e0bb87aee408f9af707710ff95450693ae34f49c0104fa55cf93",
+          "camera_direction_from_center": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "screen_right": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "marker_u": null
+        },
+        "back_view": {
+          "file": "Head/back_view.png",
+          "sha256": "1bd653cf45ef4227261cb3ea06af90ae50e3c119bd606a5898c3931849caa31f",
+          "camera_direction_from_center": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "screen_right": [
+            -1.0,
+            0.0,
+            1.5099580252808664e-07
+          ],
+          "marker_u": null
+        },
+        "left_view": {
+          "file": "Head/left_view.png",
+          "sha256": "e8bea4889cc410bd2a2aa63aae5aacfb0e91179883ecf0c91a6ed60ebc004dc9",
+          "camera_direction_from_center": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "screen_right": [
+            -4.371138828673793e-08,
+            1.0,
+            0.0
+          ],
+          "marker_u": null
+        },
+        "right_view": {
+          "file": "Head/right_view.png",
+          "sha256": "c8fc589b12d1ce27e2e298195183328c8c10ca6b12f90aff14ab7d1cdd584f1d",
+          "camera_direction_from_center": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "screen_right": [
+            -4.371138828673793e-08,
+            -1.0,
+            0.0
+          ],
+          "marker_u": null
+        }
+      }
+    },
+    "Hair": {
+      "center": [
+        0.007650658488273621,
+        0.02875567600131035,
+        1.6113390922546387
+      ],
+      "ortho_scale": 0.36101602017879486,
+      "parts": [
+        "Cap",
+        "Lock",
+        "Lock.001",
+        "Lock.002",
+        "Lock.003",
+        "Lock.004",
+        "Lock.005",
+        "Lock.006",
+        "Lock.007",
+        "Lock.008",
+        "Lock.009",
+        "Lock.010",
+        "Lock.011",
+        "Lock.012",
+        "Lock.013",
+        "Lock.014",
+        "Lock.015",
+        "Lock.016",
+        "Lock.017",
+        "Lock.018",
+        "Lock.019",
+        "Lock.020",
+        "Lock.021",
+        "Lock.022",
+        "Lock.023",
+        "Lock.024",
+        "Lock.025",
+        "Lock.026",
+        "Lock.027",
+        "Lock.028",
+        "Lock.029"
+      ],
+      "views": {
+        "main_view": {
+          "file": "Hair/main_view.png",
+          "sha256": "a11999fe9f83a8a683976f4ca698e08ecd2f5fb73fa0c86341cd4fc15d4a32f4",
+          "camera_direction_from_center": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "screen_right": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "marker_u": null
+        },
+        "back_view": {
+          "file": "Hair/back_view.png",
+          "sha256": "6f5c5e16f43c7d9ce8d6ef15f96a73c3bc5e7c7951907b3e734b97d9eda95ad5",
+          "camera_direction_from_center": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "screen_right": [
+            -1.0,
+            0.0,
+            1.5099580252808664e-07
+          ],
+          "marker_u": null
+        },
+        "left_view": {
+          "file": "Hair/left_view.png",
+          "sha256": "97a1082bc33029052c833fb628fdae7ff6cf213006181caae68e60406a8f6eb9",
+          "camera_direction_from_center": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "screen_right": [
+            -4.371138828673793e-08,
+            1.0,
+            0.0
+          ],
+          "marker_u": null
+        },
+        "right_view": {
+          "file": "Hair/right_view.png",
+          "sha256": "a8f3996b2087fe26a515aaa9b263002609f7a5fb9deaf1375a25c32903129829",
+          "camera_direction_from_center": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "screen_right": [
+            -4.371138828673793e-08,
+            -1.0,
+            0.0
+          ],
+          "marker_u": null
+        }
+      }
+    },
+    "EyeCheck": {
+      "center": [
+        0.007650658488273621,
+        0.02875567600131035,
+        1.6113390922546387
+      ],
+      "ortho_scale": 0.36101602017879486,
+      "parts": [
+        "Brow",
+        "Brow.001",
+        "Cap",
+        "Catchlight",
+        "Catchlight.001",
+        "Catchlight.002",
+        "Catchlight.003",
+        "Ear",
+        "Ear.001",
+        "EarConcha",
+        "EarConcha.001",
+        "EarFold",
+        "EarFold.001",
+        "Face",
+        "Iris",
+        "Iris.001",
+        "IrisLight",
+        "IrisLight.001",
+        "IrisRim",
+        "IrisRim.001",
+        "Lash",
+        "Lash.001",
+        "Lash.002",
+        "Lash.003",
+        "Lock",
+        "Lock.001",
+        "Lock.002",
+        "Lock.003",
+        "Lock.004",
+        "Lock.005",
+        "Lock.006",
+        "Lock.007",
+        "Lock.008",
+        "Lock.009",
+        "Lock.010",
+        "Lock.011",
+        "Lock.012",
+        "Lock.013",
+        "Lock.014",
+        "Lock.015",
+        "Lock.016",
+        "Lock.017",
+        "Lock.018",
+        "Lock.019",
+        "Lock.020",
+        "Lock.021",
+        "Lock.022",
+        "Lock.023",
+        "Lock.024",
+        "Lock.025",
+        "Lock.026",
+        "Lock.027",
+        "Lock.028",
+        "Lock.029",
+        "Nostril",
+        "Nostril.001",
+        "Pupil",
+        "Pupil.001",
+        "Sclera",
+        "Sclera.001",
+        "Smile"
+      ],
+      "views": {
+        "left38": {
+          "file": "EyeCheck/left38.png",
+          "sha256": "3adc6f00f191e663c1ca71dfa6ceb6403d0726ea72f7661beff9168b996d5fea",
+          "camera_direction_from_center": [
+            0.6156615018844604,
+            -0.7880107760429382,
+            0.0
+          ],
+          "screen_right": [
+            0.7880107164382935,
+            0.6156615018844604,
+            -1.9925314731494836e-08
+          ],
+          "marker_u": null
+        },
+        "right38": {
+          "file": "EyeCheck/right38.png",
+          "sha256": "39f19457ee5eae56a19c8cec28466864fac752e9695315b040bb74d4033292ab",
+          "camera_direction_from_center": [
+            -0.6156615018844604,
+            -0.7880107760429382,
+            0.0
+          ],
+          "screen_right": [
+            0.7880107164382935,
+            -0.6156615018844604,
+            1.9925314731494836e-08
+          ],
+          "marker_u": null
+        }
+      }
+    }
+  }
+}
