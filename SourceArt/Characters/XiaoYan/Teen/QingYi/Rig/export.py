@@ -147,8 +147,12 @@ def assemble(path, rig):
         for tag, deltas in targets.items():
             assert len(deltas)>0, tag
             k=mesh.shape_key_add(name=tag,from_mix=False)
+            k.value=0.
             for i,delta in deltas.items():
                 k.data[i].co=verts[i]+delta
+        for k in mesh.data.shape_keys.key_blocks:
+            k.value=0.
+        assert not any(k.value for k in mesh.data.shape_keys.key_blocks)
     mesh.parent = rig
     mesh.modifiers.new("Skin", 'ARMATURE').object = rig
     data.calc_loop_triangles()
