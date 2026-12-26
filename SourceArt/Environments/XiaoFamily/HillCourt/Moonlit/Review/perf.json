@@ -1,0 +1,41 @@
+{
+  "map": "/Game/Probe",
+  "mode": "UnrealEditor-Cmd -game -RenderOffscreen -benchmark",
+  "resolution": [
+    1600,
+    900
+  ],
+  "run": "Profile(20261227_025944).csv",
+  "warmup": 180,
+  "count": 660,
+  "FrameTime": {
+    "mean": 1.8682,
+    "p95": 2.3066,
+    "p99": 2.4657
+  },
+  "GPUTime": {
+    "mean": 1.3984,
+    "p95": 1.4204,
+    "p99": 1.4273
+  },
+  "GameThreadTime": {
+    "mean": 0.8561,
+    "p95": 1.0609,
+    "p99": 1.1906
+  },
+  "RenderThreadTime": {
+    "mean": 1.8671,
+    "p95": 2.2663,
+    "p99": 2.444
+  },
+  "RHI/DrawCalls": {
+    "mean": 70.4652,
+    "p95": 72.0,
+    "p99": 72.0
+  },
+  "RHI/PrimitivesDrawn": {
+    "mean": 761531.5818,
+    "p95": 761550.0,
+    "p99": 761550.0
+  }
+}

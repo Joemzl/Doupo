@@ -1,0 +1,88 @@
+{
+  "T_Overlook": {
+    "path": "T_Overlook.png",
+    "format": "PNG",
+    "mode": "RGB",
+    "width": 8192,
+    "height": 2048,
+    "bytes": 4940334,
+    "color_count": ">65535",
+    "has_alpha": false,
+    "alpha_min": 255,
+    "alpha_max": 255,
+    "transparent_pixels": 0,
+    "content_bounds": [
+      0,
+      0,
+      8192,
+      2048
+    ],
+    "problems": [],
+    "sha256": "eebba5e552d9f517d1da789bd394bae20981409c00b6fc63ca9ecaf4a9ab9ccd",
+    "wrap": "left and right RGB columns identical",
+    "source": "3cea8039187118c68797ee4abc175ccec730a44d159ac39a06e003711c24f255"
+  },
+  "T_Grain": {
+    "path": "T_Grain.png",
+    "format": "PNG",
+    "mode": "RGB",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 952561,
+    "color_count": 203,
+    "has_alpha": false,
+    "alpha_min": 255,
+    "alpha_max": 255,
+    "transparent_pixels": 0,
+    "content_bounds": [
+      0,
+      0,
+      1024,
+      1024
+    ],
+    "problems": [],
+    "sha256": "646410036435ff1b623ee8dc2712fc15bff2d38fb8ca370f6b6a6f58e1522183"
+  },
+  "T_Crag": {
+    "path": "T_Crag.png",
+    "format": "PNG",
+    "mode": "RGB",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 958433,
+    "color_count": 205,
+    "has_alpha": false,
+    "alpha_min": 255,
+    "alpha_max": 255,
+    "transparent_pixels": 0,
+    "content_bounds": [
+      0,
+      0,
+      1024,
+      1024
+    ],
+    "problems": [],
+    "sha256": "bf21d51088283cfbeb887d44434b8c409ee401723dabeb4dbc6f8030c45587b9"
+  },
+  "T_Loam": {
+    "path": "T_Loam.png",
+    "format": "PNG",
+    "mode": "RGB",
+    "width": 2048,
+    "height": 2048,
+    "bytes": 4776029,
+    "color_count": 17333,
+    "has_alpha": false,
+    "alpha_min": 255,
+    "alpha_max": 255,
+    "transparent_pixels": 0,
+    "content_bounds": [
+      0,
+      0,
+      2048,
+      2048
+    ],
+    "problems": [],
+    "sha256": "26d9757b0d9d41aba7210fd9790119d23155dcad3981b3d17e4a7b7ade93b217"
+  }
+}
