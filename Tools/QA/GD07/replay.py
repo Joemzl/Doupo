@@ -7,8 +7,8 @@ from pathlib import Path
 import re
 import sys
 
-MARKER = re.compile(r"\bM1(Assets|Event|Lesson|Start|Result) (.*)")
-ASSETS = dict(environment=1, target=1, skin=1, animations=8, effects=3, line=1)
+MARKER = re.compile(r"\bM1(Assets|Contact|Event|Lesson|Start|Result) (.*)")
+ASSETS = dict(environment=1, target=1, skin=1, animations=8, effects=4, line=1, wave=1)
 FINISH = ["Pull.Start", "Pull.PullStart", "Pull.Arrive", "Pull.Hit",
           "Burst.Start", "Burst.Hit", "Burst.Chain"]
 TUTORIAL = [f"Punch{i}.{event}" for i in (1, 2, 3) for event in ("Start", "Hit")]
@@ -23,9 +23,8 @@ def xy(value):
     return float(x), float(y)
 
 
-def check_round(number, rows, issues, stop_cm):
-    punch_d = [max(stop_cm, cm) for cm in (98, 72, 66)]
-    retreat_d = punch_d[-1] + 450
+def check_round(number, rows, issues):
+    retreat_d = 108 + 450
     expected = ["Idle.Reset"] + (TUTORIAL if number == 1 else ["Idle.Mode"] if number == 2 else FINISH)
     if [r["action"] + "." + r["event"] for r in rows] != expected:
         issues.append(f"round {number}: unexpected event sequence")
@@ -47,6 +46,16 @@ def check_round(number, rows, issues, stop_cm):
             issues.append(f"line {row['line_no']}: invalid combat clock")
         last_t = t
         near("distance", d, math.dist(player, target), .003)
+        # Fixed scripted centreline only. Side steps, detours and recovery have separate checks.
+        near("player x", player[0], 0, .002)
+        near("target x", target[0], 0, .002)
+        near("signed distance", player[1] - target[1], d, .003)
+        if action not in ("Pull", "Burst") or (action == "Pull" and kind in ("Start", "PullStart")):
+            near("post origin", target[1], -200, .002)
+        else:
+            near("post landing", target[1], 138 if number == 1 else 130, .002)
+        if action == "Pull" or (action == "Burst" and kind == "Start"):
+            near("caster y", player[1], 358 if number == 1 else 350, .002)
         # Burst.Hit emits Chain synchronously, before its hit-stop starts elapsing.
         near("real", real, hit_real if kind == "Chain" else t + paused)
         if kind == "Reset":
@@ -54,6 +63,8 @@ def check_round(number, rows, issues, stop_cm):
             near("player", math.dist(player, (0, 350)), 0, .002)
             near("target", math.dist(target, (0, -200)), 0, .002)
         if kind == "Start":
+            if action in GAINS or action == "Dodge":
+                near("starting distance", d, 130 if action == "Punch1" else 108, .003)
             action_id += 1
             start = t
             balance -= dict(Pull=20, Burst=30).get(action, 0)
@@ -86,7 +97,7 @@ def check_round(number, rows, issues, stop_cm):
             paused += STOP[action] * .95
             if action in GAINS:
                 near("contact", t - start, [.22, .20, .32][hits - 1])
-                near("punch range", d, punch_d[hits - 1], .003)
+                near("punch range", d, 108, .003)
                 punches.append(dict(action=action, d=d, frame=int(row["frame"])))
             elif action == "Pull":
                 near("pull hit", t, arrival)
@@ -111,7 +122,7 @@ def check_round(number, rows, issues, stop_cm):
     return report
 
 
-def inspect(lines, fps, stop_cm=66):
+def inspect(lines, fps):
     issues, steps, rounds = [], [], []
     headers = {}
     last_frame = -1
@@ -121,7 +132,7 @@ def inspect(lines, fps, stop_cm=66):
             continue
         kind, body = match.groups()
         fields = dict(re.findall(r"(\w+)=([^\s]+)", body))
-        if kind in ("Start", "Assets", "Result"):
+        if kind in ("Start", "Assets", "Contact", "Result"):
             if kind in headers:
                 issues.append(f"line {n}: duplicate M1{kind}")
             headers[kind] = fields
@@ -144,17 +155,24 @@ def inspect(lines, fps, stop_cm=66):
     if len(rounds) != 5 or steps != [2, 3, 4, 5, 6, 1, 0]:
         issues.append("expected lesson, mode change and three free rounds")
     config, result = headers.get("Start", {}), headers.get("Result", {})
+    contact = headers.get("Contact", {})
+    if (contact != {"stop": "108.00", "reach": "82.00"} or config.get("reach") != "82.0"
+            or config.get("shoulder") != "100.0"):
+        issues.append("expected M1Contact 108/82 and M1Start 82/100")
     if config.get("map") != "L_Training" or config.get("replay") != "1":
         issues.append("missing L_Training replay start")
     if any(result.get(k) != str(v) for k, v in dict(
             tutorial=1, free=3, rounds=5, frames=round(15.2 * fps)).items()):
         issues.append("missing or inconsistent M1Result")
-    reports = [check_round(i, rows, issues, stop_cm) for i, rows in enumerate(rounds, 1)]
+    reports = [check_round(i, rows, issues) for i, rows in enumerate(rounds, 1)]
+    chain_frames = [r["frame"] for r in reports if "chain_s" in r]
+    if chain_frames != [round(second * fps) for second in (6.2, 9.6, 11.8, 14.)]:
+        issues.append(f"unexpected scripted chain frames {chain_frames}")
     assets = headers.get("Assets", {})
     missing = [k for k, count in ASSETS.items() if assets.get(k) != str(count)]
     if not assets:
         issues.append("missing M1Assets")
-    return dict(fps=fps, expected_stop_cm=stop_cm, config=config, assets=assets, asset_gaps=missing,
+    return dict(fps=fps, contact=contact, config=config, assets=assets, asset_gaps=missing,
                 lessons=steps, rounds=reports, result=result, issues=issues,
                 events_ok=not issues, m1_acceptance="pending")
 
@@ -164,12 +182,9 @@ def main():
     parser.add_argument("log", type=Path)
     parser.add_argument("--fps", type=int, choices=(30, 60), required=True)
     parser.add_argument("--require-assets", action="store_true", help="also require all M1Assets counts")
-    parser.add_argument("--stop-cm", type=float, default=66, help="expected approach floor, default CL-11 baseline")
     args = parser.parse_args()
-    if not 66 <= args.stop_cm <= 130:
-        parser.error("--stop-cm must be between 66 and 130 for this scripted route")
     raw = args.log.read_bytes()
-    report = inspect(raw.decode("utf-8-sig").splitlines(), args.fps, args.stop_cm)
+    report = inspect(raw.decode("utf-8-sig").splitlines(), args.fps)
     report.update(file=args.log.name, sha256=hashlib.sha256(raw).hexdigest())
     print(json.dumps(report, indent=2, allow_nan=False))
     return int(bool(report["issues"] or (args.require_assets and report["asset_gaps"])))

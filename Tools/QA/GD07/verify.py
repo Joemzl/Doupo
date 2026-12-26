@@ -15,7 +15,7 @@ CASES = [f"{group}{i}" for group, count in (("A", 4), ("B", 8), ("C", 4))
          for i in range(1, count + 1)]
 
 
-def inspect_log(lines, required, exit_code):
+def inspect_log(lines, required, exit_code, *, log_only=False):
     """One invocation per log. Never combine results across sessions."""
     records, problems = [], []
     for number, line in enumerate(lines, 1):
@@ -34,12 +34,12 @@ def inspect_log(lines, required, exit_code):
     for path in required:
         if counts[path] != 1:
             problems.append(f"{path}: expected once, got {counts[path]}")
-    if exit_code is None:
+    if exit_code is None and not log_only:
         problems.append("process exit code not supplied")
-    elif exit_code != 0:
+    elif exit_code not in (None, 0):
         problems.append(f"process exit code {exit_code}")
     return dict(required=required, exit_code=exit_code, tests=records, issues=problems,
-                automation_ok=not problems, m1_acceptance="pending")
+                log_ok=not problems, automation_ok=not problems and exit_code == 0, m1_acceptance="pending")
 
 
 def checklist():
@@ -55,6 +55,11 @@ def checklist():
     return rows
 
 
+def approach(distance, travel):
+    """Head-on, unobstructed move toward a stationary post, M1 only."""
+    return min(distance, max(108, distance - travel))
+
+
 def reference():
     """Analytic predictions only. GD-06 supplies overrides absent from the shared JSON."""
     data = json.loads((ROOT / "data/combat_params.json").read_text(encoding="utf-8-sig"))
@@ -63,14 +68,14 @@ def reference():
     p, skills = data["player"], data["skills"]
     punches = skills["basic_combo"]
     pull, blow = skills["skill_1_xizhang"], skills["skill_2_bajibeng"]
-    minimum = 100 * p["radius_m"] + 26
-    distance, after = 140, []
+    # M1-specific reach and braking. Never push an already close pawn outward.
+    minimum, reach = 108, 82
+    first = [127, 130, 140, 141, 168, 169]
+    ends = [approach(d, 32) for d in first]
+    distance, after = 130, []
     for lunge in (32, 26, 42):
-        distance = max(minimum, distance - lunge)
+        distance = approach(distance, lunge)
         after.append(distance)
-    first = [127, 140, 168, 169]
-    reach = {str(radius): [max(minimum, d - 32) <= radius + 26 for d in first]
-             for radius in (110, 70)}
     stop = round(100 * pull["stop_distance_m"], 6)
     cost = pull["douqi_cost"] + blow["douqi_cost"]
     damage = round(p["base_atk"] * (pull["normal"]["atk_mult"] + blow["normal"]["atk_mult"]), 6)
@@ -87,7 +92,8 @@ def reference():
 
     free = timing(350 - (-200))
     return dict(
-        after_punch_cm=after, first_start_cm=first, first_hits=reach,
+        after_punch_cm=after, first_start_cm=first, first_end_cm=ends,
+        first_hits=[end <= reach + 26 for end in ends], hard_contact_cm=100*p["radius_m"] + 26,
         chain_s=[round(a["windup_sec"] + a["active_sec"] +
                        p["combo_chain_recovery_ratio"] * a["recovery_sec"], 6) for a in punches],
         free=free, tutorial=timing(distance + 100 * p["dodge"]["distance_m"]),
@@ -129,6 +135,8 @@ def edge_matrix():
         links.append(dict(case=label, pulled=pulled, interrupted=interrupted, cast_s=cast,
                           resolved_s=round(cast + windup, 6), blow_hit=hit, combo=eligible and hit))
     return dict(
+        B3=[dict(d_cm=d, outcome="near" if d <= 220 else "pull" if d <= 800 else "miss",
+                 travel_cm=d-220 if 220 < d <= 800 else 0) for d in (108, 220, 221, 800, 801)],
         B7=attempts, B5_B6=links,
         A4=dict(modes=["tutorial", "free"],
                 during=["pull", "hitstop", "blow_windup", "dodge", "at_old_post"],
