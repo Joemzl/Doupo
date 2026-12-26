@@ -302,4 +302,3 @@ for o in objects:
 audit['z_m']=[min(zs),max(zs)]
 print(len(objects),len(audit['materials']),{k:v for k,v in audit.items() if k not in ['materials','parts']})
 (D/'audit.json').write_text(json.dumps(audit,indent=2,sort_keys=True)+'\n',encoding='utf8')
-

@@ -29,4 +29,3 @@ for o in B.context.scene.objects:
 assert {k:sum(v.values()) for k,v in report.items()}=={'Blink':2980,'Fist_L':694,'Fist_R':694}
 print({k:sum(v.values()) for k,v in report.items()})
 (D/'morph_parts.json').write_text(json.dumps(report,sort_keys=True,indent=2)+'\n')
-

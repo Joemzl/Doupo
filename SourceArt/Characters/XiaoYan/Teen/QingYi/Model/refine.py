@@ -122,4 +122,3 @@ for o in obs:
   B.data.meshes.remove(old)
 out=D/'V02';out.mkdir(exist_ok=True)
 B.ops.wm.save_as_mainfile(filepath=str(out/'XiaoYan_Teen_QingYi_v02.blend'))
-

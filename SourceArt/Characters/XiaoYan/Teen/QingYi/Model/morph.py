@@ -76,4 +76,3 @@ for o in B.context.scene.objects:
  if o.name.startswith(('Palm','Thumb','Finger')):hand(o)
  if o.name.startswith(('Sclera','Iris','Pupil','Lash','Catchlight')):blink(o)
 B.ops.wm.save_as_mainfile(filepath=str(dest))
-

@@ -24,4 +24,3 @@ for level in [0,.5,1]:
   c.location=V(target)+V(delta);aim(c,target);c.data.ortho_scale=span
   s.render.filepath=str(D/(n+str(int(level*100))+'.png'))
   B.ops.render.render(write_still=True)
-

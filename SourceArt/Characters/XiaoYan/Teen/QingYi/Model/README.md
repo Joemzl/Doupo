@@ -1,4 +1,8 @@
-# ART-26 · 萧炎 · 少年期 · 青衣 · 联调 v01
+# ART-26 · 萧炎 · 少年期 · 青衣 · TA-09 交接
+
+**当前交付为 [含双拳与闭眼的 v02](XiaoYan_Teen_QingYi_v02.blend)**，见[三档预览](Morphs.png)及文末检查记录。
+
+## 联调 v01
 
 [可编辑 Blender 源文件](XiaoYan_Teen_QingYi_v01.blend) 已释放给 TA-09，按 QY_01 试绑。由角色美术依据[用户确认的青衣原图](../Concept/XiaoYan_Teen_QingYi_Concept_v01.png)用 Blender 5.3 本地脚本独立建模，无云端生成、外部贴图或旧版资产。侧面和分层深度按正背与斜面推定。
 
@@ -8,7 +12,7 @@
 - [重开检查](audit.json) 中 parts 为骨名、材质、三角数。materials 含 sRGB 色值、线性 RGB 和粗糙度。眼白、虹膜和浅蓝高光在 Blender 有 0.35 倍同色自发光，UE 可按夜景调整。建议 TA 合批后用顶点色，保留瞳孔、眼白与头发色差。
 - 按 create-game-assets 检查比例、轮廓、枢轴、对象变换、法线方向、非流形边、退化三角形、材质及分件。静态分件有意搭接，未逐对排除相交。样件使用常色，无 UV 展开与烘焙。正式拓扑、眼睑闭合、转视、指骨、LOD、碰撞与实机开销未验。TA 重点复核肩肘、下摆抬膝、带尾随腿、低头古戒及挥拳接触。
 - 本目录用 Blender 后台参数 `-b --factory-startup -t 8 -P build.py -P preview.py` 重建并同光渲染。请在工作副本执行，脚本会重建同名输出。预览不含引擎灯光。
-## V02 · 材质与封口修正，推荐 TA-09 使用
+## V02 · 材质与封口修正，保留作对照
 
 [精修源文件](V02/XiaoYan_Teen_QingYi_v02.blend) · [脸部](V02/Portrait.png) · [左](V02/Left.png) · [右](V02/Right.png) · [全身](V02/Front.png) · [背](V02/Back.png) · [侧](V02/Side.png) · [线性 RGB 与粗糙度](V02/materials.json)
 
