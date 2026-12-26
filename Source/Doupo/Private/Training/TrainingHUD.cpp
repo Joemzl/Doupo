@@ -9,6 +9,24 @@
 
 namespace
 {
+// Slate rounds CJK glyphs to a minimum of eight points. Preserve enough
+// physical space for those glyphs in a docked PIE viewport as well.
+struct FTrainingLayout
+{
+    float Scale;
+    float Legend;
+    bool Compact;
+    explicit FTrainingLayout(float Width, float Height)
+    {
+        const float Fit = FMath::Min(Width/1440.f,Height/810.f);
+        const float Narrow = FMath::Min3(.50f,Width/1240.f,Height/670.f);
+        Scale = FMath::Max(Fit,Narrow);
+        Compact = Scale>0 && Scale<.38f;
+        if (Compact) Scale = .45f;
+        Legend = Scale>0 ? FMath::Clamp(.58f/Scale,1.f,1.5f) : 1.f;
+    }
+};
+
 bool NeedsSideStep(const Doupo::Training::FLoop& S)
 {
     const FVector Away = (S.P-S.T).GetSafeNormal2D();
@@ -106,7 +124,9 @@ void ATrainingHUD::DrawHUD()
     if (!Canvas || !Pawn || Pawn->HideOverlay) return;
     const FLoop& S = Pawn->GetLoop();
     const FGuide& G = S.Guide;
-    const float Scale = FMath::Min(Canvas->SizeX/1440.f,Canvas->SizeY/810.f);
+    const FTrainingLayout Layout(Canvas->SizeX,Canvas->SizeY);
+    const float Scale = Layout.Scale;
+    const bool Compact = Layout.Compact;
     if (Scale<=0) return;
     const float W = Canvas->SizeX/Scale, H = Canvas->SizeY/Scale;
     const FLinearColor Ink(.004f,.013f,.027f,.92f), Ivory(1,.955f,.84f), Jade(.27f,1,.8f),
@@ -178,42 +198,63 @@ void ATrainingHUD::DrawHUD()
     const float Pulse = .5f+.5f*FMath::Sin(S.Real*6.0);
     const TCHAR* Titles[] = {TEXT("自由练习"),TEXT("走近木桩"),TEXT("连续出拳"),TEXT("闪避拉开"),
         TEXT("吸掌牵引"),TEXT("八极崩"),TEXT("修炼完成")};
-    const float End = Free ? 342.f : 556.f;
+    const float CountRoom = Display==ELesson::Punch ? FMath::Clamp((.5f-Scale)*420.f,0.f,55.f) : 0.f;
+    const float End = Compact ? 405.f : (Free ? 342.f : 556.f+CountRoom);
     const float Base = Free ? 94.f : 146.f;
     Wash(0,26,End-200,Base,.86f,.81f);
     Wash(End-200,26,End,Base,.81f,0);
     Line(44,44,44,78,Gold);
     Diamond(44,61,13,Gold);
     Diamond(44,61,5,Jade);
-    Text(TEXT("萧家后山"),72,44,26,Ivory);
-    Line(198,48,198,74,Faint);
-    Text(Titles[Step],217,46,23,Complete ? Jade : Gold);
+    if (!Compact)
+    {
+        Text(TEXT("萧家后山"),72,44,26,Ivory);
+        Line(198,48,198,74,Faint);
+    }
+    Text(Titles[Step],Compact ? 68 : 217,46,23,Complete ? Jade : Gold);
     if (!Free)
     {
         const bool Count = Display==ELesson::Punch;
-        if (Count) Text(FString::Printf(TEXT("%d / 3"),G.Punches),362,47,21,Jade,true);
+        if (Count) Text(FString::Printf(TEXT("%d / 3"),G.Punches),Compact ? 202 : 362+CountRoom*.5f,47,21,Jade,true);
+        const float StartX = Compact ? (Count ? 246 : 193) : (Count ? 412 : 356)+CountRoom;
+        const float Spacing = Compact && W<740 ? 20 : 24;
         for (int I=1; I<=5; ++I)
         {
-            const float X = (Count ? 388 : 332)+I*24;
+            const float X = StartX+(I-1)*Spacing;
             const bool Done = I<Step || Complete;
             const auto Tone = Done ? Jade : I==Step ? Gold : Faint;
-            if (I>1) Line(X-17,61,X-7,61,Faint);
+            if (I>1) Line(X-Spacing+7,61,X-7,61,Faint);
             Diamond(X,61,6,Tone);
             if (Done) Box(X-2,59,4,4,Jade);
             if (I==Step) Diamond(X,61,8+Pulse*2,Gold);
         }
-        Box(44,88,407,1,Faint);
+        Box(44,88,Compact ? 295 : 407,1,Faint);
         Box(44,88,80,1,Gold);
         Text(Objective(S),44,101,21,Ivory);
     }
-    Wash(W-486,27,W-368,88,0,.72f);
-    Wash(W-368,27,W,88,.72f,.85f);
-    Key(W-386,43,49,TEXT("Tab"),S.Camera.Locked);
-    Text(S.Camera.Locked ? TEXT("解锁") : TEXT("锁定"),W-327,46,18,Ivory);
-    Key(W-251,43,33,TEXT("H"));
-    Text(Free ? TEXT("教学") : TEXT("自由练习"),W-207,46,18,Ivory);
-    Key(W-112,43,38,TEXT("F5"));
-    Text(TEXT("重来"),W-64,46,18,Ivory);
+    if (Compact)
+    {
+        Wash(W-394,27,W-330,88,0,.72f);
+        Wash(W-330,27,W,88,.72f,.85f);
+        Key(W-366,43,57,TEXT("Tab"),S.Camera.Locked);
+        Text(S.Camera.Locked ? TEXT("解锁") : TEXT("锁定"),W-299,46,18,Ivory);
+        Key(W-231,43,35,TEXT("H"));
+        Text(Free ? TEXT("教学") : TEXT("自由"),W-185,46,18,Ivory);
+        Key(W-119,43,43,TEXT("F5"));
+        Text(TEXT("重来"),W-66,46,18,Ivory);
+    }
+    else
+    {
+        const float L = Layout.Legend;
+        Wash(W-486*L,27,W-368*L,88,0,.72f);
+        Wash(W-368*L,27,W,88,.72f,.85f);
+        Key(W-386*L,43,49*L,TEXT("Tab"),S.Camera.Locked);
+        Text(S.Camera.Locked ? TEXT("解锁") : TEXT("锁定"),W-327*L,46,18,Ivory);
+        Key(W-251*L,43,33*L,TEXT("H"));
+        Text(Free ? TEXT("教学") : TEXT("自由练习"),W-207*L,46,18,Ivory);
+        Key(W-112*L,43,38*L,TEXT("F5"));
+        Text(TEXT("重来"),W-64*L,46,18,Ivory);
+    }
 
     FVector2D Screen;
     const bool Projected = PlayerOwner->ProjectWorldLocationToScreen(S.T+FVector(0,0,175),Screen,true);
@@ -229,7 +270,11 @@ void ATrainingHUD::DrawHUD()
             Box(X-2,Y-2,4,4,Mark);
         }
         else { Line(X-7,Y-4,X,Y+2,Mark,2); Line(X+7,Y-4,X,Y+2,Mark,2); }
-        Text(FString::Printf(TEXT("%.1f 米"),S.Distance()/100),X,Y-41,19,Mark,true);
+        // At 320×220 the projected range can cross the second line of the lesson.
+        const bool Beside = Compact && !Free && X<477 && Y<176;
+        const float RangeX = Beside ? FMath::Min(X+65,W-46) : X;
+        const float RangeY = Beside ? FMath::Max(Y-11,139.f) : Y-41;
+        Text(FString::Printf(TEXT("%.1f 米"),S.Distance()/100),RangeX,RangeY,19,Mark,true);
     }
     else
     {
@@ -254,52 +299,59 @@ void ATrainingHUD::DrawHUD()
             FLinearColor(1,.79f,.31f,FMath::Min(1.,(.68-Age)*5)),true);
     }
 
-    const float Foot = H-84;
-    Wash(0,Foot-51,307,Foot+52,.89f,.79f);
-    Wash(307,Foot-51,418,Foot+52,.79f,0);
-    Text(TEXT("斗 气"),41,Foot-40,21,Jade);
-    Text(FString::Printf(TEXT("%d / %d"),FMath::FloorToInt(S.Qi+.0001),int(S.Rules.QiMax)),117,Foot-39,20,Ivory);
-    Box(42,Foot-3,293,9,Faint);
+    const float Foot = H-(Compact ? 71 : 84);
+    const float Bar = Compact ? 178 : 293, Start = Compact ? 23 : 42;
+    const float Edge = Start+Bar-28;
+    Wash(0,Foot-51,Edge,Foot+52,.89f,.79f);
+    Wash(Edge,Foot-51,Edge+(Compact ? 56 : 111),Foot+52,.79f,0);
+    Text(Compact ? TEXT("斗气") : TEXT("斗 气"),Start-1,Foot-40,21,Jade);
+    Text(FString::Printf(TEXT("%d / %d"),FMath::FloorToInt(S.Qi+.0001),int(S.Rules.QiMax)),
+        Compact ? 86 : 117,Foot-39,20,Ivory);
+    Box(Start,Foot-3,Bar,9,Faint);
     const float Fraction = FMath::Clamp(S.Qi/S.Rules.QiMax,0.,1.);
-    Box(42,Foot-3,293*Fraction,9,Jade);
-    Box(42,Foot-4,293*Fraction,1,Ivory);
-    for (int I=1; I<10; ++I) Box(42+I*29.3f,Foot-4,2,10,Ink);
-    Diamond(35,Foot+1,6,Gold);
-    Diamond(341,Foot+1,6,Gold);
-    Text(FString::Printf(TEXT("命中  %d    ·    伤害  %d"),S.Hits,S.Damage),42,Foot+16,17,Dim);
+    Box(Start,Foot-3,Bar*Fraction,9,Jade);
+    Box(Start,Foot-4,Bar*Fraction,1,Ivory);
+    for (int I=1; I<10; ++I) Box(Start-1+I*Bar*.1f,Foot-4,2,10,Ink);
+    Diamond(Start-7,Foot+1,6,Gold);
+    Diamond(Start+Bar+6,Foot+1,6,Gold);
+    const FString Stats = Compact ? FString::Printf(TEXT("命中%d · 伤害%d"),S.Hits,S.Damage) :
+        FString::Printf(TEXT("命中  %d    ·    伤害  %d"),S.Hits,S.Damage);
+    Text(Stats,Start,Foot+16,17,Dim);
 
     // Keep the timed follow-up, hints and normal controls in a single safe area.
-    const float Center = W/2;
-    Wash(Center-248,Foot-28,Center-140,Foot+34,0,.82f);
-    Wash(Center-140,Foot-28,Center+140,Foot+34,.82f,.82f);
-    Wash(Center+140,Foot-28,Center+248,Foot+34,.82f,0);
+    const float Center = W/2-(Compact ? 14 : 0);
+    const float HintY = Compact && W<790 ? Foot-79 : Foot;
+    const float Span = Compact ? 183 : 248;
+    Wash(Center-Span,HintY-28,Center-140,HintY+34,0,.82f);
+    Wash(Center-140,HintY-28,Center+140,HintY+34,.82f,.82f);
+    Wash(Center+140,HintY-28,Center+Span,HintY+34,.82f,0);
     if (Chain)
     {
         const float Window = S.Rules.Pull.Active+S.Rules.Pull.Recovery+.55;
         const float Remaining = FMath::Clamp((S.ChainUntil-S.Clock)/Window,0.,1.);
-        Text(FollowUp(S),Center,Foot-15,24,Gold,true);
-        Box(Center-116,Foot+23,232,3,Faint);
-        Box(Center-116,Foot+23,232*Remaining,3,Gold);
+        Text(FollowUp(S),Center,HintY-15,24,Gold,true);
+        Box(Center-116,HintY+23,232,3,Faint);
+        Box(Center-116,HintY+23,232*Remaining,3,Gold);
     }
     else if (!G.Hint.IsEmpty())
     {
         const bool Blocked = NeedsSideStep(S) && (G.Step==ELesson::Pull || G.Step==ELesson::Retreat);
-        Text(Blocked ? FString(TEXT("侧移后再按 S 拉开距离")) : G.Hint,Center,Foot-11,21,Complete ? Jade : Ivory,true);
+        Text(Blocked ? FString(TEXT("侧移后再按 S 拉开距离")) : G.Hint,Center,HintY-11,21,Complete ? Jade : Ivory,true);
     }
     else
     {
-        Key(Center-136,Foot-12,61,TEXT("左键"),G.Step==ELesson::Punch);
-        Text(TEXT("出拳"),Center-63,Foot-9,19,Ivory);
-        Key(Center+15,Foot-12,61,TEXT("空格"),Display==ELesson::Retreat);
+        Key(Center-136,HintY-12,61,TEXT("左键"),G.Step==ELesson::Punch);
+        Text(TEXT("出拳"),Center-63,HintY-9,19,Ivory);
+        Key(Center+15,HintY-12,61,TEXT("空格"),Display==ELesson::Retreat);
         Text(S.DodgeCD>0 ? FString::Printf(TEXT("%.1f 秒"),FMath::CeilToInt(S.DodgeCD*10)/10.) :
-            FString(TEXT("闪避")),Center+88,Foot-9,19,S.DodgeCD>0 ? Gold : Ivory);
+            FString(TEXT("闪避")),Center+88,HintY-9,19,S.DodgeCD>0 ? Gold : Ivory);
     }
 
     auto Ability = [&](int Index,float X,const TCHAR* Title,double CD,double Total,double Cost)
     {
         const bool Ready = CD<=1.e-6 && S.Qi+1.e-6>=Cost;
         const bool Emphasize = Ready && (Index==1 ? Chain : G.Step==ELesson::Pull);
-        const float R = Emphasize ? 53+Pulse*2 : 50;
+        const float R = (Emphasize ? 53+Pulse*2 : 50)*(Compact ? .65f : 1.f);
         const auto Tone = Index==0 ? Jade : Gold;
         if (Abilities)
         {
@@ -322,15 +374,27 @@ void ATrainingHUD::DrawHUD()
         }
         if (CD>1.e-6)
             Text(FString::Printf(TEXT("%.1f"),FMath::CeilToInt(CD*10)/10.),X,Foot-17,24,Ivory,true);
+        if (Compact)
+        {
+            Key(X-53,Foot+3,31,Index==0 ? TEXT("1") : TEXT("2"),Emphasize);
+            const FString Label = S.Qi+1.e-6<Cost && CD<=1.e-6 ?
+                FString::Printf(TEXT("%s缺气"),Title) : FString::Printf(TEXT("%s %d"),Title,int(Cost));
+            Text(Label,X,Foot+35,17,Ready ? Tone : Dim,true);
+            return;
+        }
         Key(X-48,Foot+18,31,Index==0 ? TEXT("1") : TEXT("2"),Emphasize);
         Text(Title,X+57,Foot-29,22,Emphasize ? Tone : Ivory);
-        Text(S.Qi+1.e-6<Cost && CD<=1.e-6 ? FString(TEXT("斗气不足")) :
-            FString::Printf(TEXT("消耗 %d"),int(Cost)),X+57,Foot+8,17,Ready ? Tone : Dim);
+        const bool Short = Scale<.525f;
+        const FString CostText = Short ? FString::Printf(TEXT("耗 %d"),int(Cost)) :
+            FString::Printf(TEXT("消耗 %d"),int(Cost));
+        Text(S.Qi+1.e-6<Cost && CD<=1.e-6 ? FString(Short ? TEXT("缺气") : TEXT("斗气不足")) :
+            CostText,X+57,Foot+8,17,Ready ? Tone : Dim);
     };
-    Wash(W-493,Foot-51,W-380,Foot+52,0,.81f);
-    Wash(W-380,Foot-51,W,Foot+52,.81f,.86f);
-    Ability(0,W-350,TEXT("吸掌"),S.PullCD,S.Rules.PullCooldown,S.Rules.PullCost);
-    Ability(1,W-161,TEXT("八极崩"),S.BurstCD,S.Rules.BurstCooldown,S.Rules.BurstCost);
+    const float Skills = W-(Compact ? 237 : 380);
+    Wash(Skills-(Compact ? 52 : 113),Foot-51,Skills,Foot+52,0,.81f);
+    Wash(Skills,Foot-51,W,Foot+52,.81f,.86f);
+    Ability(0,W-(Compact ? 191 : 350),TEXT("吸掌"),S.PullCD,S.Rules.PullCooldown,S.Rules.PullCost);
+    Ability(1,W-(Compact ? 63 : 161),TEXT("八极崩"),S.BurstCD,S.Rules.BurstCooldown,S.Rules.BurstCost);
 }
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -342,6 +406,19 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTrainingPrompts,"Doupo.M1.Prompts",
 bool FTrainingPrompts::RunTest(const FString& Parameters)
 {
     using namespace Doupo::Training;
+    for (auto Size : {FIntPoint(480,270), FIntPoint(512,320), FIntPoint(656,430),
+                      FIntPoint(854,480), FIntPoint(1280,720), FIntPoint(1920,1080)})
+    {
+        const FTrainingLayout Layout(Size.X,Size.Y);
+        const float Glyph = FMath::Max(8,FMath::RoundToInt(18*Layout.Scale*.77f))*(4.f/3.f);
+        TestTrue(TEXT("Four CJK characters plus clearance before F5"),
+            95*Layout.Scale*Layout.Legend>=4*Glyph+6.f);
+        TestTrue(TEXT("Left title clears right controls"),
+            Layout.Scale*(556+386*Layout.Legend)<Size.X);
+    }
+    TestTrue(TEXT("Tiny editor panes use a dedicated header and skill layout"),
+        FTrainingLayout(320,220).Compact && FTrainingLayout(401,260).Compact && !FTrainingLayout(480,270).Compact);
+    TestEqual(TEXT("Reference layout is unchanged"),FTrainingLayout(1440,810).Scale,1.f);
     FLoop S;
     FString Error;
     if (!S.Initialize(Error)) { AddError(Error); return false; }

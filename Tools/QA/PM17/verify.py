@@ -36,6 +36,10 @@ def inspect_log(text, mode, fps, no_fx=False):
             "expected left, right and back clips in every session")
     result = {"travel": TRAVEL[9:]}
     if mode in ("Tests", "Editor"):
+        lights = re.findall(r"M1Lights count=(\d+) highest=(\d+) winners=(\d+)", text)
+        require(len(lights) == 1 and lights[0][0] == "3" and lights[0][2] == "1",
+                "missing or ambiguous primary directional light")
+        result["directional_lights"] = dict(zip(["count", "top_priority", "winners"], map(int, lights[0])))
         require(not re.search(r"Test Completed\. Result=\{(?!Success\}).*?Path=\{Doupo\.", text),
                 "failed or skipped Doupo automation")
         tests = re.findall(r"Test Completed\. Result=\{Success\} .*?Path=\{(Doupo\.[^}]+)\}", text)
@@ -159,7 +163,8 @@ def main():
         run("Checks", fps)
     if args.review:
         hd = ("-Width", "1920", "-Height", "1080")
-        for tag, w, h in (("FourThree", 1024, 768), ("Wide", 1680, 720), ("Small", 854, 480)):
+        for tag, w, h in (("FourThree", 1024, 768), ("Wide", 1680, 720), ("Small", 854, 480),
+                          ("Docked", 656, 430), ("Tiny", 400, 260)):
             run("Shots", 30, "-Width", str(w), "-Height", str(h), tag=tag)
         run("Shots", 30, "-Clean", *hd, tag="Clean")
         run("Shots", 60, "-Unlocked", tag="Free")

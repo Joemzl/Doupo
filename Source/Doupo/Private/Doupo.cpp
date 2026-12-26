@@ -58,7 +58,9 @@ class FDoupoModule final : public FDefaultGameModuleImpl
             if (!View || !View->IsPerspective() || View->GetWorld()!=World) continue;
             View->SetViewLocation(Spawn.Camera.Eye);
             View->SetViewRotation(Spawn.Camera.Angles);
-            View->ViewFOV = 68;
+            // The editor uses a horizontal field of view. Give the moon a
+            // little breathing room even when the viewport is docked.
+            View->ViewFOV = 78;
             View->Invalidate();
             ++Changed;
         }
