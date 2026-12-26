@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "docs/art/ART_DIRECTION.md",
+  "assets": [
+    {
+      "id": "A_QY_Dodge",
+      "role": "闪避",
+      "path": "XiaoYan_Teen_QingYi_ANIM02_v03.blend",
+      "status": "review",
+      "technical": {
+        "fps": 60,
+        "duration_s": 0.28,
+        "anchor": "root",
+        "contact_s": null,
+        "units": "m",
+        "rig": "QY_01"
+      },
+      "visual_locks": [
+        "青衣 v01",
+        "-Y forward",
+        "Z up",
+        "feet on origin plane"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3",
+        "creator": "ANIM-02",
+        "created_at": "2026-12-27",
+        "license": "项目提供素材，仅供本项目制作与评审",
+        "attribution": "TA-09 QY_01 / ART-26 v03 / ANIM-02 V02",
+        "prompt_or_source_record": "dodge.py / proof.py / README.md"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    }
+  ]
+}
