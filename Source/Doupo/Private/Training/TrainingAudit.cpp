@@ -136,15 +136,16 @@ void ATrainingPawn::AuditFrame(double Dt)
     static const TCHAR* Cases[] = { TEXT("Free550"),TEXT("Lock550"),TEXT("Free220"),TEXT("Lock220"),
         TEXT("Free170"),TEXT("Lock170"),TEXT("Punch127"),TEXT("Punch140"),TEXT("Punch168"),TEXT("Punch169"),
         TEXT("Empty"),TEXT("Rock"),TEXT("ExitRock"),TEXT("ResetTravel"),TEXT("ResetImpact"),TEXT("NearPull"),
-        TEXT("BlinkOpen"),TEXT("BlinkClosed"),TEXT("BlinkOpenAgain") };
+        TEXT("BlinkOpen"),TEXT("BlinkClosed"),TEXT("BlinkOpenAgain"),TEXT("Punch141") };
     if (Case>=UE_ARRAY_COUNT(Cases))
     {
         UE_LOG(LogTemp,Display,TEXT("M1Result %s audit=%d"),AuditErrors ? TEXT("FAIL") : TEXT("PASS"),UE_ARRAY_COUNT(Cases));
         FPlatformMisc::RequestExit(false);
         return;
     }
-    const bool Fist = Case>=6 && Case<=9;
-    const bool Face = Case>=16;
+    // Append to preserve previous image numbers and the three-frame blink sequence.
+    const bool Fist = (Case>=6 && Case<=9) || Case==19;
+    const bool Face = Case>=16 && Case<=18;
     if (Index==0 && Case!=12 && Case!=17 && Case!=18)
     {
         Loop.Reset();
@@ -157,7 +158,7 @@ void ATrainingPawn::AuditFrame(double Dt)
         if (Fist)
         {
             const double Gaps[] = {127,140,168,169};
-            Loop.P.Y = Loop.T.Y+Gaps[Case-6];
+            Loop.P.Y = Loop.T.Y+(Case==19 ? 141 : Gaps[Case-6]);
         }
         if (Case==10) Loop.Camera.Yaw = 90;
         if (Case==11)
