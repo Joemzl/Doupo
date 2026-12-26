@@ -1,0 +1,51 @@
+{
+  "model": "b20aa8a1e75ba990360612151b62b45f087cec6a725f278e950062478afb1830",
+  "export": "995e31a7645b69b4587017321cb2631b4df602728ecce6eac7b593223f0d6594",
+  "v02": {
+    "peak_min_sole_cm": 3.9812471717596054,
+    "lowest_cm": -0.7280983962118626,
+    "ankle_spread_peak_cm": 42.40055152483302,
+    "hand_eye_min_cm": 46.35301791242832,
+    "pitch_max_deg": 6.533566928388038,
+    "yaw_max_deg": 3.085691894040277,
+    "frames_over_10cm_60Hz": [],
+    "intersect_samples": {
+      "hand/head": 0,
+      "hand/collar": 0,
+      "left/right": 0,
+      "tail/pants": 0,
+      "ring/neck": 0,
+      "hem/pants": 0,
+      "cuff/coat": 0,
+      "collar/eyes": 0,
+      "collar/head": 0
+    }
+  },
+  "v03": {
+    "peak_min_sole_cm": 19.43526566028595,
+    "lowest_cm": -0.005518782199942507,
+    "ankle_spread_peak_cm": 76.49531457653488,
+    "hand_eye_min_cm": 23.382004761182973,
+    "pitch_max_deg": 5.611353521434844,
+    "yaw_max_deg": 1.9727198490012325,
+    "frames_over_10cm_60Hz": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "intersect_samples": {
+      "hand/head": 0,
+      "hand/collar": 0,
+      "left/right": 0,
+      "tail/pants": 0,
+      "ring/neck": 0,
+      "hem/pants": 0,
+      "cuff/coat": 0,
+      "collar/eyes": 0,
+      "collar/head": 0
+    }
+  }
+}
