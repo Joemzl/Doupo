@@ -34,14 +34,14 @@ def run(text, fps):
     print(f"{fps} FPS: event checks OK, {len(probes)+3} negative controls rejected")
 
 
-def negative(logs, key, before, after, *, strict):
+def negative(logs, key, before, after, *, strict, boundaries=False):
     # The same immutable snapshot already passed this same version of suite.review.
     log = logs[key]
     changed = log.replace(before, after, 1)
     if changed == log:
         raise ValueError(f"{key}: missing probe {before}")
     try:
-        suite.review(key, changed.splitlines(), strict=strict)
+        suite.review(key, changed.splitlines(), strict=strict, boundaries=boundaries)
     except ValueError:
         return
     raise ValueError(f"{key}: negative control accepted: {before} -> {after}")
@@ -76,22 +76,53 @@ def strict_probes(keys):
     return probes
 
 
+def boundary_probes(logs):
+    tests, audit = "Tests-30", "Audit-60"
+    completed, = [line for line in logs[tests].splitlines()
+                  if "Test Completed." in line and "Path={Doupo.M1.Boundaries}" in line]
+    probes = [(tests, completed, replacement) for replacement in
+              ("", completed.replace("{Success}", "{Fail}"), completed+"\n"+completed)]
+    markers = [f"LogTemp: Display: M1Boundary hz={hz} reset=50 through=1 dodge=442 pull=8 chain=1/0 buffer=3"
+               for hz in (30, 60, 120)]
+    for marker in markers:
+        probes.extend([(tests, marker, ""), (tests, marker, marker+"\n"+marker)])
+    for before, after in (("reset=50", "reset=49"), ("through=1", "through=0"),
+                          ("dodge=442", "dodge=450"), ("pull=8", "pull=7"),
+                          ("chain=1/0", "chain=1/1"), ("buffer=3", "buffer=30")):
+        probes.append((tests, markers[0], markers[0].replace(before, after)))
+    for line in logs[audit].splitlines():
+        if "M1Event round=20 " in line or "M1Audit case=Punch141 " in line:
+            probes.append((audit, line, ""))
+            for before, after in (("event=Miss", "event=Hit"), ("d=141.000", "d=140.000"),
+                                  ("d=109.000", "d=108.000"), ("damage=0", "damage=25"),
+                                  ("hits=0", "hits=1"), ("round=20", "round=19")):
+                if before in line:
+                    probes.append((audit, line, line.replace(before, after)))
+    probes += [(audit, "case=Punch141", "case=Punch140"),
+               (audit, "case=BlinkOpenAgain", "case=Punch141"),
+               (audit, "PASS audit=20", "PASS audit=19")]
+    return probes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, help="same directory as suite.py input")
     parser.add_argument("--strict-practice", action="store_true",
                         help="seven tests, Travel and V03, including 30/60 Dodge and Rocks logs")
+    parser.add_argument("--boundaries", action="store_true",
+                        help="also check PM-21 Boundaries and Punch141 logs, implies --strict-practice")
     args = parser.parse_args()
-    strict = args.strict_practice
+    strict = args.strict_practice or args.boundaries
     keys = ["Tests-30", "Shots-30", "Hits-60", "Checks-30", "Checks-60", "Audit-60"]
     if strict:
         keys += ["Dodge-30", "Dodge-60", "Rocks-30", "Rocks-60"]
-    print("baseline:", "strict Practice + Travel + V03" if strict else "R10")
+    print("baseline:", "strict Practice + Travel + V03 + Boundaries" if args.boundaries
+          else "strict Practice + Travel + V03" if strict else "R10")
     logs = {}
     for key in keys:
         logs[key] = suite.locate(args.root, key).read_text(encoding="utf-8-sig")
         try:
-            summary, _ = suite.review(key, logs[key].splitlines(), strict=strict)
+            summary, _ = suite.review(key, logs[key].splitlines(), strict=strict, boundaries=args.boundaries)
         except (KeyError, IndexError, ValueError) as exc:
             raise ValueError(f"{key}: original log failed: {exc}") from exc
         print(key, summary)
@@ -126,8 +157,10 @@ def main():
         ])
     if strict:
         probes.extend(strict_probes(keys))
+    if args.boundaries:
+        probes.extend(boundary_probes(logs))
     for probe in probes:
-        negative(logs, *probe, strict=strict)
+        negative(logs, *probe, strict=strict, boundaries=args.boundaries)
     print(f"{len(probes)} suite controls rejected. Log probes only, no Practice movie checks.")
 
 

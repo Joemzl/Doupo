@@ -60,14 +60,15 @@ def probe_run(path, fps):
     return count
 
 
-def probe_tests(path):
+def probe_tests(path, *, boundaries=False):
     lines = path.read_text(encoding="utf-8-sig").splitlines()
-    suite.check_tests(lines)
+    suite.check_tests(lines, boundaries=boundaries)
     practice.check_markers(lines)
     records = [line for line in lines if "Test Completed." in line]
-    if len(records) != 7 or sum("Path={Doupo.M1.Practice}" in line for line in records) != 1:
-        raise AssertionError("need seven successful test records including Practice")
-    print("Seven completions and three practice markers checked, independent of Travel.")
+    expected = 8 if boundaries else 7
+    if len(records) != expected or sum("Path={Doupo.M1.Practice}" in line for line in records) != 1:
+        raise AssertionError(f"need {expected} successful test records including Practice")
+    print(f"{expected} completions and three practice markers checked.")
     edits = [("M1Practice hz=120 ", "hz=120", "hz=60"),
              ("M1Practice hz=30 ", "M1Practice", "M1Other"),
              ("M1Practice hz=60 ", "chains=2", "chains=20")]
@@ -76,7 +77,8 @@ def probe_tests(path):
     edits += [("M1Limits ", token, "invalid") for token in
               ("pull=19/20", "burst=29/30", "cap=100", "afterMiss=140.00", "missRecovery=4/130")]
     failed = [("Test Completed. Result={Success} Name={Practice}", "Result={Success}", "Result={Fail}")]
-    return reject(practice.check_markers, lines, edits) + reject(suite.check_tests, lines, failed)
+    return (reject(practice.check_markers, lines, edits)
+            + reject(lambda data: suite.check_tests(data, boundaries=boundaries), lines, failed))
 
 
 def probe_travel():
@@ -94,8 +96,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--practice-root", type=Path)
+    parser.add_argument("--boundaries", action="store_true",
+                        help="require PM-21 Tests-30 for Practice probes, use suite.py for Audit")
     args = parser.parse_args()
-    total = probe_tests(suite.locate(args.root, "Tests-30")) + probe_travel()
+    total = probe_tests(suite.locate(args.root, "Tests-30"), boundaries=args.boundaries) + probe_travel()
     for rate in (30, 60):
         total += probe_run(suite.locate(args.practice_root or args.root, f"Practice-{rate}"), rate)
-    print(f"{total} negative controls rejected. Developer checks only. Run suite.py --strict-practice for acceptance.")
+    mode = "--boundaries" if args.boundaries else "--strict-practice"
+    print(f"{total} negative controls rejected. Developer checks only. Run suite.py {mode} for acceptance.")
