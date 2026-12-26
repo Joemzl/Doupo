@@ -8,4 +8,6 @@
 
 ## 复跑
 
+本轮 UE 5.8.4 编辑器目标构建和两项 Doupo 自动化测试成功。零音量离屏回放使用 `-game -M1Replay -M1Volume=0 -usefixedtimestep -fps=30 -RenderOffscreen -unattended -LogCmds="LogTemp Verbose"`。加载 13 段声音，环境组件 1 个，三次出拳各播对应木击一次，闪避一次，脚步三次，吸掌、滑动、到位、蓄力、爆发及成功提示各四次。F5 停止上轮短音，环境连续播放。已检查源录音、混音和循环接缝，实际设备响度待试玩。运行时用 `-M1Volume=0.5` 可将后山音量减半，范围 0 至 1，默认 1。
+
 在根目录用安装 NumPy 与 SciPy 的 Python 3.12 执行 `python -I SourceArt/Audio/HillCourt/mix.py`，检查输出峰值、均方根与时长。中间文件写到 `Saved/AudioLab/Waves/`。在启用 PythonScriptPlugin 与 EditorScriptingUtilities 的独立 UE 5.8 工程中，用 `-run=pythonscript -script=<本目录下 import_ue.py 的绝对路径> -unattended -nullrhi` 导入。脚本会替换该工程的同名音效，先核对工程和编辑人。确认 13 份 SoundWave 读回且只有 SW_Moonlit 循环后，按相同相对路径移交后山音效目录。
