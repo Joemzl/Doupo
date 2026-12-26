@@ -1,0 +1,178 @@
+{
+  "Forward_Left": {
+    "0.125": {
+      "stance_xy_error_cm": 0.8547,
+      "min_z_cm": -0.2937,
+      "support_z_max_cm": 0.0006,
+      "max_offset_cm": 4.1162
+    },
+    "0.25": {
+      "stance_xy_error_cm": 0.0651,
+      "min_z_cm": -0.2681,
+      "support_z_max_cm": 0.0,
+      "max_offset_cm": 7.0611
+    },
+    "0.375": {
+      "stance_xy_error_cm": 0.4425,
+      "min_z_cm": -0.3026,
+      "support_z_max_cm": 0.0008,
+      "max_offset_cm": 8.9039
+    },
+    "0.5": {
+      "stance_xy_error_cm": 0.0598,
+      "min_z_cm": -0.2539,
+      "support_z_max_cm": 0.0,
+      "max_offset_cm": 9.4343
+    },
+    "0.625": {
+      "stance_xy_error_cm": 0.4416,
+      "min_z_cm": -0.2705,
+      "support_z_max_cm": 0.0002,
+      "max_offset_cm": 8.5595
+    },
+    "0.75": {
+      "stance_xy_error_cm": 0.0515,
+      "min_z_cm": -0.2975,
+      "support_z_max_cm": 0.0,
+      "max_offset_cm": 6.4552
+    },
+    "0.875": {
+      "stance_xy_error_cm": 0.8538,
+      "min_z_cm": -0.3353,
+      "support_z_max_cm": 0.0003,
+      "max_offset_cm": 3.5133
+    }
+  },
+  "Forward_Right": {
+    "0.125": {
+      "stance_xy_error_cm": 0.8541,
+      "min_z_cm": -0.3022,
+      "support_z_max_cm": 0.001,
+      "max_offset_cm": 4.0836
+    },
+    "0.25": {
+      "stance_xy_error_cm": 0.0678,
+      "min_z_cm": -0.2854,
+      "support_z_max_cm": 0.0,
+      "max_offset_cm": 6.9451
+    },
+    "0.375": {
+      "stance_xy_error_cm": 0.4446,
+      "min_z_cm": -0.3422,
+      "support_z_max_cm": 0.0001,
+      "max_offset_cm": 8.7591
+    },
+    "0.5": {
+      "stance_xy_error_cm": 0.0664,
+      "min_z_cm": -0.2848,
+      "support_z_max_cm": 0.0,
+      "max_offset_cm": 9.2707
+    },
+    "0.625": {
+      "stance_xy_error_cm": 0.4415,
+      "min_z_cm": -0.3014,
+      "support_z_max_cm": 0.001,
+      "max_offset_cm": 8.4297
+    },
+    "0.75": {
+      "stance_xy_error_cm": 0.0606,
+      "min_z_cm": -0.3291,
+      "support_z_max_cm": 0.0,
+      "max_offset_cm": 6.4695
+    },
+    "0.875": {
+      "stance_xy_error_cm": 0.8538,
+      "min_z_cm": -0.3675,
+      "support_z_max_cm": 0.0016,
+      "max_offset_cm": 3.6338
+    }
+  },
+  "Back_Left": {
+    "0.125": {
+      "stance_xy_error_cm": 0.8544,
+      "min_z_cm": -0.2977,
+      "support_z_max_cm": 0.0003,
+      "max_offset_cm": 4.3885
+    },
+    "0.25": {
+      "stance_xy_error_cm": 0.0737,
+      "min_z_cm": -0.2786,
+      "support_z_max_cm": 0.0,
+      "max_offset_cm": 8.0645
+    },
+    "0.375": {
+      "stance_xy_error_cm": 0.4416,
+      "min_z_cm": -0.2681,
+      "support_z_max_cm": 0.0004,
+      "max_offset_cm": 10.565
+    },
+    "0.5": {
+      "stance_xy_error_cm": 0.0737,
+      "min_z_cm": -0.2667,
+      "support_z_max_cm": 0.0,
+      "max_offset_cm": 11.4531
+    },
+    "0.625": {
+      "stance_xy_error_cm": 0.4414,
+      "min_z_cm": -0.2746,
+      "support_z_max_cm": 0.0,
+      "max_offset_cm": 10.5686
+    },
+    "0.75": {
+      "stance_xy_error_cm": 0.0603,
+      "min_z_cm": -0.3046,
+      "support_z_max_cm": 0.0,
+      "max_offset_cm": 8.0848
+    },
+    "0.875": {
+      "stance_xy_error_cm": 0.8537,
+      "min_z_cm": -0.3513,
+      "support_z_max_cm": 0.0003,
+      "max_offset_cm": 4.4296
+    }
+  },
+  "Back_Right": {
+    "0.125": {
+      "stance_xy_error_cm": 0.8539,
+      "min_z_cm": -0.3024,
+      "support_z_max_cm": 0.0003,
+      "max_offset_cm": 4.5861
+    },
+    "0.25": {
+      "stance_xy_error_cm": 0.0717,
+      "min_z_cm": -0.2891,
+      "support_z_max_cm": 0.0,
+      "max_offset_cm": 8.341
+    },
+    "0.375": {
+      "stance_xy_error_cm": 0.4415,
+      "min_z_cm": -0.2855,
+      "support_z_max_cm": 0.0001,
+      "max_offset_cm": 10.8875
+    },
+    "0.5": {
+      "stance_xy_error_cm": 0.065,
+      "min_z_cm": -0.2919,
+      "support_z_max_cm": 0.0,
+      "max_offset_cm": 11.7845
+    },
+    "0.625": {
+      "stance_xy_error_cm": 0.4415,
+      "min_z_cm": -0.3087,
+      "support_z_max_cm": 0.0002,
+      "max_offset_cm": 10.8565
+    },
+    "0.75": {
+      "stance_xy_error_cm": 0.0491,
+      "min_z_cm": -0.3356,
+      "support_z_max_cm": 0.0,
+      "max_offset_cm": 8.2674
+    },
+    "0.875": {
+      "stance_xy_error_cm": 0.8542,
+      "min_z_cm": -0.3718,
+      "support_z_max_cm": 0.0002,
+      "max_offset_cm": 4.4748
+    }
+  }
+}

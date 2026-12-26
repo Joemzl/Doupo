@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "docs/art/ART_DIRECTION.md",
+  "assets": [
+    {
+      "id": "A_QY_RunLeft",
+      "role": "锁定左移",
+      "path": "XiaoYan_Teen_QingYi_Travel.blend",
+      "status": "review",
+      "technical": {
+        "fps": 60,
+        "duration_s": 0.6,
+        "anchor": "root",
+        "contact_s": null,
+        "units": "m",
+        "rig": "QY_01",
+        "samples": 37
+      },
+      "visual_locks": [
+        "青衣 v01",
+        "-Y forward",
+        "Z up",
+        "feet on origin plane"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3",
+        "creator": "ANIM-02",
+        "created_at": "2026-12-27",
+        "license": "项目提供素材，仅供本项目制作与评审",
+        "attribution": "TA-09 QY_01 / ART-26 v04",
+        "prompt_or_source_record": "travel.py / validate.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "A_QY_RunRight",
+      "role": "锁定右移",
+      "path": "XiaoYan_Teen_QingYi_Travel.blend",
+      "status": "review",
+      "technical": {
+        "fps": 60,
+        "duration_s": 0.6,
+        "anchor": "root",
+        "contact_s": null,
+        "units": "m",
+        "rig": "QY_01",
+        "samples": 37
+      },
+      "visual_locks": [
+        "青衣 v01",
+        "-Y forward",
+        "Z up",
+        "feet on origin plane"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3",
+        "creator": "ANIM-02",
+        "created_at": "2026-12-27",
+        "license": "项目提供素材，仅供本项目制作与评审",
+        "attribution": "TA-09 QY_01 / ART-26 v04",
+        "prompt_or_source_record": "travel.py / validate.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "A_QY_RunBack",
+      "role": "锁定后退",
+      "path": "XiaoYan_Teen_QingYi_Travel.blend",
+      "status": "review",
+      "technical": {
+        "fps": 60,
+        "duration_s": 0.6,
+        "anchor": "root",
+        "contact_s": null,
+        "units": "m",
+        "rig": "QY_01",
+        "samples": 37
+      },
+      "visual_locks": [
+        "青衣 v01",
+        "-Y forward",
+        "Z up",
+        "feet on origin plane"
+      ],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Blender 5.3",
+        "creator": "ANIM-02",
+        "created_at": "2026-12-27",
+        "license": "项目提供素材，仅供本项目制作与评审",
+        "attribution": "TA-09 QY_01 / ART-26 v04",
+        "prompt_or_source_record": "travel.py / validate.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    }
+  ]
+}
