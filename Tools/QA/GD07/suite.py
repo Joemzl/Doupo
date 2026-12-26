@@ -1,4 +1,4 @@
-"""Read 83ec7bc M1 evidence, archived per mode or flat. Never run UE or modify evidence."""
+"""Read 64f3777 M1 evidence, archived per mode or flat. Never run UE or modify evidence."""
 import argparse
 import hashlib
 import math
@@ -120,7 +120,16 @@ def check_events(lines, count, actions):
     require(actual == sorted(expected, key=lambda v: v[0]), "wrong isolated event sequence")
 
 
-def checks(lines):
+def endpoint(row, expected):
+    """Compare every component at UE log precision, including the signed side."""
+    require(row["p"].startswith("X="), row)
+    actual = (row["p"][2:], row["Y"], row["Z"], row["distance"])
+    for label, raw, value, digits in zip(("X", "Y", "Z", "d"), actual, expected, (3, 3, 3, 2)):
+        wanted = round(value, digits)
+        require(float(raw) == wanted, f"{row['step']} {label}={raw}, expected {wanted:.{digits}f}")
+
+
+def checks(lines, fps, *, r8=False):
     check_events(lines, 12, {2: "Dodge Start DodgeEnd", 5: "Pull Start PullStart Blocked Miss",
                              6: "Burst Start Hit", 8: "Burst Start Hit", 9: "Burst Start Miss",
                              10: "Pull Start Near Hit", 11: "Punch1 Start Hit"})
@@ -130,15 +139,20 @@ def checks(lines):
     for row, d in zip(steps, [558, None, None, 450, 550, 170, 500, 220, 550]):
         require(row["active"] == row["errors"] == "0", row)
         near(row["hits"], int(row["step"] in ("Decay", "Near")))
-        if d is not None:
-            near(row["distance"], d)
+        if row["step"] == "Retreat":
+            endpoint(row, (0., 358., 0., 558.))
+        elif d is None:
+            sign = -1 if row["step"] == "Left" else 1
+            endpoint(row, verify.locked_strafe(fps, sign, r8=r8))
         else:
-            x, y = float(row["p"][2:]), float(row["Y"])
-            near(math.hypot(x, y+200), float(row["distance"]), .01)
-            require((x < -108 if row["step"] == "Left" else x > 108), row)
-    near(steps[1]["distance"], float(steps[2]["distance"]))
-    near(steps[1]["Y"], float(steps[2]["Y"]))
-    return "9 checks, side d=" + steps[1]["distance"]
+            near(row["distance"], d)
+    dodge = [r for r in rows(lines, "Event") if r["action"] == "Dodge"]
+    for event, y, t in zip(dodge, (-92., 358.), (.2, .48), strict=True):
+        require(replay.xy(event["p"]) == (0., y) and replay.xy(event["target"]) == (0., -200.), event)
+        near(event["d"], y+200, .0005)
+        near(event["t"], t, .000001)
+    files = [] if r8 else [f"M1_{fps}_{name}.png" for name in names]
+    return f"9 checks, side d={steps[1]['distance']} Right=({steps[2]['p']},{steps[2]['Y']})", files
 
 
 def audit(lines):
@@ -193,7 +207,7 @@ def rocks(lines, fps):
     return files
 
 
-def review(key, lines):
+def review(key, lines, *, r8=False):
     mode, hz = key.split("-")
     fps = int(hz)
     if mode == "Tests":
@@ -201,7 +215,7 @@ def review(key, lines):
     result = check_header(lines, fps)
     if mode == "Checks":
         require(result.endswith("checks=9 errors=0"), result)
-        return checks(lines), []
+        return checks(lines, fps, r8=r8)
     if mode == "Audit":
         require(result.endswith("audit=19"), result)
         return "19 setups", audit(lines)
@@ -219,7 +233,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--rocks", action="store_true", help="also require both 27-image sweeps")
+    parser.add_argument("--r8", action="store_true", help="historical 83ec7bc tangent checks only")
     args = parser.parse_args()
+    print("baseline:", "R8 tangent (historical)" if args.r8 else "64f3777 locked arc")
     keys = ["Tests-30", "Checks-30", "Checks-60", "Audit-60", "Shots-30", "Hits-60"]
     if args.rocks:
         keys += ["Rocks-30", "Rocks-60"]
@@ -228,9 +244,13 @@ def main():
         path = locate(args.root, key)
         try:
             raw = path.read_bytes()
-            message, files = review(key, raw.decode("utf-8-sig").splitlines())
+            message, files = review(key, raw.decode("utf-8-sig").splitlines(), r8=args.r8)
+            folder = key.split("-")[0]
+            # Archived Checks use a dedicated folder. Training.ps1 writes flat runs to Audit.
+            if folder == "Checks" and path.parent == args.root:
+                folder = "Audit"
             for name in files:
-                with (path.parent / key.split("-")[0] / name).open("rb") as image:
+                with (path.parent / folder / name).open("rb") as image:
                     require(image.read(8) == b"\x89PNG\r\n\x1a\n", f"invalid PNG header: {name}")
             print(key, message, f"PNG headers={len(files)} sha256={hashlib.sha256(raw).hexdigest()}")
         except (OSError, ValueError, KeyError, IndexError) as exc:

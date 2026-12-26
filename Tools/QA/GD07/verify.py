@@ -60,6 +60,27 @@ def approach(distance, travel):
     return min(distance, max(108, distance - travel))
 
 
+def locked_strafe(fps, sign, *, r8=False):
+    """Unobstructed TrainingAudit fixture only. Return X, Y, Z and centre distance in cm."""
+    if fps not in (30, 60) or sign not in (-1, 1):
+        raise ValueError("expected 30/60 Hz and Left=-1 or Right=1")
+    radius = 108.
+    ticks = fps//2 - fps//5
+    step = sign * 600. / fps
+    if r8:
+        # Old per-frame tangent, deliberately separate from OrbitTarget.
+        x, y = 0., radius
+        for _ in range(ticks):
+            k = step / math.hypot(x, y)
+            x, y = x+y*k, y-x*k
+        radius = math.hypot(x, y)
+    else:
+        # Rotate the initial (0, radius) by -arc / radius around the post.
+        angle = step * ticks / radius
+        x, y = radius*math.sin(angle), radius*math.cos(angle)
+    return x, y-200., 0., radius
+
+
 def reference():
     """Analytic predictions only. GD-06 supplies overrides absent from the shared JSON."""
     data = json.loads((ROOT / "data/combat_params.json").read_text(encoding="utf-8-sig"))
@@ -92,6 +113,8 @@ def reference():
 
     free = timing(350 - (-200))
     return dict(
+        strafe_xyzd_cm={side: locked_strafe(30, sign)
+                        for side, sign in (("Left", -1), ("Right", 1))},
         after_punch_cm=after, first_start_cm=first, first_end_cm=ends,
         first_hits=[end <= reach + 26 for end in ends], hard_contact_cm=100*p["radius_m"] + 26,
         chain_s=[round(a["windup_sec"] + a["active_sec"] +

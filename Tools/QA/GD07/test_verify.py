@@ -64,7 +64,7 @@ class Reference(unittest.TestCase):
     def test_links(self):
         for name in ("docs/design/GD-06.md", "docs/design/GD-07.md", "docs/qa/GD-07/R8.md", "docs/qa/GD-07/README.md",
                      "docs/qa/GD-07/EVIDENCE.md", "docs/qa/GD-07/CONTACT.md",
-                     "docs/qa/GD-07/R1.md"):
+                     "docs/qa/GD-07/R1.md", "docs/qa/GD-07/R10.md"):
             f = qa.ROOT / name
             for link in re.findall(r"\]\(([^)]+)\)", f.read_text(encoding="utf-8")):
                 self.assertTrue((f.parent / link).exists(), link)
@@ -128,6 +128,14 @@ class Reference(unittest.TestCase):
             self.assertAlmostEqual(arm, 315.02, delta=.01)
         self.assertAlmostEqual(projection.view(220, False)[1], -141.2, delta=.01)
         self.assertAlmostEqual(projection.view(108, False, front=-1)[1], -104)
+
+    def test_locked_arc_and_historical_drift(self):
+        for fps, old_d in ((30, 123.55), (60, 116.03)):
+            for sign in (-1, 1):
+                x, y, z, d = qa.locked_strafe(fps, sign)
+                self.assertEqual((round(x, 3), round(y, 3), z, d), (sign*107.504, -210.338, 0, 108))
+                self.assertAlmostEqual(math.atan2(sign*x, y+200)*d, 180)
+                self.assertEqual(round(qa.locked_strafe(fps, sign, r8=True)[3], 2), old_d)
 
     def test_rocks_synthetic(self):
         for fps in (30, 60):

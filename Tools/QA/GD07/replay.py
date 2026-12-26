@@ -144,8 +144,16 @@ def inspect(lines, fps):
             issues.append(f"line {n}: invalid frame sequence")
         last_frame = frame
         if kind == "Lesson":
-            steps.append(int(fields["step"]))
+            step = int(fields["step"])
+            if step in (1, 0) and frame != round((7.6 if step == 1 else 8.) * fps):
+                issues.append(f"line {n}: wrong F5/H lesson frame")
+            steps.append(step)
             continue
+        if fields["event"] == "Mode":
+            # F5 at 7.6 consumes its whole tick. H at 8.0 changes guide only.
+            if (frame != 8*fps or not math.isclose(float(fields["t"]), .4-1/fps, abs_tol=1e-6)
+                    or xy(fields["p"]) != (0., 350.) or xy(fields["target"]) != (0., -200.)):
+                issues.append(f"line {n}: mode switch moved the scene or changed timing")
         if fields["event"] == "Reset":
             rounds.append([])
         if not rounds or int(fields["round"]) != len(rounds):
