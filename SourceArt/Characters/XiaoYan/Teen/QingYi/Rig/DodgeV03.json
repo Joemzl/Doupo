@@ -1,0 +1,136 @@
+{
+  "source": "ccf1f32",
+  "base": "b1cf529",
+  "game": "64f3777",
+  "dll": "5c3d342d983d0a61214a792ca9dc9a4d230f5d75c4da46360f8646939f4f67c0",
+  "inputs": {
+    "XiaoYan_Teen_QingYi_v04.blend": "b117d8270ed3c8e40958743429cfa801ea26031422a24c30575f8240ab52dfaf",
+    "XiaoYan_Teen_QingYi_ANIM02_v03.blend": "99a0b22791eb6f7edb7bdd5c8e560eeb97d376d3f6482e2559336c2458c7db36",
+    "rig.py": "d3bd2921fdc8a971648ab03fb372ccaf2d949a869b0ceed719aa11cfd8108125"
+  },
+  "old_asset": "3da4b74921b67bf5de557d63fee31a5d7b33a8bd56a8e495b3d9f4a7b165141b",
+  "new_asset": "ad27d268841ef2cf279c194d8276e4149b768f6868e81b18bd22a1864fb03622",
+  "unchanged_packages": 10,
+  "sequence": {
+    "frames": 18,
+    "secs": 0.28333333134651184,
+    "source": 0.28,
+    "contact": -1.0,
+    "peak_cm": 0.0003791799598030336,
+    "scale_error": 6.079673767089844e-06,
+    "root_cm": 0.0
+  },
+  "component": {
+    "samples": 18,
+    "component_peak_cm": 0.009668725551179763
+  },
+  "playback": {
+    "ticks": 35,
+    "last": 0.28333333134651184,
+    "left_range_cm": 44.132927650936914,
+    "right_range_cm": 23.212046594528704,
+    "root_peak_cm": 0.0
+  },
+  "end_position_max_axis_cm": 0.0,
+  "blender": {
+    "model": "b117d8270ed3c8e40958743429cfa801ea26031422a24c30575f8240ab52dfaf",
+    "export": "995e31a7645b69b4587017321cb2631b4df602728ecce6eac7b593223f0d6594",
+    "v02": {
+      "peak_min_sole_cm": 3.9812471717596054,
+      "lowest_cm": -0.7280983962118626,
+      "ankle_spread_peak_cm": 42.40055152483302,
+      "hand_eye_min_cm": 46.35301791242832,
+      "pitch_max_deg": 6.533566928388038,
+      "yaw_max_deg": 3.085691894040277,
+      "frames_over_10cm_60Hz": [],
+      "intersect_samples": {
+        "hand/head": 0,
+        "hand/collar": 0,
+        "left/right": 0,
+        "tail/pants": 0,
+        "ring/neck": 0,
+        "hem/pants": 0,
+        "cuff/coat": 0,
+        "collar/eyes": 0,
+        "collar/head": 0
+      }
+    },
+    "v03": {
+      "peak_min_sole_cm": 19.43526566028595,
+      "lowest_cm": -0.005518782199942507,
+      "ankle_spread_peak_cm": 76.49531457653488,
+      "hand_eye_min_cm": 23.382004761182973,
+      "pitch_max_deg": 5.611353521434844,
+      "yaw_max_deg": 1.9727198490012325,
+      "frames_over_10cm_60Hz": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "intersect_samples": {
+        "hand/head": 0,
+        "hand/collar": 0,
+        "left/right": 0,
+        "tail/pants": 0,
+        "ring/neck": 0,
+        "hem/pants": 0,
+        "cuff/coat": 0,
+        "collar/eyes": 0,
+        "collar/head": 0
+      }
+    }
+  },
+  "ue_runs": {
+    "Old60": {
+      "frames": 36,
+      "start_cm": 108.0,
+      "end_cm": 558.0,
+      "first_moving": 276,
+      "first_stopped": 292,
+      "face_min": 1.0,
+      "locked": 1
+    },
+    "Side60": {
+      "frames": 36,
+      "start_cm": 108.0,
+      "end_cm": 558.0,
+      "first_moving": 276,
+      "first_stopped": 292,
+      "face_min": 1.0,
+      "locked": 1
+    },
+    "Lock30": {
+      "frames": 18,
+      "start_cm": 108.0,
+      "end_cm": 558.0,
+      "first_moving": 138,
+      "first_stopped": 146,
+      "face_min": 1.0,
+      "locked": 1
+    },
+    "Free60": {
+      "frames": 36,
+      "start_cm": 108.0,
+      "end_cm": 558.0,
+      "first_moving": 276,
+      "first_stopped": 292,
+      "face_min": 1.0,
+      "locked": 0
+    },
+    "Lock60": {
+      "frames": 36,
+      "start_cm": 108.0,
+      "end_cm": 558.0,
+      "first_moving": 276,
+      "first_stopped": 292,
+      "face_min": 1.0,
+      "locked": 1
+    },
+    "Check60": "M1Result PASS checks=9 errors=0",
+    "Check30": "M1Result PASS checks=9 errors=0"
+  },
+  "pie_passes": 2
+}
