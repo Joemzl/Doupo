@@ -9,9 +9,11 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 100,
     [int]$Arm = 320, [int]$LockArm = 315, [int]$HeightCm = 119, [int]$Pitch = -11,
     [int]$FarAngle = 14, [int]$CloseAngle = 60, [switch]$Legacy,
-    [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake
+    [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake,
+    [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
+if ($PIECycles -gt 1 -and ($Mode -ne 'Editor' -or $NoFX)) { throw 'Repeated PIE requires Editor mode with effects' }
 $Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $Project = Join-Path $Root 'Doupo.uproject'
 $Out = Join-Path $Root 'Saved/M1'
@@ -40,7 +42,11 @@ if ($Mode -eq 'Play') {
 $Flags = @('-ForceRes','-unattended','-NoSplash','-NoLiveCoding','-nosound','-nop4','-stdout','-NoRestoreOpenAssets',"-abslog=$Log")
 if ($Mode -in 'Tests','PIE','Editor') {
     $Flags += '-RenderOffscreen'
-    if ($Mode -eq 'Editor') { $Flags += @('-M1EditorShot','-M1PIEShots') }
+    if ($Mode -eq 'Editor') {
+        # RenderOffscreen has no desktop metrics on a fresh checkout. Give
+        # the host window explicit bounds; the docked viewport will be smaller.
+        $Flags += @('-windowed',"-ResX=$Width","-ResY=$Height",'-M1EditorShot','-M1PIEShots',"-M1PIECycles=$PIECycles")
+    }
     else { $Flags = @('/Game/Doupo/Maps/L_Training','-nullrhi') + $Flags }
     $Filter = if ($Mode -eq 'Editor') { 'Doupo.M1.Editor+Doupo.M1.PIE' } elseif ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else { 'Doupo.' }
     $Flags += @("-ExecCmds=Automation RunTests $Filter",'-TestExit=Automation Test Queue Empty')
@@ -74,6 +80,10 @@ if ($Mode -in 'Tests','PIE','Editor') {
     }
     if ($Results.Line -notmatch 'Result=\{Success\}') { throw "Failed tests, see $Log" }
     if ($Mode -eq 'Editor') {
+        if ($PIECycles -gt 1) {
+            $Done = @(Select-String -LiteralPath $Log -Pattern 'M1Cycle session=\d+ index=\d+ round=\d+ resets=\d+')
+            if ($Done.Count -ne 2 * $PIECycles) { throw "Incomplete PIE cycles, see $Log" }
+        }
         foreach ($File in 'Editor.bmp','PIE/PIE_1_Spawn.png','PIE/PIE_1_Complete.png','PIE/PIE_2_Spawn.png','PIE/PIE_2_Complete.png') {
             $Image = Get-Item -LiteralPath (Join-Path $Out $File)
             if ($Image.LastWriteTime -lt $Start -or $Image.Length -le 54) { throw "Missing editor capture: $File" }

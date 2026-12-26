@@ -23,7 +23,7 @@ def require(ok, why):
         raise ValueError(why)
 
 
-def inspect_log(text, mode, fps, no_fx=False):
+def inspect_log(text, mode, fps, no_fx=False, pie_cycles=1):
     """Validate runtime markers. The PowerShell entry also checks process, tests and images."""
     require("M1Result FAIL" not in text and "Fatal error:" not in text, "engine failure")
     if mode == "Validation":
@@ -62,6 +62,24 @@ def inspect_log(text, mode, fps, no_fx=False):
             return result
         require("M1Preview visible=1 dirty=0" in text, "missing read-only preview")
         result["preview"] = "visible, clean"
+        if pie_cycles > 1:
+            observed = re.findall(r"M1Cycle session=(\d+) index=(\d+) round=(\d+) resets=(\d+)\b", text)
+            expected = [(str(session), str(i), str(4*i + 1), str(4*i))
+                        for session in (1, 2) for i in range(1, pie_cycles + 1)]
+            require(observed == expected, "missing, duplicated or out-of-order in-session PIE cycle")
+            # Check the raw game events independently of the controller's cycle counters.
+            events = re.findall(r"M1Event round=(\d+) id=\d+ event=(Reset|Chain) action=(\w+) [^\r\n]*?"
+                                r"hits=(\d+) damage=(\d+) frame=\d+", text)
+            sequence = [("1", "Reset", "Idle", "0", "0")]
+            for index in range(pie_cycles):
+                for number in range(4*index+2, 4*index+6):
+                    sequence.append((str(number), "Reset", "Idle", "0", "0"))
+                    if number % 2 == 0:
+                        result_pair = ("2", "85") if number % 4 else ("5", "185")
+                        sequence.append((str(number), "Chain", "Burst", *result_pair))
+            require(events == sequence*2, "in-session PIE cycle lacks matching reset or chain events")
+            result["repeat"] = {"cycles_per_session": pie_cycles, "tutorials": len(observed),
+                                "free_chains": len(observed), "resets_checked": 4 * len(observed)}
     else:
         verdict = re.findall(r"M1Result PASS ([^\r\n]+)", text)
         require(len(verdict) == 1, "expected one passing result")
@@ -114,7 +132,8 @@ def run_case(folder, mode, fps=30, flags=(), *, engine, build=False, tag=None):
     if mode != "Validation":
         shutil.copy2(SAVED / f"{mode}-{fps}.log", log)
     require(log.stat().st_mtime_ns >= start, f"stale log {label}")
-    data = inspect_log(log.read_text(encoding="utf-8-sig", errors="replace"), mode, fps, "-NoFX" in flags)
+    cycles = int(flags[flags.index("-PIECycles") + 1]) if "-PIECycles" in flags else 1
+    data = inspect_log(log.read_text(encoding="utf-8-sig", errors="replace"), mode, fps, "-NoFX" in flags, cycles)
     if mode == "Editor":
         images = [SAVED / "Editor.bmp", *(SAVED / "PIE").glob("PIE_*.png")]
     elif mode in ("Checks", "Audit", "Rocks", "Hits", "Dodge", "Shots"):
@@ -137,6 +156,8 @@ def main():
     parser.add_argument("--build", action="store_true", help="Compile the local editor target first")
     parser.add_argument("--review", action="store_true", help="Include camera, effects, pose and contact images")
     parser.add_argument("--profile", action="store_true", help="Three 1080p passes and one without FX")
+    parser.add_argument("--pie-cycles", type=int, default=1, choices=range(1, 21), metavar="1..20",
+                        help="Tutorials to complete in EACH rendered PIE session (default 1)")
     parser.add_argument("--engine", type=Path, default=Path("D:/Softwares/Epic Game/UE_5.8/Engine"))
     args = parser.parse_args()
     start = datetime.now(timezone.utc)
@@ -157,7 +178,7 @@ def main():
 
     run("Tests")
     run("Validation")
-    run("Editor")
+    run("Editor", 30, "-PIECycles", str(args.pie_cycles))
     for fps in (30, 60):
         run("Shots", fps)
         run("Checks", fps)
