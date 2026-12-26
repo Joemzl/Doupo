@@ -41,6 +41,30 @@ def main():
     u.SystemLibrary.execute_console_command(world,"Editor.AsyncAssetCompilationFinishAll")
     checks={}
     ref=json.loads((root/"reference.json").read_text(encoding="utf-8"))
+    # Record the UE component hand transforms for the R4 target check.
+    if (root/"sample_r4").exists():
+        def hands():
+            result={}
+            for name in ("hand_l","lowerarm_l","hand_r","lowerarm_r"):
+                tr=comp.get_socket_transform(name,u.RelativeTransformSpace.RTS_COMPONENT)
+                p,q=tr.translation,tr.rotation
+                result[name]=[p.x,p.y,p.z,q.w,q.x,q.y,q.z]
+            return result
+        data={"rest":hands(),"punches":[]}
+        for j,stop in enumerate((.040,.050,.080),1):
+            key="A_QY_Punch"+str(j)
+            seq=u.load_asset(dest+key)
+            spec=ref["clips"][key]
+            comp.play_animation(seq,False)
+            comp.set_play_rate(0.)
+            for frame in range(-1,4):
+                age=0 if frame<0 else frame/30+(0 if j==2 else .013333333)
+                combat=spec["contact"]+age-.95*min(stop,age)
+                t=combat*seq.get_play_length()/spec["seconds"]
+                comp.set_position(t,False)
+                comp.override_animation_data(seq,False,False,t,0.)
+                data["punches"].append(dict(punch=j,frame=frame,age=age,t=t,bones=hands()))
+        (root/"hands.json").write_text(json.dumps(data))
     for name,spec in ref["clips"].items():
         seq=u.load_asset(dest+name)
         comp.play_animation(seq,False)
