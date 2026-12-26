@@ -1,0 +1,292 @@
+{
+  "model": "b117d8270ed3c8e40958743429cfa801ea26031422a24c30575f8240ab52dfaf",
+  "export": "995e31a7645b69b4587017321cb2631b4df602728ecce6eac7b593223f0d6594",
+  "Left": {
+    "floor_cm": -0.40717325173318386,
+    "support_height_cm": 1.5562557109660702e-05,
+    "slide_cm": 0.05673796912094903,
+    "rate_corrected_slide_cm": 0.05673796912094903,
+    "rate": 1.0,
+    "ankle_distance_cm": 32.54880046185205,
+    "head_yaw_deg": 2.0799983274790157,
+    "reach_cm": 82.11556189010152,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Right": {
+    "floor_cm": -0.41751032695174217,
+    "support_height_cm": 5.5862176395748975e-05,
+    "slide_cm": 0.05967366990212937,
+    "rate_corrected_slide_cm": 0.05967366990212937,
+    "rate": 1.0,
+    "ankle_distance_cm": 32.54867556536494,
+    "head_yaw_deg": 2.0799966181792695,
+    "reach_cm": 81.66448196654474,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Back": {
+    "floor_cm": -0.3259160555899143,
+    "support_height_cm": -2.129393728012019e-06,
+    "slide_cm": 0.055711457762417496,
+    "rate_corrected_slide_cm": 0.055711457762417496,
+    "rate": 1.0,
+    "ankle_distance_cm": 42.058344751913964,
+    "head_yaw_deg": 1.4293141888693834,
+    "reach_cm": 82.16411032076086,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Forward": {
+    "floor_cm": -0.33004109282046556,
+    "support_height_cm": 3.983279839303577e-06,
+    "slide_cm": 0.06365583627628225,
+    "rate_corrected_slide_cm": 0.06365583627628225,
+    "rate": 1.0,
+    "ankle_distance_cm": 52.10044305129021,
+    "head_yaw_deg": 1.4381372816734936,
+    "reach_cm": 82.21839203338004,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Forward-Left-0.25": {
+    "floor_cm": -3.845824673771858,
+    "support_height_cm": -0.41065472178161144,
+    "slide_cm": 12.16004460150566,
+    "rate_corrected_slide_cm": 1.918431917799009,
+    "rate": 1.2649110640673518,
+    "ankle_distance_cm": 45.73854847488772,
+    "head_yaw_deg": 1.5824054437656974,
+    "reach_cm": 81.93216896637003,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Forward-Left-0.5": {
+    "floor_cm": -4.839948937296867,
+    "support_height_cm": -0.5410159938037395,
+    "slide_cm": 16.216339796797286,
+    "rate_corrected_slide_cm": 2.935433864802605,
+    "rate": 1.414213562373095,
+    "ankle_distance_cm": 32.43933144536872,
+    "head_yaw_deg": 1.73598217524126,
+    "reach_cm": 81.76134369793161,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Forward-Left-0.75": {
+    "floor_cm": -3.4631121903657913,
+    "support_height_cm": -0.4006115719676018,
+    "slide_cm": 11.106227201444833,
+    "rate_corrected_slide_cm": 2.501262483043069,
+    "rate": 1.2649110640673518,
+    "ankle_distance_cm": 17.37620663159601,
+    "head_yaw_deg": 1.8983810447909297,
+    "reach_cm": 81.75391887355023,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Forward-Right-0.25": {
+    "floor_cm": -4.128537699580193,
+    "support_height_cm": -0.3573265392333269,
+    "slide_cm": 11.619341992733192,
+    "rate_corrected_slide_cm": 1.8781323302511925,
+    "rate": 1.2649110640673518,
+    "ankle_distance_cm": 45.905374452333646,
+    "head_yaw_deg": 1.5044594234565656,
+    "reach_cm": 81.20749707569827,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Forward-Right-0.5": {
+    "floor_cm": -4.691034555435181,
+    "support_height_cm": -0.4675096832215786,
+    "slide_cm": 15.806999609719504,
+    "rate_corrected_slide_cm": 2.681122964328279,
+    "rate": 1.414213562373095,
+    "ankle_distance_cm": 33.053123534946316,
+    "head_yaw_deg": 1.633037929384938,
+    "reach_cm": 80.92968160100997,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Forward-Right-0.75": {
+    "floor_cm": -3.265763074159622,
+    "support_height_cm": -0.34357099793851376,
+    "slide_cm": 10.909635096366737,
+    "rate_corrected_slide_cm": 2.177508101891629,
+    "rate": 1.2649110640673518,
+    "ankle_distance_cm": 17.467293839128185,
+    "head_yaw_deg": 1.821215578354196,
+    "reach_cm": 81.30938372662351,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Back-Left-0.25": {
+    "floor_cm": -4.972905665636063,
+    "support_height_cm": -0.05189072107896209,
+    "slide_cm": 13.283254054981086,
+    "rate_corrected_slide_cm": 1.5219599884127568,
+    "rate": 1.2649110640673518,
+    "ankle_distance_cm": 41.65459764795648,
+    "head_yaw_deg": 0.9070033568803187,
+    "reach_cm": 81.1198536758839,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Back-Left-0.5": {
+    "floor_cm": -6.983542442321777,
+    "support_height_cm": -0.0666998908855021,
+    "slide_cm": 18.649460534751334,
+    "rate_corrected_slide_cm": 2.1347844687984883,
+    "rate": 1.414213562373095,
+    "ankle_distance_cm": 45.268690372181815,
+    "head_yaw_deg": 0.5570139332338069,
+    "reach_cm": 80.59106738339524,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Back-Left-0.75": {
+    "floor_cm": -5.020588636398315,
+    "support_height_cm": -0.04836903535760939,
+    "slide_cm": 12.966961769685081,
+    "rate_corrected_slide_cm": 1.7529236218556208,
+    "rate": 1.2649110640673518,
+    "ankle_distance_cm": 44.40523458262146,
+    "head_yaw_deg": 1.193084696280873,
+    "reach_cm": 81.41073055490556,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Back-Right-0.25": {
+    "floor_cm": -5.05107007920742,
+    "support_height_cm": -0.06983806379139423,
+    "slide_cm": 13.972052509191416,
+    "rate_corrected_slide_cm": 1.414659940229232,
+    "rate": 1.2649110640673518,
+    "ankle_distance_cm": 41.8901321684679,
+    "head_yaw_deg": 1.0509469566863867,
+    "reach_cm": 81.83255723513521,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Back-Right-0.5": {
+    "floor_cm": -7.093581557273865,
+    "support_height_cm": -0.09232331649400294,
+    "slide_cm": 19.367935696330118,
+    "rate_corrected_slide_cm": 2.3327904127366206,
+    "rate": 1.414213562373095,
+    "ankle_distance_cm": 45.5790056974623,
+    "head_yaw_deg": 0.7497267716628475,
+    "reach_cm": 81.63288914839981,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  },
+  "Back-Right-0.75": {
+    "floor_cm": -5.101638659834862,
+    "support_height_cm": -0.06865530158393085,
+    "slide_cm": 13.251612443838829,
+    "rate_corrected_slide_cm": 2.0901673310710382,
+    "rate": 1.2649110640673518,
+    "ankle_distance_cm": 44.35395744231679,
+    "head_yaw_deg": 1.2937604047738105,
+    "reach_cm": 81.45390590365174,
+    "hits": {
+      "left/right": [],
+      "tail/pants": [],
+      "hem/pants": [],
+      "cuff/coat": [],
+      "ring/neck": [],
+      "hand/head": []
+    }
+  }
+}
