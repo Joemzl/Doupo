@@ -1,0 +1,143 @@
+"""Blender 5.3 background. Stage the approved QY_01 reference experiment only."""
+from pathlib import Path
+from hashlib import sha256
+import json
+import math
+import os
+import runpy
+import bpy
+from mathutils import Matrix
+
+HERE = Path(__file__).resolve().parent
+BASE = HERE.parents[2]
+WORK = BASE/"Saved/TA10"
+OUT = Path(os.environ.get("TA10_STAGE",WORK/"QYTest")).resolve()
+assert __debug__ and OUT.name=="QYTest" and OUT.is_relative_to(WORK)
+Q = Path("SourceArt/Characters/XiaoYan/Teen/QingYi")
+PROTO = BASE.parent/"WutanPrototype"/Q
+ANI = BASE.parent/"ANIM-03"/Q/"Animation/ANIM03"
+SK = "SK_XiaoYan_Teen_QingYi"
+FPS = 60
+api = runpy.run_path(str(HERE/"motion_check.py"))
+sources = [
+    (ANI/"QY_TA10_ANIM03.blend", "00ce5f2aeeedc6f017cab7239d47d175b84bde191cdb9ed25129c32104a944b6",
+     "Dodge DodgeBack DodgeLeft DodgeRight Jump Land AirPunch1 AirPunch2 AirPunch3 AirPull AirBurst RunStart RunStop"),
+    (PROTO/"Animation/V03/XiaoYan_Teen_QingYi_ANIM02_v03.blend",
+     "99a0b22791eb6f7edb7bdd5c8e560eeb97d376d3f6482e2559336c2458c7db36", "Idle Run Punch1 Punch2 Punch3 Pull Burst"),
+    (PROTO/"Animation/Travel/XiaoYan_Teen_QingYi_Travel.blend",
+     "7389695f59ed79c9fc357307a2bbf99ff2d22467730f3bfbaefd285325518b60", "RunLeft RunRight RunBack")]
+model = PROTO/"Model/V04/XiaoYan_Teen_QingYi_v04.blend"
+exporter = PROTO/"Rig/export.py"
+hands = PROTO/"Animation/hands.py"
+
+
+def digest(p):
+    return sha256(p.read_bytes()).hexdigest()
+
+
+def script_id(p):
+    return sha256(p.read_bytes().replace(b"\r\n",b"\n")).hexdigest()
+
+
+def save(obj, name, mesh=None):
+    bpy.ops.object.select_all(action='DESELECT')
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    if mesh:
+        mesh.select_set(True)
+    result = bpy.ops.export_scene.fbx(filepath=str(OUT/(name+".fbx")), use_selection=True,
+        object_types={'ARMATURE','MESH'}, axis_forward='-Y',axis_up='Z',add_leaf_bones=False,
+        bake_anim=mesh is None,bake_anim_use_all_actions=False,bake_anim_use_nla_strips=False,
+        bake_anim_step=1,bake_anim_simplify_factor=0,bake_anim_force_startend_keying=True,
+        use_custom_props=False,use_mesh_modifiers=False,use_triangles=True,mesh_smooth_type="FACE",
+        colors_type="SRGB",prioritize_active_color=True)
+    assert result=={'FINISHED'}, name
+
+
+def bake(rig,action):
+    scene = bpy.context.scene
+    seconds = action["duration_s"]
+    n = round(seconds*FPS)
+    scene.frame_start,scene.frame_end = 1,n+1
+    ad = rig.animation_data_create()
+    for p in rig.pose.bones:
+        p.matrix_basis = Matrix.Identity(4)
+    ad.action = action
+    ad.action_slot = action.slots[0]
+    frames = []
+    for j in range(n+1):
+        f = 1+j*seconds*FPS/n
+        scene.frame_set(int(f), subframe=f%1)
+        assert rig.pose.bones["root"].matrix_basis.is_identity
+        frames.append({p.name:(p.rotation_quaternion.copy(),p.location*100) for p in rig.pose.bones})
+    ad.action = bpy.data.actions.new("Bake_"+action.name)
+    for j,row in enumerate(frames,1):
+        for key,(q,v) in row.items():
+            p = rig.pose.bones[key]
+            p.rotation_quaternion,p.location = q,v
+            p.keyframe_insert("rotation_quaternion",frame=j)
+            p.keyframe_insert("location",frame=j)
+    nodes = []
+    for j in range(n+1):
+        scene.frame_set(j+1)
+        nodes.append({p.name:[p.head.x,-p.head.y,p.head.z] for p in rig.pose.bones})
+    scene.frame_set(1)
+    save(rig,action.name)
+    return dict(seconds=seconds,steps=n,contact=action.get("contact_s",-1),poses=nodes)
+
+
+def main():
+    assert not OUT.exists(), "use a fresh sandbox"
+    assert not OUT.is_symlink() and OUT.resolve()==OUT
+    assert digest(api["FILE"]) == "477d83b3450b896a8e63bf945ae1a471404f9b526f7db3edf7154f44cf70e8c4"
+    assert digest(model) == "b117d8270ed3c8e40958743429cfa801ea26031422a24c30575f8240ab52dfaf"
+    assert script_id(exporter) == "fba4e889fdf1586b3bc612c46e3b7b89a9118daf4a630c17a281ea32744b0f92" and script_id(hands) == "915e64f6d204acaa70a078667ac03db204566761d4cc7357cf8065b3240165e0"
+    assert script_id(PROTO/"Rig/rig.py")==script_id(api["api"]["DIR"]/"rig.py")
+    inputs = {model.name:digest(model),api["FILE"].name:digest(api["FILE"])}
+    for path,expected,labels in sources:
+        assert digest(path)==expected, path
+        checked = api["check"](path)
+        assert all("A_QY_"+k in checked["actions"] for k in labels.split())
+        inputs[path.name] = expected
+    OUT.mkdir(parents=True,exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.fps = FPS
+    rig = runpy.run_path(str(HERE/"trial.py"))["load_rig"]()
+    # Only reuse the pinned prototype assembly in memory. Point its sidecar at our scratch project.
+    assemble = runpy.run_path(str(exporter))["assemble"]
+    assemble.__globals__["OUT"] = OUT
+    mesh,info = assemble(model,rig)
+    turn = Matrix.Rotation(math.pi/2,4,'Z') @ Matrix.Scale(100,4)
+    rig.data.transform(turn)
+    mesh.data.transform(turn,shape_keys=True)
+    bpy.context.view_layer.objects.active = rig
+    rig.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.object.mode_set(mode='OBJECT')
+    scene.unit_settings.scale_length = .01
+    bpy.context.view_layer.update()
+    rest = {p.name:[p.head.x,-p.head.y,p.head.z] for p in rig.pose.bones}
+    parents = {b.name:b.parent.name if b.parent else None for b in rig.data.bones}
+    save(rig,SK,mesh)
+    clips = {}
+    for path,_,labels in sources:
+        names = ["A_QY_"+s for s in labels.split()]
+        with bpy.data.libraries.load(str(path),link=False) as (_,lib):
+            lib.actions = names[:]
+        for a in lib.actions:
+            assert a.name in names and a.name not in clips
+            clips[a.name] = bake(rig,a)
+    assert len(clips)==23
+    info.update(inputs=inputs,rest=rest,parents=parents,clips=clips,
+                fbx={k:digest(OUT/(k+".fbx")) for k in [SK,*clips]})
+    (OUT/"reference.json").write_text(json.dumps(info,allow_nan=False),encoding="utf8")
+    for d in ("Content","Config"):
+        (OUT/d).mkdir()
+    plugins = [dict(Name=n,Enabled=True) for n in ("PythonScriptPlugin","EditorScriptingUtilities")]
+    (OUT/"QYTest.uproject").write_text(json.dumps(dict(FileVersion=3,EngineAssociation="5.8",Plugins=plugins)),encoding="utf8")
+    print("TA10 BATCH PASS",len(clips))
+
+
+if __name__=="__main__":
+    main()
