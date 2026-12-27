@@ -41,17 +41,32 @@ def leaf(add,origin,direction,n,size,col,key='Crown'):
     c=np.repeat(color,2,axis=0)[:,None,:]*np.array([.93,1.16,.93])[None,:,None]
     add(key,p,c)
 
-def shoulder(add):
-    a=np.linspace(0,tau,321)[:,None]
-    r=6+np.array([0,.04,.18,.52,.94,1.45])
-    r=r+(sin(a*13)*.2+cos(a*41)*.12)*(r-6)
-    x,y=r*cos(a),r*sin(a)
-    z=land(x,y)*np.array([0,.06,.21,.56,.89,1.32])-.002
-    grid=np.stack([x,y,z],2)
-    c=np.broadcast_to(np.array([.087,.124,.156])[None,None,:],grid.shape)
-    c=c*(.85+.12*sin(11*a)+.073*cos(32*a))[:,:,None]
-    c=c*np.array([.77,.79,.825,.91,1,1])[None,:,None]
-    add('Hill',strips(grid),strips(c))
+def shoulder(add,court):
+    # Derive the shared rim from actual A01 surface samples, not an independent circle.
+    p,c,uv=court
+    select=np.linalg.norm(p[:,:,:2],axis=2)>5.999
+    ring=p[select]
+    _,idx=np.unique(ring.round(5),axis=0,return_index=True)
+    idx=idx[np.argsort(np.arctan2(ring[idx,1],ring[idx,0]))]
+    assert len(idx)==220
+    idx=np.r_[idx,idx[0]]
+    rim=ring[idx]
+    a=np.arctan2(rim[:,1],rim[:,0])[:,None]
+    width=1+.18*sin(13*a)+.098*cos(41*a)
+    off=width*np.array([0,.10,.22,.43,.79,1.18,1.52])
+    step=(rim[:,None,:2]/6.)*off[:,:,None]
+    xy=rim[:,None,:2]+step
+    t=np.clip((off-.07)/1.32,0,1)
+    s=t*t*(3-2*t)
+    z=land(xy[:,:,0],xy[:,:,1])*(.94*s+.36*t)+(-.005*off)
+    grid=np.concatenate((xy,z[:,:,None]),2)
+    grid[:,0]=rim
+    edge=c[select][idx,None,:]
+    hill=np.array([.068,.094,.101])*(.83+.17*cos(7*a)+.06*sin(31*a))[:,:,None]
+    col=edge*(1-s[:,:,None])+hill*s[:,:,None]
+    tex=xy/12+.5
+    tex[:,0]=uv[select][idx]
+    add('Apron',strips(grid),strips(col),strips(tex))
     for i in range(405):
         angle=rng.uniform(0,tau)
         rad=6.235+1.76*rng.random()**1.7+.06*cos(angle*7)+.29*(1+sin(angle*8+.52))
