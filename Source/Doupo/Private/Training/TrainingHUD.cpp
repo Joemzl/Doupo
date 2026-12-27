@@ -227,10 +227,16 @@ void ATrainingHUD::DrawHUD()
         Box(X+1.4f,Y+1.4f,Width-2.8f,27.2f,Ink);
         Text(Value,X+Width*.5f,Y+3,18,Accent ? Gold : Ivory,true);
     };
+    Pawn->LogProjection();
     if (Pawn->HideOverlay) return;
     if (Pawn->Technical)
         Text(Pawn->TrialBody ? TEXT("青衣试穿  ·  临时材质") : TEXT("技术联调  ·  美术待接入"),W*.5f,5,15,Gold,true);
-    Text(S.Airborne ? TEXT("空中  ·  可出招") : TEXT("Ctrl  跳跃"),W-111,94,17,Jade,true);
+    const bool WideKeys = !Compact && W-533*Layout.Legend>556;
+    if (!WideKeys)
+    {
+        Box(W-222,89,208,40,Ink);
+        Text(S.Airborne ? TEXT("空中  ·  可出招") : TEXT("Ctrl  跳跃"),W-118,95,18,Jade,true);
+    }
     const ELesson Display = DisplayLesson(S);
     const int Step = int(Display);
     const bool Free = G.Step==ELesson::Free, Complete = G.Step==ELesson::Complete;
@@ -286,8 +292,14 @@ void ATrainingHUD::DrawHUD()
     else
     {
         const float L = Layout.Legend;
-        Wash(W-486*L,27,W-368*L,88,0,.72f);
-        Wash(W-368*L,27,W,88,.72f,.85f);
+        const float Edge = W-(WideKeys ? 521 : 368)*L;
+        Wash(Edge-118*L,27,Edge,88,0,.72f);
+        Wash(Edge,27,W,88,.72f,.85f);
+        if (WideKeys)
+        {
+            Key(W-521*L,43,56*L,TEXT("Ctrl"),S.Airborne);
+            Text(S.Airborne ? TEXT("空中") : TEXT("跳跃"),W-454*L,46,18,Jade);
+        }
         Key(W-386*L,43,49*L,TEXT("Tab"),S.Camera.Locked);
         Text(S.Camera.Locked ? TEXT("解锁") : TEXT("锁定"),W-327*L,46,18,Ivory);
         Key(W-251*L,43,33*L,TEXT("H"));

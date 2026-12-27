@@ -30,6 +30,41 @@ bool FTrainingTests::RunTest(const FString& Parameters)
     auto Near = [&](const TCHAR* Label, double Actual, double Expected) {
         if (!FMath::IsNearlyEqual(Actual,Expected,.0001)) AddError(FString::Printf(TEXT("%s: %f vs %f"),Label,Actual,Expected));
     };
+    for (double Side : {-15.,0.,15.})
+    for (double Up : {-10.,0.,10.})
+    {
+        const FLookWeights Look(Side,Up), Clamped(Side*2,Up*2);
+        for (int I=0; I<8; ++I) Near(TEXT("Gaze saturation"),Look.Value[I],Clamped.Value[I]);
+        Near(TEXT("Look matrix yaw"),Look.Value[3]*.26,FMath::Sin(FMath::DegreesToRadians(Side)));
+        Near(TEXT("Look matrix up"),Look.Value[6]*.18,-FMath::Sin(FMath::DegreesToRadians(Up)));
+        if (!Side && !Up) for (float V : Look.Value) Near(TEXT("Recenter"),V,0);
+    }
+    Near(TEXT("C2 open guard"),HandWeights(EMove::Dodge,.12,true).X,.12);
+    Near(TEXT("C2 close guard"),HandWeights(EMove::Dodge,.255,true).X,HandWeights(EMove::Dodge,.255).X);
+    for (const FVector2D Tune : {FVector2D(110,66),FVector2D(70,66),FVector2D(82,108),FVector2D(82,95)})
+    for (const int Start : {66,108,127,132,140,168,169})
+    for (const int Angle : {0,-5,5,-10,10,-15,15})
+    {
+        FLoop Probe = S;
+        Probe.StopDistance = Tune.Y;
+        for (auto& Strike : Probe.Rules.Combo) Strike.Range = Tune.X;
+        Probe.P.Y = Probe.T.Y+Start;
+        const FVector P = Probe.P;
+        FInput Keys;
+        Keys.Yaw = Angle;
+        Keys.Attack = EMove::Punch1;
+        Probe.Advance(Keys,.01);
+        const FPunchFit Fit = Probe.PunchFit;
+        TestTrue(TEXT("Prediction cannot displace"),P==Probe.P);
+        Probe.Advance({},.23);
+        TestTrue(TEXT("Predicted and actual sweep agree"),Fit.End.Equals(Probe.P,.001) && Probe.Distance()<=Start+.001);
+        if (Angle) TestFalse(TEXT("No short pose on glancing contact"),Fit.Eligible());
+        if (Fit.Eligible()) TestTrue(TEXT("Short stays inside authored bands"),Probe.Hits==1 && Fit.Weight>=0 && Fit.Weight<=1);
+        if (Start==132 && Tune.X==110 && Angle==0)
+            Near(TEXT("100 cm interpolation"),Fit.Weight,5./13.);
+        UE_LOG(LogTemp,Display,TEXT("M1Angle reach=%.0f stop=%.0f start=%d yaw=%d actual=%.3f hit=%d eligible=%d"),
+            Tune.X,Tune.Y,Start,Angle,Probe.Distance(),Probe.Hits,Fit.Eligible());
+    }
     S.StopDistance = 66;
     S.FistReach = 110;
     for (auto& Punch : S.Rules.Combo) Punch.Range = 110;

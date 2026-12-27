@@ -35,6 +35,7 @@ public:
     bool IsReady() const { return Entry==ETrainingEntry::Ready; }
     ETrainingEntry GetEntry() const { return Entry; }
     bool TrialBody = false;
+    void LogProjection() const;
     bool HideOverlay = false;
     bool Technical = true;
 private:
@@ -52,6 +53,8 @@ private:
     UPROPERTY() TObjectPtr<UAnimSequence> Specials[11];
     // Four starts, four stops. Optional research clips stay outside the 30.
     UPROPERTY() TObjectPtr<UAnimSequence> RunEdges[8];
+    UPROPERTY() TObjectPtr<UAnimSequence> CloseStudy[15];
+    bool UseCloseStudy = false;
 
     UPROPERTY() TArray<TObjectPtr<UNiagaraComponent>> FX;
     UPROPERTY() TArray<TObjectPtr<USceneComponent>> DevCourt;
@@ -86,6 +89,7 @@ private:
     void Present(const Doupo::Training::FCue& Cue);
     void Capture(double Delta);
     void AuditFrame(double Dt);
+    bool Study = false;
     bool Motion = false, Trace = false, Seeding = false;
     int32 MotionFrames = 0, CueSerial = 0;
     void CheckMotion(double Dt);

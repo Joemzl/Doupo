@@ -153,6 +153,8 @@ struct FPoseSampler : FAnimInstanceProxy
     TWeakObjectPtr<UAnimSequence> OverlayClip;
     double UpperPhase = 0;
     float UpperWeight = 0;
+    TWeakObjectPtr<UAnimSequence> CloseA, CloseB;
+    double ShortWeight = 0;
     double RestWeight = 0;
     TWeakObjectPtr<UAnimSequence> RestClip;
     float Alpha = 1;
@@ -313,6 +315,25 @@ struct FPoseSampler : FAnimInstanceProxy
             Total += Weights[I];
         }
         if (Total==0) { Output.ResetToRefPose(); return true; }
+        if (CloseA.IsValid() && CloseB.IsValid() && SpineIndex!=INDEX_NONE)
+        {
+            const auto Spine = Output.Pose.GetBoneContainer().MakeCompactPoseIndex(FMeshPoseBoneIndex(SpineIndex));
+            if (Spine.GetInt()!=INDEX_NONE)
+            {
+                FPoseContext A(Output), B(Output);
+                FAnimationPoseData DataA(A), DataB(B);
+                CloseA->GetAnimationPose(DataA,FAnimExtractContext(Phase*CloseA->GetPlayLength()));
+                CloseB->GetAnimationPose(DataB,FAnimExtractContext(Phase*CloseB->GetPlayLength()));
+                for (const auto Index : Output.Pose.ForEachBoneIndex())
+                {
+                    auto Parent = Index;
+                    while (Parent.GetInt()>0 && Parent!=Spine) Parent = Output.Pose.GetParentBoneIndex(Parent);
+                    if (Parent==Spine)
+                        Output.Pose[Index].SetRotation(FQuat::Slerp(A.Pose[Index].GetRotation(),B.Pose[Index].GetRotation(),ShortWeight));
+                }
+            }
+        }
+
         if (RestClip.IsValid() && RestWeight>0)
         {
             FPoseContext Rest(Output);
@@ -412,7 +433,7 @@ void UTrainingPose::NativeInitializeAnimation()
 void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     const Doupo::Training::FLoop& Loop, bool Reset, TConstArrayView<TObjectPtr<UAnimSequence>> Variants,
     double BasePhase, UAnimSequence* Overlay,
-    TConstArrayView<TObjectPtr<UAnimSequence>> Edges, UAnimSequence* Rest)
+    TConstArrayView<TObjectPtr<UAnimSequence>> Edges, UAnimSequence* Rest, UAnimSequence* ShortA, UAnimSequence* ShortB)
 {
     using namespace Doupo::Training;
     auto& Proxy = GetProxyOnGameThread<FPoseSampler>();
@@ -453,6 +474,9 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     const double End = Lengths[int(Loop.Move)];
     Proxy.UpperPhase = FMath::Clamp(UpperAge/End,0.,1.);
     Proxy.UpperWeight = float(FMath::SmoothStep(0.,.055,UpperAge)*(1.-FMath::SmoothStep(End-.1,End,UpperAge)));
+    Proxy.CloseA = ShortA;
+    Proxy.CloseB = ShortB;
+    Proxy.ShortWeight = Loop.PunchFit.Weight;
     Proxy.RestClip = Rest;
     Proxy.RestWeight = Settle ? FMath::SmoothStep(.5,1.,BasePhase) : 0.;
     Proxy.Assets[0] = Sequence;

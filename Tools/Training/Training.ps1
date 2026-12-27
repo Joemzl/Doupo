@@ -9,7 +9,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$FitA, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -35,17 +35,25 @@ if ($Feedback) {
     $Tune += '-M1Feedback'
 }
 if (!$FitA -and $Mode -ne 'Play') { $Tune += '-M1Fixture' }
+if ($Study) {
+    if (!$FitA -or $Mode -notin 'Motion','Court','MotionMovie') { throw 'Study requires FitA and a Motion/Court mode.' }
+    $Tune += '-M1Study'
+}
+if ($Short -and !$FitA) { throw 'Short studies require the FitA skeleton.' }
 if ($FitA) {
     $Pack = Join-Path $Root 'Saved/FitA'
-    $Manifest = Get-Content -LiteralPath "$Pack/ue_fit.json" -Raw | ConvertFrom-Json
+    $File = if ($Short) { 'ue_short.json' } else { 'ue_fit.json' }
+    $Count = if ($Short) { 52 } else { 37 }
+    $Manifest = Get-Content -LiteralPath "$Pack/$File" -Raw | ConvertFrom-Json
     $Folder = 'Content/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01'
-    if ((Test-Path "$Root/$Folder") -or @($Manifest.packages.psobject.Properties).Count -ne 37) { throw 'FitA conflict or manifest mismatch' }
+    if ((Test-Path "$Root/$Folder") -or @($Manifest.packages.psobject.Properties).Count -ne $Count) { throw 'FitA conflict or manifest mismatch' }
     foreach ($Entry in $Manifest.packages.psobject.Properties) {
         if ($Entry.Name -notmatch '^\w+$' -or (Get-FileHash -LiteralPath "$Pack/$Folder/$($Entry.Name).uasset").Hash -ne $Entry.Value) {
             throw "FitA package mismatch $($Entry.Name)"
         }
     }
     $Tune += '-M1FitA'
+    if ($Short) { $Tune += @('-M1CloseStudy',"-M1ShortBias=$ShortBias") }
 }
 if ($Trace) { $Tune += '-M1Trace' }
 if ($Art27Original) { $Tune += '-M1Art27Original' }
@@ -108,6 +116,7 @@ Write-Output "M1EngineExit mode=$Mode code=$EngineResult"
 if ($EngineResult -ne 0) { throw "Engine failed, see $Log" }
 $CurrentLog = Get-Item -LiteralPath $Log
 if ($CurrentLog.LastWriteTime -lt $Start -or $CurrentLog.Length -eq 0) { throw "Missing current log: $Log" }
+if ($Short -and !(Select-String -LiteralPath $Log -SimpleMatch 'M1CloseStudy valid=15 enabled=1')) { throw "Missing short clips, see $Log" }
 if ($FitA -and !(Select-String -LiteralPath $Log -SimpleMatch 'M1Takes total=30 edges=8 backPair=1')) {
     throw "FitA missing paired moves, see $Log"
 }
@@ -143,7 +152,12 @@ if ($Mode -in 'Court','Shots','Movie','MotionMovie','Audit','Rocks','Hits','Chec
     $Dir = if ($Mode -in 'Movie','MotionMovie') { 'Frames' } elseif ($Mode -eq 'Dodge') { if ($Unlocked) { 'FreeDodge' } else { 'Dodge' } } elseif ($Mode -eq 'Checks') { 'Audit' } elseif ($Mode -in 'Audit','Rocks','Hits') { $Mode } else { 'Shots' }
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
     $Expected = if ($Mode -eq 'Court') { 6 } elseif ($Mode -eq 'MotionMovie') { 78*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
-    if ($Feedback) {
+    if ($Study -and $Mode -eq 'MotionMovie') { $Expected = 30*$FPS }
+    if ($Study -and $Mode -eq 'Court') {
+        $Expected = @(Select-String -LiteralPath $Log -Pattern 'Display: M1Shot frame=').Count
+        if ($Expected -lt 30) { throw 'Incomplete study' }
+    }
+    elseif ($Feedback) {
         $Events = @(Select-String -LiteralPath $Log -Pattern 'Display: M1Shot frame=')
         $Expected = $Events.Count
         if ($Expected -lt 20) { throw "Incomplete feedback checks: $Expected" }
