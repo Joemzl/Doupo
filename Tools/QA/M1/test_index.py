@@ -155,7 +155,9 @@ Log file closed,"""
         raw,_,token = self.single_log()
         raw = "\ufeff"+raw.replace("\n","\r\n").replace("role=Game",
             "receipt=manual utc=2026-12-27T17:05:46.674Z role=Game").replace(
-            "M1Run run=","M1Run build=unversioned dirty=0 run=")
+            "M1Run run=","M1Run build=unversioned dirty=0 engine=5.8 run=").replace(
+            "M1Sources run=","M1Rig skeleton=SK.SK\r\nLogTemp: Display: M1Library run="+token+
+            "\r\nLogTemp: Display: M1Sources run=")
         files = {k:"F"*64 for k in ["Doupo.uproject","Source/Doupo/Private/Training/TrainingTelemetry.cpp",
             "Content/Doupo/Maps/L_Training.umap","Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit.umap",
             "Config/Training/C3/arc.bin","Config/Training/C3/hands.bin","Config/Training/C3/target.bin",
@@ -166,6 +168,7 @@ Log file closed,"""
         cert = dict(record,receipt=ident,run=token,role="Game",unassisted=True)
         record.update(id=ident,changes=[],target="Editor",paramsMD5=MD5,builtUtc="2026-12-27T17:04:54.4836956Z",
                       digest=hashlib.sha256(json.dumps(files,separators=(",",":")).encode()).hexdigest().upper())
+        release = ix.live.Release(Path("Build-"+ident+".json"),record["digest"],"SK.SK","5.8")
         def sign(text):
             cert.update(logSHA256=hashlib.sha256(text.encode()).hexdigest(),
                         origin=next(s for s in text.splitlines() if "M1Origin " in s),
@@ -174,7 +177,7 @@ Log file closed,"""
             with patch.object(Path,"read_bytes",side_effect=[json.dumps(x).encode() for x in (record,cert)]), \
                     redirect_stdout(StringIO()):
                 return ix.live.provenance(text,ix.qa.read_log(text),BUILD,dict(sha256=SHA.lower(),md5=MD5.lower()),
-                                          Path("Build-"+ident+".json"),realtime=rt)
+                                          release,realtime=rt)
         sign(raw)
         self.assertEqual(check(raw)[1],record["sha256"])
         for obj,key,bad in [(record,"changes",[" M config"]),(record,"digest","0"*64),
@@ -196,13 +199,14 @@ Log file closed,"""
         def fixed_check(text):
             with patch.object(Path,"read_bytes",return_value=json.dumps(record).encode()):
                 ix.test_build(text,ix.qa.read_log(text),BUILD,dict(sha256=SHA.lower(),md5=MD5.lower()),
-                              Path("Build-"+ident+".json"),"Replay")
+                              release,"Replay")
         fixed_check(fixed)
         for bad in (fixed.replace("M1Sources run="+token,"M1Sources run="+"c"*32),
                     fixed.replace("role=Replay","role=Game"),fixed.replace("dirty=0","dirty=1")):
             with self.assertRaises(ValueError):
                 fixed_check(bad)
         for bad in (rt.replace("e"*32,"d"*32),rt.replace("-M1Receipt="+ident,""),
+                    rt.replace("engine=5.8","engine=5.7"),rt.replace("skeleton=SK.SK","skeleton=Old.Old"),
                     rt.replace("-M1Receipt="+ident,"-M1Receipt="+"f"*32),
                     rt.replace("M1Sources ", "M1Asset requested=/Game/Doupo/Unknown\r\nLogTemp: Display: M1Sources ")):
             sign(bad)
@@ -246,6 +250,91 @@ LogTemp: Display: M1Arc clips=27 body=QingYi query=Hand02 post=UE03 yield66=1
 LogTemp: Display: M1ArcEvent frame=12 round=1 id=1 event=Hit fit=66 low=66 high=79 alpha=0 sector=1 end=1 swept=0 t=0.22 real=0.22
 LogTemp: Display: M1Event round=1 id=1 event=Hit action=Punch1 t=0.22 real=0.22 hits=1 damage=25 qi=58.66 d=66 frame=12"""
         return raw
+
+    def test_library(self):
+        raw = self.court_log()
+        token = "b"*32
+        with self.assertRaisesRegex(ValueError,"63 段"):
+            ix.live.source(raw,False,court=True)
+        raw = raw.replace("M1Sources ","M1Sources run="+token+" ").replace(POLICY,POLICY+" run="+token)
+        raw = raw.replace("body=QingYi","body=SK_XiaoYan_Teen_QingYi post=12f3bdd pose=6698822").replace(" post=UE03","")
+        raw += f"""
+LogTemp: Display: M1Rig skeleton={ix.live.ROOT}{ix.live.SKELETON}.{ix.live.SKELETON} driver=307af89 valid=1
+LogTemp: Display: M1Library run={token} core=30 arc=27 pass=2 circle=4 official=1
+LogTemp: Display: M1Pass clips=2 source=8823a89
+LogTemp: Display: M1Circle clips=4 source=14bbe0b"""
+        with self.assertRaisesRegex(ValueError,"63 段"):
+            ix.live.source(raw,False,court=True)  # 只改日志计数
+        for name in ("PassSideL","PassSideR","CircleL066","CircleR066","CircleL108","CircleR108"):
+            p = ix.live.ROOT+"A_QY_"+name
+            raw += f"\nLogTemp: Display: M1Asset requested={p} actual={p}.A_QY_{name}"
+        ix.live.source(raw,False,court=True)
+        for old,new in [("core=30","core=63"),("arc=27","arc=26"),("pass=2","pass=1"),
+                        ("circle=4","circle=0"),("circle=4 official=1","circle=4 official=0"),
+                        ("M1Library run="+token,"M1Library run="+"a"*32),("M1Pass ","M1Missing "),
+                        ("M1Rig ","M1Missing "),("valid=1","valid=0"),("source=14bbe0b","source=unknown"),
+                        ("A_QY_Arc1_066","A_QY_Arc1_079"),("A_QY_CircleR108","A_QY_CircleL066"),
+                        ("A_QY_PassSideR","A_QY_PassSideL"),("yield66=1","yield66=0"),
+                        ("/A_QY_CircleL108","/Trials/A_QY_CircleL108"),
+                        ("actual="+p,"actual="+p+"!"),("M1Library ","M1Library run="+token+"\nLogTemp: Display: M1Library ")]:
+            self.assertIn(old,raw)
+            with self.subTest(old=old),self.assertRaises(ValueError):
+                ix.live.source(raw.replace(old,new),False,court=True)
+
+    def test_cold(self):
+        l = ix.live
+        clips = {}
+        for key in l.CLIPS:
+            n,d,t = l.timing(key)
+            clips[key] = dict(nodes=n,sampled_keys=n,read_times=n,source_s=d,ue_s=(n-1)/60,contact_s=t,
+                              peak_cm=.08,root_cm=0,root_deg=0,scale_error=0)
+        cold = dict(engine="5.8",root=l.ROOT,bones=l.BONES,morphs=sorted(l.MORPHS),
+                    slots=["Slot_Head","Slot_Cloth","Slot_Detail"],clips=clips,external=["/Script/AnimationData"],
+                    dependency_checked=65,schema="TA10.1",stage="release",mesh=l.SKIN,skeleton=l.SKELETON,
+                    package_paths=l.PACKAGES,package_count=65,keys=2393,samples=2393)
+        tag = f"/Script/Engine.Skeleton'{l.ROOT}{l.SKELETON}.{l.SKELETON}'".encode()
+        packages = {k:b"\xc1\x83\x2a\x9e"+(l.ROOT+k+"\0").encode()+tag for k in l.PACKAGES}
+        packages[l.SKIN] += ("\0".join(l.BONES+sorted(l.MORPHS))+"\0").encode()
+        cold["packages"] = {k:hashlib.sha256(v).hexdigest() for k,v in packages.items()}
+        files = {path:cold["packages"][k] for k,path in l.PACKAGES.items()}
+        def check(data,formal=True):
+            record = dict(files=files,digest=hashlib.sha256(json.dumps(files,separators=(",",":")).encode()).hexdigest())
+            def read(p):
+                if p.suffix==".uasset":
+                    return packages[p.stem]
+                return json.dumps(data if p.stem=="cold" else record).encode()
+            with patch.object(Path,"read_bytes",autospec=True,side_effect=read),patch.object(Path,"is_file",return_value=True), \
+                    patch.object(ix.qa,"hash_file",return_value="fake"),redirect_stdout(StringIO()):
+                return l.verify_assets(Path("cold.json"),Path("Content"),Path("Build.json") if formal else None)
+        self.assertEqual(check(cold).skeleton,l.ROOT+l.SKELETON+"."+l.SKELETON)
+        self.assertIsNone(check(dict(cold,stage="rehearsal"),False))
+        for patch_data in (dict(stage="rehearsal"),dict(root=l.ROOT+"Trials/"),dict(bones=l.BONES[::-1]),
+                           dict(slots=cold["slots"][::-1]),dict(package_paths=dict(l.PACKAGES,A_QY_Run="Saved/x")),
+                           dict(morphs=sorted(l.MORPHS)[:-1]+["Blink"]),dict(dependency_checked=64),
+                           dict(external=["/Game/Doupo/Trials/FitA"]),dict(skeleton="other"),
+                           dict(package_paths=dict(l.PACKAGES,A_QY_Run="elsewhere")),
+                           dict(clips={k:v for k,v in clips.items() if k[5:] not in l.SIDE}),
+                           dict(packages=dict(cold["packages"],A_QY_PassSideL="1"*64))):
+            with self.subTest(change=list(patch_data)),self.assertRaises(ValueError):
+                check(dict(cold,**patch_data))
+        for key,field,bad in [("Arc2_066","contact_s",.22),("CircleR066","sampled_keys",25),
+                              ("CircleL108","source_s",.5),("PassSideL","nodes",24),
+                              ("PassSideR","root_cm",1),("Punch1","peak_cm",float("nan"))]:
+            with patch.dict(clips["A_QY_"+key],{field:bad}),self.assertRaises(ValueError):
+                check(cold)
+        with patch.dict(files,{l.PACKAGES[l.SKIN]:"a"*64}),self.assertRaisesRegex(ValueError,"主构建"):
+            check(cold)
+        with patch.dict(packages,{l.SKELETON:b"version https://git-lfs"}),self.assertRaisesRegex(ValueError,"LFS"):
+            check(cold)
+        name = "A_QY_PassSideL"
+        with patch.dict(packages,{name:packages[name].replace(tag,b"other")}),self.assertRaisesRegex(ValueError,"骨架"):
+            check(cold)
+        with patch.dict(packages,{name:packages[name]+b"changed"}),self.assertRaisesRegex(ValueError,"实物与"):
+            check(cold)
+        missing = dict(cold)
+        del missing["morphs"]
+        with self.assertRaisesRegex(ValueError,"字段缺项"):
+            check(missing)
 
     def test_court_source(self):
         raw = self.court_log()
