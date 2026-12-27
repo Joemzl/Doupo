@@ -1,0 +1,131 @@
+#include "Training/TrainingPawn.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Misc/Guid.h"
+#include "Misc/EngineVersion.h"
+
+using namespace Doupo::Training;
+
+void ATrainingPawn::LogRun()
+{
+    const TCHAR* Args = FCommandLine::Get();
+    FString Build = TEXT("unversioned"), Run, Branch = TEXT("local");
+    int32 FPS = 0;
+    FParse::Value(Args,TEXT("M1Build="),Build);
+    FParse::Value(Args,TEXT("M1RunId="),Run);
+    FParse::Value(Args,TEXT("M1Branch="),Branch);
+    FParse::Value(Args,TEXT("fps="),FPS);
+    if (Run.IsEmpty() || !Replay) Run = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+    UE_LOG(LogTemp,Display,TEXT("M1Run build=%s run=%s fps=%d branch=%s dirty=%d engine=%s nullrhi=%d fixed=%d source=FPlatformTime"),
+        *Build,*Run,FPS,*Branch,FParse::Param(Args,TEXT("M1Dirty")),*FEngineVersion::Current().ToString(),
+        GUsingNullRHI,FApp::UseFixedTimeStep());
+}
+
+void ATrainingPawn::LogSample(const FInput& Input)
+{
+    FMinimalViewInfo View;
+    CalcCamera(0,View);
+    const FVector Eye = View.Location;
+    const FRotator R = View.Rotation;
+    const bool Bones = Body->GetSkeletalMeshAsset() && Body->GetBoneIndex(TEXT("foot_l"))!=INDEX_NONE &&
+        Body->GetBoneIndex(TEXT("foot_r"))!=INDEX_NONE && Body->GetBoneIndex(TEXT("pelvis"))!=INDEX_NONE;
+    UE_LOG(LogTemp,Display,TEXT("M1Sample frame=%d round=%d t=%.6f real=%.6f action=%s stage=%d id=%d lock=%d p=(%.4f,%.4f,%.4f) capsuleZ=%.4f vz=%.4f air=%d target=(%.4f,%.4f) face=(%.5f,%.5f) axis=(%.5f,%.5f) eye=(%.3f,%.3f,%.3f) yaw=%.3f pitch=%.3f arm=%.3f lag=%.3f bones=%d input=(%.2f,%.2f,%d,%d,%d,%d,%d,%d)"),
+        Frame,Loop.Round,Loop.Clock,Loop.Real,Doupo::Training::Name(Loop.Move),int(Loop.Stage),Loop.Id,Loop.Camera.Locked,
+        Loop.P.X,Loop.P.Y,Loop.Height,GetActorLocation().Z,Loop.VerticalSpeed,Loop.Airborne,Loop.T.X,Loop.T.Y,
+        Loop.Facing.X,Loop.Facing.Y,Loop.DodgeAxis.X,Loop.DodgeAxis.Y,Eye.X,Eye.Y,Eye.Z,R.Yaw,R.Pitch,
+        Loop.Camera.Arm,(Loop.Camera.Follow-Loop.P).Size2D(),Bones,Input.Forward,Input.Right,
+        Input.Jump,Input.Dodge,int(Input.Attack),Input.Lock,Input.Mode,Input.Reset);
+    if (Bones)
+    {
+        auto At = [this](FName Bone)
+        {
+            return Body->GetBoneIndex(Bone)==INDEX_NONE ? FString(TEXT("NA")) : Body->GetSocketLocation(Bone).ToString();
+        };
+        UE_LOG(LogTemp,Display,TEXT("M1Bones frame=%d round=%d left=(%s) right=(%s) ballL=(%s) ballR=(%s) hip=(%s) chest=(%s) handL=(%s) handR=(%s)"),
+            Frame,Loop.Round,*At(TEXT("foot_l")),*At(TEXT("foot_r")),*At(TEXT("ball_l")),*At(TEXT("ball_r")),
+            *At(TEXT("pelvis")),*At(TEXT("spine_02")),*At(TEXT("hand_l")),*At(TEXT("hand_r")));
+    }
+}
+
+// A separate fixture: each two-second segment is reset and placed explicitly.
+// Only the start transform is seeded. Subsequent frames use normal inputs.
+FInput ATrainingPawn::MotionInput(double Dt)
+{
+    static constexpr const TCHAR* Cases[] = {
+        TEXT("C6-Free"),TEXT("C6-LockMove"),TEXT("B9-PullBurst"),TEXT("B9-Burst"),
+        TEXT("B9-High"),TEXT("B9-LandFist"),TEXT("C5-FreeBack"),TEXT("C5-LockBack"),
+        TEXT("C5-Left"),TEXT("C5-Right"),TEXT("C5-Neutral"),TEXT("C5-Blocked"),
+        TEXT("A4-AirReset"),TEXT("B9-Rim"),TEXT("B9-Post"),TEXT("B9-Deny"),
+        TEXT("C3-127"),TEXT("C3-140"),TEXT("C3-168"),TEXT("C3-169"),
+        TEXT("C4-550"),TEXT("C4-220"),TEXT("C4-170"),TEXT("C5-Forward")
+    };
+    const int32 Hz = FMath::RoundToInt(1./Dt);
+    const int32 Span = 2*Hz, Slot = Frame/Span, Tick = Frame%Span;
+    FInput In;
+    if (Slot>=UE_ARRAY_COUNT(Cases)) return In;
+    MotionFrames = UE_ARRAY_COUNT(Cases)*Span;
+    auto At = [=](double Seconds) { return Tick==FMath::RoundToInt(Seconds*Hz); };
+    if (Tick==0)
+    {
+        if (Frame)
+        {
+            Loop.Reset();
+            Seeding = true;
+            Present(Loop.Events[0]);
+            Seeding = false;
+        }
+        constexpr int Range[] = {127,140,168,169,550,220,170};
+        if (Slot>=16 && Slot<=22) Loop.P.Y = Loop.T.Y+Range[Slot-16];
+        if (Slot==3) Loop.T.Y = Loop.P.Y-220;
+        if (Slot==4 || Slot==5 || (Slot>=6 && Slot<=9) || Slot==14) Loop.P.Y = Loop.T.Y+140;
+        if (Slot==11 || Slot==13) Loop.P.Y = 540;
+        Loop.Camera.Follow = Loop.P;
+        Loop.Camera.Update(Loop.P,Loop.T,0,0,0,Loop.Shoulder);
+        UE_LOG(LogTemp,Display,TEXT("M1Case case=%s round=%d first=%d last=%d placement=fixture side=%d"),
+            Cases[Slot],Loop.Round,Frame,Frame+Span-1,Side);
+    }
+    In.Lock = ((Slot==1 || Slot==3 || Slot==7 || Slot==9 || Slot==11) && At(.1)) ||
+        (Slot>=20 && Slot<=22 && At(1.));
+    In.Jump = (Slot<=5 || (Slot>=12 && Slot<=15)) && At(.3);
+    if (Slot==1 || Slot==14) In.Forward = Tick>=.2*Hz && Tick<.9*Hz ? 1 : 0;
+    if (Slot==13) In.Forward = Tick>=.3*Hz && Tick<.8*Hz ? -1 : 0;
+    if (Slot==2 && At(.4)) In.Attack = EMove::Pull;
+    if ((Slot==2 && At(.7)) || (Slot==3 && At(.4))) In.Attack = EMove::Burst;
+    if ((Slot==4 && At(.355)) || (Slot==5 && At(.65)) || (Slot>=16 && Slot<=19 && At(.4))) In.Attack = EMove::Punch1;
+    if ((Slot>=6 && Slot<=11) || Slot==23)
+    {
+        In.Dodge = At(.4);
+        if ((Slot==6 || Slot==7 || Slot==11) && Tick>=.3*Hz && Tick<=.4*Hz) In.Forward = -1;
+        if (In.Dodge && Slot==23) In.Forward = 1;
+        if (In.Dodge && (Slot==8 || Slot==9)) In.Right = Slot==8 ? -1 : 1;
+        if (Slot==7 && At(.95)) In.Attack = EMove::Pull;
+    }
+    if (Slot==12 && At(.5)) In.Reset = true;
+    if (Slot==15 && At(.55)) In.Jump = In.Dodge = true;
+    return In;
+}
+
+void ATrainingPawn::CheckMotion(double Dt)
+{
+    const int Span = 2*FMath::RoundToInt(1./Dt);
+    const int Slot = Frame/Span;
+    const bool Valid = Loop.P.Size2D()<=560.001 && Loop.T.Size2D()<=574.001 &&
+        Loop.Distance()>=65.999 && Loop.Height>=0 && Loop.Height<=90.001 &&
+        FMath::IsNearlyEqual(GetActorLocation().Z,90.+Loop.Height,.001) &&
+        !(Loop.Airborne && Loop.Invulnerable()) && !Loop.Camera.Eye.ContainsNaN();
+    if (!Valid) ++AuditErrors;
+    if (Frame%Span!=Span-1) return;
+    const int ExpectedHits = Slot==2 ? 2 : Slot==3 || Slot==5 || Slot==7 ? 1 :
+        Slot>=16 && Slot<=19 ? int((Slot==16 ? 69 : Slot==17 ? 82 : Slot==18 ? 110 : 111)<=Loop.FistReach) : 0;
+    bool Pass = Loop.Hits==ExpectedHits && !Loop.Airborne && Loop.VerticalSpeed==0;
+    if (Slot==2) Pass &= Loop.Chains==1 && Loop.Damage==85;
+    if (Slot==6) Pass &= FMath::Abs(Loop.Distance()-650)<.01 && Loop.Facing.Y<-.999;
+    if (Slot==8 || Slot==9) Pass &= FMath::Abs(FMath::Abs(Loop.P.X)-450)<.01;
+    if (Slot==10 || Slot==23) Pass &= FMath::Abs(Loop.Distance()-100)<.01;
+    if (Slot==11 || Slot==13) Pass &= FMath::Abs(Loop.P.Y-560)<.01;
+    if (Slot==12) Pass &= Loop.LandedAt<0 && Loop.P.Y==350;
+    if (Slot==14) Pass &= FMath::Abs(Loop.Distance()-Loop.StopDistance)<.01;
+    if (Slot==15) Pass &= Loop.Id==0 && Loop.DodgeCD==0;
+    if (!Pass) ++AuditErrors;
+    UE_LOG(LogTemp,Display,TEXT("M1Motion slot=%d frame=%d round=%d expectedHits=%d hits=%d d=%.3f errors=%d"),
+        Slot,Frame,Loop.Round,ExpectedHits,Loop.Hits,Loop.Distance(),AuditErrors);
+}
