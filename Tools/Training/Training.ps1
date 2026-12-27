@@ -18,7 +18,15 @@ if ($PIECycles -gt 1 -and ($Mode -ne 'Editor' -or $NoFX)) { throw 'Repeated PIE 
 $Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $Project = Join-Path $Root 'Doupo.uproject'
 $Out = Join-Path $Root 'Saved/M1'
-$Log = Join-Path $Out "$Mode-$FPS.log"
+$RunId = [guid]::NewGuid().ToString('N')
+$LatestLog = Join-Path $Out "$Mode-$FPS.log"
+$Log = Join-Path $Out "$Mode-$FPS-$RunId.log"
+# Only a completed, verified invocation may publish the compatibility path.
+# Retain older diagnostics, including those from before per-run filenames.
+if ($Mode -ne 'Play' -and (Test-Path -LiteralPath $LatestLog)) {
+    Move-Item -LiteralPath $LatestLog -Destination (Join-Path $Out "Previous-$Mode-$FPS-$RunId.log")
+}
+Write-Output "M1Invocation run=$RunId log=$Log"
 $Editor = Join-Path $Engine 'Binaries/Win64/UnrealEditor-Cmd.exe'
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
 $Check = Join-Path $PSScriptRoot 'Provenance.ps1'
@@ -26,7 +34,6 @@ $Proof = & $Check -Inspect -Target Editor -Build:$Build -Engine $Engine
 $BuildId = (git -C $Root rev-parse HEAD)
 $Branch = (git -C $Root branch --show-current)
 if (!$BuildId -or $BuildId -notmatch '^[0-9a-f]{40}$') { throw 'Cannot resolve Git HEAD' }
-$RunId = [guid]::NewGuid().ToString('N')
 if ($Proof.build -ne $BuildId) { throw 'Build changed before launch' }
 $Tune = @("-M1Receipt=$($Proof.id)","-M1Build=$BuildId","-M1RunId=$RunId","-M1Branch=$Branch")
 if ($PSBoundParameters.ContainsKey('Reach')) { $Tune += "-M1Reach=$Reach" }
@@ -293,6 +300,7 @@ if ($Mode -in 'Tests','PIE','Editor') {
         if ($Mode -in 'Movie','MotionMovie') { $Flags += '-M1Movie' }
     }
 }
+if (Test-Path -LiteralPath $Log) { throw "Refusing reused invocation $Log" }
 $Start = Get-Date
 & $Editor $Project @Flags @Tune | Select-String 'M1Assets|M1Start|M1Lesson|M1Result|Test Completed|Fatal error'
 $EngineResult = $LASTEXITCODE
@@ -300,6 +308,9 @@ Write-Output "M1EngineExit mode=$Mode code=$EngineResult"
 if ($EngineResult -ne 0) { throw "Engine failed, see $Log" }
 $CurrentLog = Get-Item -LiteralPath $Log
 if ($CurrentLog.LastWriteTime -lt $Start -or $CurrentLog.Length -eq 0) { throw "Missing current log: $Log" }
+$LaunchRows = @(Select-String -LiteralPath $Log -SimpleMatch 'LogInit: Command Line:')
+if ($LaunchRows.Count -ne 1 -or $LaunchRows[0].Line -notmatch " -M1RunId=$RunId( |$)" -or
+    $LaunchRows[0].Line -notmatch " -M1Receipt=$($Proof.id)( |$)") { throw "Wrong invocation: $Log" }
 if (($UE07 -or $UE08) -and (Select-String -LiteralPath $Log -Pattern 'Error opening file|Failed to compile Material|Failed to load package')) {
     throw "$Version package or material failed to load, see $Log"
 }
@@ -415,11 +426,9 @@ if ($Mode -in 'Court','Shots','Movie','MotionMovie','Audit','Rocks','Hits','Chec
         Write-Output $Video
     }
 }
-Write-Output $Log
 if ($Mode -eq 'Realtime') {
-    $Record = Join-Path $Out "Realtime-$FPS-$RunId.log"
-    Copy-Item -LiteralPath $Log -Destination $Record
-    python -I "$PSScriptRoot/realtime.py" $Record
-    if ($LASTEXITCODE) { throw "Real-time collection incomplete: $Record" }
-    Write-Output $Record
+    python -I "$PSScriptRoot/realtime.py" $Log
+    if ($LASTEXITCODE) { throw "Real-time collection incomplete: $Log" }
 }
+Copy-Item -LiteralPath $Log -Destination $LatestLog
+Write-Output $Log
