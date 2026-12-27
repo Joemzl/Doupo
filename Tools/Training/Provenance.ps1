@@ -4,6 +4,7 @@ param(
     [string]$Run = '',
     [switch]$Build,
     [switch]$Inspect,
+    [switch]$Slate,
     [string]$Engine = 'D:\Softwares\Epic Game\UE_5.8\Engine'
 )
 # Only a successful build can issue a receipt. A session always binds one run.
@@ -88,6 +89,32 @@ if ($Cmd.Count -ne 1 -or $Origin -notmatch ' map=/Game/Doupo/Maps/(UEDPIE_\d+_)?
     $Tuning -notmatch " md5=$($Record.paramsMD5) " -or
     $Source -notmatch 'fixture=0 trial=0 short=0 skin=/Game/Doupo/Characters/XiaoYan/Teen/QingYi/SK_XiaoYan_Teen_QingYi\.' -or
     $Policy -notmatch 'official=1 c3=1 arc=1 garment=1 ' -or $Origin -notmatch ' assisted=0 ') { throw 'World, module, config or assets differ from approved run' }
+$SlateId=$null
+$FrameHashes=[ordered]@{}
+$SlateEnd=$null
+$SlateStop=$null
+$HasSlate=$Rows -match 'SlatePlay|QA02(?:Window|Slate|Origin|Viewport|Pointer|Input|Result|Stopped|EndPIE)\b'
+if ($HasSlate -and !$Slate) { throw 'Editor automation requires a separate -Slate receipt' }
+if ($Slate) {
+    if ($Role -ne 'PIE' -or $Target -ne 'Editor' -or $Runs.Count -ne 1 -or
+        $Cmd[0].Line -notmatch ' -QA02Slate=([0-9a-f]{32})\b' -or
+        $Cmd[0].Line -notmatch ' -QA02Window\b' -or $Cmd[0].Line -notmatch ' -EnablePlugins=SlatePlay\b' -or
+        $Cmd[0].Line -match '-unattended|-nullrhi|-QA02OwnHost' -or
+        ($Rows -match 'QA02Unclosed|QA02Inactive|Unhandled Exception|Fatal error|LogWindows: Error:')) { throw 'Invalid editor Slate route' }
+    $SlateId=([regex]::Match($Cmd[0].Line,'(?i) -QA02Slate=([0-9a-f]{32})\b')).Groups[1].Value
+    $Stages=@($Rows -match 'Display: QA02(?:Origin|Result|EndPIE|Stopped) ')
+    if ($Stages.Count -ne 4 -or $Stages[0] -notmatch "QA02Origin id=$SlateId mode=EditorSlate host=0 null=0$" -or
+        $Stages[1] -notmatch "QA02Result id=$SlateId PASS step=20 walk=1$" -or
+        $Stages[2] -notmatch "QA02EndPIE id=$SlateId step=20$" -or
+        $Stages[3] -notmatch "QA02Stopped id=$SlateId end=1 active=0$" -or
+        !($Rows -match 'Log file closed,')) { throw 'Incomplete editor Slate sequence' }
+    $SlateEnd=$Stages[2]
+    $SlateStop=$Stages[3]
+    foreach ($I in 0,19) {
+        $Png="Frame$I.png"
+        $FrameHashes[$Png]=(Get-FileHash -LiteralPath "$Root/Saved/QA02/$SlateId/$Png" -Algorithm SHA256).Hash
+    }
+}
 if ($Plain) {
     if ($Origin -notmatch 'auto=0 assisted=0 replay=0 offscreen=0' -or $Cmd[0].Line -match 'Automation RunTests|-M1Replay|-M1Fixture|-M1Fit|-RenderOffscreen' -or
         ($Role -eq 'PIE' -and ($Origin -notmatch 'pie=1 game=0' -or $Cmd[0].Line -match ' -game\b')) -or
@@ -97,9 +124,28 @@ if ($Launch -notmatch ' build=unversioned ' -and $Launch -notmatch " build=$($Re
 if (!$Plain -and ($Origin -notmatch " receipt=$($Record.id) " -or $Tuning -notmatch "sha256=$($Record.paramsSHA256) bytesMatch=1")) { throw 'Missing session receipt' }
 $Utc = [regex]::Match($Origin,' utc=(\S+) ').Groups[1].Value
 if (!$Utc -or [datetimeoffset]$Utc -lt [datetimeoffset]$Record.builtUtc) { throw 'Log predates build' }
+$Proof=$null
+$LogHash=(Get-FileHash -LiteralPath $Log -Algorithm SHA256).Hash
+if ($Role -eq 'Realtime') {
+    $Raw=Get-TrainingRow 'M1Raw'
+    $Dir=Split-Path -Parent (Resolve-Path -LiteralPath $Log)
+    $Hz=[regex]::Match($Launch,' fps=(30|60) ').Groups[1].Value
+    $Base="$Dir/Realtime-$Hz-$Run"
+    $Proof=(Get-Content -Raw -LiteralPath "$Base.json" | ConvertFrom-Json).bindings
+    if (!$Hz -or $Proof.run -ne $Run -or $Proof.build -ne $Record.build -or $Proof.receipt -ne $Record.id -or
+        $Proof.hz -ne $Hz -or $Proof.logSHA256 -ne $LogHash -or $Proof.frames -le 0 -or $Proof.first -ne 0 -or
+        $Proof.last -ne ($Proof.frames-1) -or $Proof.rawSHA256 -notmatch '^[a-f0-9]{64}$' -or
+        $Raw -notmatch " frames=$($Proof.frames) bytes=$([long]$Proof.frames*$Proof.width*$Proof.height*4) sha256=$($Proof.rawSHA256)$" -or
+        $Proof.rawSHA256 -ne (Get-FileHash -LiteralPath "$Dir/$Run.raw").Hash -or
+        $Proof.mp4SHA256 -ne (Get-FileHash -LiteralPath "$Base.mp4").Hash -or
+        $Proof.csvSHA256 -ne (Get-FileHash -LiteralPath "$Base.csv").Hash) { throw 'Capture provenance mismatch' }
+    $Proof | Add-Member -NotePropertyName reportSHA256 -NotePropertyValue (Get-FileHash -LiteralPath "$Base.json").Hash
+}
+if ($Slate) { $Role='Slate'; $Plain=$false }
 $Receipt=Join-Path $Out "Receipt-$Target-$Run.json"
 [ordered]@{build=$Record.build; receipt=$Record.id; run=$Run; role=$Role; unassisted=$Plain; module=$Name
     md5=$Record.md5; sha256=$Record.sha256; paramsSHA256=$Record.paramsSHA256; files=$Record.files
-    logSHA256=(Get-FileHash -LiteralPath $Log -Algorithm SHA256).Hash; origin=$Origin; sources=$Source
+    logSHA256=$LogHash; origin=$Origin; sources=$Source; bindings=$Proof
+    QA02Slate=$SlateId; QA02EndPIE=$SlateEnd; QA02Stopped=$SlateStop; framesSHA256=$FrameHashes
 } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $Receipt -Encoding UTF8
 Write-Output "M1Receipt run=$Run role=$Role unassisted=$Plain path=$Receipt"
