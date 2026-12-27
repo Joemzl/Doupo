@@ -334,23 +334,23 @@ void ATrainingPawn::PrepareScene()
             UseCloseStudy = Found==15;
             UE_LOG(LogTemp,Display,TEXT("M1CloseStudy valid=%d enabled=%d"),Found,UseCloseStudy);
         }
-        if (PassSide)
+        if (Official || PassSide)
         {
             for (int I=0; I<2; ++I)
             {
-                auto* Clip=TrainingAsset<UAnimSequence>(PassFolder,I ? TEXT("A_QY_PassSideR") : TEXT("A_QY_PassSideL"));
+                auto* Clip=TrainingAsset<UAnimSequence>(Official ? Character : PassFolder,I ? TEXT("A_QY_PassSideR") : TEXT("A_QY_PassSideL"));
                 if (!Conforms(Clip,.40,25)) { FailEntry(ETrainingEntry::Character); return; }
                 PassClips[I]=Clip;
             }
             UE_LOG(LogTemp,Display,TEXT("M1Pass clips=2 source=8823a89"));
         }
-        if (WearB && FParse::Param(FCommandLine::Get(),TEXT("M1Circle")))
+        if (Official || (WearB && FParse::Param(FCommandLine::Get(),TEXT("M1Circle"))))
         {
             const TCHAR* Steps[]={TEXT("A_QY_CircleR066"),TEXT("A_QY_CircleL066"),
                 TEXT("A_QY_CircleR108"),TEXT("A_QY_CircleL108")};
             for (int I=0; I<4; ++I)
             {
-                auto* Clip=TrainingAsset<UAnimSequence>(Alternate,Steps[I]);
+                auto* Clip=TrainingAsset<UAnimSequence>(Official ? Character : Alternate,Steps[I]);
                 if (!Conforms(Clip,I<2 ? .50 : .40,I<2 ? 31 : 25))
                 {
                     FailEntry(ETrainingEntry::Character);
@@ -468,6 +468,8 @@ void ATrainingPawn::PrepareScene()
     }
     UE_LOG(LogTemp,Display,TEXT("M1Sources fixture=%d trial=%d short=%d skin=%s court=%s target=%s fx=%s takes=%d run=%s"),
         Fixture,Trial,UseCloseStudy,*GetPathNameSafe(Skin),*Court,*GetPathNameSafe(Target),*Effect,Total,*RunIdentity);
+    UE_LOG(LogTemp,Display,TEXT("M1Library run=%s core=%d arc=%d pass=%d circle=%d official=%d"),
+        *RunIdentity,Total,Loop.FistGeometry.IsValid() ? 27 : 0,PassClips[0] && PassClips[1] ? 2 : 0,Circles[0] ? 4 : 0,Official);
     UE_LOG(LogTemp,Display,TEXT("M1SourcePolicy official=%d c3=%d arc=%d garment=%d root=%s run=%s"),
         Official,Loop.MotionC3,Loop.FistGeometry.IsValid(),GarmentDriver,*Character,*RunIdentity);
     UE_LOG(LogTemp,Display,TEXT("CL12Entry technical=%d band=%s"),Technical,Technical ? TEXT("provisional") : TEXT("none"));
