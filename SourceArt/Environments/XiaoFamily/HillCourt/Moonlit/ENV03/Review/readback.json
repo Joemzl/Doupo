@@ -1,0 +1,1168 @@
+{
+  "blender": "5.3.0",
+  "packed_reopen": true,
+  "objects": 44,
+  "triangles": 149325,
+  "rows": [
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Court / compacted blue-grey earth/Court_12m/instance-0/$unassigned",
+      "pivot": [
+        0.0,
+        -0.0,
+        -12.0
+      ],
+      "lo": [
+        -600.0,
+        -600.0,
+        -24.0
+      ],
+      "hi": [
+        600.0,
+        600.0,
+        0.0
+      ],
+      "triangles": 572,
+      "materials": [
+        "Court_SlateEarth"
+      ],
+      "uv": 0,
+      "colors": 0,
+      "radius_from_pivot": 600.0,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Grass / gravel outside play/Clumps and loose scree",
+      "pivot": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lo": [
+        -2396.031,
+        -2391.93,
+        -369.603
+      ],
+      "hi": [
+        2405.216,
+        2404.899,
+        14.222
+      ],
+      "triangles": 25895,
+      "materials": [
+        "MeshStandardMaterial.004"
+      ],
+      "uv": 1,
+      "colors": 1,
+      "radius_from_pivot": 2417.3,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Court / compacted blue-grey earth/Compacted earth / low-frequency variation",
+      "pivot": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lo": [
+        -599.8,
+        -599.8,
+        0.0
+      ],
+      "hi": [
+        599.8,
+        599.8,
+        0.0
+      ],
+      "triangles": 30800,
+      "materials": [
+        "MeshStandardMaterial.033"
+      ],
+      "uv": 0,
+      "colors": 1,
+      "radius_from_pivot": 599.8,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Fog / valley banks/Distant low cloud banks",
+      "pivot": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lo": [
+        -6500.0,
+        -6200.0,
+        -491.196
+      ],
+      "hi": [
+        6500.0,
+        -3360.0,
+        -12.709
+      ],
+      "triangles": 1300,
+      "materials": [
+        "MeshBasicMaterial.003"
+      ],
+      "uv": 1,
+      "colors": 1,
+      "radius_from_pivot": 8982.761,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay/Foundation",
+      "pivot": [
+        635.0,
+        -1365.0,
+        -94.599
+      ],
+      "lo": [
+        502.425,
+        -1461.662,
+        -107.239
+      ],
+      "hi": [
+        767.575,
+        -1268.338,
+        -81.959
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.007"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 139.82,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay.001/Foundation.001",
+      "pivot": [
+        828.34,
+        -1451.287,
+        -94.599
+      ],
+      "lo": [
+        738.994,
+        -1529.859,
+        -107.239
+      ],
+      "hi": [
+        917.687,
+        -1372.715,
+        -81.959
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.019"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 99.94,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Rocks / GD-08/Rock_L/Fracture planes and lichen",
+      "pivot": [
+        -280.0,
+        -315.0,
+        0.0
+      ],
+      "lo": [
+        -370.0,
+        -370.0,
+        -8.4
+      ],
+      "hi": [
+        -190.0,
+        -260.0,
+        112.0
+      ],
+      "triangles": 3726,
+      "materials": [
+        "MeshStandardMaterial.001"
+      ],
+      "uv": 1,
+      "colors": 1,
+      "radius_from_pivot": 90.554,
+      "lane_vertices": 0,
+      "max_xy_outside_design_cm": 3.0791,
+      "outer_player_margin_cm": 27.5317,
+      "ring_546_player_margin_cm": 13.5317
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Rocks / GD-08/Rock_C/Fracture planes and lichen.001",
+      "pivot": [
+        -50.0,
+        -390.0,
+        0.0
+      ],
+      "lo": [
+        -160.0,
+        -475.0,
+        -12.3
+      ],
+      "hi": [
+        60.0,
+        -305.0,
+        164.0
+      ],
+      "triangles": 3726,
+      "materials": [
+        "MeshStandardMaterial.002"
+      ],
+      "uv": 1,
+      "colors": 1,
+      "radius_from_pivot": 115.434,
+      "lane_vertices": 0,
+      "max_xy_outside_design_cm": 0.6047,
+      "outer_player_margin_cm": 32.6541,
+      "ring_546_player_margin_cm": 18.6541
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Rocks / GD-08/Rock_R/Fracture planes and lichen.002",
+      "pivot": [
+        260.0,
+        -325.0,
+        0.0
+      ],
+      "lo": [
+        169.561,
+        -390.0,
+        -6.6
+      ],
+      "hi": [
+        350.356,
+        -260.0,
+        88.0
+      ],
+      "triangles": 3726,
+      "materials": [
+        "MeshStandardMaterial.003"
+      ],
+      "uv": 1,
+      "colors": 1,
+      "radius_from_pivot": 92.195,
+      "lane_vertices": 0,
+      "max_xy_outside_design_cm": 1.7605,
+      "outer_player_margin_cm": 31.7736,
+      "ring_546_player_margin_cm": 17.7736
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Garden wall",
+      "pivot": [
+        682.836,
+        -1253.114,
+        -76.429
+      ],
+      "lo": [
+        535.147,
+        -1291.267,
+        -97.759
+      ],
+      "hi": [
+        830.525,
+        -1214.961,
+        -55.099
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.032"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 150.202,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Ground / shoulder and valley/Hill shoulder · buried under court",
+      "pivot": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lo": [
+        -3721.0,
+        -3721.0,
+        -794.833
+      ],
+      "hi": [
+        3721.0,
+        3721.0,
+        -12.281
+      ],
+      "triangles": 4928,
+      "materials": [
+        "MeshStandardMaterial"
+      ],
+      "uv": 1,
+      "colors": 1,
+      "radius_from_pivot": 3721.0,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay/Lattice",
+      "pivot": [
+        616.048,
+        -1301.968,
+        -36.179
+      ],
+      "lo": [
+        615.031,
+        -1303.074,
+        -51.189
+      ],
+      "hi": [
+        617.064,
+        -1300.862,
+        -21.169
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.012"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 1.26,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay/Lattice rail",
+      "pivot": [
+        630.627,
+        -1298.384,
+        -36.179
+      ],
+      "lo": [
+        611.146,
+        -1303.619,
+        -37.206
+      ],
+      "hi": [
+        650.108,
+        -1293.149,
+        -35.152
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.017"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 19.773,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay.001/Lattice rail.001",
+      "pivot": [
+        825.95,
+        -1393.537,
+        -51.039
+      ],
+      "lo": [
+        806.469,
+        -1398.772,
+        -52.066
+      ],
+      "hi": [
+        845.431,
+        -1388.302,
+        -50.012
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.029"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 19.773,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay/Lattice.001",
+      "pivot": [
+        623.372,
+        -1300.33,
+        -36.179
+      ],
+      "lo": [
+        622.355,
+        -1301.436,
+        -51.189
+      ],
+      "hi": [
+        624.388,
+        -1299.224,
+        -21.169
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.013"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 1.26,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay/Lattice.002",
+      "pivot": [
+        630.696,
+        -1298.692,
+        -36.179
+      ],
+      "lo": [
+        629.68,
+        -1299.798,
+        -51.189
+      ],
+      "hi": [
+        631.712,
+        -1297.586,
+        -21.169
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.014"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 1.26,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay/Lattice.003",
+      "pivot": [
+        638.02,
+        -1297.054,
+        -36.179
+      ],
+      "lo": [
+        637.004,
+        -1298.16,
+        -51.189
+      ],
+      "hi": [
+        639.036,
+        -1295.948,
+        -21.169
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.015"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 1.26,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay/Lattice.004",
+      "pivot": [
+        645.344,
+        -1295.416,
+        -36.179
+      ],
+      "lo": [
+        644.328,
+        -1296.523,
+        -51.189
+      ],
+      "hi": [
+        646.36,
+        -1294.31,
+        -21.169
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.016"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 1.26,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay.001/Lattice.005",
+      "pivot": [
+        811.371,
+        -1397.121,
+        -51.039
+      ],
+      "lo": [
+        810.354,
+        -1398.227,
+        -66.049
+      ],
+      "hi": [
+        812.387,
+        -1396.015,
+        -36.029
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.024"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 1.26,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay.001/Lattice.006",
+      "pivot": [
+        818.695,
+        -1395.483,
+        -51.039
+      ],
+      "lo": [
+        817.678,
+        -1396.589,
+        -66.049
+      ],
+      "hi": [
+        819.711,
+        -1394.377,
+        -36.029
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.025"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 1.26,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay.001/Lattice.007",
+      "pivot": [
+        826.019,
+        -1393.845,
+        -51.039
+      ],
+      "lo": [
+        825.003,
+        -1394.951,
+        -66.049
+      ],
+      "hi": [
+        827.035,
+        -1392.739,
+        -36.029
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.026"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 1.26,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay.001/Lattice.008",
+      "pivot": [
+        833.343,
+        -1392.207,
+        -51.039
+      ],
+      "lo": [
+        832.327,
+        -1393.314,
+        -66.049
+      ],
+      "hi": [
+        834.359,
+        -1391.101,
+        -36.029
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.027"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 1.26,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay.001/Lattice.009",
+      "pivot": [
+        840.667,
+        -1390.57,
+        -51.039
+      ],
+      "lo": [
+        839.651,
+        -1391.676,
+        -66.049
+      ],
+      "hi": [
+        841.684,
+        -1389.463,
+        -36.029
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.028"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 1.26,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Tree / wind-cut mountain pine/Layered needle pads · solid crowns and sprays",
+      "pivot": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lo": [
+        -1382.311,
+        -1727.018,
+        358.429
+      ],
+      "hi": [
+        -367.723,
+        -821.06,
+        704.677
+      ],
+      "triangles": 10406,
+      "materials": [
+        "MeshStandardMaterial.006"
+      ],
+      "uv": 1,
+      "colors": 1,
+      "radius_from_pivot": 1993.68,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay/Lime infill",
+      "pivot": [
+        635.0,
+        -1365.0,
+        -41.511
+      ],
+      "lo": [
+        515.373,
+        -1449.611,
+        -94.836
+      ],
+      "hi": [
+        754.627,
+        -1280.389,
+        11.814
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.008"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 125.277,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay.001/Lime infill.001",
+      "pivot": [
+        828.34,
+        -1451.287,
+        -55.068
+      ],
+      "lo": [
+        751.943,
+        -1517.809,
+        -95.358
+      ],
+      "hi": [
+        904.738,
+        -1384.766,
+        -14.778
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.020"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 85.131,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Sky / indigo gradient and silver crescent/Night vault",
+      "pivot": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lo": [
+        -10600.0,
+        -10600.0,
+        -10600.0
+      ],
+      "hi": [
+        10600.0,
+        10600.0,
+        10600.0
+      ],
+      "triangles": 6560,
+      "materials": [
+        "MeshBasicMaterial.006"
+      ],
+      "uv": 1,
+      "colors": 1,
+      "radius_from_pivot": 10600.0,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay/Paper window",
+      "pivot": [
+        631.058,
+        -1300.311,
+        -36.179
+      ],
+      "lo": [
+        611.56,
+        -1305.623,
+        -51.189
+      ],
+      "hi": [
+        650.556,
+        -1294.999,
+        -21.169
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshBasicMaterial.004"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 19.777,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay.001/Paper window.001",
+      "pivot": [
+        826.381,
+        -1395.464,
+        -51.039
+      ],
+      "lo": [
+        806.883,
+        -1400.776,
+        -66.049
+      ],
+      "hi": [
+        845.879,
+        -1390.152,
+        -36.029
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshBasicMaterial.005"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 19.777,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay/Redwood post",
+      "pivot": [
+        523.423,
+        -1323.976,
+        -42.578
+      ],
+      "lo": [
+        519.842,
+        -1327.706,
+        -95.903
+      ],
+      "hi": [
+        527.004,
+        -1320.245,
+        10.747
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.009"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 4.332,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay/Redwood post.001",
+      "pivot": [
+        620.949,
+        -1302.167,
+        -42.578
+      ],
+      "lo": [
+        617.369,
+        -1305.897,
+        -95.903
+      ],
+      "hi": [
+        624.53,
+        -1298.437,
+        10.747
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.010"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 4.332,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay/Redwood post.002",
+      "pivot": [
+        718.476,
+        -1280.358,
+        -42.578
+      ],
+      "lo": [
+        714.895,
+        -1284.088,
+        -95.903
+      ],
+      "hi": [
+        722.056,
+        -1276.628,
+        10.747
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.011"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 4.332,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay.001/Redwood post.003",
+      "pivot": [
+        756.693,
+        -1410.643,
+        -55.874
+      ],
+      "lo": [
+        753.112,
+        -1414.373,
+        -96.163
+      ],
+      "hi": [
+        760.273,
+        -1406.913,
+        -15.584
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.021"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 4.332,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay.001/Redwood post.004",
+      "pivot": [
+        816.272,
+        -1397.32,
+        -55.874
+      ],
+      "lo": [
+        812.692,
+        -1401.05,
+        -96.163
+      ],
+      "hi": [
+        819.853,
+        -1393.59,
+        -15.584
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.022"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 4.331,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay.001/Redwood post.005",
+      "pivot": [
+        875.852,
+        -1383.997,
+        -55.874
+      ],
+      "lo": [
+        872.271,
+        -1387.727,
+        -96.163
+      ],
+      "hi": [
+        879.433,
+        -1380.266,
+        -15.584
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.023"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 4.331,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Mountains / three receding massifs/Ridge 1",
+      "pivot": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lo": [
+        -8660.0,
+        -2989.845,
+        -840.0
+      ],
+      "hi": [
+        8743.0,
+        -2340.155,
+        102.584
+      ],
+      "triangles": 660,
+      "materials": [
+        "MeshBasicMaterial"
+      ],
+      "uv": 1,
+      "colors": 1,
+      "radius_from_pivot": 9213.316,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Mountains / three receding massifs/Ridge 2",
+      "pivot": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lo": [
+        -8660.0,
+        -4789.987,
+        -840.0
+      ],
+      "hi": [
+        8743.0,
+        -4140.03,
+        243.509
+      ],
+      "triangles": 660,
+      "materials": [
+        "MeshBasicMaterial.001"
+      ],
+      "uv": 1,
+      "colors": 1,
+      "radius_from_pivot": 9919.032,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Mountains / three receding massifs/Ridge 3",
+      "pivot": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lo": [
+        -8660.0,
+        -6590.0,
+        -840.0
+      ],
+      "hi": [
+        8743.0,
+        -5940.002,
+        439.555
+      ],
+      "triangles": 660,
+      "materials": [
+        "MeshBasicMaterial.002"
+      ],
+      "uv": 1,
+      "colors": 1,
+      "radius_from_pivot": 10842.603,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/Preview / movable independent asset/SM_TrainingTarget",
+      "pivot": [
+        0.0,
+        -200.0,
+        0.0
+      ],
+      "lo": [
+        -25.999,
+        -226.0,
+        -0.0
+      ],
+      "hi": [
+        25.997,
+        -174.006,
+        160.0
+      ],
+      "triangles": 50036,
+      "materials": [
+        "Post_WeatheredCedar",
+        "MeshStandardMaterial.034",
+        "MeshStandardMaterial.035",
+        "MeshStandardMaterial.036",
+        "MeshStandardMaterial.037",
+        "MeshStandardMaterial.038",
+        "MeshStandardMaterial.039",
+        "MeshStandardMaterial.040"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 26.0,
+      "lane_vertices": 150072
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Sky / indigo gradient and silver crescent/Silver crescent",
+      "pivot": [
+        1680.0,
+        -5400.0,
+        742.0
+      ],
+      "lo": [
+        1596.796,
+        -5400.0,
+        640.211
+      ],
+      "hi": [
+        1754.859,
+        -5400.0,
+        846.066
+      ],
+      "triangles": 124,
+      "materials": [
+        "MeshBasicMaterial.007"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 83.204,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Stone terrace",
+      "pivot": [
+        691.146,
+        -1380.777,
+        -123.829
+      ],
+      "lo": [
+        485.614,
+        -1562.966,
+        -153.059
+      ],
+      "hi": [
+        896.679,
+        -1198.589,
+        -94.599
+      ],
+      "triangles": 12,
+      "materials": [
+        "MeshStandardMaterial.031"
+      ],
+      "uv": 1,
+      "colors": 0,
+      "radius_from_pivot": 230.622,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay/Swept tile eaves and raised crest",
+      "pivot": [
+        635.0,
+        -1365.0,
+        -96.969
+      ],
+      "lo": [
+        477.301,
+        -1489.001,
+        14.252
+      ],
+      "hi": [
+        790.393,
+        -1241.63,
+        81.576
+      ],
+      "triangles": 1216,
+      "materials": [
+        "MeshStandardMaterial.018"
+      ],
+      "uv": 1,
+      "colors": 1,
+      "radius_from_pivot": 170.099,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Courtyard / timber halls/Timber bay.001/Swept tile eaves and raised crest.001",
+      "pivot": [
+        828.34,
+        -1451.287,
+        -96.969
+      ],
+      "lo": [
+        713.864,
+        -1557.243,
+        -11.786
+      ],
+      "hi": [
+        940.504,
+        -1346.006,
+        55.506
+      ],
+      "triangles": 1216,
+      "materials": [
+        "MeshStandardMaterial.030"
+      ],
+      "uv": 1,
+      "colors": 1,
+      "radius_from_pivot": 131.043,
+      "lane_vertices": 0
+    },
+    {
+      "path": "Moonlit_A01/ENV03_Environment/Tree / wind-cut mountain pine/Trunk • roots • branch forks",
+      "pivot": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lo": [
+        -1276.234,
+        -1655.355,
+        -119.014
+      ],
+      "hi": [
+        -487.586,
+        -890.921,
+        783.696
+      ],
+      "triangles": 2802,
+      "materials": [
+        "MeshStandardMaterial.005"
+      ],
+      "uv": 1,
+      "colors": 1,
+      "radius_from_pivot": 1905.247,
+      "lane_vertices": 0
+    }
+  ]
+}

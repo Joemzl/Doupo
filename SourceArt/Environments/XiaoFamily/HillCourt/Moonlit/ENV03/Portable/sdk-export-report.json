@@ -1,0 +1,77 @@
+{
+  "sdkRuntime": {
+    "schemaVersion": 1,
+    "sdkVersion": "0.2.4",
+    "platform": "win32",
+    "arch": "x64",
+    "browserRuntime": "shared-mcp-inspector",
+    "characterIncluded": false,
+    "threeVersion": "0.186.0",
+    "runtimeHash": "77a289df5eb1385233d282e95731f90dd5045fbf95e8eceb57d93110fcd6e612",
+    "profiles": [
+      "portable",
+      "age"
+    ]
+  },
+  "profile": "portable",
+  "sourceVersion": {
+    "candidateId": "43d90790-1add-4404-b0a2-fad852e89609",
+    "sourceHash": "a5a082afbfd10cb7c033677399843dbfefe51ea99ec0b80e64ed3e3cbeb06c90"
+  },
+  "audit": {
+    "format": "AGE.Scene",
+    "version": 1,
+    "package": "LOCAL_TEMP_PATH_REDACTED",
+    "files": 9,
+    "bytes": 15128944,
+    "meshes": 44,
+    "instances": 44,
+    "triangles": 149325,
+    "meshLods": [],
+    "portableMaterials": 0,
+    "materialxMaterials": 0,
+    "plantMaterials": 0,
+    "plantTextures": 0,
+    "portablePrograms": [],
+    "numericUVChannels": [
+      "TEXCOORD_0"
+    ],
+    "instanceDataRows": 0,
+    "lights": 2,
+    "areaLights": 0,
+    "hemisphereLights": 1,
+    "environment": false,
+    "exposure": 2.2641906023025515,
+    "bounds": {
+      "min": [
+        -106,
+        -106,
+        -106
+      ],
+      "max": [
+        106,
+        106,
+        106
+      ]
+    },
+    "warnings": [
+      "普通 glTF 不包含源空间探针遮蔽；请使用 AGE.Scene 保留世界空间遮蔽。",
+      "源场景没有可用的碰撞声明，本次仅导出视觉模型：No physical mesh support found. Add reachable ground/platform geometry and explicit playable collisionRoots, or use playable:{enabled:false} for an intentionally visual-only scene.",
+      "材质 Court_SlateEarth：MaterialX 转换为标准 PBR，源图保真需要 AGE 模式。",
+      "材质 Post_WeatheredCedar：MaterialX 转换为标准 PBR，源图保真需要 AGE 模式。",
+      "导出当前已加载的静态几何及完整实例；受支持的程序化 PBR 转换为标准参数及贴图。脚本、交互、动态物理、动态流送和未识别的特效未迁移，色调映射与间接光仍存在差异。",
+      "材质 MeshBasicMaterial：基础颜色乘数超出 glTF 的 0–1 反射率范围，已限制到标准范围；亮度可能与源渲染不同。",
+      "使用当前导出器从已保存源码派生快照；原始场景包和播放运行时保持不变，未保存的运行时参数不随此次派生迁移。"
+    ],
+    "UEImportVerified": false
+  },
+  "browser": {
+    "engine": "system-edge",
+    "driver": "shared-mcp-inspector"
+  },
+  "limitations": [
+    "Static geometry snapshot; scripts, physics and interactions are not exported.",
+    "Fog, environment, exposure and non-punctual lights may require consumer support.",
+    "Native AGE plants are rejected in portable mode."
+  ]
+}

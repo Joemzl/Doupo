@@ -1,0 +1,164 @@
+{
+  "workflowId": "doupo-env03-moonlit-hill-a01",
+  "revision": 1,
+  "requestId": "env03-8c17381-moonlit-a01-7b3f2ace",
+  "runId": "5fbcc0d6bb597104e613d3e38a4eb02dbd29d9aa68ff2c6deb7df6e3a9f94682",
+  "semanticDigest": "bd58a5464ce148e348d079650dc89f551f825e2e49a4bf5185eec1a1704bc250",
+  "status": "succeeded",
+  "usage": {
+    "inputOther": 81652,
+    "output": 21016,
+    "inputCacheRead": 1312466,
+    "inputCacheCreation": 0
+  },
+  "model": "openai-codex/gpt-6.2-astra",
+  "scene": "Doupo_ENV03_Moonlit_8c17381_A01",
+  "provider": "openai-codex / OAuth",
+  "channel": "个人订阅及本地 Genesis，依据制作人转达的用户确认。未见额外计费提示，未核账户扣量。",
+  "diagnostics": [],
+  "durationSeconds": 667.957,
+  "sourceHash": "a5a082afbfd10cb7c033677399843dbfefe51ea99ec0b80e64ed3e3cbeb06c90",
+  "nativeCalls": [
+    {
+      "tool": "project_create",
+      "status": "completed",
+      "ok": true
+    },
+    {
+      "tool": "read_contract",
+      "status": "completed"
+    },
+    {
+      "tool": "modelling_catalog",
+      "status": "completed"
+    },
+    {
+      "tool": "modelling_catalog",
+      "status": "completed"
+    },
+    {
+      "tool": "list_assets",
+      "status": "completed",
+      "scope": "local"
+    },
+    {
+      "tool": "modelling_validate",
+      "status": "completed",
+      "ok": true
+    },
+    {
+      "tool": "modelling_run_graph",
+      "status": "completed",
+      "ok": true
+    },
+    {
+      "tool": "read_skill",
+      "status": "completed"
+    },
+    {
+      "tool": "read_skill",
+      "status": "completed"
+    },
+    {
+      "tool": "material_guide",
+      "status": "completed",
+      "ok": true
+    },
+    {
+      "tool": "write_mtlx_material",
+      "status": "completed"
+    },
+    {
+      "tool": "write_mtlx_material",
+      "status": "completed"
+    },
+    {
+      "tool": "read_skill",
+      "status": "completed"
+    },
+    {
+      "tool": "build_scene",
+      "status": "completed",
+      "ok": true,
+      "sourceHash": "01ba4555acad7e3bc38c52a661cdb4fd14a14cd6ce426e3ee4f39d69c73fe3d9",
+      "buildPassed": true
+    },
+    {
+      "tool": "inspect_scene",
+      "status": "completed",
+      "ok": false,
+      "code": "build-required"
+    },
+    {
+      "tool": "build_scene",
+      "status": "completed",
+      "ok": true,
+      "sourceHash": "a7b7d557c628e93065d84d714356e14b25602c20de561f9858b501f61a6fdf16",
+      "buildPassed": true
+    },
+    {
+      "tool": "inspect_scene",
+      "status": "completed",
+      "ok": true,
+      "sourceHash": "a7b7d557c628e93065d84d714356e14b25602c20de561f9858b501f61a6fdf16"
+    },
+    {
+      "tool": "inspect_scene",
+      "status": "completed",
+      "ok": true,
+      "sourceHash": "a7b7d557c628e93065d84d714356e14b25602c20de561f9858b501f61a6fdf16"
+    },
+    {
+      "tool": "inspect_scene",
+      "status": "completed",
+      "ok": true,
+      "sourceHash": "a7b7d557c628e93065d84d714356e14b25602c20de561f9858b501f61a6fdf16"
+    },
+    {
+      "tool": "build_scene",
+      "status": "completed",
+      "ok": true,
+      "sourceHash": "b9c00ffe93bab227bc3ffe2740d7b70c2a1bbe9ab79d4edcc398061130454868",
+      "buildPassed": true
+    },
+    {
+      "tool": "inspect_scene_batch",
+      "status": "completed",
+      "ok": true,
+      "sourceHash": "b9c00ffe93bab227bc3ffe2740d7b70c2a1bbe9ab79d4edcc398061130454868"
+    },
+    {
+      "tool": "build_scene",
+      "status": "completed",
+      "ok": true,
+      "sourceHash": "a5a082afbfd10cb7c033677399843dbfefe51ea99ec0b80e64ed3e3cbeb06c90",
+      "buildPassed": true
+    },
+    {
+      "tool": "inspect_scene_batch",
+      "status": "completed",
+      "ok": true,
+      "sourceHash": "a5a082afbfd10cb7c033677399843dbfefe51ea99ec0b80e64ed3e3cbeb06c90"
+    },
+    {
+      "tool": "export_scene",
+      "status": "completed",
+      "ok": true,
+      "sourceHash": "a5a082afbfd10cb7c033677399843dbfefe51ea99ec0b80e64ed3e3cbeb06c90"
+    },
+    {
+      "tool": "export_scene_model",
+      "status": "completed",
+      "ok": true
+    }
+  ],
+  "createdAt": "2026-12-27T13:39:31.808000+00:00",
+  "updatedAt": "2026-12-27T13:50:39.765000+00:00",
+  "rawEvidenceSHA256": {
+    "events.txt": "b663936d46a9f4b6c25c482be702476441e9ae7f994280d843064b174d315501",
+    "receipt.json": "f1c775fc2ce0c7080c416796acac94ebd910ecb1531b6912ef26e8da5b1dfcd8",
+    "readback.json": "9a8ca61dae381a1234aea593049bb92a44aec17130b9f2dd9f020781876f1e68",
+    "compile.json": "186550b87f17c4db0e00bbd1b9ba32cb91fc18c3bdd7ddb21508172c60a61edc"
+  },
+  "inputSHA256": "ebb2cd838a57c23ffea6a7f66550e4ce8c62e211d6d7d491d3fd55ec80251d29"
+}

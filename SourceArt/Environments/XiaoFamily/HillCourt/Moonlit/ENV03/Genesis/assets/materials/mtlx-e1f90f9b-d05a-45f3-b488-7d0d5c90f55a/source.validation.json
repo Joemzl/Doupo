@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "kind": "elementa-materialx-validation",
+  "ok": true,
+  "phase": 1,
+  "used": [
+    "base",
+    "base_color",
+    "metalness",
+    "specular",
+    "specular_ior",
+    "specular_roughness",
+    "standard_surface",
+    "surfacematerial"
+  ],
+  "issues": [
+    {
+      "name": "base",
+      "consumer": "ue",
+      "verdict": "conditional",
+      "level": "warning",
+      "note": "六个金属例导入与原生一致；五个非金属有转换差。灰塑料原生对参考 43.62 dB、导入 29.24 dB。要求三端效果一致时不能只称引擎基线差。"
+    },
+    {
+      "name": "base_color",
+      "consumer": "ue",
+      "verdict": "conditional",
+      "level": "warning",
+      "note": "六个金属例导入与原生一致；五个非金属有转换差。灰塑料原生对参考 43.62 dB、导入 29.24 dB。要求三端效果一致时不能只称引擎基线差。"
+    },
+    {
+      "name": "metalness",
+      "consumer": "ue",
+      "verdict": "conditional",
+      "level": "warning",
+      "note": "六个金属例导入与原生一致；五个非金属有转换差。灰塑料原生对参考 43.62 dB、导入 29.24 dB。要求三端效果一致时不能只称引擎基线差。"
+    },
+    {
+      "name": "specular_roughness",
+      "consumer": "ue",
+      "verdict": "conditional",
+      "level": "warning",
+      "note": "六个金属例导入与原生一致；五个非金属有转换差。灰塑料原生对参考 43.62 dB、导入 29.24 dB。要求三端效果一致时不能只称引擎基线差。"
+    }
+  ],
+  "values": {
+    "baseColor": [
+      0.105,
+      0.135,
+      0.15
+    ],
+    "metalness": 0,
+    "roughness": 0.94,
+    "specular": 1,
+    "ior": 1.5
+  }
+}

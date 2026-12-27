@@ -1,0 +1,113 @@
+{
+  "format": "age.workflow.v1",
+  "id": "doupo-env03-moonlit-hill-a01",
+  "title": "ENV-03 萧家后山 · 月夜修炼场局部 A01",
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "start",
+      "title": "核准场景名、双机位、拆件和净空",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "minLength": 1
+          },
+          "views": {
+            "type": "string",
+            "minLength": 1
+          },
+          "layout": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clearance": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "scene",
+          "views",
+          "layout",
+          "clearance"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "hill",
+      "kind": "agent",
+      "title": "Genesis 独立建场及双视角复核",
+      "model": "openai-codex/gpt-6.2-astra",
+      "inputs": {
+        "scene": {
+          "kind": "input",
+          "pointer": "/scene",
+          "valueType": "string"
+        },
+        "views": {
+          "kind": "input",
+          "pointer": "/views",
+          "valueType": "string"
+        },
+        "layout": {
+          "kind": "input",
+          "pointer": "/layout",
+          "valueType": "string"
+        },
+        "clearance": {
+          "kind": "input",
+          "pointer": "/clearance",
+          "valueType": "string"
+        }
+      },
+      "prompt": "本次用户确认 openai-codex/gpt-6.2-astra 个人订阅及 Genesis 员工身份用于本地工具不另计费，场景输入、工程路径及本轮建场已批准。只用当前 AGE 内置 Genesis MCP 和本地场景源码编写。先查会话模型与 Genesis 能力，若模型与指定不符、未推荐、工具缺失、需登录、团队扣费或额外结算，立即停止说明。本轮用户明确不用云素材，云模型、材质、HDRI 三类检索都关闭，遵循本轮指令不改共享配置。不检索或导入云模型、云材质、HDRI，不调用其他生成服务，不购买、不上传、不读仓库、不改全局设置。以D:/Softwares/AGE Studio/genesis/ENV03_A01_Work （本轮所有写入仅限此目录，禁止修改已有工程和启动可见窗口）为 parentDir，project_create 新建 title 与 directoryName 均为 {{scene}}，不覆盖已有场景。每步指定本次 projectDir 与本次输出目录。只用下述已确认全部设计说明和坐标，不另找文件或要求图像。按月下独练 C v01 和 ART-27 的以下设计建可编辑月夜后山修炼场局部。UE cm 数据 {{layout}}。约束 {{clearance}}。镜头 {{views}}。Genesis 米制 Y 向上，UE (X,Y,Z) 转 (X,Z,Y)/100，用场心和三岩复核。平面俯视负 Y 朝上、正 X 朝右。outline_xy 是场心坐标，不再叠加 center_xy，height 为顶面以上高度。三岩数值已最终调整，不再偏移。各自有根节点和独立切面、埋底接触、苔色。中央高两侧低，保留中右通路。勿侵入牵引带或拿旧岩代替。地面为冷灰蓝压实土，中心低频、边缘碎石混草，圆周不砌墙。左侧场外老树连根、分叉和有厚度的叶团构成上框，不遮偏右月牙；远山分层，云海压暗，右坡屋檐小窗点暖，光弱于击点。可达区和镜头区不垂枝、不悬屋、不铺发光草。地面、岩、树、草、山屋、天空和雾分组，保存材质与光照意图，标出导出后应由 UE 恢复的层。独立运动桩底心为局部原点，仅为预览摆一件，环境本体不含固定桩、轨道、人物、碰撞、拖痕、特效或界面。柱面年轮与纵裂，麻绳内垫至半径22，外缠直径4八圈，右前压槽单红结、双短尾贴柱，哑铁钉齐平；红布和滑木全部限制半径26。不得参考插画放大 B 图木桩或偏移轨迹。用 modelling_validate 后 modelling_run_graph，常量或自写 MaterialX，保存建模图、报告和材质源。build_scene 后 inspect_scene 依次拍 A、B220、B170，保持16:9水平FOV，核对当前预览器FOV轴；锁定留给实机，肩偏90仅作对照。只改临时预览，不重复烘焙活动桩。务必实际产出而非只列工具，宜用场景源码组合原创三维部件，用建模图至少制作木柱和圆场；保留木桩为独立可分组提取的 mesh，A 为最终导出位，B 用临时预览副本或非持久视图，若不支持则优先完成 A 全链路并明确未验。场景风格为东方玄幻写实、层叠远山、亮银细月、冷蓝月光穿枝落在地面、山下中国古建小院暖灯。不要只做几何灰盒。保留原生工程、构建和 export_scene、export_scene_model(profile=portable) 完整目录（portable 包 outputDirectory 放在本工作目录内独立 Portable 子目录），回传工程和场景 ID、源码摘要、构建报告、实际机位、三岩投影及高度、桩枢轴、工具明细、导出差异与未验项。"
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "title": "交回源、构建与导出证据",
+      "outputs": {
+        "result": {
+          "kind": "node",
+          "nodeId": "hill",
+          "pointer": "/text",
+          "valueType": "string"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "source": "start",
+      "target": "hill"
+    },
+    {
+      "id": "b",
+      "source": "hill",
+      "target": "end"
+    }
+  ],
+  "layout": {
+    "nodes": {
+      "start": {
+        "x": 0,
+        "y": 0
+      },
+      "hill": {
+        "x": 350,
+        "y": 0
+      },
+      "end": {
+        "x": 720,
+        "y": 0
+      }
+    }
+  },
+  "execution": {
+    "workDir": "D:/Softwares/AGE Studio/genesis/ENV03_A01_Work"
+  }
+}

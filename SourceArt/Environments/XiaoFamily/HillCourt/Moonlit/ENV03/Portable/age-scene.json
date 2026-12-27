@@ -1,0 +1,179 @@
+{
+  "format": "AGE.Scene",
+  "version": 1,
+  "packageId": "6568b3a7-ffb1-4b4c-ad79-b90f31575d1a",
+  "name": "Doupo_ENV03_Moonlit_8c17381_A01",
+  "coordinates": {
+    "units": "meters",
+    "upAxis": "Y"
+  },
+  "requiredCapabilities": [
+    "AGE.SceneEffects.v1",
+    "AGE.Lighting.v2",
+    "AGE.Collision.v1"
+  ],
+  "collision": {
+    "version": 1,
+    "source": "unavailable",
+    "objects": [],
+    "reason": "No physical mesh support found. Add reachable ground/platform geometry and explicit playable collisionRoots, or use playable:{enabled:false} for an intentionally visual-only scene.",
+    "units": "meters",
+    "upAxis": "Y",
+    "geometry": {
+      "file": "collision/geometry.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "lighting": {
+    "version": 2,
+    "areaLights": [],
+    "hemisphereLights": [
+      {
+        "color": [
+          0.4178850708380236,
+          0.5906188409113381,
+          0.8307698767709715
+        ],
+        "groundColor": [
+          0.08228270712149792,
+          0.07036009568874305,
+          0.06301001764564068
+        ],
+        "intensity": 0.85,
+        "direction": [
+          0,
+          1,
+          0
+        ]
+      }
+    ],
+    "exposure": 2.2641906023025515,
+    "indirectLighting": "environment",
+    "postprocessing": {
+      "version": 1,
+      "toneMapping": "aces-filmic",
+      "ambientOcclusion": {
+        "algorithm": "gtao",
+        "enabled": true,
+        "radiusMeters": 2.2,
+        "intensity": 1
+      },
+      "bloom": {
+        "version": 1,
+        "enabled": true,
+        "strength": 0.05,
+        "radius": 0.5,
+        "threshold": 0,
+        "source": "scene-display"
+      }
+    },
+    "camera": {
+      "position": [
+        0.45,
+        2.86123,
+        8.15742
+      ],
+      "direction": [
+        0,
+        -0.24192189559966773,
+        -0.9702957262759965
+      ],
+      "up": [
+        0,
+        0.9702957262759965,
+        -0.24192189559966773
+      ],
+      "fov": 41.554596568496,
+      "aspect": 1.6
+    },
+    "background": [
+      0.4232676699760063,
+      0.4969329950515914,
+      0.4396571738310091
+    ],
+    "exposureSnapshot": {
+      "multiplier": 2.2641906023025515,
+      "adaptedEV": 2.041491887344874,
+      "compensation": 0,
+      "localExposure": false
+    }
+  },
+  "chunks": [
+    {
+      "file": "scenes/scene.gltf",
+      "sha256": "6caa8a6ed778d829738d04e7560b85edab1377502526e9c7f313af577368d617",
+      "bytes": 72040,
+      "id": "scene",
+      "name": "Doupo_ENV03_Moonlit_8c17381_A01 / 1",
+      "instances": 44
+    }
+  ],
+  "files": [
+    {
+      "file": "collision/geometry.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "buffers/a050a94ecfaa1a77b853ccf7dfc2c8cf631ac297c4cc3806b6da33bba443dce1.bin",
+      "sha256": "a050a94ecfaa1a77b853ccf7dfc2c8cf631ac297c4cc3806b6da33bba443dce1",
+      "bytes": 14661828
+    },
+    {
+      "file": "textures/b0dc38d3e9efc33a2e74f40267dcd7dab76798bfcb41ea5ab02fcb7164b58cc0.png",
+      "sha256": "b0dc38d3e9efc33a2e74f40267dcd7dab76798bfcb41ea5ab02fcb7164b58cc0",
+      "bytes": 78177
+    },
+    {
+      "file": "textures/84f98644ab570fd72c217c02d2c57d67f2ba9d73d55ef7dd9f4a9eee1010d39e.png",
+      "sha256": "84f98644ab570fd72c217c02d2c57d67f2ba9d73d55ef7dd9f4a9eee1010d39e",
+      "bytes": 78712
+    },
+    {
+      "file": "textures/a597f7cc3ac9445e685a2cb0041bb5fd4a51a18c6366d1a007161d4bea8b520e.png",
+      "sha256": "a597f7cc3ac9445e685a2cb0041bb5fd4a51a18c6366d1a007161d4bea8b520e",
+      "bytes": 78478
+    },
+    {
+      "file": "textures/590d99b882e94cd7982766dcc787ae631239a56911cae031157224aa87fc27be.png",
+      "sha256": "590d99b882e94cd7982766dcc787ae631239a56911cae031157224aa87fc27be",
+      "bytes": 79054
+    },
+    {
+      "file": "textures/37cf4eafab1d475fe7effd4fe0411732a61c82d83d1f65979c722a14330493c6.png",
+      "sha256": "37cf4eafab1d475fe7effd4fe0411732a61c82d83d1f65979c722a14330493c6",
+      "bytes": 79131
+    },
+    {
+      "file": "scenes/scene.gltf",
+      "sha256": "6caa8a6ed778d829738d04e7560b85edab1377502526e9c7f313af577368d617",
+      "bytes": 72040
+    },
+    {
+      "file": "export-report.json",
+      "sha256": "020e453af587ca164c0398c97239bf79f5219a301f046d0cd4e0fd14ed9d6767",
+      "bytes": 1524
+    }
+  ],
+  "warnings": [
+    "普通 glTF 不包含源空间探针遮蔽；请使用 AGE.Scene 保留世界空间遮蔽。",
+    "源场景没有可用的碰撞声明，本次仅导出视觉模型：No physical mesh support found. Add reachable ground/platform geometry and explicit playable collisionRoots, or use playable:{enabled:false} for an intentionally visual-only scene.",
+    "材质 Court_SlateEarth：MaterialX 转换为标准 PBR，源图保真需要 AGE 模式。",
+    "材质 Post_WeatheredCedar：MaterialX 转换为标准 PBR，源图保真需要 AGE 模式。",
+    "导出当前已加载的静态几何及完整实例；受支持的程序化 PBR 转换为标准参数及贴图。脚本、交互、动态物理、动态流送和未识别的特效未迁移，色调映射与间接光仍存在差异。",
+    "材质 MeshBasicMaterial：基础颜色乘数超出 glTF 的 0–1 反射率范围，已限制到标准范围；亮度可能与源渲染不同。",
+    "使用当前导出器从已保存源码派生快照；原始场景包和播放运行时保持不变，未保存的运行时参数不随此次派生迁移。"
+  ],
+  "objects": 44,
+  "instances": 44,
+  "sourceVersion": {
+    "candidateId": "43d90790-1add-4404-b0a2-fad852e89609",
+    "sourceHash": "a5a082afbfd10cb7c033677399843dbfefe51ea99ec0b80e64ed3e3cbeb06c90"
+  },
+  "sdk": {
+    "version": "0.2.4",
+    "profile": "portable",
+    "runtimeHash": "77a289df5eb1385233d282e95731f90dd5045fbf95e8eceb57d93110fcd6e612"
+  }
+}
