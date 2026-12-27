@@ -176,6 +176,12 @@ void ATrainingHUD::DrawHUD()
         Label.EnableShadow(FLinearColor(0,0,0,.95f),FVector2D(Scale,Scale));
         Canvas->DrawItem(Label);
     };
+    if (!Pawn->IsReady())
+    {
+        Box(0,0,W,H,Ink);
+        Text(TEXT("正在进入萧家后山…"),W*.5f,H*.5f-14,24,Ivory,true);
+        return;
+    }
     // Ink wash near the edges only. Two triangles per strip keep the gradient smooth.
     auto Wash = [&](float Left,float Top,float Right,float Bottom,float A,float B)
     {

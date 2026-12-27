@@ -94,7 +94,7 @@ void ATrainingPawn::BeginPlay()
         if (Part && Part->GetAsset())
             UE_LOG(LogTemp,Display,TEXT("M1FX ready=%d name=%s"),Part->GetAsset()->IsReadyToRun(),*Part->GetAsset()->GetName());
     if (!Clips.IsEmpty()) Body->SetAnimInstanceClass(UTrainingPose::StaticClass());
-    Ready = true;
+    Initialized = true;
     for (const FCue& Cue : Loop.Events) Present(Cue);
     SyncPresentation(0);
     // Register the translucent render proxies during level streaming, below
@@ -121,7 +121,6 @@ void ATrainingPawn::BeginPlay()
         Thread->SetWorldScale3D(FVector(.0001));
         Thread->SetVisibility(true);
         PrewarmFrames = 3;
-        Ready = false;
     }
     UE_LOG(LogTemp,Display,TEXT("M1Contact stop=%.2f reach=%.2f"),Loop.StopDistance,Loop.FistReach);
     UE_LOG(LogTemp,Display,TEXT("M1Start map=%s reach=%.1f shoulder=%.1f replay=%d"),
@@ -447,22 +446,31 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
         FPlatformMisc::RequestExit(false);
         return;
     }
+    if (!Initialized || Delta<=0) return;
     if (PrewarmFrames>0)
     {
         if (--PrewarmFrames>0) return;
         ClearFX();
-        Ready = true;
     }
-    if (!Ready || Delta<=0) return;
     if (Environment && !Environment->IsLevelVisible())
     {
-        if (++Warmup<1800) return;
+        Ready = false;
+        if (++StreamWait<1800) return;
         UE_LOG(LogTemp,Error,TEXT("M1 environment failed to stream"));
         if (Replay) FPlatformMisc::RequestExit(false);
-        Ready = false;
+        Initialized = false;
         return;
     }
-    if (Replay && Warmup++<(Recorder ? 120 : 45)) return;
+    if (!Ready)
+    {
+        if (Replay && Warmup++<(Recorder ? 120 : 45)) return;
+        UE_LOG(LogTemp,Display,TEXT("M1Ready streamWait=%d replay=%d"),StreamWait,Replay);
+        StreamWait = 0;
+        Ready = true;
+        // This tick publishes the first interactive HUD. Its input belongs to
+        // the previous (loading) frame and must never fire on arrival.
+        if (!Replay) return;
+    }
     if (Recorder && Frame==0)
     {
         if (!GetWorld()->GetGameViewport() || !Recorder->Open(GetWorld()->GetGameViewport()->GetWindow()))

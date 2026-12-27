@@ -14,6 +14,9 @@ bool ATrainingController::InputKey(const FInputKeyEventArgs& Params)
     using namespace Doupo::Training;
     if (Params.Event==IE_Pressed || Params.Event==IE_DoubleClick)
     {
+        const ATrainingPawn* Body = Cast<ATrainingPawn>(GetPawn());
+        if (!Body || !Body->IsReady())
+            return Params.Key==EKeys::F5 || Super::InputKey(Params);
         const FKey Key = Params.Key;
         if (Key==EKeys::LeftMouseButton) Pending.Attack = EMove::Punch1;
         if (Key==EKeys::One) Pending.Attack = EMove::Pull;
@@ -33,6 +36,8 @@ bool ATrainingController::InputKey(const FInputKeyEventArgs& Params)
 void ATrainingController::PlayerTick(float DeltaTime)
 {
     Super::PlayerTick(DeltaTime);
+    // A paused/zero tick does not consume a tap after the HUD is visible.
+    if (DeltaTime<=0) return;
     if (ATrainingPawn* Body = Cast<ATrainingPawn>(GetPawn()))
     {
         Pending.Forward = int(IsInputKeyDown(EKeys::W))-int(IsInputKeyDown(EKeys::S));
