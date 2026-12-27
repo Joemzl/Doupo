@@ -238,6 +238,14 @@ FInput ATrainingPawn::MotionInput(double Dt)
     const int32 Hz = FMath::RoundToInt(1./Dt);
     const int32 Span = 2*Hz, Slot = Frame/Span, Tick = Frame%Span;
     FInput In;
+    if (Shots && TrialBody && FParse::Param(FCommandLine::Get(),TEXT("M1Portrait")))
+    {
+        MotionFrames=10*Hz;
+        if (Frame>=Hz && Frame<5*Hz) In.Yaw=90.*Dt;
+        if (Frame>=6*Hz && Frame<6*Hz+FMath::RoundToInt(.55*Hz)) In.Forward=1.;
+        if (Frame>=7*Hz && Frame<9*Hz) In.Yaw=-90.*Dt;
+        return In;
+    }
     if (Study)
     {
         static constexpr int Distances[] = {550,220,170,108,66,66,550,66,66,108,108,108,550,550,140};
@@ -726,6 +734,7 @@ void ATrainingPawn::CheckMotion(double Dt)
         FMath::IsNearlyEqual(GetActorLocation().Z,90.+Loop.Height,.001) &&
         !(Loop.Airborne && Loop.Invulnerable()) && !Loop.Camera.Eye.ContainsNaN();
     if (!Valid) ++AuditErrors;
+    if (Shots && TrialBody && FParse::Param(FCommandLine::Get(),TEXT("M1Portrait"))) return;
     if (Study && FParse::Param(FCommandLine::Get(),TEXT("M1ResourceProof")))
     {
         const int Hz=Span/2;

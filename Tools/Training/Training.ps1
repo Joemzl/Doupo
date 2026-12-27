@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$CL05, [switch]$PalmProof, [switch]$PalmTrial, [switch]$ClothShots, [switch]$FitB03f, [switch]$FitB03, [switch]$Rim, [switch]$PassSide, [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$Veil, [switch]$ShiftStudy, [switch]$RetryProof, [switch]$ResourceProof, [switch]$HoldProof, [switch]$ControlProof, [switch]$CoverShots, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$Portrait, [switch]$CL05, [switch]$PalmProof, [switch]$PalmTrial, [switch]$ClothShots, [switch]$FitB03f, [switch]$FitB03, [switch]$Rim, [switch]$PassSide, [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$Veil, [switch]$ShiftStudy, [switch]$RetryProof, [switch]$ResourceProof, [switch]$HoldProof, [switch]$ControlProof, [switch]$CoverShots, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -49,6 +49,10 @@ $ParamsBytes = (Get-FileHash -LiteralPath $ParamsPath -Algorithm MD5).Hash
 $Tune += @("-M1ConfigSHA256=$ParamsSHA","-M1ConfigBytes=$ParamsBytes")
 Write-Output "M1Inputs build=$BuildId run=$RunId dirty=$([int]($Changes.Count -gt 0)) sha256=$ParamsSHA"
 
+if ($Portrait) {
+    if (!$CL05 -or $Mode -ne 'Court' -or $Study -or $Feedback -or $FPS -ne 30) { throw 'Portrait requires a separate CL05 Court at 30 Hz' }
+    $Tune += '-M1Portrait'
+}
 if ($CL05) {
     if ($Mode -notin 'Shots','Court','Hits','Dodge','Motion','Replay' -or $FitA -or $FitB -or $FitB02 -or $FitB03 -or $FitB03f -or $Fixture -or $UE07 -or $NoFX -or (Test-Path "$Root/Content/Doupo/Characters/XiaoYan/Teen/QingYi")) { throw 'CL05 is an isolated offscreen trial only' }
     $UE08=$true
@@ -459,6 +463,11 @@ if ($Mode -in 'Court','Shots','Movie','MotionMovie','Audit','Rocks','Hits','Chec
         foreach ($Index in $RequiredFrames) {
             if (('M1_{0:D5}.png' -f $Index) -notin $Frames.Name) { throw "Missing feedback frame $Index" }
         }
+    }
+    if ($Portrait) { $Expected=22 }
+    if ($CL05 -and $Mode -eq 'Shots') {
+        $Expected = @(Select-String -LiteralPath $Log -Pattern 'Display: M1Shot frame=').Count
+        if ($Expected -lt 21 -or ($FPS -eq 30 -and $Expected -ne 23)) { throw 'Missing CL05 startup samples' }
     }
     if ($Frames.Count -ne $Expected) { throw "Expected $Expected captures, got $($Frames.Count). See $Log" }
     foreach ($Frame in $Frames) {
