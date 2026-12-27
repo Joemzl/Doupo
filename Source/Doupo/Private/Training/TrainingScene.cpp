@@ -22,7 +22,9 @@ T* TrainingAsset(const FString& Folder, const FString& Asset)
 {
     const FString Package = Folder/Asset;
     if (!FPackageName::DoesPackageExist(Package)) return nullptr;
-    return LoadObject<T>(nullptr,*(Package+TEXT(".")+Asset));
+    T* Loaded = LoadObject<T>(nullptr,*(Package+TEXT(".")+Asset));
+    UE_LOG(LogTemp,Display,TEXT("M1Asset requested=%s actual=%s"),*Package,*GetPathNameSafe(Loaded));
+    return Loaded;
 }
 }
 
@@ -300,6 +302,8 @@ void ATrainingPawn::PrepareScene()
         else if (!Skin || Total!=30) FailEntry(ETrainingEntry::Character);
         else if (!NoFX && (Count!=6 || !Line || !WaveMaterial)) FailEntry(ETrainingEntry::Effects);
     }
+    UE_LOG(LogTemp,Display,TEXT("M1Sources fixture=%d trial=%d short=%d skin=%s court=%s target=%s fx=%s takes=%d"),
+        Fixture,Trial,UseCloseStudy,*GetPathNameSafe(Skin),*Court,*GetPathNameSafe(Target),*Effect,Total);
     UE_LOG(LogTemp,Display,TEXT("CL12Entry technical=%d band=provisional"),Technical);
     UE_LOG(LogTemp,Display,TEXT("M1Assets environment=%d target=%d skin=%d animations=%d effects=%d line=%d wave=%d"),
         Loaded,Target!=nullptr,Skin!=nullptr,AnimCount,Count,Line!=nullptr,WaveMaterial!=nullptr);

@@ -71,6 +71,7 @@ struct FGuide
 {
     ELesson Step = ELesson::Approach;
     int32 Punches = 0;
+    bool RetreatBlocked = false;
     bool Walked = false, Turned = false, Dodged = false;
     FString Hint;
     double Until = 0, InterruptedAt = -1;
@@ -122,6 +123,7 @@ struct FLoop
     int32 PunchIndex() const;
     FVector Aim() const;
     FPunchFit PredictPunch() const;
+    bool InReach(const FStrike& Action) const;
 private:
     void Emit(FName Kind);
     void CancelChain();

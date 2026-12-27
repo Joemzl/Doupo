@@ -21,6 +21,15 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
     {
         FLoop S = Initial;
         TArray<FName> Seen;
+        FString Case;
+        int Sequence = 0;
+        auto State = [&](const TCHAR* Edge)
+        {
+            if (Case.IsEmpty()) return;
+            UE_LOG(LogTemp,Display,TEXT("M1Proof case=%s hz=%d seq=%d edge=%s round=%d id=%d t=%.6f real=%.6f p=(%.3f,%.3f) target=(%.3f,%.3f) yaw=%.1f d=%.4f stage=%d action=%s buffered=%s until=%.6f inv=%d perfect=%d qi=%.5f regen=%.5f cd=(%.6f,%.6f,%.6f) hits=%d damage=%d chains=%d"),
+                *Case,Hz,Sequence++,Edge,S.Round,S.Id,S.Clock,S.Real,S.P.X,S.P.Y,S.T.X,S.T.Y,S.Camera.Yaw,S.Distance(),int(S.Stage),
+                Name(S.Move),Name(S.Buffer),S.BufferedUntil,S.Invulnerable(),S.Perfect(),S.Qi,S.Regen,S.DodgeCD,S.PullCD,S.BurstCD,S.Hits,S.Damage,S.Chains);
+        };
         // End the last tick exactly on each input boundary. Only movement
         // axes are held across ticks, matching the controller's edge inputs.
         auto Play = [&](double Seconds, FInput Input = {})
@@ -29,8 +38,19 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
             while (Seconds>1.e-9)
             {
                 const double Dt = FMath::Min(Seconds,1./Hz);
+                const bool Pressed = Input.Attack!=EMove::Idle || Input.Dodge;
+                if (Pressed) State(Input.Dodge ? TEXT("Space") : Name(Input.Attack));
                 S.Advance(Input,Dt);
-                for (const FCue& Cue : S.Events) Seen.Add(Cue.Kind);
+                for (const FCue& Cue : S.Events)
+                {
+                    Seen.Add(Cue.Kind);
+                    if (!Case.IsEmpty())
+                        UE_LOG(LogTemp,Display,TEXT("M1ProofEvent case=%s hz=%d seq=%d round=%d id=%d event=%s action=%s t=%.6f real=%.6f target=(%.3f,%.3f) qi=%.5f regen=%.5f hits=%d damage=%d"),
+                            *Case,Hz,Sequence++,Cue.Round,Cue.Id,*Cue.Kind.ToString(),Name(Cue.Move),Cue.Clock,Cue.Real,Cue.Target.X,Cue.Target.Y,
+                            Cue.Qi,Cue.Regen,Cue.Hits,Cue.Damage);
+                }
+                if (Pressed || !S.Events.IsEmpty() || Seconds-Dt<1.e-9 || Case.StartsWith(TEXT("A4.")) || Case==TEXT("B2.Window"))
+                    State(Pressed ? TEXT("acceptedOrDenied") : TEXT("step"));
                 Input = FInput{Input.Forward,Input.Right};
                 Seconds -= Dt;
             }
@@ -59,6 +79,7 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
                 S = Initial;
                 if (Free) Play(1./Hz,Toggle);
                 const ELesson Expected = Free ? ELesson::Free : ELesson::Approach;
+                if (Phase==3 || Phase==4) Case = FString::Printf(TEXT("A4.%d.%d"),int(Free),Phase);
                 switch (Phase)
                 {
                 case 5:
@@ -95,6 +116,8 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
                     break;
                 }
                 const FLoop Before = S;
+                State(TEXT("beforeF5"));
+                Case.Reset();
                 if (Phase==4)
                 {
                     Play(.1,{0,-1});
@@ -113,6 +136,12 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
                     if (Extra==3) Reset.Attack = EMove::Burst;
                     if (Extra==4) Reset.Attack = EMove::Punch1;
                     S.Advance(Reset,1./Hz);
+                    if (Extra==0 && (Phase==3 || Phase==4))
+                    {
+                        Case = FString::Printf(TEXT("A4.%d.%d"),int(Free),Phase);
+                        State(TEXT("F5"));
+                        Case.Reset();
+                    }
                     const bool Restored = S.Round==Before.Round+1 && S.Guide.Step==Expected &&
                         S.P==Initial.P && S.T==Initial.T && S.Camera.Eye==Initial.Camera.Eye && !S.Camera.Locked &&
                         S.Events.Num()==1 && S.Events[0].Kind==TEXT("Reset") &&
@@ -141,6 +170,7 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
         }
 
         S = Initial;
+        Case = TEXT("B2.Window");
         Play(.19,ForwardDodge);
         TestTrue(TEXT("B2 early dodge"),S.Perfect() && S.Invulnerable());
         Play(.04);
@@ -152,6 +182,7 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
         TestTrue(TEXT("B2 front dodge reaches 100"),Near(Moved,450) && Near(S.Distance(),100));
 
         S = Initial;
+        Case = TEXT("B2.Buffer");
         S.P.Y = S.T.Y+140;
         FInput Escape;
         Escape.Dodge = true;
@@ -170,6 +201,7 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
         Play(1.);
         TestTrue(TEXT("B2 no delayed punch"),S.Id==2 && S.Hits==1 && S.Damage==25);
 
+        Case.Reset();
         // C5. Preserve the round and held orientation across three distinct actions.
         for (bool Rim : {false,true})
         {
@@ -210,6 +242,7 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
         int32 Pulls = 0;
         auto CheckPull = [&](FName Event, double Distance, int32 Hits)
         {
+            Case = FString::Printf(TEXT("B3.%d"),Pulls);
             const FVector Origin = S.P;
             Press(EMove::Pull,.55);
             if (Seen.Contains(Event) && S.P==Origin && S.Hits==Hits && S.Damage==30*Hits &&
@@ -245,6 +278,7 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
         for (int32 I=0; I<2; ++I)
         {
             S = Initial;
+            Case = I ? TEXT("B5.Gap101") : TEXT("B5.Gap100");
             const double Gap = 1.+.01*I;
             Press(EMove::Pull,.283125+.0475+Gap);
             Press(EMove::Burst,.4);
@@ -256,6 +290,7 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
         for (int32 I=0; I<3; ++I)
         {
             S = Initial;
+            Case = I==0 ? TEXT("B5.Early01") : I==1 ? TEXT("B5.Early30") : TEXT("B5.Replace");
             Press(EMove::Pull,I==0 ? .01 : .30);
             if (I==2)
             {
@@ -269,6 +304,52 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
             if (Valid && S.Buffer==EMove::Idle) ++Buffered;
         }
         TestTrue(TEXT("B5 expiry, hit-stop buffer and replacement"),Buffered==3);
+        S = Initial;
+        Case = TEXT("B5.Early20");
+        Press(EMove::Pull,.20);
+        Press(EMove::Burst,1.);
+        TestTrue(TEXT("B5 queue .20 without reset"),S.Damage==85 && S.Chains==1 && Near(S.Started,.383125));
+
+        Case = TEXT("A3.Second");
+        S = Initial;
+        Press(EMove::Pull,1.);
+        Play(.35,{-1});
+        Play(4.);
+        Press(EMove::Pull,1.);
+        TestTrue(TEXT("A3 second pull same post"),S.Hits==2 && S.Damage==60 && S.Id==2 && Near(S.T.Y,340));
+
+        Case = TEXT("B1.Timeout");
+        S = Initial;
+        S.P.Y = S.T.Y+140;
+        Press(EMove::Punch1,1.6);
+        Press(EMove::Punch1,.9);
+        TestTrue(TEXT("B1 timeout restarts at one"),S.Damage==50 && S.Id==2);
+        Case = TEXT("B2.Cooldown");
+        S = Initial;
+        Play(.28,ForwardDodge);
+        Play(S.DodgeCD-.001);
+        Play(.001,ForwardDodge);
+        TestTrue(TEXT("Before dodge CD"),Seen.Contains(TEXT("DodgeDenied")));
+        Play(.02,ForwardDodge);
+        TestTrue(TEXT("Dodge on CD boundary"),S.Id==2);
+        Case = TEXT("B6.Direct");
+        S = Initial;
+        Press(EMove::Burst,1.);
+        TestTrue(TEXT("B6 empty costs"),S.Hits==0 && S.BurstCD>0 && Near(S.Qi-S.Regen,20));
+        Case = TEXT("B7.Cooldown");
+        Press(EMove::Burst,.05);
+        TestTrue(TEXT("B7 no duplicate debit"),Seen.Contains(TEXT("Cooldown")) && Near(S.Qi-S.Regen,20));
+        Play(6.5);
+        Press(EMove::Burst,.05);
+        TestTrue(TEXT("B7 retry after cooldown"),S.Id==2);
+        Case = TEXT("B7.Qi");
+        S = Initial;
+        S.Qi = 19;
+        Press(EMove::Pull,.05);
+        TestTrue(TEXT("B7 exhausted"),Seen.Contains(TEXT("Exhausted")) && !S.Id && !S.PullCD);
+        Play(.30);
+        Press(EMove::Pull,.55);
+        TestTrue(TEXT("B7 retry after regen"),S.Hits==1 && S.PullCD>0);
         UE_LOG(LogTemp,Display,TEXT("M1Boundary hz=%d reset=%d through=%d dodge=%.0f pull=%d chain=%d/%d buffer=%d"),
             Hz,Resets,int(Crossed),Moved,Pulls,Chains[0],Chains[1],Buffered);
     }

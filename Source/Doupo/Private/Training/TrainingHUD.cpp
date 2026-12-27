@@ -64,13 +64,16 @@ bool NeedsSideStep(const Doupo::Training::FLoop& S)
     const FVector Away = (S.P-S.T).GetSafeNormal2D();
     const double Retreat = S.Rules.PullStop-S.Distance()+40;
     return S.Distance()<=S.Rules.PullStop+.000001 &&
-        (S.P+Away*Retreat).Size2D()>=600-S.Rules.Radius;
+        (S.Guide.RetreatBlocked || (S.P+Away*Retreat).Size2D()>=600-S.Rules.Radius);
 }
 
 const TCHAR* FollowUp(const Doupo::Training::FLoop& S)
 {
     if (S.BurstCD>.000001) return TEXT("八极崩冷却中");
     if (S.Qi+.000001<S.Rules.BurstCost) return TEXT("斗气不足，出拳回气");
+    if (!S.InReach(S.Rules.Burst))
+        return !S.Camera.Locked && (S.Aim() | (S.T-S.P).GetSafeNormal2D())<.9 ?
+            TEXT("转向木桩，或按 Tab 锁定") : TEXT("距离或路径受限，靠近再接招");
     return TEXT("现在按 2  ·  八极崩");
 }
 
@@ -107,7 +110,8 @@ FString Objective(const Doupo::Training::FLoop& S)
     if (G.Step==ELesson::Punch)
     {
         if (Distance>140.0001) return TEXT("走回木桩前 1.4 米内，再连打三拳");
-        if (!S.Camera.Locked && ((S.T-S.P).GetSafeNormal2D() | FRotator(0,S.Camera.Yaw,0).Vector())<.77)
+        if (!S.Camera.Locked && (!S.InReach(S.Rules.Combo[FMath::Clamp(G.Punches,0,2)]) ||
+            ((S.T-S.P).GetSafeNormal2D() | S.Aim())<.77))
             return TEXT("按 Tab 对准木桩，再点左键出拳");
         return TEXT("面向木桩，每拳命中后再点左键");
     }
@@ -122,6 +126,8 @@ FString Objective(const Doupo::Training::FLoop& S)
             return TEXT("转向木桩，或按 Tab 锁定");
         if (G.Step==ELesson::Retreat && !G.Dodged)
             return TEXT("按住 S 再按空格，向后闪避");
+        if (G.RetreatBlocked && Distance<=S.Rules.PullStop+.000001)
+            return S.Camera.Locked ? TEXT("身后受阻，按 A 或 D 绕开再后退") : TEXT("按 Tab 锁定，侧移绕开身后障碍");
         if (NeedsSideStep(S))
             return S.Camera.Locked ? TEXT("贴边了，按 A 或 D 绕到侧面再后退") :
                 TEXT("按 Tab 锁定，用 A 或 D 绕到侧面");
@@ -136,6 +142,7 @@ FString Objective(const Doupo::Training::FLoop& S)
     if (G.Step==ELesson::Finish)
     {
         if (S.Following) return TEXT("保持朝向，等待八极崩命中");
+        if (!S.InReach(S.Rules.Burst)) return FollowUp(S);
         if (S.BurstCD>.000001 || S.Qi+.000001<S.Rules.BurstCost)
             return TEXT("等斗技和斗气恢复，再拉开重试");
         return TEXT("趁木桩被牵引到身前，接上八极崩");
@@ -149,6 +156,7 @@ void ATrainingHUD::BeginPlay()
     Super::BeginPlay();
     if (FPackageName::DoesPackageExist(TEXT("/Game/Doupo/UI/Training/T_TrainingAbilities")))
         Abilities = LoadObject<UTexture2D>(nullptr,TEXT("/Game/Doupo/UI/Training/T_TrainingAbilities.T_TrainingAbilities"));
+    UE_LOG(LogTemp,Display,TEXT("M1Asset hud=%s"),*GetPathNameSafe(Abilities));
     if (!Abilities) UE_LOG(LogTemp,Warning,TEXT("M1HUD missing skill atlas, using key labels"));
 }
 
@@ -381,9 +389,10 @@ void ATrainingHUD::DrawHUD()
     {
         const float Window = S.Rules.Pull.Active+S.Rules.Pull.Recovery+.55;
         const float Remaining = FMath::Clamp((S.ChainUntil-S.Clock)/Window,0.,1.);
-        Text(FollowUp(S),Center,HintY-15,24,Gold,true);
+        const bool Reachable = S.InReach(S.Rules.Burst);
+        Text(FollowUp(S),Center,HintY-15,Reachable ? 24 : 20,Reachable ? Gold : Ivory,true);
         Box(Center-116,HintY+23,232,3,Faint);
-        Box(Center-116,HintY+23,232*Remaining,3,Gold);
+        Box(Center-116,HintY+23,232*Remaining,3,Reachable ? Gold : Dim);
     }
     else if (!G.Hint.IsEmpty())
     {
@@ -401,7 +410,7 @@ void ATrainingHUD::DrawHUD()
     auto Ability = [&](int Index,float X,const TCHAR* Title,double CD,double Total,double Cost)
     {
         const bool Ready = CD<=1.e-6 && S.Qi+1.e-6>=Cost;
-        const bool Emphasize = Ready && (Index==1 ? Chain : G.Step==ELesson::Pull);
+        const bool Emphasize = Ready && (Index==1 ? Chain && S.InReach(S.Rules.Burst) : G.Step==ELesson::Pull);
         const float R = (Emphasize ? 53+Pulse*2 : 50)*(Compact ? .65f : 1.f);
         const auto Tone = Index==0 ? Jade : Gold;
         if (Abilities)
@@ -478,6 +487,79 @@ bool FTrainingPrompts::RunTest(const FString& Parameters)
     FLoop S;
     FString Error;
     if (!S.Initialize(Error)) { AddError(Error); return false; }
+    for (const int Hz : {30,60,120})
+    {
+        const double Dt = 1./Hz;
+        auto Play = [&](double Seconds,FInput In = {})
+        {
+            while (Seconds>1.e-8)
+            {
+                const double Span = FMath::Min(Seconds,Dt);
+                S.Advance(In,Span);
+                Seconds -= Span;
+                In = {In.Forward,In.Right};
+            }
+        };
+        FInput Pull, Burst, Back, Punch, Approach, Orbit, Dodge;
+        Pull.Attack = EMove::Pull;
+        Burst.Attack = EMove::Burst;
+        Punch.Attack = EMove::Punch1;
+        Back.Forward = Dodge.Forward = -1;
+        Dodge.Dodge = Approach.Lock = true;
+        Approach.Forward = Orbit.Right = 1;
+        for (const bool Trap : {false,true})
+        {
+            S.Reset();
+            Play(1.,Approach);
+            Play(.64,Punch);
+            Play(.68,Punch);
+            Play(1.1,Punch);
+            TestTrue(TEXT("B8 real three hits"),S.Guide.Step==ELesson::Retreat);
+            if (Trap) Play(.40,Orbit);
+            Play(10.,Dodge);
+            UE_LOG(LogTemp,Display,TEXT("M1Escape hz=%d trapped=%d x=%.3f y=%.3f d=%.3f prompt=%s"),
+                Hz,Trap,S.P.X,S.P.Y,S.Distance(),*Objective(S));
+            if (Trap)
+            {
+                TestTrue(TEXT("B8 rock warning survives hint expiry"),S.Distance()<220 && Objective(S).Contains(TEXT("绕")));
+                Play(.45,Orbit);
+                Play(.65,Back);
+            }
+            else TestFalse(TEXT("B8 straight retreat clear"),Objective(S).Contains(TEXT("绕")));
+            TestTrue(TEXT("B8 escaped to pulling range"),S.Distance()>220 && S.Guide.Step==ELesson::Pull);
+            Play(.62,Pull);
+            Play(.8,Burst);
+            TestTrue(TEXT("B8 continue in same round"),S.Chains==1 && S.Guide.Step==ELesson::Complete);
+        }
+        for (const bool Retreat : {true,false})
+        {
+            S.Reset();
+            Play(.2,Pull);
+            Play(.9,Retreat ? Back : FInput{});
+            const FString Hint = FollowUp(S);
+            const double Range = S.Distance();
+            TestTrue(TEXT("B5 only recommend reachable burst"),Hint.Contains(TEXT("按 2"))!=Retreat);
+            Play(.75,Burst);
+            UE_LOG(LogTemp,Display,TEXT("M1ReachCase hz=%d retreat=%d before=%.2f after=%.2f damage=%d chain=%d qi=%.4f cd=%.4f prompt=%s"),
+                Hz,Retreat,Range,S.Distance(),S.Damage,S.Chains,S.Qi,S.BurstCD,*Hint);
+            TestTrue(TEXT("B5 do not change cost, damage or chain"),S.Damage==(Retreat ? 30 : 85) && S.Chains==int(!Retreat) && S.BurstCD>0);
+        }
+        S.Reset();
+        Play(.65,Pull);
+        FInput TurnAway;
+        TurnAway.Yaw = 180;
+        Play(.15,TurnAway);
+        TestTrue(TEXT("B5 reversed follow up asks for aim"),FString(FollowUp(S)).Contains(TEXT("转向")));
+        S.Reset();
+        Play(Hz==30 ? 41./30 : 1.35,Pull);
+        Play(.60,Burst);
+        UE_LOG(LogTemp,Display,TEXT("M1Late hz=%d damage=%d chain=%d hint=%s"),Hz,S.Damage,S.Chains,*S.Guide.Hint);
+        TestTrue(TEXT("B5 late hit keeps reason"),S.Damage==85 && S.Chains==0 && S.Guide.Hint.Contains(TEXT("已过")));
+        Play(.55);
+        Play(.01,Punch);
+        TestTrue(TEXT("B5 new action replaces old explanation"),S.Guide.Hint.IsEmpty());
+    }
+    S.Reset();
     struct FRangeCase { double Cm; const TCHAR* Expected; };
     const FRangeCase Labels[] = {
         {108,TEXT("1.1 米")}, {550,TEXT("5.5 米")},

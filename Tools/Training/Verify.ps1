@@ -1,5 +1,5 @@
 # Run from this checkout. Archive only fresh output, keeping the previous run.
-param([switch]$Render, [switch]$Movies)
+param([switch]$Render, [switch]$Movies, [switch]$Fixture, [switch]$FitA)
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $Id = git -C $Root rev-parse HEAD
@@ -12,7 +12,7 @@ $Saved = Join-Path $Root 'Saved/M1'
 function Invoke-TrainingCheck([string]$Mode, [int]$Hz, [string]$Label, [hashtable]$Options) {
     if ((git -C $Root rev-parse HEAD) -ne $Id) { throw 'Candidate changed during collection' }
     $Start = Get-Date
-    & "$PSScriptRoot/Training.ps1" -Mode $Mode -FPS $Hz @Options | Tee-Object "$Output/$Label.txt" | Select-Object -Last 2
+    & "$PSScriptRoot/Training.ps1" -Mode $Mode -FPS $Hz -Fixture:$Fixture -FitA:$FitA @Options | Tee-Object "$Output/$Label.txt" | Select-Object -Last 2
     Copy-Item -LiteralPath "$Saved/$Mode-$Hz.log" -Destination "$Output/$Label.log"
     if ($Mode -eq 'Movie') {
         $Run = (Select-String -Path "$Output/$Label.log" -Pattern 'M1Run build=\w+ run=(\w+)').Matches[0].Groups[1].Value

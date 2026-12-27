@@ -170,6 +170,15 @@ void FLoop::Start(EMove Next, FVector Direction)
     Emit(TEXT("Start"));
 }
 
+bool FLoop::InReach(const FStrike& Action) const
+{
+    FLoop Preview = *this;
+    const FVector Axis = Aim();
+    Preview.Slide(Axis*Action.Lunge,false);
+    return SweepRocks(Preview.P,T-Preview.P,0)>=1 &&
+        Combat::FAction::Intersects(Action,Axis,T-Preview.P,26.00001f);
+}
+
 FPunchFit FLoop::PredictPunch() const
 {
     FPunchFit Fit;
@@ -423,7 +432,13 @@ void FLoop::Advance(const FInput& In, double Dt)
             if (Stage==EStage::Ready && !Camera.Locked) Facing = Forward;
             const double Step = Rules.Speed*Slice*(Stage==EStage::Recovery ? .35 : 1.);
             const bool Orbited = Camera.Locked && In.Forward==0 && OrbitTarget(FMath::Sign(In.Right)*Step);
-            Walking |= Orbited || Slide(Direction*Step,true,In.Right==0 && In.Forward>0);
+            const double Before = Distance();
+            const bool Moved = Orbited || Slide(Direction*Step,true,In.Right==0 && In.Forward>0);
+            Walking |= Moved;
+            if (Moved) Guide.RetreatBlocked = false;
+            if (In.Forward<0 && !In.Right && Before<=Rules.PullStop+Eps && Distance()<=Before+Eps &&
+                (Forward | (T-P).GetSafeNormal2D())>.77 && Step>1.e-4)
+                Guide.RetreatBlocked = true;
         }
         if (Walking) SettleAt = -1;
         const double Seconds = Slice/Rate;

@@ -37,7 +37,11 @@ void FGuide::OnCue(const FCue& C)
     if (Event==TEXT("Obstructed") || Event==TEXT("Blocked")) Prompt(TEXT("绕开岩石，正对木桩"),C.Real);
     // The action which breaks a follow-up starts at that exact timestamp.
     // Its own miss must not replace the explanation before it can be read.
-    if (Event==TEXT("Start") && C.Real!=InterruptedAt)
+    if (Event==TEXT("Start") && C.Move==EMove::Burst && InterruptedAt>=0 && C.Real-InterruptedAt<=.40)
+    {
+        Prompt(TEXT("接招时间已过，重新牵引再接招"),C.Real);
+    }
+    else if (Event==TEXT("Start") && C.Real!=InterruptedAt)
     {
         InterruptedAt = -1;
         Hint.Reset();

@@ -108,17 +108,18 @@ void ATrainingPawn::BeginPlay()
     Initialized = true;
     for (const FCue& Cue : Loop.Events) Present(Cue);
     SyncPresentation(0);
-    // Register the translucent render proxies during level streaming, below
-    // the floor. Clear them before sampling any input or dispatching cues.
+    // Exercise each draw path in the frustum, behind the opaque loading HUD.
+    // Moving these proxies below the floor skipped first-use render work.
     if (!NoFX && FApp::CanEverRender() && !GUsingNullRHI)
     {
-        const FVector Below(0,-100,-800);
+        const FVector Prime = Loop.Camera.Eye + Loop.Camera.Angles.Vector()*250.;
         for (const auto& Part : FX)
         {
             if (!Part || !Part->GetAsset()->IsReadyToRun()) continue;
-            Part->SetWorldLocation(Below);
+            Part->SetWorldLocation(Prime);
             Part->SetVisibility(true);
             Part->Activate(true);
+            Part->AdvanceSimulation(1,.016f);
         }
         // Prime the forward pass inside the frustum, at sub-pixel size.
         // Out-of-frustum meshes may defer their first draw until gameplay.
@@ -131,7 +132,7 @@ void ATrainingPawn::BeginPlay()
         Thread->SetWorldLocation(FVector(0,100,4));
         Thread->SetWorldScale3D(FVector(.0001));
         Thread->SetVisibility(true);
-        PrewarmFrames = 3;
+        PrewarmFrames = 6;
     }
     UE_LOG(LogTemp,Display,TEXT("M1Contact stop=%.2f reach=%.2f"),Loop.StopDistance,Loop.FistReach);
     UE_LOG(LogTemp,Display,TEXT("M1Start map=%s reach=%.1f shoulder=%.1f replay=%d"),
@@ -465,11 +466,6 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
         return;
     }
     if (!Initialized || Delta<=0) return;
-    if (PrewarmFrames>0)
-    {
-        if (--PrewarmFrames>0) return;
-        ClearFX();
-    }
     const bool Hidden = Environment && !Environment->IsLevelVisible();
     bool Shading = false;
 #if WITH_EDITOR
@@ -499,10 +495,27 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
             FailEntry(Hidden ? ETrainingEntry::StreamTimeout : ETrainingEntry::Materials);
         return;
     }
+    if (PrewarmFrames>0)
+    {
+        if (PrewarmFrames==6)
+        {
+            // Re-prime once after streaming. A long load can outlive a burst.
+            for (auto& Part : FX)
+            {
+                if (!Part || !Part->GetAsset()->IsReadyToRun()) continue;
+                Part->Activate(true);
+                Part->AdvanceSimulation(1,.016f);
+            }
+        }
+        if (--PrewarmFrames>0) return;
+        ClearFX();
+    }
     if (!IsReady())
     {
         if (Replay && Warmup++<(Recorder ? 120 : 45)) return;
-        UE_LOG(LogTemp,Display,TEXT("M1Ready streamWait=%d replay=%d"),StreamWait,Replay);
+        UE_LOG(LogTemp,Display,TEXT("M1Ready streamWait=%d replay=%d shading=%s inputFov=68 reach=%.1f stop=%.1f shoulder=%.1f free=%.1f lock=%.1f height=%.1f close=%.1f"),
+            StreamWait,Replay,GUsingNullRHI ? TEXT("NullRHI") : TEXT("ready"),Loop.FistReach,Loop.StopDistance,Loop.Shoulder,Loop.Camera.Framing.FreeArm,
+            Loop.Camera.Framing.LockArm,Loop.Camera.Framing.Height,Loop.Camera.Framing.CloseAngle);
         StreamWait = 0;
         Entry = ETrainingEntry::Ready;
         // This tick publishes the first interactive HUD. Its input belongs to
