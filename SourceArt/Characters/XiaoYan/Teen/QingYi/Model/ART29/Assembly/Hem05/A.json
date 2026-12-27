@@ -1,0 +1,1658 @@
+[
+ {
+  "tag": "R084",
+  "contacts": [
+   0,
+   0,
+   0,
+   20
+  ],
+  "hits": {},
+  "weights": {
+   "Lift40_L": 0.81726,
+   "Lift60_L": 0.18274,
+   "Lift20_R": 0.89551,
+   "Lift40_R": 0.10449,
+   "Spread_R": 0.93401,
+   "CollarFront": 0.00992,
+   "CollarRear": 0.81435
+  },
+  "visible": []
+ },
+ {
+  "tag": "R085",
+  "contacts": [
+   124,
+   0,
+   0,
+   10
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.06134,
+   "Lift40_L": 0.93866,
+   "Lift60_R": 0.75211,
+   "Lift80_R": 0.24789,
+   "Spread_R": 0.69637,
+   "Pass_L": 0.01486,
+   "CollarRear": 0.8218
+  },
+  "visible": []
+ },
+ {
+  "tag": "R086",
+  "contacts": [
+   0,
+   0,
+   0,
+   4
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.92417,
+   "Lift40_L": 0.07583,
+   "Lift80_R": 0.15025,
+   "Lift100_R": 0.84975,
+   "Spread_R": 0.49294,
+   "Pass_L": 0.24751,
+   "CollarRear": 0.82976
+  },
+  "visible": []
+ },
+ {
+  "tag": "R087",
+  "contacts": [
+   0,
+   48,
+   5,
+   79
+  ],
+  "hits": {},
+  "weights": {
+   "Back25_L": 0.1919,
+   "Lift80_R": 0.30817,
+   "Lift100_R": 0.69183,
+   "Spread_R": 0.44757,
+   "Pass_L": 0.50641,
+   "CollarRear": 0.83394
+  },
+  "visible": [
+   [
+    11012,
+    10964,
+    0.363,
+    "clear"
+   ],
+   [
+    11012,
+    10845,
+    0.092,
+    "clear"
+   ],
+   [
+    11012,
+    11062,
+    0.396,
+    "clear"
+   ],
+   [
+    11012,
+    11057,
+    0.514,
+    "clear"
+   ],
+   [
+    11012,
+    11060,
+    0.386,
+    "QY_Trouser_L"
+   ],
+   [
+    11012,
+    10846,
+    0.274,
+    "QY_Trouser_L"
+   ],
+   [
+    11012,
+    10623,
+    0.904,
+    "QY_Trouser_L"
+   ],
+   [
+    10982,
+    10621,
+    0.0,
+    "clear"
+   ],
+   [
+    10982,
+    10618,
+    0.0,
+    "clear"
+   ],
+   [
+    10982,
+    10623,
+    0.056,
+    "QY_Trouser_L"
+   ],
+   [
+    10982,
+    10622,
+    0.62,
+    "QY_Trouser_L"
+   ],
+   [
+    10982,
+    10297,
+    0.017,
+    "QY_Trouser_L"
+   ],
+   [
+    10981,
+    10845,
+    0.027,
+    "clear"
+   ],
+   [
+    10981,
+    10621,
+    1.452,
+    "clear"
+   ],
+   [
+    10981,
+    10623,
+    3.531,
+    "QY_Trouser_L"
+   ],
+   [
+    10927,
+    10618,
+    1.954,
+    "clear"
+   ],
+   [
+    10927,
+    9993,
+    0.198,
+    "QY_Trouser_L"
+   ],
+   [
+    10927,
+    10297,
+    0.218,
+    "QY_Trouser_L"
+   ],
+   [
+    10927,
+    10186,
+    0.754,
+    "clear"
+   ],
+   [
+    10877,
+    9993,
+    3.471,
+    "QY_Trouser_L"
+   ],
+   [
+    10877,
+    10186,
+    0.81,
+    "clear"
+   ],
+   [
+    10826,
+    9993,
+    0.7,
+    "QY_Trouser_L"
+   ],
+   [
+    10826,
+    10295,
+    0.459,
+    "clear"
+   ],
+   [
+    10826,
+    10186,
+    1.492,
+    "clear"
+   ],
+   [
+    10826,
+    9992,
+    0.148,
+    "QY_Trouser_L"
+   ],
+   [
+    10875,
+    10295,
+    1.028,
+    "clear"
+   ],
+   [
+    10765,
+    9774,
+    0.323,
+    "clear"
+   ],
+   [
+    10765,
+    10295,
+    0.375,
+    "clear"
+   ],
+   [
+    10765,
+    9881,
+    0.605,
+    "clear"
+   ],
+   [
+    10718,
+    9678,
+    0.649,
+    "clear"
+   ],
+   [
+    10718,
+    9774,
+    2.062,
+    "clear"
+   ],
+   [
+    10719,
+    9781,
+    1.563,
+    "QY_Trouser_L"
+   ],
+   [
+    10719,
+    9557,
+    0.433,
+    "QY_Trouser_L"
+   ],
+   [
+    10766,
+    9992,
+    0.941,
+    "QY_Trouser_L"
+   ],
+   [
+    10766,
+    9781,
+    0.568,
+    "QY_Trouser_L"
+   ],
+   [
+    10717,
+    9678,
+    1.472,
+    "clear"
+   ],
+   [
+    10717,
+    9677,
+    0.098,
+    "clear"
+   ],
+   [
+    10675,
+    9557,
+    0.954,
+    "QY_Trouser_L"
+   ],
+   [
+    10675,
+    9450,
+    0.517,
+    "QY_Trouser_L"
+   ],
+   [
+    10674,
+    9450,
+    0.985,
+    "QY_Trouser_L"
+   ],
+   [
+    10630,
+    9677,
+    0.623,
+    "clear"
+   ],
+   [
+    10630,
+    9358,
+    0.051,
+    "clear"
+   ],
+   [
+    10628,
+    9358,
+    0.824,
+    "clear"
+   ],
+   [
+    10581,
+    9450,
+    1.179,
+    "QY_Trouser_L"
+   ],
+   [
+    10579,
+    9358,
+    0.029,
+    "clear"
+   ],
+   [
+    10502,
+    9450,
+    0.271,
+    "QY_Trouser_L"
+   ],
+   [
+    10502,
+    9161,
+    2.867,
+    "clear"
+   ],
+   [
+    10365,
+    9161,
+    0.261,
+    "clear"
+   ]
+  ]
+ },
+ {
+  "tag": "R088",
+  "contacts": [
+   0,
+   0,
+   0,
+   11
+  ],
+  "hits": {},
+  "weights": {
+   "Back25_L": 0.89198,
+   "Lift60_R": 0.04216,
+   "Lift80_R": 0.95784,
+   "Spread_R": 0.28404,
+   "CollarRear": 0.833
+  },
+  "visible": []
+ },
+ {
+  "tag": "R089",
+  "contacts": [
+   0,
+   0,
+   0,
+   10
+  ],
+  "hits": {},
+  "weights": {
+   "Back25_L": 0.92424,
+   "Back50_L": 0.07576,
+   "Lift60_R": 0.8157,
+   "Lift80_R": 0.1843,
+   "Spread_R": 0.07619,
+   "CollarRear": 0.82728
+  },
+  "visible": []
+ },
+ {
+  "tag": "R090",
+  "contacts": [
+   0,
+   0,
+   0,
+   12
+  ],
+  "hits": {},
+  "weights": {
+   "Back25_L": 0.95846,
+   "Spread_L": 0.02619,
+   "Lift40_R": 0.45376,
+   "Lift60_R": 0.54624,
+   "CollarFront": 0.001,
+   "CollarRear": 0.81928
+  },
+  "visible": []
+ },
+ {
+  "tag": "R091",
+  "contacts": [
+   0,
+   0,
+   0,
+   12
+  ],
+  "hits": {},
+  "weights": {
+   "Back25_L": 0.60575,
+   "Spread_L": 0.29432,
+   "Lift40_R": 0.62522,
+   "Lift60_R": 0.37478,
+   "CollarFront": 0.01181,
+   "CollarRear": 0.81358
+  },
+  "visible": []
+ },
+ {
+  "tag": "R092",
+  "contacts": [
+   0,
+   0,
+   0,
+   12
+  ],
+  "hits": {},
+  "weights": {
+   "Back25_L": 0.08501,
+   "Spread_L": 0.5544,
+   "Lift40_R": 0.66693,
+   "Lift60_R": 0.33307,
+   "CollarFront": 0.01911,
+   "CollarRear": 0.81112
+  },
+  "visible": []
+ },
+ {
+  "tag": "R093",
+  "contacts": [
+   0,
+   0,
+   0,
+   12
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.8958,
+   "Lift40_L": 0.1042,
+   "Spread_L": 0.64332,
+   "Lift40_R": 0.81721,
+   "Lift60_R": 0.18279,
+   "CollarFront": 0.00992,
+   "CollarRear": 0.81435
+  },
+  "visible": []
+ },
+ {
+  "tag": "R094",
+  "contacts": [
+   0,
+   0,
+   0,
+   14
+  ],
+  "hits": {},
+  "weights": {
+   "Lift60_L": 0.75203,
+   "Lift80_L": 0.24797,
+   "Spread_L": 0.40562,
+   "HemDrop": 0.75214,
+   "Lift20_R": 0.06134,
+   "Lift40_R": 0.93866,
+   "Spread_R": 0.00714,
+   "CollarRear": 0.82183
+  },
+  "visible": []
+ },
+ {
+  "tag": "R095",
+  "contacts": [
+   0,
+   0,
+   3,
+   21
+  ],
+  "hits": {},
+  "weights": {
+   "Lift80_L": 0.15033,
+   "Lift100_L": 0.84967,
+   "Spread_L": 0.20224,
+   "HemDrop": 0.96474,
+   "HemFold": 1.0,
+   "Lift20_R": 0.92417,
+   "Lift40_R": 0.07583,
+   "Spread_R": 0.08092,
+   "CollarRear": 0.8298
+  },
+  "visible": []
+ },
+ {
+  "tag": "R096",
+  "contacts": [
+   0,
+   0,
+   0,
+   40
+  ],
+  "hits": {},
+  "weights": {
+   "Lift80_L": 0.30824,
+   "Lift100_L": 0.69176,
+   "Spread_L": 0.15687,
+   "HemDrop": 0.86065,
+   "HemFold": 0.8797,
+   "Back25_R": 0.1919,
+   "Spread_R": 0.08669,
+   "CollarRear": 0.83396
+  },
+  "visible": []
+ },
+ {
+  "tag": "R097",
+  "contacts": [
+   0,
+   0,
+   0,
+   21
+  ],
+  "hits": {},
+  "weights": {
+   "Lift60_L": 0.04212,
+   "Lift80_L": 0.95788,
+   "HemDrop": 0.24936,
+   "Back25_R": 0.89198,
+   "Spread_R": 0.07468,
+   "Pass_L": 0.1566,
+   "CollarRear": 0.83325
+  },
+  "visible": []
+ },
+ {
+  "tag": "R098",
+  "contacts": [
+   0,
+   0,
+   0,
+   17
+  ],
+  "hits": {},
+  "weights": {
+   "Lift60_L": 0.81574,
+   "Lift80_L": 0.18426,
+   "Back25_R": 0.92424,
+   "Back50_R": 0.07576,
+   "Spread_R": 0.14193,
+   "Pass_L": 0.02537,
+   "CollarRear": 0.82713
+  },
+  "visible": []
+ },
+ {
+  "tag": "R099",
+  "contacts": [
+   0,
+   0,
+   0,
+   21
+  ],
+  "hits": {},
+  "weights": {
+   "Lift40_L": 0.45379,
+   "Lift60_L": 0.54621,
+   "Back25_R": 0.95845,
+   "Spread_R": 0.31689,
+   "Pass_L": 0.00019,
+   "CollarFront": 0.00098,
+   "CollarRear": 0.81931
+  },
+  "visible": []
+ },
+ {
+  "tag": "R100",
+  "contacts": [
+   0,
+   0,
+   0,
+   26
+  ],
+  "hits": {},
+  "weights": {
+   "Lift40_L": 0.62524,
+   "Lift60_L": 0.37476,
+   "Back25_R": 0.60575,
+   "Spread_R": 0.58501,
+   "CollarFront": 0.01274,
+   "CollarRear": 0.81325
+  },
+  "visible": []
+ },
+ {
+  "tag": "S030",
+  "contacts": [
+   0,
+   0,
+   0,
+   14
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.67224,
+   "Lift40_L": 0.32776,
+   "Spread_L": 0.80778,
+   "Lift40_R": 0.98246,
+   "Lift60_R": 0.01754,
+   "Spread_R": 0.78626,
+   "CollarRear": 0.35492
+  },
+  "visible": []
+ },
+ {
+  "tag": "S031",
+  "contacts": [
+   0,
+   0,
+   0,
+   14
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.45689,
+   "Lift40_L": 0.54311,
+   "Spread_L": 0.69022,
+   "Lift40_R": 0.87641,
+   "Lift60_R": 0.12359,
+   "Spread_R": 0.74613,
+   "CollarRear": 0.39612
+  },
+  "visible": []
+ },
+ {
+  "tag": "S032",
+  "contacts": [
+   0,
+   0,
+   0,
+   14
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.40481,
+   "Lift40_L": 0.59519,
+   "Spread_L": 0.49533,
+   "Lift40_R": 0.86334,
+   "Lift60_R": 0.13666,
+   "Spread_R": 0.68755,
+   "CollarRear": 0.37478
+  },
+  "visible": []
+ },
+ {
+  "tag": "S033",
+  "contacts": [
+   0,
+   0,
+   0,
+   14
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.50119,
+   "Lift40_L": 0.49881,
+   "Spread_L": 0.22568,
+   "Lift40_R": 0.942,
+   "Lift60_R": 0.058,
+   "Spread_R": 0.59516,
+   "CollarRear": 0.29985
+  },
+  "visible": []
+ },
+ {
+  "tag": "S034",
+  "contacts": [
+   0,
+   0,
+   0,
+   14
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.68983,
+   "Lift40_L": 0.31017,
+   "Lift20_R": 0.07632,
+   "Lift40_R": 0.92368,
+   "Spread_R": 0.46763,
+   "CollarRear": 0.21489
+  },
+  "visible": []
+ },
+ {
+  "tag": "S035",
+  "contacts": [
+   0,
+   0,
+   0,
+   14
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.92353,
+   "Lift40_L": 0.07647,
+   "Lift20_R": 0.21063,
+   "Lift40_R": 0.78937,
+   "Spread_R": 0.31773,
+   "CollarRear": 0.16857
+  },
+  "visible": []
+ },
+ {
+  "tag": "S036",
+  "contacts": [
+   0,
+   0,
+   0,
+   14
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.85857,
+   "Lift20_R": 0.18111,
+   "Lift40_R": 0.81889,
+   "Spread_R": 0.29139,
+   "CollarRear": 0.17144
+  },
+  "visible": []
+ },
+ {
+  "tag": "S037",
+  "contacts": [
+   0,
+   0,
+   0,
+   14
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.76203,
+   "Lift40_R": 0.9144,
+   "Lift60_R": 0.0856,
+   "Spread_R": 0.4208,
+   "CollarRear": 0.21524
+  },
+  "visible": []
+ },
+ {
+  "tag": "S038",
+  "contacts": [
+   0,
+   0,
+   0,
+   12
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.85148,
+   "Lift40_R": 0.54387,
+   "Lift60_R": 0.45613,
+   "Spread_R": 0.5595,
+   "CollarRear": 0.27129
+  },
+  "visible": []
+ },
+ {
+  "tag": "S039",
+  "contacts": [
+   0,
+   0,
+   0,
+   10
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.94308,
+   "Lift40_R": 0.21175,
+   "Lift60_R": 0.78825,
+   "Spread_R": 0.66128,
+   "CollarRear": 0.29527
+  },
+  "visible": []
+ },
+ {
+  "tag": "S040",
+  "contacts": [
+   0,
+   0,
+   0,
+   10
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.99374,
+   "Spread_L": 0.14001,
+   "Lift40_R": 0.05442,
+   "Lift60_R": 0.94558,
+   "Spread_R": 0.7202,
+   "CollarRear": 0.27897
+  },
+  "visible": []
+ },
+ {
+  "tag": "S041",
+  "contacts": [
+   0,
+   0,
+   0,
+   10
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.99498,
+   "Spread_L": 0.42052,
+   "Lift40_R": 0.138,
+   "Lift60_R": 0.862,
+   "Spread_R": 0.75572,
+   "CollarRear": 0.2374
+  },
+  "visible": []
+ },
+ {
+  "tag": "S042",
+  "contacts": [
+   0,
+   0,
+   0,
+   11
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.94187,
+   "Spread_L": 0.65516,
+   "Lift40_R": 0.41851,
+   "Lift60_R": 0.58149,
+   "Spread_R": 0.7803,
+   "CollarRear": 0.20951
+  },
+  "visible": []
+ },
+ {
+  "tag": "S043",
+  "contacts": [
+   0,
+   0,
+   0,
+   12
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.86733,
+   "Spread_L": 0.8292,
+   "Lift40_R": 0.76801,
+   "Lift60_R": 0.23199,
+   "Spread_R": 0.79189,
+   "CollarRear": 0.22568
+  },
+  "visible": []
+ },
+ {
+  "tag": "S044",
+  "contacts": [
+   0,
+   0,
+   0,
+   14
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.96551,
+   "Lift40_L": 0.03449,
+   "Spread_L": 0.85465,
+   "Lift20_R": 0.00961,
+   "Lift40_R": 0.99039,
+   "Spread_R": 0.79734,
+   "CollarRear": 0.28211
+  },
+  "visible": []
+ },
+ {
+  "tag": "P048",
+  "contacts": [
+   0,
+   0,
+   0,
+   31
+  ],
+  "hits": {},
+  "weights": {
+   "Lift60_L": 0.923,
+   "Lift80_L": 0.077,
+   "Spread_L": 1.0,
+   "HemDrop": 0.61122,
+   "Lift20_R": 0.51762,
+   "CollarFront": 0.03536,
+   "CollarRear": 0.20621
+  },
+  "visible": []
+ },
+ {
+  "tag": "P049",
+  "contacts": [
+   0,
+   0,
+   0,
+   25
+  ],
+  "hits": {},
+  "weights": {
+   "Lift60_L": 0.43901,
+   "Lift80_L": 0.56099,
+   "Spread_L": 0.75613,
+   "HemDrop": 0.94626,
+   "Lift20_R": 0.91309,
+   "CollarFront": 0.02465,
+   "CollarRear": 0.25276
+  },
+  "visible": []
+ },
+ {
+  "tag": "P050",
+  "contacts": [
+   0,
+   0,
+   0,
+   21
+  ],
+  "hits": {},
+  "weights": {
+   "Lift60_L": 0.43195,
+   "Lift80_L": 0.56805,
+   "Spread_L": 0.62551,
+   "HemDrop": 0.94923,
+   "Lift20_R": 0.91451,
+   "Spread_R": 0.55675,
+   "CollarFront": 0.0029,
+   "CollarRear": 0.2432
+  },
+  "visible": []
+ },
+ {
+  "tag": "P051",
+  "contacts": [
+   0,
+   0,
+   0,
+   33
+  ],
+  "hits": {},
+  "weights": {
+   "Lift60_L": 0.82617,
+   "Lift80_L": 0.17383,
+   "Spread_L": 0.59383,
+   "HemDrop": 0.69293,
+   "Lift20_R": 0.44808,
+   "Spread_R": 1.0,
+   "CollarRear": 0.19909
+  },
+  "visible": []
+ },
+ {
+  "tag": "P052",
+  "contacts": [
+   0,
+   0,
+   0,
+   39
+  ],
+  "hits": {},
+  "weights": {
+   "Lift40_L": 0.54889,
+   "Lift60_L": 0.45111,
+   "Spread_L": 0.69342,
+   "HemDrop": 0.11035,
+   "Lift20_R": 0.29141,
+   "Spread_R": 1.0,
+   "Pass_L": 0.0,
+   "CollarRear": 0.18966
+  },
+  "visible": []
+ },
+ {
+  "tag": "P053",
+  "contacts": [
+   0,
+   0,
+   0,
+   24
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.31185,
+   "Lift40_L": 0.68815,
+   "Spread_L": 0.74918,
+   "Lift20_R": 0.7197,
+   "Spread_R": 1.0,
+   "Pass_L": 0.00798,
+   "CollarRear": 0.25052
+  },
+  "visible": []
+ },
+ {
+  "tag": "P054",
+  "contacts": [
+   0,
+   0,
+   0,
+   20
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.2874,
+   "Lift40_L": 0.7126,
+   "Spread_L": 0.71815,
+   "Lift20_R": 0.8905,
+   "Lift40_R": 0.1095,
+   "Spread_R": 1.0,
+   "CollarRear": 0.34519
+  },
+  "visible": []
+ },
+ {
+  "tag": "P055",
+  "contacts": [
+   0,
+   0,
+   0,
+   18
+  ],
+  "hits": {},
+  "weights": {
+   "Lift40_L": 0.90033,
+   "Lift60_L": 0.09967,
+   "Spread_L": 0.51801,
+   "Lift20_R": 0.7281,
+   "Lift40_R": 0.2719,
+   "Spread_R": 1.0,
+   "CollarRear": 0.38641
+  },
+  "visible": []
+ },
+ {
+  "tag": "P056",
+  "contacts": [
+   16,
+   0,
+   0,
+   18
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.08812,
+   "Lift40_L": 0.91188,
+   "Spread_L": 0.17145,
+   "Lift20_R": 0.72202,
+   "Lift40_R": 0.27798,
+   "Spread_R": 1.0,
+   "CollarRear": 0.3221
+  },
+  "visible": []
+ },
+ {
+  "tag": "P057",
+  "contacts": [
+   55,
+   0,
+   0,
+   20
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.49903,
+   "Lift40_L": 0.50097,
+   "Lift20_R": 0.98631,
+   "Lift40_R": 0.01369,
+   "Spread_R": 1.0,
+   "CollarRear": 0.21065
+  },
+  "visible": []
+ },
+ {
+  "tag": "P058",
+  "contacts": [
+   0,
+   0,
+   0,
+   21
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.2475,
+   "Lift40_L": 0.7525,
+   "Spread_L": 0.14524,
+   "Lift20_R": 0.82809,
+   "Spread_R": 1.0,
+   "CollarFront": 0.00228,
+   "CollarRear": 0.14362
+  },
+  "visible": []
+ },
+ {
+  "tag": "P059",
+  "contacts": [
+   0,
+   0,
+   0,
+   30
+  ],
+  "hits": {},
+  "weights": {
+   "Lift40_L": 0.55317,
+   "Lift60_L": 0.44683,
+   "Spread_L": 0.98087,
+   "HemDrop": 0.10788,
+   "Lift20_R": 0.64956,
+   "Spread_R": 0.04093,
+   "CollarFront": 0.02161,
+   "CollarRear": 0.14896
+  },
+  "visible": []
+ },
+ {
+  "tag": "P060",
+  "contacts": [
+   0,
+   0,
+   0,
+   16
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.89048,
+   "Lift40_L": 0.10952,
+   "Spread_L": 0.88117,
+   "Lift20_R": 0.28762,
+   "Lift40_R": 0.71238,
+   "Spread_R": 1.0,
+   "CollarRear": 0.35562
+  },
+  "visible": []
+ },
+ {
+  "tag": "P061",
+  "contacts": [
+   0,
+   0,
+   0,
+   14
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.69897,
+   "Lift40_L": 0.30103,
+   "Spread_L": 1.0,
+   "Lift40_R": 0.88984,
+   "Lift60_R": 0.11016,
+   "Spread_R": 0.80692,
+   "CollarRear": 0.39847
+  },
+  "visible": []
+ },
+ {
+  "tag": "P062",
+  "contacts": [
+   0,
+   0,
+   0,
+   14
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.67036,
+   "Lift40_L": 0.32964,
+   "Spread_L": 1.0,
+   "Lift20_R": 0.06915,
+   "Lift40_R": 0.93085,
+   "Spread_R": 0.46072,
+   "CollarRear": 0.33949
+  },
+  "visible": []
+ },
+ {
+  "tag": "P063",
+  "contacts": [
+   0,
+   19,
+   0,
+   16
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.92809,
+   "Lift40_L": 0.07191,
+   "Spread_L": 1.0,
+   "Lift20_R": 0.47858,
+   "Lift40_R": 0.52142,
+   "CollarRear": 0.23193
+  },
+  "visible": [
+   [
+    12033,
+    12599,
+    0.498,
+    "QY_Facing_L"
+   ],
+   [
+    12703,
+    12599,
+    0.355,
+    "QY_Facing_L"
+   ],
+   [
+    13351,
+    12599,
+    1.509,
+    "QY_Facing_L"
+   ],
+   [
+    12142,
+    12022,
+    1.894,
+    "QY_Facing_L"
+   ],
+   [
+    12142,
+    12598,
+    0.016,
+    "QY_Facing_L"
+   ],
+   [
+    12142,
+    12144,
+    0.824,
+    "QY_Facing_L"
+   ],
+   [
+    12142,
+    12023,
+    0.693,
+    "QY_Facing_L"
+   ],
+   [
+    12143,
+    12599,
+    0.86,
+    "QY_Facing_L"
+   ],
+   [
+    12143,
+    12598,
+    4.21,
+    "QY_Facing_L"
+   ],
+   [
+    12135,
+    12022,
+    2.802,
+    "QY_Facing_L"
+   ],
+   [
+    12782,
+    11542,
+    1.805,
+    "QY_Facing_L"
+   ],
+   [
+    13430,
+    11542,
+    0.087,
+    "QY_Facing_L"
+   ],
+   [
+    12267,
+    11542,
+    0.402,
+    "QY_Facing_L"
+   ],
+   [
+    12268,
+    11542,
+    1.172,
+    "QY_Facing_L"
+   ],
+   [
+    12268,
+    11543,
+    0.285,
+    "QY_Facing_L"
+   ],
+   [
+    12268,
+    11669,
+    0.247,
+    "QY_Facing_L"
+   ],
+   [
+    12268,
+    11670,
+    0.162,
+    "QY_Facing_L"
+   ],
+   [
+    12240,
+    12022,
+    3.485,
+    "QY_Facing_L"
+   ],
+   [
+    12240,
+    11670,
+    0.293,
+    "QY_Facing_L"
+   ]
+  ]
+ },
+ {
+  "tag": "P064",
+  "contacts": [
+   0,
+   0,
+   0,
+   14
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.87017,
+   "Spread_L": 0.8777,
+   "Lift20_R": 0.22904,
+   "Lift40_R": 0.77096,
+   "Spread_R": 0.43348,
+   "CollarRear": 0.16821
+  },
+  "visible": []
+ },
+ {
+  "tag": "P065",
+  "contacts": [
+   145,
+   0,
+   0,
+   12
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.67046,
+   "Lift40_R": 0.54241,
+   "Lift60_R": 0.45759,
+   "Spread_R": 1.0,
+   "CollarRear": 0.18017
+  },
+  "visible": []
+ },
+ {
+  "tag": "P066",
+  "contacts": [
+   188,
+   0,
+   0,
+   10
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.51762,
+   "Lift60_R": 0.92309,
+   "Lift80_R": 0.07691,
+   "Spread_R": 1.0,
+   "CollarRear": 0.24704
+  },
+  "visible": []
+ },
+ {
+  "tag": "P067",
+  "contacts": [
+   0,
+   0,
+   0,
+   10
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.89172,
+   "Lift60_R": 0.45017,
+   "Lift80_R": 0.54983,
+   "Spread_R": 1.0,
+   "CollarRear": 0.29508
+  },
+  "visible": []
+ },
+ {
+  "tag": "P068",
+  "contacts": [
+   0,
+   0,
+   0,
+   10
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.87583,
+   "Spread_L": 0.26343,
+   "Lift60_R": 0.4513,
+   "Lift80_R": 0.5487,
+   "Spread_R": 0.92204,
+   "CollarRear": 0.27933
+  },
+  "visible": []
+ },
+ {
+  "tag": "P069",
+  "contacts": [
+   0,
+   0,
+   0,
+   10
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.39904,
+   "Spread_L": 0.78187,
+   "Lift60_R": 0.84717,
+   "Lift80_R": 0.15283,
+   "Spread_R": 0.89087,
+   "CollarRear": 0.22725
+  },
+  "visible": []
+ },
+ {
+  "tag": "P070",
+  "contacts": [
+   0,
+   0,
+   0,
+   12
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.24618,
+   "Spread_L": 0.898,
+   "Lift40_R": 0.56391,
+   "Lift60_R": 0.43609,
+   "Spread_R": 0.98954,
+   "CollarRear": 0.2106
+  },
+  "visible": []
+ },
+ {
+  "tag": "P071",
+  "contacts": [
+   0,
+   0,
+   0,
+   16
+  ],
+  "hits": {},
+  "weights": {
+   "Lift20_L": 0.69411,
+   "Spread_L": 0.90597,
+   "Lift20_R": 0.31789,
+   "Lift40_R": 0.68211,
+   "Spread_R": 1.0,
+   "CollarRear": 0.26627
+  },
+  "visible": []
+ },
+ {
+  "tag": "D001",
+  "contacts": [
+   0,
+   0,
+   0,
+   20
+  ],
+  "hits": {},
+  "weights": {
+   "Lift40_L": 0.65583,
+   "Lift60_L": 0.34417,
+   "Spread_L": 0.10513,
+   "HemDrop": 0.03836,
+   "Lift20_R": 0.87318,
+   "Lift40_R": 0.12682,
+   "Spread_R": 0.53721,
+   "CollarRear": 1.0
+  },
+  "visible": []
+ },
+ {
+  "tag": "D002",
+  "contacts": [
+   0,
+   0,
+   0,
+   47
+  ],
+  "hits": {},
+  "weights": {
+   "Lift40_L": 0.30128,
+   "Lift60_L": 0.69872,
+   "Spread_L": 0.02273,
+   "HemDrop": 0.10221,
+   "Lift20_R": 0.06234,
+   "Spread_R": 0.47489,
+   "CollarFront": 0.03389,
+   "CollarRear": 1.0
+  },
+  "visible": []
+ },
+ {
+  "tag": "D003",
+  "contacts": [
+   0,
+   0,
+   0,
+   26
+  ],
+  "hits": {},
+  "weights": {
+   "Lift60_L": 0.43887,
+   "Lift80_L": 0.56113,
+   "Back25_R": 0.48701,
+   "Spread_R": 0.4485,
+   "CollarFront": 0.48647,
+   "CollarRear": 1.0
+  },
+  "visible": []
+ },
+ {
+  "tag": "D004",
+  "contacts": [
+   0,
+   0,
+   0,
+   21
+  ],
+  "hits": {},
+  "weights": {
+   "Lift60_L": 0.00494,
+   "Lift80_L": 0.99506,
+   "Back25_R": 0.80451,
+   "Spread_R": 0.51119,
+   "CollarFront": 0.61676,
+   "CollarRear": 1.0
+  },
+  "visible": []
+ },
+ {
+  "tag": "D005",
+  "contacts": [
+   0,
+   0,
+   0,
+   26
+  ],
+  "hits": {},
+  "weights": {
+   "Lift60_L": 0.54991,
+   "Lift80_L": 0.45009,
+   "Back25_R": 0.60551,
+   "Spread_R": 0.5733,
+   "CollarFront": 0.53702,
+   "CollarRear": 1.0
+  },
+  "visible": []
+ },
+ {
+  "tag": "D006",
+  "contacts": [
+   0,
+   0,
+   0,
+   35
+  ],
+  "hits": {},
+  "weights": {
+   "Lift40_L": 0.3591,
+   "Lift60_L": 0.6409,
+   "Lift20_R": 0.39035,
+   "Spread_R": 0.62022,
+   "CollarFront": 0.26285,
+   "CollarRear": 1.0
+  },
+  "visible": []
+ },
+ {
+  "tag": "D007",
+  "contacts": [
+   0,
+   0,
+   0,
+   18
+  ],
+  "hits": {},
+  "weights": {
+   "Lift40_L": 0.77837,
+   "Lift60_L": 0.22163,
+   "Spread_L": 0.01049,
+   "HemDrop": 0.00456,
+   "Lift20_R": 0.69241,
+   "Lift40_R": 0.30759,
+   "Spread_R": 0.48974,
+   "CollarFront": 0.01663,
+   "CollarRear": 1.0
+  },
+  "visible": []
+ },
+ {
+  "tag": "D008",
+  "contacts": [
+   0,
+   0,
+   0,
+   21
+  ],
+  "hits": {},
+  "weights": {
+   "Lift40_L": 0.98284,
+   "Lift60_L": 0.01716,
+   "Spread_L": 0.11511,
+   "Lift20_R": 0.96884,
+   "Lift40_R": 0.03116,
+   "Spread_R": 0.45074,
+   "CollarRear": 1.0
+  },
+  "visible": []
+ }
+]
