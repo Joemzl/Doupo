@@ -5,8 +5,8 @@ from pathlib import Path
 
 root=Path(__file__).resolve().parents[3]
 stage=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
-assert stage.parent==root/'Saved/ENV03' and stage.name in ('Stage','StageB','Night','Night2','Night3')
-src=root/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE02'
+assert stage.parent==root/'Saved/ENV03' and stage.name in ('Stage','StageB','Night','Night2','Night3','Night4')
+src=root/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE03'
 dst='/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit'
 manifest=json.loads((src/'manifest.json').read_text())['meshes']
 editor=u.EditorAssetLibrary
@@ -15,7 +15,7 @@ levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
 actors=u.get_editor_subsystem(u.EditorActorSubsystem)
 M=u.MaterialEditingLibrary
 textures={'Stone':['Crags','Village','Crown','Hill'],'Summits':['Ridges'],'Bark':['Ancient'],'Loam':['Court'],'Cedar':['TrainingTarget'],'Sky':['Stars']}
-emit={'Ridges':.78,'Crescent':5.6,'Windows':2.9,'Stars':1.}
+emit={'Ridges':.69,'Crescent':5.6,'Windows':2.9,'Stars':1.}
 def fetch(name,ext):
     if editor.does_asset_exist(dst+'/'+name):
         return editor.load_asset(dst+'/'+name)

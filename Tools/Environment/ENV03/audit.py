@@ -3,9 +3,9 @@ import unreal as u,json
 from pathlib import Path
 root=Path(__file__).resolve().parents[3]
 stage=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
-assert stage.parent==root/'Saved/ENV03' and stage.name in ('Stage','StageB','Night','Night2','Night3')
+assert stage.parent==root/'Saved/ENV03' and stage.name in ('Stage','StageB','Night','Night2','Night3','Night4')
 dst='/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit'
-src=root/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE02'
+src=root/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE03'
 manifest=json.loads((src/'manifest.json').read_text())['meshes']
 levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
 actors=u.get_editor_subsystem(u.EditorActorSubsystem)
