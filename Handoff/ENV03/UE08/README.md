@@ -2,9 +2,19 @@
 
 PM-28，M1 月下独练 C。以 UE07 ddbd535、Genesis A01 和主美 ART27 桩身设计为准。独立 Pass8B 试装。无外发或新增服务，未改青衣、玩法、光源、曝光或月晕。交制作人和主美复核视觉，TA 复核材质编译，客户端核动态表现。
 
-## 可集成范围
+## 完整装配与五包增量
 
-Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/ 下仅下表五包。全部延用原路径、原槽位，已释放给集成方。35 包中 30 包与 ddbd535 逐字节一致，含地图、全部网格和 T_Cedar。脚本与源在 Tools/Environment/ENV03 和 SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE08。
+**新副本按 [Moonlit.sha256](Moonlit.sha256) 装齐 35 包**，保持清单中的工程根相对路径。含 1 张地图、14 个网格、14 个材质和 6 张贴图，共 45,367,896 字节。确保文件已从 Git LFS 还原。仅在完整 UE07 基线 ddbd535 上升级时可只替换下表五包。quality.txt 前五行记录本次增量，UE07 的 26 包保留表也只覆盖部分文件。
+
+在目标工程根目录（包含 Content 的目录）用 Git Bash 运行以下命令。若只复制了 Content，将参数换为清单的实际路径。
+
+```bash
+sha256sum -c Handoff/ENV03/UE08/Moonlit.sha256
+```
+
+确认 35 行均为 OK 且退出码为 0。缺包或散列不符时按报错路径补齐 f266c78 实物后复验。已将本树文件与该提交的 Git LFS oid 和大小逐项核对，再用同一清单核验工作树与独立 Pass8B 副本，均通过 35/35。
+
+下表五包沿用原路径、原槽位，已释放给集成方。其余 30 包与 ddbd535 逐字节一致，含地图、全部网格和 T_Cedar。脚本与源在 Tools/Environment/ENV03 和 SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE08。
 
 | 文件 | 内容与取舍 |
 | --- | --- |
