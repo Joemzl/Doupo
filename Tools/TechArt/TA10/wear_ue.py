@@ -14,6 +14,10 @@ if variant=="FaceP1":
     rev=runpy.run_path(str(Path(__file__).with_name("wear_variant.py")))["revision"]()
     assert rev!="a"
     name,variant="SK_QY_FitB03"+rev,"FaceP1"+rev
+bake=os.getenv("TA10_BAKE")=="1"
+if bake:
+    assert name=="SK_QY_FitB03f"
+    name,variant="SK_QY_Zone02Study","Zone02"
 ref = json.loads((root/((name if variant else "reference")+".json")).read_bytes())
 pins = json.loads((root/"pins.json").read_bytes())
 lib = u.EditorAssetLibrary
@@ -41,7 +45,7 @@ if not cold:
     data = ui.get_editor_property("skeletal_mesh_import_data")
     data.set_editor_property("import_morph_targets",True)
     data.set_editor_property("vertex_color_import_option",u.VertexColorImportOption.REPLACE)
-    data.set_editor_property("normal_import_method",u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS)
+    data.set_editor_property("normal_import_method",u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS_AND_TANGENTS if bake else u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS)
     task.options = ui
     task.factory = u.FbxFactory()
     u.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
@@ -54,18 +58,21 @@ comp.set_skeletal_mesh_asset(mesh)
 bones = [str(comp.get_bone_name(i)) for i in range(comp.get_num_bones())]
 assert bones==json.loads((Path(__file__).resolve().parents[3]/"SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/ue_short.json").read_bytes())["bones"]
 mapping = {}
+zones={}
+if bake:
+    zones,audit=runpy.run_path(str(Path(__file__).with_name("wear_maps.py")))["setup"](root,dst,cold)
 slots = list(mesh.materials)
 for slot in slots:
     label = str(slot.get_editor_property("material_slot_name"))
     part = label.removeprefix("Slot_")
-    mat = lib.load_asset(old+"M_FitA_"+part)
-    assert mat and part in ("Head","Cloth","Detail")
+    mat = zones.get(part) or lib.load_asset(old+"M_FitA_"+part)
+    assert mat and (part in zones or part in ("Head","Cloth","Detail"))
     if cold:
         assert mat==slot.get_editor_property("material_interface")
     else:
         slot.set_editor_property("material_interface",mat)
     mapping[label] = mat.get_path_name()
-assert len(slots)==len(mapping)==3
+assert len(slots)==len(mapping)==3+len(zones)
 names = sorted(str(k) for k in mesh.get_all_morph_target_names())
 assert names==sorted(ref["morphs"]),(names,ref["morphs"])
 for key in names:
@@ -79,6 +86,7 @@ for f,h in pins.items():
     assert sha256((root/"Content"/f).read_bytes()).hexdigest()==h,f
 info = dict(engine=u.SystemLibrary.get_engine_version(),bones=bones,morphs=names,materials=mapping,
             pins=len(pins),sha=sha256(file.read_bytes()).hexdigest(),fbx=ref["fbx"],skeleton=sk.get_path_name())
+if bake:info["maps"]=audit
 if cold:
     assert info==json.loads((root/(variant+"first.json")).read_bytes())
 (root/(variant+("cold.json" if cold else "first.json"))).write_text(json.dumps(info,indent=2))

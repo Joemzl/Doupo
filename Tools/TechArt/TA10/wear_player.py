@@ -9,7 +9,9 @@ def preview():
     trial="/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/"
     A=trial+"FitA_v01/"
     B=trial+"FitB_v02/"
-    folder=root.parent/"Player03"
+    night=os.getenv("TA10_NIGHT")=="1"
+    bench=os.getenv("TA10_BENCH","")
+    folder=root.parent/("Moon08"+bench if night else "Player03")
     folder.mkdir(exist_ok=True)
     lib=u.EditorAssetLibrary
     load=lib.load_asset
@@ -22,7 +24,7 @@ def preview():
     comp=actor.get_component_by_class(u.SkeletalMeshComponent)
     comp.set_mobility(u.ComponentMobility.MOVABLE)
     B=trial+"FitB_v03/"
-    mesh=load(B+"SK_QY_FitB03b")
+    mesh=load(B+(("SK_QY_Zone02Study" if bench=="Baked" else "SK_QY_FitB03f") if night else "SK_QY_FitB03b"))
     comp.set_skeletal_mesh_asset(mesh)
     cam=actors.spawn_actor_from_class(u.SceneCapture2D,v(85,767.227,244.026),u.Rotator(yaw=-90,pitch=-14),transient=True)
     cap=cam.get_component_by_class(u.SceneCaptureComponent2D)
@@ -50,9 +52,9 @@ def preview():
     shot("Back",True)
     shot("Color",True,"SCS_BASE_COLOR")
     shot("Normal",True,"SCS_NORMAL")
-    shot("NoShadow",True,shadow=False)
+    if not night:shot("NoShadow",True,shadow=False)
     comp.set_cast_shadow(True)
-    if os.getenv("TA10_MATERIAL")=="1":
+    if not night and os.getenv("TA10_MATERIAL")=="1":
         from runpy import run_path
         make=run_path(str(Path(__file__).with_name("wear_rim.py")))["make"]
         for i,slot in enumerate(mesh.materials):
