@@ -1,0 +1,1082 @@
+{
+ "Brow_L": {
+  "source": [
+   "QY_brow"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   288
+  ]
+ },
+ "Brow_R": {
+  "source": [
+   "QY_brow"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   288
+  ]
+ },
+ "Digit_Index_L": {
+  "source": [
+   "QY_Skin"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   360
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   360
+  ]
+ },
+ "Digit_Index_R": {
+  "source": [
+   "QY_Skin"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   360
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   360
+  ]
+ },
+ "Digit_Middle_L": {
+  "source": [
+   "QY_Skin"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   360
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   360
+  ]
+ },
+ "Digit_Middle_R": {
+  "source": [
+   "QY_Skin"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   360
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   360
+  ]
+ },
+ "Digit_Pinky_L": {
+  "source": [
+   "QY_Skin"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   360
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   360
+  ]
+ },
+ "Digit_Pinky_R": {
+  "source": [
+   "QY_Skin"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   360
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   360
+  ]
+ },
+ "Digit_Ring_L": {
+  "source": [
+   "QY_Skin"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   360
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   360
+  ]
+ },
+ "Digit_Ring_R": {
+  "source": [
+   "QY_Skin"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   360
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   360
+  ]
+ },
+ "Digit_Thumb_L": {
+  "source": [
+   "QY_Skin"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   276
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   276
+  ]
+ },
+ "Digit_Thumb_R": {
+  "source": [
+   "QY_Skin"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   276
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   276
+  ]
+ },
+ "Glint_L": {
+  "source": [
+   "QY_light"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   1288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   1288
+  ]
+ },
+ "Glint_R": {
+  "source": [
+   "QY_light"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   1288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   1288
+  ]
+ },
+ "Iris_L": {
+  "source": [
+   "QY_iris"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   1288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   1288
+  ]
+ },
+ "Iris_R": {
+  "source": [
+   "QY_iris"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   1288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   1288
+  ]
+ },
+ "LidLower_L": {
+  "source": [
+   "QY_skin"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   1872
+  ],
+  "fold": 0,
+  "slot": [
+   1872,
+   0,
+   0
+  ]
+ },
+ "LidLower_R": {
+  "source": [
+   "QY_skin"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   1872
+  ],
+  "fold": 0,
+  "slot": [
+   1872,
+   0,
+   0
+  ]
+ },
+ "LidUpper_L": {
+  "source": [
+   "QY_skin"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   1872
+  ],
+  "fold": 0,
+  "slot": [
+   1872,
+   0,
+   0
+  ]
+ },
+ "LidUpper_R": {
+  "source": [
+   "QY_skin"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   1872
+  ],
+  "fold": 0,
+  "slot": [
+   1872,
+   0,
+   0
+  ]
+ },
+ "Limbus_L": {
+  "source": [
+   "QY_navy"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   1288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   1288
+  ]
+ },
+ "Limbus_R": {
+  "source": [
+   "QY_navy"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   1288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   1288
+  ]
+ },
+ "LipLine": {
+  "source": [
+   "QY_lip"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   288
+  ]
+ },
+ "OrbitalWall_L": {
+  "source": [
+   "QY_skin"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   3600
+  ],
+  "fold": 0,
+  "slot": [
+   3600,
+   0,
+   0
+  ]
+ },
+ "OrbitalWall_R": {
+  "source": [
+   "QY_skin"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   3600
+  ],
+  "fold": 0,
+  "slot": [
+   3600,
+   0,
+   0
+  ]
+ },
+ "Pupil_L": {
+  "source": [
+   "QY_navy"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   1288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   1288
+  ]
+ },
+ "Pupil_R": {
+  "source": [
+   "QY_navy"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   1288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   1288
+  ]
+ },
+ "QY_BackFlap": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   9792,
+   0
+  ],
+  "fold": 9273,
+  "slot": [
+   0,
+   9792,
+   0
+  ]
+ },
+ "QY_Belt": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   2983,
+   0
+  ],
+  "fold": 2933,
+  "slot": [
+   0,
+   2983,
+   0
+  ]
+ },
+ "QY_BootCuff_L": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   4248,
+   0
+  ],
+  "fold": 3859,
+  "slot": [
+   0,
+   4248,
+   0
+  ]
+ },
+ "QY_BootCuff_R": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   4175,
+   0
+  ],
+  "fold": 3795,
+  "slot": [
+   0,
+   4175,
+   0
+  ]
+ },
+ "QY_Boot_L": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   9897,
+   0
+  ],
+  "fold": 9857,
+  "slot": [
+   0,
+   9897,
+   0
+  ]
+ },
+ "QY_Boot_R": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   9599,
+   0
+  ],
+  "fold": 9550,
+  "slot": [
+   0,
+   9599,
+   0
+  ]
+ },
+ "QY_Collar": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5",
+   "QY_Skin"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   6598,
+   66
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   6598,
+   66
+  ]
+ },
+ "QY_Cord_L": {
+  "source": [
+   "QY_Braid"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   332
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   332
+  ]
+ },
+ "QY_Cord_R": {
+  "source": [
+   "QY_Braid"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   332
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   332
+  ]
+ },
+ "QY_Cuff_L": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   5308,
+   0
+  ],
+  "fold": 5180,
+  "slot": [
+   0,
+   5308,
+   0
+  ]
+ },
+ "QY_Cuff_R": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   5310,
+   0
+  ],
+  "fold": 5178,
+  "slot": [
+   0,
+   5310,
+   0
+  ]
+ },
+ "QY_FacingRear_L": {
+  "source": [
+   "Study.008",
+   "Study.009"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   840
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   840
+  ]
+ },
+ "QY_Facing_L": {
+  "source": [
+   "Study.006",
+   "Study.007"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   840
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   840
+  ]
+ },
+ "QY_Forearm_L": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   3226,
+   0
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   3226,
+   0
+  ]
+ },
+ "QY_Forearm_R": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   3312,
+   0
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   3312,
+   0
+  ]
+ },
+ "QY_FrontFlap": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   13766,
+   0
+  ],
+  "fold": 12801,
+  "slot": [
+   0,
+   13766,
+   0
+  ]
+ },
+ "QY_Head_H35": {
+  "source": [
+   "tripo_material_5def688b-c438-4f7b-8279-b86f51f708a6",
+   "QY_Skin"
+  ],
+  "p1": true,
+  "labels": [
+   76150,
+   0,
+   3620
+  ],
+  "fold": 0,
+  "slot": [
+   76150,
+   0,
+   3620
+  ]
+ },
+ "QY_Lining_L": {
+  "source": [
+   "Study.005"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   960
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   960
+  ]
+ },
+ "QY_Neck": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5",
+   "QY_Skin"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   3483
+  ],
+  "fold": 0,
+  "slot": [
+   3483,
+   0,
+   0
+  ]
+ },
+ "QY_Palm_L": {
+  "source": [
+   "QY_Skin"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   3058
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   3058
+  ]
+ },
+ "QY_Palm_R": {
+  "source": [
+   "QY_Skin"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   0,
+   2972
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   2972
+  ]
+ },
+ "QY_Ring": {
+  "source": [
+   "QY_Obsidian"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   3200
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   3200
+  ]
+ },
+ "QY_Sleeve_L": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5",
+   "ART29_Study_QY_Sleeve_L"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   5130,
+   2760
+  ],
+  "fold": 4979,
+  "slot": [
+   0,
+   5130,
+   2760
+  ]
+ },
+ "QY_Sleeve_R": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5",
+   "ART29_Study_QY_Sleeve_R"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   5160,
+   3014
+  ],
+  "fold": 5002,
+  "slot": [
+   0,
+   5160,
+   3014
+  ]
+ },
+ "QY_Tail_L": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   7945,
+   0
+  ],
+  "fold": 7662,
+  "slot": [
+   0,
+   7945,
+   0
+  ]
+ },
+ "QY_Trouser_L": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   20024,
+   0
+  ],
+  "fold": 19636,
+  "slot": [
+   0,
+   20024,
+   0
+  ]
+ },
+ "QY_Trouser_R": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5"
+  ],
+  "p1": false,
+  "labels": [
+   0,
+   20919,
+   0
+  ],
+  "fold": 20767,
+  "slot": [
+   0,
+   20919,
+   0
+  ]
+ },
+ "QY_Tunic": {
+  "source": [
+   "tripo_material_ff53806d-8533-4fcb-a3e8-e54dbdbb4cf5",
+   "QY_Skin",
+   "ART29_Study_QY_Tunic"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   14215,
+   4192
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   14215,
+   4192
+  ]
+ },
+ "RimLower_L": {
+  "source": [
+   "QY_lower"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   288
+  ]
+ },
+ "RimLower_R": {
+  "source": [
+   "QY_lower"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   288
+  ]
+ },
+ "RimUpper_L": {
+  "source": [
+   "QY_ink"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   288
+  ]
+ },
+ "RimUpper_R": {
+  "source": [
+   "QY_ink"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   288
+  ]
+ },
+ "Sclera_L": {
+  "source": [
+   "QY_white"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   4992
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   4992
+  ]
+ },
+ "Sclera_R": {
+  "source": [
+   "QY_white"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   4992
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   4992
+  ]
+ },
+ "Spark_L": {
+  "source": [
+   "QY_light"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   1288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   1288
+  ]
+ },
+ "Spark_R": {
+  "source": [
+   "QY_light"
+  ],
+  "p1": true,
+  "labels": [
+   0,
+   0,
+   1288
+  ],
+  "fold": 0,
+  "slot": [
+   0,
+   0,
+   1288
+  ]
+ }
+}
