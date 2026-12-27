@@ -321,3 +321,7 @@ CL-12 `5002dc3` 的首轮无窗口联调日志 `Saved/W/CL-12/Saved/CL12/FirstTe
 主美 [ART-27 后山设计](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md) `2578558` 的五张设计稿校验通过。原稿三岩背面最窄处可通行余量依次为 −1.33、−6.41、0.19 厘米。主策划与场景美术复算，按[本次定位调整](DECISIONS.md)分别余 27.53、32.65、31.77 厘米。CL-12 据此复测 A2 沿半径 546 双向绕场、B3 中线通而桩边擦岩与 C4 遮挡。B 图木桩偏大，按真实 52 厘米直径入场。
 
 **联调返修**　ANIM-03 `9c67fb0` 的原速双机位抽帧盲看方向四项正确，5.067–5.083 秒后靴近地时地网仍移动明显，10.000–10.050 秒蹬伸偏弱。退回动作岗对照修订，TA 核真实支撑。主策划按 `b7213ee` 核对 30/60 Hz 固定步长的各四轮有效战果和各 24 段专项。首版漏查跨落地事件顺序和当前参数的逐帧后闪，已交客户端补测。无渲染样本不作 C2 帧率及原速画面验收。
+
+**PM-24 角色样件及续派**　角色岗按 `65a8a89` 的 Head 四路提交一次，制作人复查 [本次头部](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/README.md) 清单、工坊回执与独立副本，运行 `0d77dbe5-62aa-43fe-86aa-4bb214702950`。提交约 21:38，21:42 已收到成功回执，时间为本机观察。请求与作业关联通过，标记复用，结算未知。GLB 79,770 三角，含三张 2048 方图。TA 和主美复核位置合并后无开口，基础脸型、发束和耳颈可用。右侧 38° 远瞳遮挡，眼区与颈根需拆分，后发与领口待装配。按专业结论保留原件续修，放行 ART-29 整身体型粗模，暂不放行正式绑定或精制。
+
+**岗位接手复查**　制作人核查八个原专业对话的实际岗位读取和技能执行。主策划、动作采用 game-feel 与 camera-systems，主美采用 create-game-assets、camera-systems 与两项工坊技能，角色美术采用 create-game-assets 和 magiclomix-modeling，场景美术采用 age-genesis，TA 采用 create-game-assets 和 unreal-cpp-gameplay，特效采用 unreal-niagara、game-feel、performance-optimization，客户端采用 unreal-cpp-gameplay、game-feel、camera-systems 和 performance-optimization。确认已有对话按配置执行，未据此认定客户端自动选择自定义岗位。

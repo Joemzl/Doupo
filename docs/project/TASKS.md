@@ -8,8 +8,8 @@
 | --- | --- | --- | --- | --- | --- |
 | PM-28 | P0 | 制作人 | 进行中 | 以 `eb4c084` 为起点组织后山生产、阶段验收、版本管理和交付。只维护项目管理记录 | 按 GD-06 核对 19 项，依 [M1 验收单](../qa/M1_ACCEPTANCE.md) 同版复验，专业岗执行，用户保留最终体验决定权 |
 | PM-26 | P0 | 制作人 | 已完成 | 汇总第一关 1-3 后山修炼的阶段条件、交付证据及用户终验 | [M1 验收单与 Persistent 启动指令](../qa/M1_ACCEPTANCE.md)。用户已确认标准，结果另验 |
-| PM-25 | P0 | 制作人 | 待验收 | 明确制作人对话接手顺序及监督责任 | [协作入口](../../AGENTS.md#接单) · [制作人配置](../../.codex/agents/producer.toml)。独立接手演练识别了未开工状态和岗位边界，未测客户端自动调用 |
-| PM-23 | P0 | 制作人 | 待验收 | 从 `4fe20e0` 整理九个岗位、八项技能、资料入口和验收顺序。原型 `709ebc1` 单独归档 | [岗位](../../AGENTS.md) · [美术技能](../art/ART_DIRECTION.md#建模工具与交接) · [复核记录](PROGRESS_LOG.md#pm-23)。本次仅验收流程配置与离线交接 |
+| PM-25 | P0 | 制作人 | 已完成 | 明确制作人对话接手顺序及监督责任 | 制作人按[配置](../../.codex/agents/producer.toml)监督和放行，已通过八个原专业对话按岗接手。主对话只处理排期、验收与版本协调 |
+| PM-23 | P0 | 制作人 | 已完成 | 从 `4fe20e0` 整理九个岗位、八项技能、资料入口和验收顺序。原型 `709ebc1` 单独归档 | 本轮八个原专业对话均实读对应岗位配置并使用项目技能，有交接实物。自定义岗位是否自动出现在客户端菜单不在此结论内 |
 | PM-27 | P0 | 制作人 | 已完成 | 明确选关、概念审核、验收标准与一次 Persistent 的分界 | [关卡开工](../../AGENTS.md#关卡开工) · [制作人](../../.codex/agents/producer.toml)。[M1 验收标准与一次启动指令](../qa/M1_ACCEPTANCE.md)。用户已确认并启动 |
 
 ## 后山制作与交接
@@ -19,8 +19,9 @@
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
 | GD-08 | P0 | 主策划 | 待验收 | 维护 `docs/design/GD-06.md`，核对 [GD-06](../design/GD-06.md) 与战斗总规，明确教学、跳跃、空中操作与各向闪避的判据，给出木靶活动范围和场地净空 | 首轮规格 `47ebe78` 已合入。动作、客户端按文中时钟与临界样本对接。拳距和后闪据实机择定，主策划组织复测，制作人验收 |
-| ART-27 | P0 | 主美 | 进行中 | 按[青衣确认稿](../art/ART-17.md)补前置四图与头发结构，按[月下独练](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)补机位、木靶和布局 | [青衣](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/README.md) `65a8a89`、[月夜](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md) `2578558` 已分线交接。补三岩联调定位，复核外观及特效 |
-| ART-28 | P0 | 角色美术 | 进行中 | 用 [MagicLomix](../../.agents/skills/magiclomix-modeling/SKILL.md) 按全身比例验证青衣头部或发型的一件小样 | `6a20b24` 头部画布预检通过，用户核定个人积分。头部、全身各限一次，先只放行头部。写 `QingYi/Model/ART28/`，主美审形、TA 复验 |
+| ART-27 | P0 | 主美 | 已完成 | 按[青衣确认稿](../art/ART-17.md)补前置四图与头发结构，按[月下独练](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)补机位、木靶和布局 | [青衣](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/README.md) `65a8a89` 与[后山](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md) `03116a6` 完成前置交接，三岩已含偏移。三维、实机随下游复核 |
+| ART-28 | P0 | 角色美术 | 进行中 | 用 [MagicLomix](../../.agents/skills/magiclomix-modeling/SKILL.md) 按全身比例验证青衣头部或发型的一件小样 | [头部原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/README.md) `c078a44`，本次 H3.5 已用 1/1。主美和 TA 核准保留原件。继续修正眼区、刘海、鼻唇和颈口，交 TA 试绑 |
+| ART-29 | P0 | 角色美术 | 进行中 | 萧炎 · 少年期 · 青衣全身，按 `65a8a89` Full 四图和 TA-10 比例，用 magiclomix-modeling、create-game-assets 交实际工坊原件、分件粗模、头身装配和同光对照 | `bfd60a9`，独占 `Saved/W/ART-29/` 下 `QingYi/Model/ART29/`，全身 H3.5 限 1 次。主美审形，TA 试绑，动作与客户端联调后再定精修 |
 | ENV-03 | P0 | 场景美术 | 进行中 | 用 [AGE Genesis](../../.agents/skills/age-genesis/SKILL.md) 新建后山局部场景，导出后独立核对视野和尺度 | 已核本机 AGE 与个人订阅，接 `2578558` 和三岩调整。写 `HillCourt/Moonlit/ENV03/`，交本次回执、原生场景与导出。主美、TA 和客户端复核 |
 | CL-12 | P0 | 客户端 | 进行中 | 主工程后山独立入口、输入、跳跃、闪避、教学、镜头、特效接口、HUD 和实机自测 | `5002dc3` 联调入口、`b7213ee` 采样，`716bed7` 局部复用拟音和掌拳图集。独占 Source/Doupo、Config、Tools/Training、玩法地图及 UI/Training、Audio/HillCourt。主策划与制作人复验 |
 | TA-10 | P0 | TA | 进行中 | 试绑、导入、骨架与动作接口。写 Tools/TechArt/TA10 及角色 Rig/TA10 | `8fa5003` 纯骨架与 `c9f39c1` 挂点、四图配准表供动作实验，试绑待接真实网格。动作和客户端复核 |
