@@ -614,6 +614,22 @@ void FLoop::Advance(const FInput& In, double Dt)
         // Re-entering the tutorial keeps an existing lock. Only a new
         // successful step can reuse that alignment.
         Guide.Observe(Distance(),Walking,Walking && Camera.Locked,Real);
+        // A timed correction must not keep recommending the action that
+        // has just fixed it. Preserve the reason for a broken follow-up.
+        if (!Guide.Hint.IsEmpty() && !Guide.HintEvent.IsNone())
+        {
+            const auto Kind=Guide.HintEvent;
+            if ((Kind=="Near" && Distance()>Rules.PullStop+Eps) ||
+                (Kind=="Far" && Distance()<=Rules.Pull.Range+Eps) ||
+                (Kind=="AirDodgeDenied" && !Airborne) ||
+                ((Kind=="Obstructed" || Kind=="Blocked") && PullPath(Aim(),true)==EPullPath::Open))
+                Guide.Hint.Reset();
+            if (Kind=="Interrupted" && Guide.Reason!=EChainBreak::Miss && Distance()>Rules.PullStop+Eps)
+            {
+                Guide.Hint=Guide.Reason==EChainBreak::Expired ? TEXT("接招时间已过") : TEXT("连招中断");
+                Guide.HintEvent=NAME_None;
+            }
+        }
         if (Guide.ApproachBlocked && (Guide.Step!=ELesson::Approach || Distance()<=Guide.LessonDistance ||
             (Walking && SweepRocks(P,(T-P).GetSafeNormal2D()*(Distance()-Guide.LessonDistance),Rules.Radius)>=1.)))
         {
