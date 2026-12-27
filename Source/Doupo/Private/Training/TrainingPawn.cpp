@@ -10,6 +10,7 @@
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/Material.h"
 #include "UnrealClient.h"
 #include "RenderTimer.h"
 #include "DynamicRHI.h"
@@ -472,8 +473,15 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
     {
         for (int I=0; I<Body->GetNumMaterials(); ++I)
         {
-            const UMaterialInterface* Material = Body->GetMaterial(I);
-            if (!Material || Material->IsCompiling() || !Material->IsComplete()) { Shading = true; break; }
+            UMaterialInterface* Material = Body->GetMaterial(I);
+            UMaterial* Base = Material ? Material->GetMaterial() : nullptr;
+            // A whole shader map can stay incomplete with on-demand compilation.
+            // Check the current feature level and outstanding compilation instead.
+            const bool Missing = !Base || Base->IsCompilingOrHadCompileError(GShaderPlatformForFeatureLevel[GetWorld()->GetFeatureLevel()]);
+            Shading |= Missing || Material->IsCompiling();
+            if (StreamWait==0 || StreamWait%600==599)
+                UE_LOG(LogTemp,Display,TEXT("M1Material slot=%d name=%s missing=%d compiling=%d complete=%d"),I,
+                    *GetNameSafe(Material),Missing,Material && Material->IsCompiling(),Material && Material->IsComplete());
         }
     }
 #endif
