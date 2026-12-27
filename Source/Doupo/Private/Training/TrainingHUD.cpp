@@ -642,8 +642,9 @@ bool FTrainingPrompts::RunTest(const FString& Parameters)
         for (int D : {220,221,800,801})
         {
             S.T={0,400.-D,0};
-            if (D>=800) { S.P.X=360; S.T.X=360; }
-            TestEqual(TEXT("B8 distance highlight"),RecommendPull(S),D==221 || D==800);
+            if (D>=800) { S.P.X=115; S.T.X=115; }
+            TestEqual(*FString::Printf(TEXT("B8 distance %d highlight"),D),RecommendPull(S),D==221 || D==800);
+            UE_LOG(LogTemp,Display,TEXT("M1PullBoundary hz=%d d=%d hint=%d recommended=%d"),Hz,D,int(PullHint(S)),RecommendPull(S));
         }
         S=Good; Play(.6,Pull);
         TestTrue(TEXT("B8 arrived"),RecommendBurst(S));
