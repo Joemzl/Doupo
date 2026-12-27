@@ -112,7 +112,9 @@ if ($NearTrial) {
 if ($Veil) {
     if (!$UE08 -or !$FitB03f -or !$HoldProof) { throw 'Veil is restricted to the UE08 B03f HoldProof study.' }
     $Path="$Root/Saved/CL12/UE08/Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_TrainingTarget_Veil.uasset"
-    if ((Get-FileHash -LiteralPath $Path).Hash -ne 'd0bb450a243e5e70dc76d1a442d49efef4cc55e59a5571bb5690805fc5fa2fae') { throw 'Veil mismatch' }
+    $VeilHash=(Get-FileHash -LiteralPath $Path).Hash
+    if ($VeilHash -ne 'c91c3ae45d3615a058f7c0463458d4ef4b66fac0f0da6ef5b6b2c8f4db8f9433') { throw 'VeilD mismatch' }
+    Write-Output "M1VeilProof run=$RunId variant=D sha256=$VeilHash"
     $Tune += '-M1Veil'
 }
 if ($ShiftStudy) {
