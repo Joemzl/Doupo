@@ -1,14 +1,27 @@
 """python -X utf8 -B Tools/QA/M1/test_index.py <b6df0c4 原始批次目录>"""
 from contextlib import redirect_stdout
 from copy import deepcopy
+import hashlib
 from io import StringIO
+import json
 from pathlib import Path
+import re
 import sys
 import unittest
 
 import index as ix
 
 BUILD = "b6df0c4834a56c4f708ff862b7e753d60964f208"
+DATA = json.dumps({"training_hill_court":ix.live.COURT},indent=2).replace("\n","\r\n").encode()
+SHA = hashlib.sha256(DATA).hexdigest().upper()
+MD5 = hashlib.md5(DATA,usedforsecurity=False).hexdigest().upper()
+FLAGS = f"-M1ConfigSHA256={SHA} -M1ConfigBytes={MD5}"
+LOAD = (f"LogTemp: Display: M1HillCourt source=json sha256={SHA} bytesMatch=1 lesson=140.00 "
+        "lock_orbit_deg_per_sec=180.00 free_arm_m=4.3000 lock_arm_m=4.8500 pivot_height_m=1.4000 "
+        "shoulder_right_m=0.8500 close_yaw_deg=25.000 pitch_deg=-14.000 fov_4_3_deg=68.000 "
+        "punch_reach_m=1.1000 post_stop_m=0.6600 lesson_distance_m=1.4000")
+POLICY = ("LogTemp: Display: M1SourcePolicy official=1 c3=1 arc=1 garment=1 "
+          "root=/Game/Doupo/Characters/XiaoYan/Teen/QingYi")
 
 
 class Index(unittest.TestCase):
@@ -88,7 +101,7 @@ Log file closed,"""
         with self.assertRaises(ValueError):
             ix.player(raw.replace("replay=0","replay=1"),BUILD)
 
-    def test_court_source(self):
+    def court_log(self):
         # 合成正式路径与 M1 字段，只验证解析、拒收逻辑，不作为实机记录。
         root = "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/"
         raw = (self.normal_log().replace(" -M1Reach=110 -M1Stop=66","")
@@ -101,15 +114,21 @@ Log file closed,"""
             for d in ix.live.BANDS:
                 name = f"A_QY_Arc{i}_{d:03}"
                 raw += f"\nLogTemp: Display: M1Asset requested={root}{name} actual={root}{name}.{name}"
-        raw += """
-LogTemp: Display: M1HillCourt source=json lesson=140.00
+        raw = raw.replace("-game","-game "+FLAGS)
+        raw += f"""
+{LOAD}
+{POLICY}
 LogTemp: Display: M1MotionC3 back=18 settle=13 jump=34 land=13 static=1
 LogTemp: Display: M1Arc clips=27 body=QingYi query=Hand02 post=UE03 yield66=1
 LogTemp: Display: M1ArcEvent frame=12 round=1 id=1 event=Hit fit=66 low=66 high=79 alpha=0 sector=1 end=1 swept=0 t=0.22 real=0.22
 LogTemp: Display: M1Event round=1 id=1 event=Hit action=Punch1 t=0.22 real=0.22 hits=1 damage=25 qi=58.66 d=66 frame=12"""
-        ix.live.court_source(raw,ix.qa.read_log(raw),False)
+        return raw
+
+    def test_court_source(self):
+        raw = self.court_log()
+        self.assertEqual(ix.live.court_source(raw,ix.qa.read_log(raw),False,DATA)["sha256"],SHA.lower())
         with self.assertRaises(ValueError):
-            ix.player(raw,BUILD,hill_court=True)  # 单拳不能冒充完整教学
+            ix.player(raw,BUILD,hill_court=True,params=DATA)  # 单拳不能冒充完整教学
         for old,bad in [(" -game"," -game -M1FitB"),(" -game"," -game -M1C3"),
                         (" -game"," -game -M1Arm=430"),("M1HillCourt ","M1Removed "),
                         ("body=QingYi","body=FitA_v01"),("trial=0","trial=1"),("orbit=180","orbit=210"),
@@ -119,7 +138,58 @@ LogTemp: Display: M1Event round=1 id=1 event=Hit action=Punch1 t=0.22 real=0.22 
             bad_raw = raw.replace(old,bad)
             self.assertNotEqual(raw,bad_raw)
             with self.subTest(bad=bad),self.assertRaises(ValueError):
-                ix.live.court_source(bad_raw,ix.qa.read_log(bad_raw),False)
+                ix.live.court_source(bad_raw,ix.qa.read_log(bad_raw),False,DATA)
+
+    def test_integrated_player(self):
+        # 无显式镜头/距离覆盖的 Play 全教学。仅合成字段，不是候选录像。
+        raw = self.court_log()
+        for step,f in enumerate((10,14,15,17,18),2):
+            raw += f"\nLogTemp: Display: M1Lesson step={step} frame={f}"
+        for f,i,kind,move,h,d in [(13,2,"Hit","Punch2",2,55),(14,3,"Hit","Punch3",3,100),
+                                 (15,4,"DodgeEnd","Dodge",3,100),(16,5,"Arrive","Pull",3,100),
+                                 (17,5,"Hit","Pull",4,130),(18,6,"Hit","Burst",5,185),
+                                 (18,6,"Chain","Burst",5,185)]:
+            key = f"frame={f} round=1 id={i} event={kind} t={f} real={f}"
+            if i<=3:
+                raw += f"\nLogTemp: Display: M1ArcEvent {key} fit=66 low=66 high=79 alpha=0 sector=1 end=6"
+            raw += f"\nLogTemp: Display: M1Event {key} action={move} hits={h} damage={d} qi=50 d=66"
+        with redirect_stdout(StringIO()):
+            self.assertEqual(ix.player(raw,BUILD,params=DATA),"b"*32)
+            self.assertEqual(ix.player(raw.replace(LOAD,LOAD+" md5="+MD5),BUILD,params=DATA),"b"*32)
+            realtime = raw.replace("-game","-game -M1Trace -M1Replay -M1Realtime -M1Profile").replace("replay=0","replay=1")
+            self.assertEqual(ix.live.court_source(realtime,ix.qa.read_log(realtime),True,DATA)["shoulder"],85)
+            for old,bad in [(SHA,SHA[:-1]), (MD5,MD5+"a"),(FLAGS,FLAGS.lower()+" "+FLAGS),
+                            (FLAGS,""),(SHA,"a"*64),(MD5,"0"*32),("sha256="+SHA,"sha256="+"f"*64),
+                            ("bytesMatch=1","bytesMatch=0"),(LOAD,LOAD+" md5="+"f"*32),
+                            ("pitch_deg=-14","pitch_deg=-13"),
+                            ("post_stop_m=0.6600","post_stop_m=0.6550"),("inputFov=68","inputFov=69"),
+                            ("official=1","official=0"),("-game","-game -M1Reach=110"),
+                            ("-game","-game -M1Stop=66"),("-game","-game -M1Shoulder=85"),
+                            ("build="+BUILD,"build=unversioned"),("dirty=0","dirty=1"),("damage=185","damage=184")]:
+                self.assertIn(old,raw)
+                with self.subTest(bad=bad),self.assertRaises(ValueError):
+                    ix.player(raw.replace(old,bad,1),BUILD,params=DATA)
+            with self.assertRaises(ValueError):
+                ix.player(raw,BUILD,params=DATA.replace(b"\r\n",b"\n"))
+
+    def test_integrated_automation(self):
+        raw = re.sub(r"(LogInit: Command Line: .*?)-M1Reach=110 .*?-M1Close=0",
+                     r"\1"+FLAGS+" -M1Volume=0 -M1Trace",self.auto)
+        raw = raw.replace("shoulder=45","shoulder=85")
+        raw = re.sub(r"(M1Ready streamWait=\d+ replay=0).*",r"\1 shading=NullRHI inputFov=68 reach=110 "
+                     "stop=66 shoulder=85 free=430 lock=485 height=140 close=25 orbit=180",raw)
+        raw += "\n"+(LOAD+"\n")*4+(POLICY+"\n")*3
+        for name in ("CloseOrbit","Contact","HillCourtConfig"):
+            pair = f"Name={{{name}}} Path={{Doupo.M1.{name}}}\n"
+            raw += "Test Started. "+pair+"Test Completed. Result={Success} "+pair
+        with redirect_stdout(StringIO()):
+            self.assertEqual(len(ix.entry(raw,BUILD,False,params=DATA)),4)
+            for key,bad in [("shoulder=85","shoulder=45"),("orbit=180","orbit=210"),
+                            ("Name={Contact}","Name={Editor}"),(LOAD,""),("bytesMatch=1","bytesMatch=0"),
+                            ("-M1Trace","-M1Fixture"),("official=1","official=0")]:
+                self.assertIn(key,raw)
+                with self.subTest(key=key),self.assertRaises(ValueError):
+                    ix.entry(raw.replace(key,bad,1),BUILD,False,params=DATA)
 
     def test_replay(self):
         for frame,key,bad in [(276,"input","(0,0,0,0,0,0,0,0)"),(279,"face","(0,1)"),

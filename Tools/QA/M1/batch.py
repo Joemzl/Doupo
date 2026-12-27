@@ -28,7 +28,7 @@ IMPACTS = {"Punch1":(3,"Tap"),"Punch2":(3,"Hook"),"Punch3":(3,"Strike"),
            "Pull":(4,"Catch"),"Burst":(2,"Burst")}
 
 
-def rules(raw, build, english, retry=False, entry=False):
+def rules(raw, build, english, retry=False, entry=False, *, hill_court=False):
     tags = qa.read_log(raw)
     require(("-language=en" in one(tags["engine"],"启动参数")) == english, "语言组错号")
     qa.check_rules(raw, court=True, build=build, retry=retry, entry=entry)
@@ -36,7 +36,11 @@ def rules(raw, build, english, retry=False, entry=False):
         retry_summary(raw)
     starts = re.findall(r"Test Started\. Name=\{(\w+)\} Path=\{(Doupo\.[^}]+)\}",raw)
     ends = re.findall(r"Test Completed\. Result=\{Success\} Name=\{(\w+)\} Path=\{(Doupo\.[^}]+)\}",raw)
-    require(starts==ends and len(ends)==10, "十项自动化起止名称或数量不符")
+    # check_rules 已逐项核基础九项，另核 Media 和集成后的三项。
+    extra = ("CloseOrbit","Contact","HillCourtConfig") if hill_court else ()
+    require(starts==ends and len(ends)==10+len(extra)
+            and all(ends.count((k,"Doupo.M1."+k))==1 for k in extra),
+            f"{10+len(extra)} 项自动化起止名称或数量不符")
     media = re.findall(r"Test Completed\. Result=\{(\w+)\} Name=\{Media\} Path=\{Doupo.M1.Media\}",raw)
     require(media==["Success"], "Media 缺失或重复")
     require(raw.count("M1Limits pull=19/20 burst=29/30 cap=100 afterMiss=140.00 missRecovery=4/130")==1,
