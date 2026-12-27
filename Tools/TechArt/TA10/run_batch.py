@@ -28,8 +28,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--blender",required=True,type=Path)
     parser.add_argument("--ue",required=True,type=Path)
-    parser.add_argument("--back-b",action="store_true",help="3793d10 lower body + independent settle")
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--back-c",action="store_true",help="30 clips, ground and JumpB, C guard + B settle")
+    variants.add_argument("--back-b",action="store_true",help="3793d10 lower body + independent settle")
     args = parser.parse_args()
+    take = "C" if args.back_c else "B" if args.back_b else "A"
     if not args.blender.is_file() or not args.ue.is_file() or args.ue.name.lower()!="unrealeditor-cmd.exe":
         parser.error("supply Blender and UnrealEditor-Cmd executables")
     if WORK.resolve()!=WORK:
@@ -37,11 +40,11 @@ def main():
     WORK.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(dir=WORK,prefix="job_") as temp:
         stage = Path(temp)/"QYTest"
-        env = dict(os.environ,TA10_TAKE="B" if args.back_b else "A",TA10_STAGE=str(stage),TEMP=temp,TMP=temp,
+        env = dict(os.environ,TA10_TAKE=take,TA10_STAGE=str(stage),TEMP=temp,TMP=temp,
                    BLENDER_USER_RESOURCES=str(Path(temp)/"bluser"),PYTHONDONTWRITEBYTECODE="1")
         blender = [args.blender.resolve(),"--background","--factory-startup","--offline-mode",
                    "--disable-autoexec","--python-exit-code","1","--threads","4","-P"]
-        run(env,"stage",[*blender,HERE/"batch.py"],"TA10 BATCH PASS 24" if args.back_b else "TA10 BATCH PASS 23")
+        run(env,"stage",[*blender,HERE/"batch.py"],"TA10 BATCH PASS "+dict(A="23",B="24",C="30")[take])
         ue = [args.ue.resolve(),stage/"QYTest.uproject","-run=pythonscript",
               "-script="+str(HERE/"ue_read.py"),"-nullrhi","-NoShaderCompile","-unattended",
               "-nosplash","-nosound","-NoAudio","-nop4","-NoLiveCoding","-NoCrashDialog",
@@ -59,7 +62,7 @@ def main():
         run(env,"audit",[*blender,HERE/"readback.py"],"TA10 AUDIT PASS")
         report = json.loads((stage/"audit.json").read_text("utf8"))
         report["commandlet_nullrhi"] = phases
-        out = WORK/("ue_back_b.json" if args.back_b else "ue_audit.json")
+        out = WORK/dict(A="ue_audit.json",B="ue_back_b.json",C="ue_back_c.json")[take]
         out.write_text(json.dumps(report,indent=2,allow_nan=False)+"\n",encoding="utf8")
     print("TA10 RUN PASS",out)
 

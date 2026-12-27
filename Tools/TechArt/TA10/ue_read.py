@@ -75,6 +75,12 @@ def times(name,spec):
         extra.update(i/240-.28 for i in range(68,116))
     elif "Dodge" in name:
         extra.update(i/240 for i in range(68))
+    if name.startswith("A_QY_Run") and ref["take"]=="C":
+        extra.update(i/120 for i in range(round(120*d)+1))
+    if name.endswith("DodgeBack") and ref["take"]=="C":
+        extra.update((.260,.266667,.267,.270,.275,.279))
+    if name.endswith("DodgeBackSettle") and ref["take"]=="C":
+        extra.update((.001,.003,.003333,.005,.01))
     if name.endswith("Jump"):
         extra.update((.275,.5,.30,.42,.38,.28,.383125,.549,.483125))
     if name.endswith("Land"):
@@ -118,9 +124,9 @@ def sample(seq,spec,bones,mode,save):
 def main():
     names = list(ref["clips"])
     assets = {SK,SK+"_Skeleton",*names}
-    assert ref["take"] in ("A","B")
-    assert ("A_QY_DodgeBackSettle" in names)==(ref["take"]=="B")
-    assert len(names)==23+int(ref["take"]=="B") and set(ref["fbx"])==assets-{SK+"_Skeleton"}
+    assert ref["take"] in ("A","B","C")
+    assert ("A_QY_DodgeBackSettle" in names)==(ref["take"]!="A")
+    assert set(names)==set(ref["owners"]) and len(names)=={"A":23,"B":24,"C":30}[ref["take"]] and set(ref["fbx"])==assets-{SK+"_Skeleton"}
     assert all(n.startswith("A_QY_") and n[5:].isalnum() for n in names)
     for name,h in ref["fbx"].items():
         assert file_hash(ROOT/(name+".fbx"))==h,name
