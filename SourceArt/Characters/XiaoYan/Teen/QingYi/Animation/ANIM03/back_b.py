@@ -70,14 +70,16 @@ def shape(time):
         aim('lowerarm'+suffix,v)
         aim('hand'+suffix,hand)
     return b.pose
-take=author('DodgeBack',D,shape,[D*i/68 for i in range(69)],recovery=.25)
-author('DodgeBackSettle',.20,lambda u:shape(D+u))
-b.ad.action=None
-for a in b.old.values():bpy.data.actions.remove(a)
-b.restcheck()
-b.ad.action=take
-b.ad.action_slot=take.slots[0]
-b.s.frame_start,b.s.frame_end=1,18
-b.s.frame_set(9)
-b.s['ANIM03_rig']=b.sha(b.ta)
-bpy.ops.wm.save_as_mainfile(filepath=str(b.here/'Back_B.blend'),compress=True)
+def save(shape,file):
+    take=author('DodgeBack',D,shape,[D*i/68 for i in range(69)],recovery=.25)
+    author('DodgeBackSettle',.20,lambda u:shape(D+u))
+    b.ad.action=None
+    for a in b.old.values():bpy.data.actions.remove(a)
+    b.restcheck()
+    b.ad.action=take
+    b.ad.action_slot=take.slots[0]
+    b.s.frame_start,b.s.frame_end=1,18
+    b.s.frame_set(9)
+    b.s['ANIM03_rig']=b.sha(b.ta)
+    bpy.ops.wm.save_as_mainfile(filepath=str(b.here/file),compress=True)
+if __name__=='__main__':save(shape,'Back_B.blend')

@@ -68,7 +68,7 @@ def checks():
             stats[tag]=dict(R=max(slips[0]),L=max(slips[1]),low=min(floor),hip=min(hip),chest=min(facing),hits=hits)
             print(tag,stats[tag],flush=True)
     (here/'back.json').write_text(json.dumps(stats,indent=2)+'\n')
-if '--shoot' in sys.argv:
+if __name__=='__main__' and '--shoot' in sys.argv:
     exec((here/'film.py').read_text('utf8'))
     for o in markers:o.hide_render=True
     s.cycles.samples=3
