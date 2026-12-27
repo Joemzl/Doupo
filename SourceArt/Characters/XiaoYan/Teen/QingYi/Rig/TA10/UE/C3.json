@@ -1,0 +1,89 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "source": "6ea734e98ddaa883ae0252d5dcea6330c7a769dfb2df6286a85e2a9496ba75fc",
+  "packages": {
+    "A_QY_DodgeBack": "d5ec713596b9f14534ae3ad701451df91e61c83ad8e36b208e673c43e52783f3",
+    "A_QY_DodgeBackSettle": "e5e1df4327a642c222a3af5947f303e812dbe05c96146bf1fda8954f80515fa3",
+    "A_QY_Jump": "37e1fdf4b51c3a90d5b1dca1d5fed8f20b3b2946bb91f3ecc0d99f7511bae682"
+  },
+  "clips": {
+    "A_QY_DodgeBack": {
+      "raw": {
+        "nodes": 18,
+        "read_times": 93,
+        "source_s": 0.28,
+        "ue_s": 0.28333333134651184,
+        "contact_s": -1.0,
+        "peak_cm": 0.0003845652743345194,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 18,
+        "read_times": 93,
+        "source_s": 0.28,
+        "ue_s": 0.28333333134651184,
+        "contact_s": -1.0,
+        "peak_cm": 0.0003845652743345194,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      }
+    },
+    "A_QY_DodgeBackSettle": {
+      "raw": {
+        "nodes": 13,
+        "read_times": 66,
+        "source_s": 0.2,
+        "ue_s": 0.20000000298023224,
+        "contact_s": -1.0,
+        "peak_cm": 0.0002992940669600356,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 7.3909759521484375e-06
+      },
+      "compressed": {
+        "nodes": 13,
+        "read_times": 66,
+        "source_s": 0.2,
+        "ue_s": 0.20000000298023224,
+        "contact_s": -1.0,
+        "peak_cm": 0.0002992940669600356,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 7.3909759521484375e-06
+      }
+    },
+    "A_QY_Jump": {
+      "raw": {
+        "nodes": 34,
+        "read_times": 41,
+        "source_s": 0.55,
+        "ue_s": 0.550000011920929,
+        "contact_s": -1.0,
+        "peak_cm": 0.0002610177305208993,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 34,
+        "read_times": 41,
+        "source_s": 0.55,
+        "ue_s": 0.550000011920929,
+        "contact_s": -1.0,
+        "peak_cm": 0.0002610177305208993,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      }
+    }
+  },
+  "skeleton": "f3089d9884bb633dbb88ffafa38483b1568003743d9bc1d4534cfd581f63083f",
+  "destination": "Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v01",
+  "warnings": {
+    "import": 0,
+    "reload": 0
+  }
+}
