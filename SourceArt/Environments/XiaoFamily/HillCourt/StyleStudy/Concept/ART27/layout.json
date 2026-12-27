@@ -82,44 +82,54 @@
     "jump_height": 90,
     "dodge_sweep": 450
   },
+  "rock_placement": {
+    "status": "v01_integration_approved_not_runtime_verified",
+    "source_commit": "25785580e0fb0d535108f60a1fb9816212bbdff8",
+    "coordinates": "absolute_court_xy_cm",
+    "revision": "Center and every vertex already shifted +40 cm in Y once from 2578558. Use as-is. No second offset.",
+    "outer_player_clearance_cm": {"L": 27.53, "C": 32.65, "R": 31.77},
+    "player_loop_radius_cm": 546,
+    "player_loop_directions": ["CW", "CCW"],
+    "player_passable": {"L-C": false, "C-R": true}
+  },
   "rock_proposals": [
     {
       "id": "L",
-      "center_xy": [-280, -355],
+      "center_xy": [-280, -315],
       "height": 112,
       "outline_xy": [
-        [-370, -365],
-        [-322, -410],
-        [-235, -403],
-        [-190, -345],
-        [-235, -300],
-        [-345, -311]
+        [-370, -325],
+        [-322, -370],
+        [-235, -363],
+        [-190, -305],
+        [-235, -260],
+        [-345, -271]
       ]
     },
     {
       "id": "C",
-      "center_xy": [-50, -430],
+      "center_xy": [-50, -390],
       "height": 164,
       "outline_xy": [
-        [-160, -440],
-        [-109, -515],
-        [10, -488],
-        [60, -395],
-        [-33, -345],
-        [-135, -364]
+        [-160, -400],
+        [-109, -475],
+        [10, -448],
+        [60, -355],
+        [-33, -305],
+        [-135, -324]
       ]
     },
     {
       "id": "R",
-      "center_xy": [260, -365],
+      "center_xy": [260, -325],
       "height": 88,
       "outline_xy": [
-        [170, -377],
-        [238, -430],
-        [309, -418],
-        [350, -345],
-        [308, -300],
-        [199, -309]
+        [170, -337],
+        [238, -390],
+        [309, -378],
+        [350, -305],
+        [308, -260],
+        [199, -269]
       ]
     }
   ],
