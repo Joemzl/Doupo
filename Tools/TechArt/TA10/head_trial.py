@@ -19,8 +19,7 @@ suffix = "" if revision=="01" else "02"
 source = work/("HeadEdit"+suffix)/"HeadStudy.blend"
 dest = work/("HeadTrial"+suffix)
 sha = "1b245a9ed2a44ad6499d72e1cba1842ed1aa1b37120c4b851263087c05cfea9c" if suffix else "41384f1ebb618c99d95eb49a32f3e8f6b7c69df6e9ab23196b4fa5086cad9b0d"
-assert __debug__ and api["digest"](source)==sha and dest.resolve()==dest
-dest.mkdir(exist_ok=True)
+assert __debug__ and dest.resolve()==dest
 # time in 30 Hz frames, blink, gaze Z/X, head Z/X
 keys = [(0,0,0,0,0,0),(7,0,0,0,0,0),(10,.5,0,0,0,0),(13,1,0,0,0,0),
         (15,1,0,0,0,0),(20,0,0,0,0,0),(26,0,15,-10,0,0),(31,0,15,-10,0,0),
@@ -61,9 +60,9 @@ def xyz(collection):
     return a.reshape((-1,3))
 
 
-def join_head():
+def join_head(separate=False):
     objects = bpy.data.objects
-    parts = [o for o in bpy.context.scene.objects if o.type=='MESH']
+    parts = [o for o in bpy.context.scene.objects if o.type=='MESH' and (not separate or o.get('bone')=='head')]
     head = objects["QY_Head_H35"]
     assert len(parts)==(26 if suffix else 24) and len(head.data.vertices)==39883
     eyes = [o for o in parts if o.parent and o.parent.name.startswith("Gaze_")]
@@ -110,6 +109,8 @@ def join_head():
             error = (fitted @ a[:3,:3].T+a[:3,3])-(p @ m[:3,:3].T+m[:3,3])
             worst = max(worst,float(np.linalg.norm(error,axis=1).max()*1000))
     assert worst<.002,worst
+    if separate:
+        return worst
     bpy.ops.object.select_all(action='DESELECT')
     bpy.context.view_layer.objects.active = head
     for o in parts:
@@ -177,6 +178,8 @@ def animate(rig,head):
 
 
 def prepare():
+    assert api["digest"](source)==sha
+    dest.mkdir(exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=str(source),load_ui=False,use_scripts=False)
     head,stats = join_head()
     rig = bind(head)
