@@ -94,6 +94,10 @@ struct FLoop
     FView Camera;
     FGuide Guide;
     FPunchFit PunchFit;
+    // Optional PM-28 geometry. Constructed once, immutable across resets.
+    TSharedPtr<const class FContactGeometry> FistGeometry;
+    uint8 EndParts = 0, SweptParts = 0;
+    bool SectorPass = false;
     double FitBias = 0;
     FVector P = FVector(0,350,0), T = FVector(0,-200,0), Facing = FVector(0,-1,0);
     EDodgeDir DodgeDir = EDodgeDir::Forward;

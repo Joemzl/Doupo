@@ -3,6 +3,9 @@
 #include "Training/TrainingLoop.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/PackageName.h"
+#include "Misc/FileHelper.h"
+#include "Serialization/MemoryReader.h"
+#include "Misc/Crc.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/Skeleton.h"
 
@@ -17,7 +20,8 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
         AddInfo(TEXT("C3 disabled. Use -Mode Tests -FitA -ContactTest with prepared geometry."));
         return true;
     }
-    FContactGeometry Geometry;
+    auto Data=MakeShared<FContactGeometry>();
+    auto& Geometry=*Data;
     if (!Geometry.Load(FPaths::ProjectSavedDir()/TEXT("CL12/C3")))
     {
         AddError(TEXT("C3 geometry missing or stale. Rebuild using Tools/Training/contact.py."));
@@ -71,6 +75,140 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
         TestFalse(TEXT("High core narrower than rope"),Query(108,20,0,0).AtEnd!=0);
         TestFalse(TEXT("Over top"),Query(95,75,0,32).During!=0);
         TestFalse(TEXT("Off axis"),Query(108,0,35,0).During!=0);
+    }
+    TArray<uint8> Bytes;
+    if (!FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectSavedDir()/TEXT("CL12/C3/checks.bin"))) ||
+        Bytes.Num()!=1512 || FCrc::MemCrc32(Bytes.GetData(),Bytes.Num())!=0x8c3e8a8a) return false;
+    FMemoryReader Checks(Bytes);
+    double Peak=0;
+    while (!Checks.AtEnd())
+    {
+        int Punch, Air;
+        double X, Expected;
+        Checks << Punch << Air << X << Expected;
+        const auto Result=Geometry.Strike(Punch,X,Air ? X+Time[Punch-1] : -1.,
+            FTransform(FVector(0,500,0)),FVector::ZeroVector);
+        Peak=FMath::Max(Peak,FMath::Abs(Result.Front-Expected));
+    }
+    UE_LOG(LogTemp,Display,TEXT("M1C3Chain cases=63 peak=%.7f"),Peak);
+    TestTrue(TEXT("Arc stock, interpolated, airborne and across landing"),Peak<.001);
+    FLoop S;
+    FString Error;
+    S.FistGeometry=Data;
+    S.Camera.Framing.Legacy=false;
+    if (!S.Initialize(Error)) { AddError(Error); return false; }
+    FInput Punch,Jump;
+    Punch.Attack=EMove::Punch1;
+    Jump.Jump=true;
+    TArray<uint32> Baseline;
+    for (int Hz : {30,60,120})
+    {
+        int Line=0;
+        bool Crossing=false;
+        int HitCount=0;
+        auto Play=[&](double Seconds,FInput Keys={})
+        {
+            while (Seconds>1.e-9)
+            {
+                const double Dt=FMath::Min(1./Hz,Seconds);
+                S.Advance(Keys,Dt);
+                if (Crossing)
+                    for (const auto& Cue : S.Events)
+                    {
+                        UE_LOG(LogTemp,Display,TEXT("M1C3Event hz=%d round=%d id=%d event=%s t=%.8f real=%.8f damage=%d"),
+                            Hz,Cue.Round,Cue.Id,*Cue.Kind.ToString(),Cue.Clock,Cue.Real,Cue.Damage);
+                        if (Cue.Kind==TEXT("Hit"))
+                        {
+                            ++HitCount;
+                            TestTrue(TEXT("Single hit on same punch after landing"),
+                                Cue.Id==1 && FMath::Abs(Cue.Clock-.57)<1.e-6 && FMath::Abs(S.LandedAt-.55)<1.e-6);
+                        }
+                    }
+                Seconds-=Dt;
+                Keys={};
+            }
+        };
+        auto One=[&](int D,int Angle,bool Lock,int Index,double JumpAt,double Turn)
+        {
+            S.Reset();
+            Crossing=JumpAt==.35 && (D==127 || D==140 || D==108);
+            HitCount=0;
+            S.P=S.T+FVector(0,D,0);
+            S.Camera.Locked=Lock;
+            S.Camera.Yaw=-90+Angle;
+            S.LastPunch=Index-1;
+            if (JumpAt>=0) Play(JumpAt,Jump);
+            if (JumpAt==0) S.Advance(Jump,0.);
+            const FVector Origin=S.P;
+            const bool Prompt=S.InReach(S.Rules.Combo[Index-1]);
+            const double Windup=S.Rules.Combo[Index-1].Windup;
+            Play(.10,Punch);
+            const double Chosen=S.PunchFit.Distance;
+            FInput Yaw;
+            Yaw.Yaw=Turn;
+            Play(Windup-.10+.00001,Yaw);
+            const bool Pair=(S.EndParts&1) || (S.EndParts&(S.EndParts-1));
+            const uint32 Fingerprint=S.EndParts+(S.SweptParts<<8)+(S.Hits<<16)+(int(S.SectorPass)<<17);
+            if (Hz==30) Baseline.Add(Fingerprint);
+            else TestTrue(TEXT("Identical masks and hits across clocks"),Baseline[Line]==Fingerprint);
+            ++Line;
+            UE_LOG(LogTemp,Display,TEXT("M1C3 hz=%d round=%d id=%d punch=%d start=%d angle=%d lock=%d jump=%.3f turn=%.1f fit=%.4f d=%.4f z=%.4f t=%.6f real=%.6f sector=%d end=%u swept=%u hit=%d damage=%d"),
+                Hz,S.Round,S.Id,Index,D,Angle,Lock,JumpAt,Turn,Chosen,S.Distance(),S.Height,S.Clock,S.Real,
+                S.SectorPass,S.EndParts,S.SweptParts,S.Hits,S.Damage);
+            TestTrue(TEXT("Sector plus simultaneous palm or two distinct fingers"),S.PunchIndex()==Index &&
+                S.PunchFit.Distance==Chosen && S.Hits==int(S.SectorPass && Pair));
+            TestTrue(TEXT("No second move"),S.Distance()+.0001>=66 &&
+                FVector::Dist2D(Origin,S.P)<=S.Rules.Combo[Index-1].Lunge+.001);
+            if (JumpAt<0 && Turn==0)
+                TestEqual(TEXT("B8 grounded punch prompt forecasts actual geometry"),Prompt,S.Hits!=0);
+            if (JumpAt<0 && Index==1 && !Angle && !Turn)
+                TestEqual(TEXT("C3 front boundary for this revision"),S.Hits,int(D<=141));
+            if (D==140 && Angle==5 && !Lock && Index==1)
+                TestTrue(TEXT("C3 one finger cannot score"),S.SectorPass && S.EndParts==32 && !S.Hits);
+            if (Crossing)
+            {
+                TestEqual(TEXT("Contact at 127 only, no swept-only credit"),HitCount,int(D==127));
+                if (D==108) TestTrue(TEXT("C3 sweep crosses but end misses"),S.SweptParts && !S.EndParts);
+                Crossing=false;
+            }
+            if (JumpAt==.055) TestTrue(TEXT("C3 over top"),!S.Hits);
+            if (FMath::Abs(Turn)==90 && !Lock)
+                TestTrue(TEXT("C3 actual facing changes after selection"),!S.Hits && S.Distance()>D);
+        };
+        for (int D : {66,82,95,108,127,140,141,142,143,168,169})
+        for (bool Lock : {false,true})
+        for (int Angle : {0,-3,3,-5,5,-10,10,-15,15})
+            One(D,Angle,Lock,1,-1,0);
+        for (int Index : {2,3})
+        for (int D : {66,82,95,108,127,140,141,142,143,168,169})
+        for (int Angle : {0,-5,5,-10,10,-15,15})
+            One(D,Angle,false,Index,-1,0);
+        for (bool Lock : {false,true})
+        {
+            for (double Turn : {-90.,-15.,15.,90.}) One(140,0,Lock,1,-1,Turn);
+            for (int D : {95,108,127,130,135,138,140})
+            for (double JumpAt : {.055,.275,.30,.32,.35,.48,.54,.56})
+                One(D,0,Lock,1,JumpAt,0);
+            S.Reset();
+            S.P=S.T+FVector(0,140,0);
+            S.Camera.Locked=Lock;
+            S.Guide.Step=ELesson::Punch;
+            Play(.64,Punch);
+            Play(.68,Punch);
+            Play(1.1,Punch);
+            UE_LOG(LogTemp,Display,TEXT("M1C3Combo hz=%d lock=%d hits=%d damage=%d d=%.3f"),Hz,Lock,S.Hits,S.Damage,S.Distance());
+            TestTrue(TEXT("C3 three real hits and correct lesson"),S.Hits==3 && S.Damage==100 && S.Guide.Step==ELesson::Retreat);
+        }
+        // An actual rock crosses the punch path. Neither the predicted advance
+        // nor the real step may ignore the capsule just to reach the target.
+        S.Reset();
+        S.P=FVector(-50,-255,0);
+        S.T=FVector(-50,-395,0);
+        const FVector Before=S.P;
+        Play(.23,Punch);
+        TestTrue(TEXT("Rock occludes punch"),!S.Hits && !S.SectorPass && S.P.Equals(S.PunchFit.End,.001) &&
+            S.P.Y>=Before.Y-S.Rules.Combo[0].Lunge-.001);
+        UE_LOG(LogTemp,Display,TEXT("M1C3Rock hz=%d origin=%.4f end=%.4f d=%.4f hit=%d"),Hz,Before.Y,S.P.Y,S.Distance(),S.Hits);
     }
     return true;
 }
