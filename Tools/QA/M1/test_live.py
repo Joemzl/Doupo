@@ -1,5 +1,5 @@
 """python -X utf8 -B Tools/QA/M1/test_live.py <cfe666b 套件目录> [e2b875ce 冒烟目录 [Costs04 目录]]
-只读真实文件。反例在内存中修改，不能替代客户端复测。
+真实文件只读。反例仅在内存和本岗临时目录中构造，不能替代客户端复测。
 """
 from contextlib import redirect_stdout
 from copy import deepcopy
@@ -39,6 +39,66 @@ class Realtime(unittest.TestCase):
     def test_pair(self):
         with redirect_stdout(StringIO()):
             self.assertEqual(live.audit(ROOT, BUILD,history=True), [])
+
+    def test_engine_exit(self):
+        # 旧日志保留 BOM 和原换行。缺失的退出与回执只合成于临时目录，单测闭场，不签旧场。
+        scratch=Path(__file__).resolve().parents[3]/"Saved/QA02"
+        scratch.mkdir(parents=True,exist_ok=True)
+        for hz in (30,60):
+            log=live.one(list(ROOT.glob(f"Realtime-{hz}-*.log")),"旧实时日志")
+            raw=log.read_bytes().decode("utf8")
+            run=live.one(live.qa.read_log(raw)["Run"],"原场次")
+            token=run["run"]
+            ident="a"*32
+            origin=dict(run=token,role="Realtime",receipt=ident,utc="2026-12-27T14:12:00.000Z")
+            good=dict(invocation=token,mode="Realtime",fps=hz,build=BUILD,receipt=ident,code=0,
+                      logClosed=True,fatal=False,normal=True,startUtc="2026-12-27T14:11:55.1234567Z",
+                      endUtc="2026-12-27T14:12:30.5000000Z")
+            with TemporaryDirectory(dir=scratch) as tmp:
+                folder=Path(tmp)
+                path=folder/f"Exit-{token}.json"
+                def verify(text=raw,*,external=None,signed=None,missing=False,legacy=False):
+                    digest=hashlib.sha256(text.encode()).hexdigest().upper()
+                    cert=dict(run=token,role="Realtime",receipt=ident,build=BUILD,logSHA256=digest)
+                    if not legacy:
+                        cert["engineExit"]=dict(good,logSHA256=digest)
+                        cert["engineExit"].update(signed or {})
+                    if not missing:
+                        item=dict(good,logSHA256=digest)
+                        item.update(external or {})
+                        path.write_text(json.dumps(item),encoding="utf-8-sig")
+                    with redirect_stdout(StringIO()):
+                        live.engine_exit(text,folder,run,origin,cert)
+                with self.assertRaises(FileNotFoundError):
+                    verify(missing=True)
+                verify(signed={"endUtc":"2026-12-27T14:12:30.5Z"})
+                with self.assertRaises(ValueError):
+                    verify(legacy=True)
+                for key,bad in (("code",-1073741819),("code",False),("code","0"),("code",0.0),
+                                ("code",None),("logClosed",False),("normal",False),("normal",1),
+                                ("fatal",True),("fatal",0),("fps",90-hz),("fps",str(hz)),
+                                ("mode","Motion"),("invocation","c"*32),("receipt","d"*32),
+                                ("logSHA256","0"*64),("build","e"*40),
+                                ("startUtc","2026-12-27T14:12:01Z"),("endUtc","2026-12-27T14:11:59Z")):
+                    for where in ("external","signed","both"):
+                        with self.subTest(hz=hz,key=key,bad=bad,where=where),self.assertRaises(ValueError):
+                            verify(external={key:bad} if where!="signed" else {},
+                                   signed={key:bad} if where!="external" else {})
+                with self.assertRaises(ValueError):
+                    verify(signed={"startUtc":"2026-12-27T14:11:55.1234568Z"})
+                # 即使两份记录和日志摘要都一致，也要独立查原日志的关停顺序及异常。
+                for damaged in (raw.replace("LogExit: Exiting.",""),
+                                raw.replace("Log file closed,",""),
+                                raw.replace("Log file closed,","LogExit: Exiting.\nLog file closed,"),
+                                raw.replace("M1Result PASS ","M1Result FAIL "),
+                                raw+"second run\n",*("LogWindows: "+msg+"\n"+raw for msg in
+                                ("Unhandled Exception","Fatal error:","Error: crash","Assertion failed: test"))):
+                    with self.assertRaises(ValueError):
+                        verify(damaged)
+                verify()
+                path.write_text('{"code":0,"code":0}',encoding="utf8")
+                with self.assertRaisesRegex(ValueError,"重复字段"):
+                    verify(missing=True)
 
     def test_smoke(self):
         if not SMOKE:

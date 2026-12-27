@@ -320,10 +320,13 @@ Log file closed,"""
                         origin=next(s for s in text.splitlines() if "M1Origin " in s),
                         sources=next(s for s in text.splitlines() if "M1Sources " in s))
         def check(text,rt=False):
-            with patch.object(Path,"read_bytes",side_effect=[json.dumps(x).encode() for x in (record,cert)]), \
+            inputs = [record,cert]
+            if rt:
+                inputs.append(exit_record)
+            with patch.object(Path,"read_bytes",side_effect=[json.dumps(x).encode() for x in inputs]), \
                     redirect_stdout(StringIO()):
                 return ix.live.provenance(text,ix.qa.read_log(text),BUILD,dict(sha256=SHA.lower(),md5=MD5.lower()),
-                                          release,realtime=rt)
+                                          release,exit_dir=Path("RT"),realtime=rt)
         sign(raw)
         self.assertEqual(check(raw)[1],record["sha256"])
         for obj,key,bad in [(record,"changes",[" M config"]),(record,"digest","0"*64),
@@ -361,10 +364,18 @@ Log file closed,"""
                         verify()
         rt = raw.replace("-game",f"-game -M1Realtime -M1Replay -M1Receipt={ident}").replace(
             "receipt=manual","receipt="+ident).replace("role=Game","role=Realtime").replace(
-            "replay=0","replay=1").replace("unversioned",BUILD)
+            "replay=0","replay=1").replace("unversioned",BUILD).replace("M1Run ","M1Run fps=60 ").replace(
+            "LogExit:","LogTemp: Display: M1Result PASS frames=912\r\nLogExit:")
         cert.update(role="Realtime",unassisted=False)
         sign(rt)
+        exit_record = dict(invocation=token,mode="Realtime",fps=60,build=BUILD,receipt=ident,code=0,
+                           logClosed=True,fatal=False,normal=True,logSHA256=cert["logSHA256"],
+                           startUtc="2026-12-27T17:05:42.1200000Z",endUtc="2026-12-27T17:06:07.1234567Z")
+        cert["engineExit"] = dict(exit_record,startUtc="2026-12-27T17:05:42.12Z")
         self.assertEqual(check(rt,True)[0],ident)
+        for bad_exit in (None,dict(exit_record,code=False),dict(exit_record,fps=30)):
+            with patch.dict(cert,engineExit=bad_exit),self.assertRaises(ValueError):
+                check(rt,True)
         fixed = rt.replace("-M1Realtime ","").replace("role=Realtime","role=Replay")
         def fixed_check(text):
             with patch.object(Path,"read_bytes",return_value=json.dumps(record).encode()):
@@ -380,6 +391,7 @@ Log file closed,"""
                     rt.replace("-M1Receipt="+ident,"-M1Receipt="+"f"*32),
                     rt.replace("M1Sources ", "M1Asset requested=/Game/Doupo/Unknown\r\nLogTemp: Display: M1Sources ")):
             sign(bad)
+            cert["engineExit"]["logSHA256"]=exit_record["logSHA256"]=cert["logSHA256"]
             with self.assertRaises(ValueError):
                 check(bad,True)
 
