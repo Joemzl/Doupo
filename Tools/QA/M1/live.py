@@ -7,7 +7,8 @@ python -X utf8 -B Tools/QA/M1/live.py <单批目录> --build <40 位候选提交
 构建原件旁保留每场 Receipt-Editor-运行号.json。按日志原字节校验，不能重存或截取。
 正式双档核对 JSON、同场模块、实装来源与终点。旧样本需显式 --history，不能签当前候选。
 --params 指定拍摄时原样归档的 combat_params.json，默认用本工作树文件。换行和 BOM 均计入摘要。
-每档各一套 Realtime-档位-32位场次号.log/.csv/.json/.mp4，正式另需同目录 场次号.raw。忽略轮转日志。
+每档各一套 Realtime-档位-32位场次号.log/.csv/.json/.mp4，正式另需同目录 场次号.raw 和 Exit-场次号.json。
+逐场回执的 engineExit 必须与启动器原件一致。--history 与 --capture-only 不能代签正式闭场。
 依赖 ffprobe、OpenCV、NumPy。只用日志、影片和既有规则复算，不运行客户端。
 退出 0 仅说明双档数据自洽。打印的 SHA256 用于后续比对，不能证明二进制来源。
 平台时间为游戏线程采样，present 为渲染回调。均不代表屏幕扫描或真人操作。
@@ -441,7 +442,46 @@ def read_cert(proof,token):
     return json.loads(path.read_bytes(),object_pairs_hook=qa.fields)
 
 
-def provenance(raw,tags,build,framing,proof,*,pie=False,realtime=True,slate=None,editor_role="Slate"):
+def exit_utc(value):
+    # PowerShell 把 Exit 的 DateTime 写入回执时可能去掉末尾零。保留 .NET 第七位。
+    m = re.fullmatch(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,7}))?Z",str(value))
+    require(m,"退出时间非 UTC")
+    datetime.fromisoformat(m[1])  # 排除不存在的日期
+    return m[1]+"."+(m[2] or "").ljust(7,"0")+"Z"
+
+
+def engine_exit(raw, folder, run, origin, cert):
+    """仅限 C2 实时场。日志可以先正常关闭，随后进程才发生异常。"""
+    token = run["run"]
+    require(folder is not None and re.fullmatch("[0-9a-f]{32}",token) and run["fps"] in ("30","60"),
+            "实时退出记录缺目录或场次、档位错误")
+    path = folder/f"Exit-{token}.json"
+    observed = json.loads(path.read_bytes(),object_pairs_hook=qa.fields)
+    signed = cert.get("engineExit")
+    require(isinstance(observed,dict) and isinstance(signed,dict),"缺实时 engineExit 闭场回执")
+    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    require(origin["role"]==cert["role"]=="Realtime" and token==origin["run"]==cert["run"]
+            and run["build"]==cert["build"] and cert["receipt"]==origin["receipt"]
+            and digest==str(cert["logSHA256"]).lower(),"实时退出记录与场次或原日志错配")
+    expected = dict(invocation=token,mode="Realtime",fps=int(run["fps"]),build=run["build"],
+                    receipt=origin["receipt"],code=0,logClosed=True,fatal=False,normal=True,logSHA256=digest,
+                    startUtc=exit_utc(observed.get("startUtc")),endUtc=exit_utc(observed.get("endUtc")))
+    for label,item in ((path.name,observed),("回执.engineExit",signed)):
+        compare(dict(item,startUtc=exit_utc(item.get("startUtc")),endUtc=exit_utc(item.get("endUtc")),
+                     logSHA256=str(item.get("logSHA256","")).lower()),expected,label)
+    require(expected["startUtc"]<=exit_utc(origin["utc"])<expected["endUtc"],"运行时刻在进程起止区间之外")
+    require(not re.search(r"Unhandled Exception|Fatal error\b|LogWindows: Error:|Assertion failed:",raw,re.I),
+            "实时日志含致命错误")
+    lines = raw.splitlines()
+    result = one([i for i,s in enumerate(lines) if "LogTemp: Display: M1Result PASS " in s],"实时结算")
+    exiting = one([i for i,s in enumerate(lines) if s.rstrip().endswith("LogExit: Exiting.")],"引擎正常退出")
+    closed = one([i for i,s in enumerate(lines) if "Log file closed," in s],"引擎日志关闭")
+    require(result<exiting<closed and closed>=len(lines)-40 and not any(s.strip() for s in lines[closed+1:]),
+            "实时结算、退出或关日志顺序错误")
+    print("  进程退出",path.name,"code=0",expected["startUtc"],expected["endUtc"])
+
+
+def provenance(raw,tags,build,framing,proof,exit_dir=None,*,pie=False,realtime=True,slate=None,editor_role="Slate"):
     binary = session(raw,tags,pie=pie,realtime=realtime)
     record = build_record(proof,build,framing)
     bind_build(raw,tags,record,proof)
@@ -455,6 +495,8 @@ def provenance(raw,tags,build,framing,proof,*,pie=False,realtime=True,slate=None
             "场次回执与入口、模块或构建清单不一致")
     require(str(cert["logSHA256"]).lower()==hashlib.sha256(raw.encode("utf-8")).hexdigest(),
             "场次回执与日志原件摘要不一致")
+    if realtime:
+        engine_exit(raw,exit_dir,one(tags["Run"],"实时场次"),origin,cert)
     for key,name in (("origin","Origin"),("sources","Sources")):
         require(cert[key]==one([line for line in raw.splitlines() if "LogTemp: Display: M1"+name+" " in line],name),
                 "场次回执原始行不符 "+name)
@@ -867,7 +909,7 @@ def examine(base, hz, token, build, errors, *, hill_court=False, params=None, hi
         if framing:
             require(framing["current"]!=history,"证据代际错误，旧 11 项仅供 --history")
             if not history:
-                framing["binary"] = check("同场构建",provenance,raw,tags,build,framing,proof)
+                framing["binary"] = check("同场构建与进程退出",provenance,raw,tags,build,framing,proof,base.parent)
     else:
         print("  历史回放未核后山独立配置和实触链")
         framing = qa.fields(re.findall(r"-m1(reach|stop|shoulder|arm|lockarm|height|pitch|far|close)=(\S+)", cmd))
