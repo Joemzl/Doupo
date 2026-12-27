@@ -70,7 +70,7 @@ void ATrainingPawn::LogRun()
     const TCHAR* SessionRole=Automated ? (PIE ? TEXT("AutoPIE") : TEXT("Automation")) :
         Replay ? (RT ? TEXT("Realtime") : TEXT("Replay")) : PIE ? TEXT("PIE") : Game ? TEXT("Game") : TEXT("Other");
     bool Overrides=false;
-    for (auto* Param : {TEXT("-M1Fixture"),TEXT("-M1Fit"),TEXT("-M1Shoulder="),TEXT("-M1Close"),TEXT("-M1Stop="),
+    for (auto* Param : {TEXT("-M1CL05"),TEXT("-M1Fixture"),TEXT("-M1Fit"),TEXT("-M1Shoulder="),TEXT("-M1Close"),TEXT("-M1Stop="),
          TEXT("-M1Arm="),TEXT("-M1Reach="),TEXT("-M1LockArm="),TEXT("-M1Height="),TEXT("-M1Pitch="),TEXT("-M1Far="),
          TEXT("-M1Orbit="),TEXT("-M1Unlocked"),TEXT("-M1Side"),TEXT("-M1No"),TEXT("-M1Legacy"),TEXT("-M1Clean"),
          TEXT("-M1NearTrial"),TEXT("-M1Study"),TEXT("-M1DodgeView"),TEXT("-M1Motion"),TEXT("-M1Audit"),TEXT("-M1Art27")})
@@ -238,6 +238,14 @@ FInput ATrainingPawn::MotionInput(double Dt)
     const int32 Hz = FMath::RoundToInt(1./Dt);
     const int32 Span = 2*Hz, Slot = Frame/Span, Tick = Frame%Span;
     FInput In;
+    if (Shots && TrialBody && FParse::Param(FCommandLine::Get(),TEXT("M1Portrait")))
+    {
+        MotionFrames=10*Hz;
+        if (Frame>=Hz && Frame<5*Hz) In.Yaw=90.*Dt;
+        if (Frame>=6*Hz && Frame<6*Hz+FMath::RoundToInt(.55*Hz)) In.Forward=1.;
+        if (Frame>=7*Hz && Frame<9*Hz) In.Yaw=-90.*Dt;
+        return In;
+    }
     if (Study)
     {
         static constexpr int Distances[] = {550,220,170,108,66,66,550,66,66,108,108,108,550,550,140};
@@ -726,6 +734,7 @@ void ATrainingPawn::CheckMotion(double Dt)
         FMath::IsNearlyEqual(GetActorLocation().Z,90.+Loop.Height,.001) &&
         !(Loop.Airborne && Loop.Invulnerable()) && !Loop.Camera.Eye.ContainsNaN();
     if (!Valid) ++AuditErrors;
+    if (Shots && TrialBody && FParse::Param(FCommandLine::Get(),TEXT("M1Portrait"))) return;
     if (Study && FParse::Param(FCommandLine::Get(),TEXT("M1ResourceProof")))
     {
         const int Hz=Span/2;

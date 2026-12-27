@@ -15,6 +15,7 @@
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/PackageName.h"
+#include "HAL/FileManager.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
 
@@ -65,15 +66,25 @@ void ATrainingPawn::PrepareScene()
     using namespace Doupo::Training;
     const FString Court = TEXT("/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit");
     FString Character = TEXT("/Game/Doupo/Characters/XiaoYan/Teen/QingYi");
-    bool Trial = false, WearB = false, Wear02=false, Wear03=false, Hem05=false, PassSide=false, SampleCourt=false;
+    bool Bake05=false, Trial = false, WearB = false, Wear02=false, Wear03=false, Hem05=false, PassSide=false, SampleCourt=false;
     FString Alternate=Character,Outfit=Character,PassFolder=Character,SampleName;
 #if WITH_EDITOR
     Trial = FParse::Param(FCommandLine::Get(),TEXT("M1FitA"));
-    TrialBody = Trial;
-    if (Trial)
+    Bake05=FParse::Param(FCommandLine::Get(),TEXT("M1CL05"));
+    TrialBody=Trial || Bake05;
+    if (Bake05)
     {
-        Alternate /= TEXT("Trials/FitB_v01");
-        WearB=FParse::Param(FCommandLine::Get(),TEXT("M1FitB"));
+        const FString Alias=Character+TEXT("/");
+        if (Trial || !Replay || !IsRunningGame() || !FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen")) ||
+            FParse::Param(FCommandLine::Get(),TEXT("M1Fixture")) ||
+            IFileManager::Get().DirectoryExists(*(FPaths::ProjectContentDir()/Alias.RightChop(6))))
+        { FailEntry(ETrainingEntry::Character); return; }
+        const FString Base=FPaths::ProjectSavedDir()/TEXT("CL12/CL05/Content")/Alias.RightChop(6);
+        FPackageName::RegisterMountPoint(Alias,Base);
+        UE_LOG(LogTemp,Display,TEXT("M1Trial run=%s variant=CL05 ta=066fb1e release=0 base=%s"),*RunIdentity,*Base);
+    }
+    if (Trial || Bake05)
+    {
         if (FParse::Param(FCommandLine::Get(),TEXT("M1UE07"))) SampleName=TEXT("UE07");
         if (FParse::Param(FCommandLine::Get(),TEXT("M1UE08"))) SampleName=TEXT("UE08");
         SampleCourt=!SampleName.IsEmpty() && IsRunningGame();
@@ -84,6 +95,11 @@ void ATrainingPawn::PrepareScene()
             FPackageName::RegisterMountPoint(Alias,Base);
             UE_LOG(LogTemp,Display,TEXT("M1StudyCourt %s base=%s"),*SampleName,*Base);
         }
+    }
+    if (Trial)
+    {
+        Alternate /= TEXT("Trials/FitB_v01");
+        WearB=FParse::Param(FCommandLine::Get(),TEXT("M1FitB"));
         if (WearB || FParse::Param(FCommandLine::Get(),TEXT("M1C3")))
         {
             const FString Alias=Alternate+TEXT("/");
@@ -121,10 +137,11 @@ void ATrainingPawn::PrepareScene()
 #if WITH_EDITOR
     Fixture = !Trial && FParse::Param(FCommandLine::Get(),TEXT("M1Fixture"));
 #endif
-    const bool Official=!Trial && !Fixture;
+    const bool StandardLayout=!Trial && !Fixture;
+    const bool Official=StandardLayout && !Bake05;
     const FString Effect = TEXT("/Game/Doupo/FX/VFX03");
 #if WITH_EDITOR
-    const bool PalmTrial=Trial && IsRunningGame() && FParse::Param(FCommandLine::Get(),TEXT("M1PalmTrial"));
+    const bool PalmTrial=(Trial || Bake05) && IsRunningGame() && FParse::Param(FCommandLine::Get(),TEXT("M1PalmTrial"));
     if (PalmTrial && !NoFX)
     {
         const FString Alias=Effect+TEXT("/");
@@ -218,20 +235,18 @@ void ATrainingPawn::PrepareScene()
         Shape(Cylinder,{0,0,39},{103,103,3},{.93f,.54f,.15f},Dummy);
     }
     Dummy->SetWorldRotation(FRotator::ZeroRotator);
-#if WITH_EDITOR
-    if (SampleCourt && FParse::Param(FCommandLine::Get(),TEXT("M1Veil")))
+    if (StandardLayout || (SampleCourt && FParse::Param(FCommandLine::Get(),TEXT("M1Veil"))))
     {
         SolidPost=Dummy->GetMaterial(0);
         auto* SourceMat=TrainingAsset<UMaterialInterface>(Court,TEXT("M_TrainingTarget_Veil"));
         if (SourceMat && SolidPost) Veil=UMaterialInstanceDynamic::Create(SourceMat,this);
         if (!Veil) { FailEntry(ETrainingEntry::Court); return; }
         Veil->SetScalarParameterValue(TEXT("OcclusionFade"),0.f);
-        UE_LOG(LogTemp,Display,TEXT("M1VeilMaterial run=%s trial=1 post=%s material=%s"),*RunIdentity,
+        UE_LOG(LogTemp,Display,TEXT("M1VeilMaterial run=%s trial=%d post=%s material=%s"),*RunIdentity,!Official,
             *SolidPost->GetPathName(),*SourceMat->GetPathName());
     }
-#endif
 
-    GarmentDriver=Official || WearB;
+    GarmentDriver=StandardLayout || WearB;
     auto* Skin = TrainingAsset<USkeletalMesh>(Wear03 ? PassFolder : WearB ? Outfit : Character,Hem05 ? TEXT("SK_QY_FitB03f") : Wear03 ? TEXT("SK_QY_FitB03b") : Wear02 ? TEXT("SK_QY_FitB02") : WearB ? TEXT("SK_QY_FitB") : Trial ? TEXT("SK_QY_FitA") : TEXT("SK_XiaoYan_Teen_QingYi"));
     int32 AnimCount = 0;
     if (Skin)
@@ -265,7 +280,7 @@ void ATrainingPawn::PrepareScene()
         if (GarmentDriver)
         {
             const auto* Rig=Skin->GetSkeleton();
-            bool Valid=Rig && (!Official || Rig->GetOutermost()->GetName().StartsWith(Character+TEXT("/"))) &&
+            bool Valid=Rig && (!StandardLayout || Rig->GetOutermost()->GetName().StartsWith(Character+TEXT("/"))) &&
                 Skin->GetRefSkeleton().GetNum()==22 && Skin->GetMorphTargets().Num()==39 &&
                 Conforms(Clips[int(EMove::Run)],.60,37);
             for (const FName Key : FLookWeights::Names) Valid &= Skin->FindMorphTarget(Key)!=nullptr;
@@ -274,7 +289,7 @@ void ATrainingPawn::PrepareScene()
             UE_LOG(LogTemp,Display,TEXT("M1Rig skeleton=%s driver=307af89 valid=%d"),*GetPathNameSafe(Rig),Valid);
             if (!Valid) { FailEntry(ETrainingEntry::Character); return; }
         }
-        const bool C3=Official || WearB || (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1C3")));
+        const bool C3=StandardLayout || WearB || (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1C3")));
 #if WITH_EDITOR
         if (Trial && C3)
         {
@@ -305,9 +320,9 @@ void ATrainingPawn::PrepareScene()
                 Specials[10] ? Specials[10]->GetNumberOfSampledKeys() : 0);
             Specials[0] = Specials[10] = nullptr;
         }
-        if (Official || WearB || (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1Arc"))))
+        if (StandardLayout || WearB || (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1Arc"))))
         {
-            const bool Yield=Official || WearB || (C3 && FParse::Param(FCommandLine::Get(),TEXT("M1Yield66")));
+            const bool Yield=StandardLayout || WearB || (C3 && FParse::Param(FCommandLine::Get(),TEXT("M1Yield66")));
             int Found=0;
             for (int I=0; I<27; ++I)
             {
@@ -346,23 +361,23 @@ void ATrainingPawn::PrepareScene()
             UseCloseStudy = Found==15;
             UE_LOG(LogTemp,Display,TEXT("M1CloseStudy valid=%d enabled=%d"),Found,UseCloseStudy);
         }
-        if (Official || PassSide)
+        if (StandardLayout || PassSide)
         {
             for (int I=0; I<2; ++I)
             {
-                auto* Clip=TrainingAsset<UAnimSequence>(Official ? Character : PassFolder,I ? TEXT("A_QY_PassSideR") : TEXT("A_QY_PassSideL"));
+                auto* Clip=TrainingAsset<UAnimSequence>(StandardLayout ? Character : PassFolder,I ? TEXT("A_QY_PassSideR") : TEXT("A_QY_PassSideL"));
                 if (!Conforms(Clip,.40,25)) { FailEntry(ETrainingEntry::Character); return; }
                 PassClips[I]=Clip;
             }
             UE_LOG(LogTemp,Display,TEXT("M1Pass clips=2 source=8823a89"));
         }
-        if (Official || (WearB && FParse::Param(FCommandLine::Get(),TEXT("M1Circle"))))
+        if (StandardLayout || (WearB && FParse::Param(FCommandLine::Get(),TEXT("M1Circle"))))
         {
             const TCHAR* Steps[]={TEXT("A_QY_CircleR066"),TEXT("A_QY_CircleL066"),
                 TEXT("A_QY_CircleR108"),TEXT("A_QY_CircleL108")};
             for (int I=0; I<4; ++I)
             {
-                auto* Clip=TrainingAsset<UAnimSequence>(Official ? Character : Alternate,Steps[I]);
+                auto* Clip=TrainingAsset<UAnimSequence>(StandardLayout ? Character : Alternate,Steps[I]);
                 if (!Conforms(Clip,I<2 ? .50 : .40,I<2 ? 31 : 25))
                 {
                     FailEntry(ETrainingEntry::Character);
@@ -372,7 +387,7 @@ void ATrainingPawn::PrepareScene()
             }
             UE_LOG(LogTemp,Display,TEXT("M1Circle clips=4 source=14bbe0b"));
         }
-        if (Official || !FParse::Param(FCommandLine::Get(),TEXT("M1NoTravel")))
+        if (StandardLayout || !FParse::Param(FCommandLine::Get(),TEXT("M1NoTravel")))
         {
             const TCHAR* Directions[] = {TEXT(""),TEXT("Left"),TEXT("Right"),TEXT("Back")};
             for (int I=0; I<8; ++I)
@@ -462,7 +477,7 @@ void ATrainingPawn::PrepareScene()
         }
         FX.Add(Part);
     }
-    Technical = Trial || !Loaded || !Target || !Skin || AnimCount!=int(EMove::Count) || Count!=6 || !Line || !WaveMaterial;
+    Technical = TrialBody || !Loaded || !Target || !Skin || AnimCount!=int(EMove::Count) || Count!=6 || !Line || !WaveMaterial;
     int ExtraCount = 0;
     for (const auto& Clip : Specials) if (Clip) ++ExtraCount;
     int EdgeCount = 0;
@@ -482,7 +497,7 @@ void ATrainingPawn::PrepareScene()
         else if (!NoFX && (Count!=6 || !Line || !WaveMaterial)) FailEntry(ETrainingEntry::Effects);
     }
     UE_LOG(LogTemp,Display,TEXT("M1Sources fixture=%d trial=%d short=%d skin=%s court=%s target=%s fx=%s takes=%d run=%s"),
-        Fixture,Trial,UseCloseStudy,*GetPathNameSafe(Skin),*Court,*GetPathNameSafe(Target),*Effect,Total,*RunIdentity);
+        Fixture,TrialBody,UseCloseStudy,*GetPathNameSafe(Skin),*Court,*GetPathNameSafe(Target),*Effect,Total,*RunIdentity);
     UE_LOG(LogTemp,Display,TEXT("M1Library run=%s core=%d arc=%d pass=%d circle=%d official=%d"),
         *RunIdentity,Total,Loop.FistGeometry.IsValid() ? 27 : 0,PassClips[0] && PassClips[1] ? 2 : 0,Circles[0] ? 4 : 0,Official);
     UE_LOG(LogTemp,Display,TEXT("M1SourcePolicy official=%d c3=%d arc=%d garment=%d root=%s run=%s"),
