@@ -14,7 +14,9 @@ import re
 import audit as qa
 from audit import close, one, point, require
 import batch
+import fit
 import live
+import proof
 
 
 # 同一目录内的定位。数字指 Motion 的 slot，字符串指 Automation 的日志行。
@@ -76,6 +78,12 @@ def player(raw, build):
     require(start["replay"]=="0" and one(live.rows(raw,"Ready"),"就绪")["replay"]=="0"
             and not tags["Motion"] and not tags["Case"],"来源混入回放")
     assets = one(tags["Assets"],"资产")
+    fit.source(raw,False)
+    ready = one(live.rows(raw,"Ready"),"就绪信息")
+    require(ready["shading"]=="ready" and "-m1fixture" not in cmd and "-m1fita" not in cmd,
+            "普通入口未就绪或混入试件")
+    for key,value in dict(reach=110,stop=66,shoulder=45,free=480,lock=580,height=170,close=0).items():
+        close(ready[key],value)
     require(all(assets[k]=="1" for k in ("environment","target","skin","line","wave"))
             and assets["effects"]=="6" and one(live.rows(raw,"Takes"),"动作") ==
             dict(total="30",edges="8",backPair="1"),"未见三十段实衣和完整场景特效")
@@ -117,6 +125,11 @@ def entry(raw, build, english):
             and mouse["offscreen"] == str(int("-renderoffscreen" in cmd)), "视口来源异常")
     with redirect_stdout(StringIO()):
         ids = batch.rules(raw, build, english, retry=True, entry=True)
+    if "M1Proof" in raw:
+        proof.proofs(raw)
+        print("  B3/B5 逐例事件与双钟已核，不能替代对应画面")
+    else:
+        print("  旧样本仅有边界摘要，缺 M1Proof 和 M1ProofEvent")
     return [token]+ids
 
 
@@ -271,6 +284,13 @@ def review(root, build, recordings=None, normal=None):
     print("待补反例，以下是复现条件与预期，均未计入本批实测")
     for item in FOLLOW_UP:
         print(item)
+    print("B8 原因｜保留三例及 30/60 晚按。另试 0.90 跳、1.00 按 2 与 0.60 闪、0.70 按 2，"
+          "0.88 缓存起崩。主动插招不报超时。普攻、挥空、H 和 F5 分开查。")
+    print("C1/C3 试装待验｜Yield 66 三拳和骨链成对切换，66→79 插值正面及 ±3°，"
+          "Guard66 f40–42 对照 30 Hz 奇偶帧与 60 Hz，查回架蹭桩和二拳既有顿帧。")
+    print("C5/C6 试装待验｜C3 后撤与回架、Jump C3 加原 Land。450 cm/280 ms、200 ms 可取消回架、"
+          "105 ms 转掌、滞空 550 ms。场边、三岩、桩预判只改落脚，不延迟输入。"
+          "复看 Review60 突停 f274–277 和低帧抽脚，另查 F5 中止。")
     if normal:
         token = player(normal.read_text(encoding="utf-8-sig"), build)
         require(token not in ids, "普通入口复用了自动化场次")

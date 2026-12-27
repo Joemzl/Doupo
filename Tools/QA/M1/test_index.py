@@ -46,10 +46,18 @@ LogTemp: Display: M1Start map=L_Training reach=110 shoulder=45 replay=0
 LogTemp: Display: M1Contact reach=110 stop=66
 LogTemp: Display: M1Assets environment=1 target=1 skin=1 effects=6 line=1 wave=1
 LogTemp: Display: M1Takes total=30 edges=8 backPair=1
-LogTemp: Display: M1Ready streamWait=1 replay=0
+LogTemp: Display: M1Ready streamWait=1 replay=0 shading=ready reach=110 stop=66 shoulder=45 free=480 lock=580 height=170 close=0
+LogTemp: Display: M1Sources fixture=0 trial=0 short=0 takes=30 skin=/Game/Hero.Hero target=/Game/Court/SM_TrainingTarget.SM_TrainingTarget court=/Game/Court
 LogExit: Exiting.
 Log file closed,"""
+        for package in ["/Game/Hero","/Game/Court/SM_TrainingTarget"]+[f"/Game/A_QY_{i}" for i in ix.fit.TAKES]:
+            raw = f"LogTemp: Display: M1Asset requested={package} actual={package}.{package.split('/')[-1]}\n"+raw
         self.assertEqual(ix.player(raw, BUILD), "b"*32)
+        for key,bad in [("fixture=0","fixture=1"),("trial=0","trial=1"),("shading=ready","shading=wait"),
+                        ("actual=/Game/Hero","actual=None"),("/Game/Hero","/Game/Trials/Hero"),
+                        ("close=0","close=25"),("A_QY_Land","A_QY_Unknown")]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                ix.player(raw.replace(key,bad),BUILD)
         for flag in ("M1Fixture","M1FitA","M1NoShake","M1Replay","M1Clean","M1Side","M1CloseView",
                      "M1Legacy","M1NoFX","M1Unlocked","M1Reach=82","M1Dirty","NullRHI","UseFixedTimeStep"):
             with self.subTest(flag=flag), self.assertRaises(ValueError):

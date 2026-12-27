@@ -60,7 +60,7 @@ def rules(raw, build, english, retry=False, entry=False):
     return [r["run"].lower() for r in tags["Run"]]
 
 
-def ledger(tags):
+def ledger(tags, *, trial=False):
     """Resolve costs and hit gains after subtracting the explicit passive component."""
     balance = None
     for e in tags["Event"]:
@@ -78,11 +78,11 @@ def ledger(tags):
     # C2 starts 130 cm away. The 140 cm B1 test is a separate fixture.
     punches = [e for e in tags["Event"] if e["action"].startswith("Punch")]
     for i,(start,hit) in enumerate(zip(punches[::2],punches[1::2],strict=True)):
-        close(hit["d"],max(66,start["d"]-(32,26,42)[i]))
+        close(hit["d"],max(108 if trial else 66,start["d"]-(32,26,42)[i]))
         require(start["target"]==hit["target"],"拳推移木桩")
     for e in tags["Event"]:
         if e["event"]=="Arrive":
-            target = (0,96 if e["round"]==1 else 130)
+            target = (0,(138 if trial else 96) if e["round"]==1 else 130)
             close(math.dist(point(e["target"]),target),0)
         if e["event"]=="Hit" and e["action"]=="Burst":
             close(e["d"],170)

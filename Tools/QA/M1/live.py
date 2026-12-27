@@ -76,6 +76,10 @@ def gameplay(tags, sim, hz):
     qa.verify_trace(tags, one(tags["Run"], "M1Run"), hz)
     qa.continuous(tags, trace=True)
     batch.ledger(tags)
+    verify_inputs(tags, sim)
+
+
+def verify_inputs(tags, sim, *, side=False):
     rounds = 1
     elapsed = 0.
     events = tags["Event"]
@@ -89,7 +93,9 @@ def gameplay(tags, sim, hz):
             elapsed += dt
         require(s["round"] == row["round"] == str(rounds), f"f{f} F5 轮号不符")
         require(int(s["lock"]) == int(2.25 <= start+.00001 < 7.6), f"f{f} 锁定错")
-        if start < 1.4:
+        if side:
+            close(abs(float(s["yaw"])),180)
+        elif start < 1.4:
             close(s["yaw"], -88 if .75 <= start+.00001 < 1.1 else -90)
         # 顿帧按真实秒消耗，战斗钟仍以 5% 运行。F5 帧不推进新局。
         current = [e for e in events if e["round"] == rounds]
