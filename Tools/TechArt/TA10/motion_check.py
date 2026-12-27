@@ -34,11 +34,11 @@ def check(path):
     for bone in source.pose.bones:
         assert not bone.constraints, "bake constraints first"
     report = {}
-    assert len(bpy.data.actions)
+    assert source.data.pose_position=="POSE" and len(bpy.data.actions)
     for action in bpy.data.actions:
         assert len(action.slots)==1, action.name
         start,end = action.frame_range
-        assert end>start
+        assert end>start and abs(start-1)<1e-4, (action.name,start,end)
         duration = float(action.get("duration_s",(end-start)/60))
         assert duration>0 and abs((end-start)-60*duration)<.01, (action.name,start,end,duration)
         steps = max(1,round(60*duration))
@@ -57,7 +57,8 @@ def check(path):
             pose = target.pose.bones
             root = max(root,error(target.matrix_world,I),error(source.matrix_world,I),error(pose["root"].matrix_basis,I))
             for p in pose:
-                assert all(math.isfinite(x) for row in p.matrix for x in row)
+                assert all(math.isfinite(x) for m in (p.matrix,source.pose.bones[p.name].matrix)
+                           for row in m for x in row)
                 peak = max(peak,error(p.matrix,source.pose.bones[p.name].matrix))
                 max_scale = max(max_scale,*(abs(v-1) for v in p.scale))
             if first is None:
@@ -66,7 +67,7 @@ def check(path):
                 low[i] = min(low[i],pose["foot_"+side].head.z*100)
         seam = max(error(p.matrix,first[p.name]) for p in pose)
         assert max(peak,root,max_scale)<1e-5, (action.name,peak,root,max_scale)
-        if action.name.startswith(("A_QY_Run","A_QY_Idle")):
+        if action.name in {"A_QY_Idle","A_QY_Run","A_QY_RunLeft","A_QY_RunRight","A_QY_RunBack"}:
             assert seam<1e-4, (action.name,seam)
         report[action.name] = dict(seconds=round(duration,6), samples=steps+1,
             endpoint_matrix_delta=round(seam,7), pose_matrix_delta=peak,
@@ -77,6 +78,8 @@ def check(path):
 
 
 if __name__=="__main__":
+    if not __debug__:
+        raise RuntimeError("checks require assertions")
     parser = argparse.ArgumentParser()
     parser.add_argument("inputs", type=Path, nargs="+")
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
