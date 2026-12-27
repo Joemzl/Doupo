@@ -153,9 +153,10 @@ def setup():
     u.log("MATERIALS PASS cold="+str(cold))
 
 def apply(comp,version):
-    assert version in ("Auto","Full","Warm","Mip0","Mip3","Mip4","Raw","Both")
+    assert version in ("MoonRef","MoonA","MoonB","MoonP2","MoonCold","Auto","Full","Warm","Mip0","Mip3","Mip4","Raw","Both")
     for i,label in enumerate(("Head","Cloth","Detail")):
-        src=lib.load_asset(folder+"M_QY_05_"+label)
+        origin=trial.split("Trials/")[0] if version.startswith("Moon") else folder
+        src=lib.load_asset(origin+"M_QY_05_"+label)
         assert src
         if (version=="Raw" and label=="Detail") or (version=="Both" and label=="Head"):
             tmp=trial+"SurfaceDiagnostics/M_QY_05_"+version
@@ -171,10 +172,10 @@ def apply(comp,version):
         else:mat=src
         if label!="Detail":
             for k in ("BaseColor","Normal","ORM"):
-                tex=lib.load_asset(folder+"T_QY_05_"+("Portrait" if i==0 else "Arms")+"_"+k)
+                tex=lib.load_asset(origin+"T_QY_05_"+("Portrait" if i==0 else "Arms")+"_"+k)
                 sample=edit.get_material_property_input_node(mat,{"BaseColor":props.MP_BASE_COLOR,"Normal":props.MP_NORMAL,"ORM":props.MP_ROUGHNESS}[k])
                 if not isinstance(sample,u.MaterialExpressionTextureSample):
-                    sample,=[x for x in edit.get_inputs_for_material_expression(mat,sample) if isinstance(x,u.MaterialExpressionTextureSample)]
+                    sample,=[x for x in edit.get_inputs_for_material_expression(mat,sample) if isinstance(x,u.MaterialExpressionTextureSample) and x.get_editor_property("texture")==tex]
                 assert sample.get_editor_property("texture")==tex
                 if version.startswith("Mip"):
                     level=int(version[-1])
@@ -183,6 +184,12 @@ def apply(comp,version):
                     assert sample.get_editor_property("const_mip_value")==level
                 else:assert sample.get_editor_property("mip_value_mode")!=u.TextureMipValueMode.TMVM_MIP_LEVEL
             if version.startswith("Mip"):edit.recompile_material(mat)
+        if version in ("MoonP2","MoonCold") and label=="Cloth":
+            import runpy
+            runpy.run_path(str(Path(__file__).with_name("surface_p2.py")))["apply"](mat,origin)
+        if version in ("MoonA","MoonB"):
+            import runpy
+            runpy.run_path(str(Path(__file__).with_name("surface_moon.py")))["apply"](mat,label,version)
         if version=="Warm" and label!="Cloth":
             color=edit.get_material_property_input_node(mat,props.MP_BASE_COLOR)
             live=edit.get_material_property_input_node(mat,props.MP_EMISSIVE_COLOR)
