@@ -43,6 +43,10 @@ atlas=None
 if os.getenv("TA10_ATLAS")=="1":
     assert asset=="SK_QY_Body04Study"
     asset="SK_QY_Atlas05UV" if os.getenv("TA10_UV05")=="1" else "SK_QY_Atlas04UV"
+    if os.getenv("TA10_SURFACE")=="1":asset="SK_QY_Surface05"
+    if os.getenv("TA10_BAKE05")=="1":
+        assert asset=="SK_QY_Surface05"
+        asset="SK_QY_Bake05"
     atlas=runpy.run_path(str(here/"uv04_skin.py"))["prepare"](study)
 assert not (folder/"Content"/dest/(asset+".uasset")).exists()
 # Only change the study's color encoding and custom normals, never a texture on disk.
@@ -119,6 +123,12 @@ if name=="FaceP1":
 
 if __name__=="__main__":
     fitmesh = runpy.run_path(str(here/"fit_mesh.py"))
+    if os.getenv("TA10_BAKE05")=="1":
+        local=here.parents[2]/"Saved/TA10/BWear/Bake05"
+        assert batch["digest"](local/"FitColor.npz")==json.loads((local/"read.json").read_bytes())["sha"]["FitColor.npz"]
+        rgba=dict(np.load(local/"FitColor.npz"))
+        def color(o,p,i,mat,attr):
+            attr.data[i].color_srgb=tuple(rgba[o.name][i]/255.)
     hooks=(prep,color)
     if bake:
         hooks=runpy.run_path(str(here/"wear_bake.py"))["prepare"](study,folder,color)

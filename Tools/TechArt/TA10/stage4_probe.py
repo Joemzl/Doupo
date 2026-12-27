@@ -5,7 +5,9 @@ import json,runpy,os
 tool=Path(__file__).resolve().parent
 base=tool.parents[2]
 assembly=os.getenv("TA10_ASSEMBLY")=="1"
-work=base/"Saved/TA10"/("Assembly04" if assembly else "Stage4")/"QYTest"
+cl05=os.getenv("TA10_CL05")=="1"
+assert not cl05 or assembly
+work=base/"Saved/TA10"/("CL05" if cl05 else "Assembly04" if assembly else "Stage4")/"QYTest"
 assert Path(os.environ["TA10_STAGE"]).resolve()==work==work.resolve()
 stage=runpy.run_path(str(tool/"stage4.py"))
 target=json.loads((stage["ue"]/"Stage4.json").read_bytes())
@@ -15,8 +17,9 @@ def assemble():
     import shutil
     src=base/"Saved/TA10/Stage4/QYTest"
     mesh=base/"Saved/TA10/BWear/Wear/QYTest/SK_QY_Body04Study.fbx"
+    if cl05:mesh=mesh.with_name("SK_QY_Bake05.fbx")
     digest=sha256(mesh.read_bytes()).hexdigest()
-    assert digest=="efe96ecb5741d4e9cd893c5a8d96497ffff6b555ad903deee0785980468b806a"
+    assert digest==("ed8f4ac8cd59f9fe68d84174eb23cb05fd7f6961a434470e2387aff956013413" if cl05 else "efe96ecb5741d4e9cd893c5a8d96497ffff6b555ad903deee0785980468b806a")
     info=json.loads((src/"reference.json").read_bytes())
     assert info["clips"].keys()==target["clips"].keys()
     del info["fbx"]["SK_QY_ProtocolProbe"]
@@ -100,9 +103,25 @@ def engine():
     cold=(work/"import.json").is_file()
     assert set(info["clips"])==set(target["clips"])
     for n,h in info["fbx"].items():assert api["file_hash"](work/(n+".fbx"))==h
-    skin=lib.load_asset(dest+probe) if cold else api["load_fbx"](probe)
+    skin=lib.load_asset(dest+probe) if cold else api["load_fbx"](probe,tangents=cl05)
     sk=skin.get_editor_property("skeleton")
     assert sk and sk.get_path_name().startswith(dest)
+    extras=set()
+    if cl05:
+        sm=runpy.run_path(str(tool/"surface05.py"))
+        assert sm["folder"]==dest
+        sm["setup"]()
+        extra=json.loads((work/"SurfaceMaterials.json").read_bytes())
+        extras=set(extra["packages"])
+        assert len(extras)==9
+        surfaces=list(skin.materials)
+        assert [str(s.get_editor_property("material_slot_name")) for s in surfaces]==target["slots"]
+        for slot,key in zip(surfaces,("Head","Cloth","Detail")):
+            mat=lib.load_asset(dest+"M_QY_05_"+key)
+            assert mat
+            if cold:assert mat==slot.get_editor_property("material_interface")
+            else:slot.set_editor_property("material_interface",mat)
+        if not cold:skin.set_editor_property("materials",surfaces)
     if not cold:
         for item in (sk,skin):assert lib.save_loaded_asset(item,only_if_is_dirty=False)
     comp=u.SkeletalMeshComponent()
@@ -127,9 +146,9 @@ def engine():
             assert row["sampled_keys"]==row["nodes"],(n,row)
         rows[n]=row
     paths=list((work/"Content").rglob("*.uasset"))
-    assert len(paths)==65
+    assert len(paths)==65+len(extras)
     packages={f.stem:api["file_hash"](f) for f in paths}
-    assert set(packages)=={probe,probe+"_Skeleton",*rows}
+    assert set(packages)=={probe,probe+"_Skeleton",*rows,*extras}
     if cold:assert packages==json.loads((work/"import.json").read_bytes())["packages"]
     data=dict(engine=u.SystemLibrary.get_engine_version(),bones=bones,clips=rows,root=dest,packages=packages)
     if assembly:
@@ -143,6 +162,7 @@ def engine():
             for n in packages:
                 deps={str(d) for d in registry.get_dependencies(dest+n,options)}
                 assert all(d.startswith(("/Engine/","/Script/")) or d in allowed or d in acl for d in deps),(n,deps)
+                if cl05 and n==probe:assert {dest+k for k in extra["materials"]}<=deps
                 outside.update(deps-allowed)
                 if n in rows or n==probe:assert dest+probe+"_Skeleton" in deps,(n,deps)
             data["external"]=sorted(outside)

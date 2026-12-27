@@ -32,6 +32,10 @@ if atlas:
     assert variant=="Body04"
     name,variant="SK_QY_Atlas04UV","Atlas04"
     if os.getenv("TA10_UV05")=="1":name,variant="SK_QY_Atlas05UV","Atlas05"
+    if os.getenv("TA10_SURFACE")=="1":
+        assert variant=="Atlas05"
+        name,variant="SK_QY_Surface05","Surface05"
+        if os.getenv("TA10_BAKE05")=="1":name,variant="SK_QY_Bake05","Bake05"
 ref = json.loads((root/((name if variant else "reference")+".json")).read_bytes())
 pins = json.loads((root/"pins.json").read_bytes())
 lib = u.EditorAssetLibrary

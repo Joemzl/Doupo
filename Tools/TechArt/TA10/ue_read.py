@@ -25,7 +25,7 @@ def file_hash(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def load_fbx(name, skeleton=None):
+def load_fbx(name, skeleton=None, *, tangents=False):
     # Legacy FBX is explicit. No automatic material, texture or physics imports.
     task = u.AssetImportTask()
     ui = u.FbxImportUI()
@@ -46,7 +46,7 @@ def load_fbx(name, skeleton=None):
         data = ui.get_editor_property("skeletal_mesh_import_data")
         data.set_editor_property("import_morph_targets",True)
         data.set_editor_property("vertex_color_import_option",u.VertexColorImportOption.REPLACE)
-        data.set_editor_property("normal_import_method",u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS)
+        data.set_editor_property("normal_import_method",u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS_AND_TANGENTS if tangents else u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS)
     task.automated = True
     task.save = False
     task.filename = str(ROOT/(name+".fbx"))
