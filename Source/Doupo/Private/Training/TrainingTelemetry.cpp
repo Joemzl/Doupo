@@ -250,8 +250,8 @@ FInput ATrainingPawn::MotionInput(double Dt)
         {
             const int Case=Frame/(3*Span), K=Frame%(3*Span);
             const double T=K*Dt;
-            MotionFrames=4*3*Span;
-            if (Case>=4) return In;
+            MotionFrames=5*3*Span;
+            if (Case>=5) return In;
             if (K==0)
             {
                 if (Frame)
@@ -261,7 +261,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
                     Present(Loop.Events[0]);
                     Seeding=false;
                 }
-                if (Case<2) Loop.P.Y=Loop.T.Y+108.;
+                if (Case<2 || Case==4) Loop.P.Y=Loop.T.Y+108.;
                 else if (Case==2)
                 {
                     Loop.P.Y=Loop.T.Y+120.;
@@ -279,7 +279,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
                 Loop.Camera.Update(Loop.P,Loop.T,0,0,0,Loop.Shoulder);
                 UE_LOG(LogTemp,Display,TEXT("M1Hold case=%d first=%d last=%d"),Case,Frame,Frame+3*Span-1);
             }
-            if (Case<2)
+            if (Case<2 || Case==4)
             {
                 In.Lock=K==0 || K==FMath::RoundToInt(.53*Hz) || (Case==1 && K==3*Hz);
                 In.Dodge=K==FMath::RoundToInt(.4*Hz);
@@ -290,6 +290,8 @@ FInput ATrainingPawn::MotionInput(double Dt)
                     if (T>=.9) In.Right=1;
                     if (T>=1.25) In.Yaw=75.*Dt;
                 }
+                if (Case==4 && K==FMath::CeilToInt(1.75*Hz)) In.Yaw=4.438;
+                if (Case==4 && T>=4. && T<4.5) In.Yaw=-30.*Dt;
                 if (Case==0 && T>=3. && T<4.) In.Yaw=70.*Dt;
             }
             else if (Case==2) In.Lock=K==4*Hz;

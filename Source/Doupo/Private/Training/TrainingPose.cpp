@@ -416,6 +416,9 @@ struct FPoseSampler : FAnimInstanceProxy
         if (Step.Blend<=0.) return;
         // Sample authored feet at the same normalized phase for both radii.
         // There is no legacy pelvis shift or additional orbit displacement.
+        // During a moving pass-to-circle handoff preserve the swinging
+        // leg's clearance longer. Do not layer another foot lock on Circle.
+        const bool Transfer=StudyFeet && PassPhase>=0 && !Step.Rim && !FreshStep && Step.Clock<=.09 && StartAge>.12;
         float Sum=1.f-float(Step.Blend);
         for (int I=0; I<4; ++I)
         {
@@ -429,8 +432,19 @@ struct FPoseSampler : FAnimInstanceProxy
             {
                 auto& A=Output.Pose[Index];
                 const auto& B=Other.Pose[Index];
-                A.SetRotation(FQuat::Slerp(A.GetRotation(),B.GetRotation(),W/Sum));
-                A.SetTranslation(FMath::Lerp(A.GetTranslation(),B.GetTranslation(),W/Sum));
+                double Factor=W/Sum;
+                if (Transfer)
+                {
+                    for (auto P=Index; P.GetInt()!=INDEX_NONE; P=Output.Pose.GetParentBoneIndex(P))
+                    {
+                        const int Bone=Output.Pose.GetBoneContainer().MakeMeshPoseIndex(P).GetInt();
+                        if (Bone!=ThighIndex[0] && Bone!=ThighIndex[1]) continue;
+                        Factor=W*Step.Blend/(1.-Step.Blend*Step.Blend+(Sum-1.+Step.Blend)*Step.Blend);
+                        break;
+                    }
+                }
+                A.SetRotation(FQuat::Slerp(A.GetRotation(),B.GetRotation(),Factor));
+                A.SetTranslation(FMath::Lerp(A.GetTranslation(),B.GetTranslation(),Factor));
             }
         }
     }
@@ -600,7 +614,9 @@ struct FPoseSampler : FAnimInstanceProxy
                     FVector Point=Start.GetLocation();
                     Point.Z=FMath::Lerp(Point.Z,8.8,Roll);
                     Start.SetLocation(Point);
-                    Start.SetRotation(FQuat::Slerp(Start.GetRotation(),ReferenceFoot[I],Roll));
+                    const auto Up=(Start.GetRotation()*ReferenceFoot[I].Inverse()).GetAxisZ();
+                    const auto Flat=FQuat::FindBetweenNormals(Up,FVector::UpVector)*Start.GetRotation();
+                    Start.SetRotation(FQuat::Slerp(Start.GetRotation(),Flat,Roll));
                 }
                 const double U=FMath::Clamp((T-(I==Brace ? .1 : 0.))/.1,0.,1.);
                 Weight=FMath::SmoothStep(0.,1.,U);
@@ -898,7 +914,7 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     const double Elapsed = Loop.Clock-SwitchTime;
     Proxy.StartAge = Elapsed;
     const bool Stopping = StopAt>=0 && Loop.Clock-StopAt<.2 && Complete;
-    if ((Proxy.Landing && (TravelDelta.GetSafeNormal2D()|Proxy.TravelDirection)<.75) ||
+    if ((Proxy.Landing && (TravelDelta.GetSafeNormal2D()|Proxy.TravelDirection)<.5) ||
         (Proxy.Releasing && TravelDelta.Size2D()>.01) || Step.Active)
     {
         Proxy.Landing=Proxy.Releasing=false;
