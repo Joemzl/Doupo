@@ -65,12 +65,18 @@ struct FGuide
 
 // Single owner of combat time. Inputs are edges except the two movement axes.
 // Events snapshot impact coordinates before spending any remaining frame time.
+enum class EDodgeDir : uint8 { Forward, Back, Left, Right };
+
 struct FLoop
 {
     FRules Rules{};
     FView Camera;
     FGuide Guide;
     FVector P = FVector(0,350,0), T = FVector(0,-200,0), Facing = FVector(0,-1,0);
+    EDodgeDir DodgeDir = EDodgeDir::Forward;
+    double DodgeBlockedAt = -1;
+    bool DodgePlanted = false, DodgePushed = false;
+    FVector DodgeOrigin = FVector::ZeroVector;
     FVector DodgeAxis = FVector::ZeroVector;
     // P and T remain planar for every sweep. The capsule and mesh follow Feet().
     double Height = 0, VerticalSpeed = 0, AirTime = 0, LandedAt = -1;
