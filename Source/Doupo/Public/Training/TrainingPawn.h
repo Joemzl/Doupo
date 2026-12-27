@@ -55,6 +55,7 @@ private:
     UPROPERTY() TObjectPtr<UAnimSequence> RunEdges[8];
     UPROPERTY() TObjectPtr<UAnimSequence> CloseStudy[15];
     bool UseCloseStudy = false;
+    UPROPERTY() TObjectPtr<UAnimSequence> ArcClips[27];
 
     UPROPERTY() TArray<TObjectPtr<UNiagaraComponent>> FX;
     UPROPERTY() TArray<TObjectPtr<USceneComponent>> DevCourt;

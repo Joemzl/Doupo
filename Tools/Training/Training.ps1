@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -52,10 +52,14 @@ if ($Study) {
     $Tune += '-M1Study'
 }
 if ($Short -and !$FitA) { throw 'Short studies require the FitA skeleton.' }
+if ($Arc) {
+    if (!$FitA -or $Short -or $Reach -ne 110 -or $StopCm -ne 66) { throw 'Arc requires -FitA and standard 110/66, without -Short.' }
+    $Tune += '-M1Arc'
+}
 if ($FitA) {
     $Pack = Join-Path $Root 'Saved/FitA'
-    $File = if ($Short) { 'ue_short.json' } else { 'ue_fit.json' }
-    $Count = if ($Short) { 52 } else { 37 }
+    $File = if ($Arc) { 'ue_arc.json' } elseif ($Short) { 'ue_short.json' } else { 'ue_fit.json' }
+    $Count = if ($Arc) { 79 } elseif ($Short) { 52 } else { 37 }
     $Manifest = Get-Content -LiteralPath "$Pack/$File" -Raw | ConvertFrom-Json
     $Folder = 'Content/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01'
     if ((Test-Path "$Root/$Folder") -or @($Manifest.packages.psobject.Properties).Count -ne $Count) { throw 'FitA conflict or manifest mismatch' }

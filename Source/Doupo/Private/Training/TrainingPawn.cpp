@@ -1,4 +1,5 @@
 #include "Training/TrainingPawn.h"
+#include "TrainingContact.h"
 #include "TrainingReplay.h"
 #include "Animation/AnimSequence.h"
 #include "TrainingPose.h"
@@ -337,6 +338,15 @@ void ATrainingPawn::Present(const FCue& C)
             C.Move==EMove::Pull ? Loop.Rules.Pull.Damage : Loop.Rules.Combo[int(C.Move)-int(EMove::Punch1)].Damage);
     }
     const bool AtTarget = C.Kind==TEXT("Hit") || C.Kind==TEXT("PullStart") || C.Kind==TEXT("Arrive");
+    if (Loop.FistGeometry && C.Move>=EMove::Punch1 && C.Move<=EMove::Punch3 &&
+        (C.Kind==TEXT("Hit") || C.Kind==TEXT("Miss")))
+    {
+        const int Low=Loop.PunchFit.ArcLow;
+        UE_LOG(LogTemp,Display,TEXT("M1ArcEvent frame=%d round=%d id=%d event=%s air=%d fit=%.4f low=%d high=%d alpha=%.6f sector=%d end=%u swept=%u t=%.7f real=%.7f"),
+            Frame,C.Round,C.Id,*C.Kind.ToString(),Loop.AirAttack,Loop.PunchFit.Distance,
+            FContactGeometry::Bands[Low],FContactGeometry::Bands[Low+1],Loop.PunchFit.Weight,
+            Loop.SectorPass,Loop.EndParts,Loop.SweptParts,C.Clock,C.Real);
+    }
     OnTrainingCue.Broadcast(C.Kind,FName(Doupo::Training::Name(C.Move)),C.Round,C.Id,AtTarget ? Contact : C.Player,C.Clock);
     UE_LOG(LogTemp,Display,TEXT("M1Event round=%d id=%d event=%s action=%s t=%.6f real=%.6f p=(%.3f,%.3f) target=(%.3f,%.3f) d=%.3f qi=%.3f regen=%.3f hits=%d damage=%d frame=%d"),
         C.Round,C.Id,*C.Kind.ToString(),Doupo::Training::Name(C.Move),C.Clock,C.Real,C.Player.X,C.Player.Y,
@@ -392,8 +402,15 @@ void ATrainingPawn::SyncPresentation(double Delta)
             {
                 const bool Fit = UseCloseStudy && Loop.PunchFit.Eligible() && Loop.PunchIndex() && Current==Loop.Move;
                 const int Low = (Loop.PunchIndex()-1)*5+Loop.PunchFit.Low;
-                Instance->Sample(Clip,Current,Loop,LastClip<0,TravelClips,Phase,Upper,RunEdges,Clips[0].Get(),
-                    Fit ? CloseStudy[Low].Get() : nullptr,Fit ? CloseStudy[Low+1].Get() : nullptr);
+                UAnimSequence* A=Fit ? CloseStudy[Low].Get() : nullptr;
+                UAnimSequence* B=Fit ? CloseStudy[Low+1].Get() : nullptr;
+                if (Loop.FistGeometry && Loop.PunchIndex() && !Loop.AirAttack && Current==Loop.Move)
+                {
+                    const int K=(Loop.PunchIndex()-1)*9+Loop.PunchFit.ArcLow;
+                    A=ArcClips[K].Get();
+                    B=ArcClips[K+1].Get();
+                }
+                Instance->Sample(Clip,Current,Loop,LastClip<0,TravelClips,Phase,Upper,RunEdges,Clips[0].Get(),A,B);
                 LastClip = int(Current);
                 Body->TickAnimation(0.f,false);
                 Body->RefreshBoneTransforms();

@@ -203,6 +203,11 @@ FPunchFit FLoop::PredictPunch() const
     Preview.Slide(Facing*Strike.Lunge,false);
     Fit.End = Preview.P;
     Fit.Distance = Preview.Distance();
+    if (FistGeometry)
+    {
+        Fit.ArcLow=FContactGeometry::ArcBand(Fit.Distance,Fit.Weight);
+        return Fit;
+    }
     if (Airborne || AirAttack || (Facing | (T-P).GetSafeNormal2D())<.999999 ||
         SweepRocks(P,T-P,0)<1 || SweepRocks(P,Fit.End-P,Rules.Radius)<1 ||
         !Combat::FAction::Intersects(Strike,Facing,T-Fit.End,26.00001f)) return Fit;
