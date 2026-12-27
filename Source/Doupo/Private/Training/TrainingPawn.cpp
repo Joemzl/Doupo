@@ -607,9 +607,11 @@ void ATrainingPawn::Capture(double Delta)
         const int Step = MotionSpan/2;
         Snap |= Tick==Step/2 || Tick==Step+Step/2;
         const int SceneIndex = Frame/MotionSpan;
+        if (SceneIndex==26 || SceneIndex==4)
+            Snap |= Tick>=.84*Step && Tick<=1.10*Step;
         if (SceneIndex>=15)
             Snap |= Tick>=Step*.4 && Tick<=Step*.90 && Tick%FMath::Max(1,Step/15)==0;
-        if (SceneIndex==13 || SceneIndex==8 || SceneIndex==7)
+        if (SceneIndex==13 || SceneIndex==8 || SceneIndex==7 || SceneIndex==24 || SceneIndex==25)
             Snap |= Tick%FMath::Max(1,Step/5)==0 || Tick==1;
         for (const auto& E : Loop.Events)
             Snap |= E.Kind=="Hit" || E.Kind=="Apex" || E.Kind=="Land" || E.Kind=="DodgePlant" || E.Kind=="DodgeBlock";

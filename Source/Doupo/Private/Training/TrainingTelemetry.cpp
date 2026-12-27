@@ -1,4 +1,9 @@
 #include "Training/TrainingPawn.h"
+#include "TrainingContact.h"
+#if WITH_EDITOR
+#include "Rendering/SkeletalMeshRenderData.h"
+#include "Rendering/SkeletalMeshLODRenderData.h"
+#endif
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "SceneView.h"
@@ -88,6 +93,53 @@ void ATrainingPawn::LogSample(const FInput& Input)
                 Frame,Loop.Round,Loop.Id,Loop.PunchIndex(),Loop.Camera.Locked,Loop.AirAttack,Fit.Distance,Loop.Distance(),
                 FVector::Dist2D(Fit.End,Loop.P),UseCloseStudy && Fit.Eligible(),A,B,Fit.Weight,Loop.FitBias);
         }
+#if WITH_EDITOR
+        // Diagnostic only. The boots have no facial/finger morphs. Test the
+        // actual skinned LOD0 boot triangles against the unchanged post, never
+        // a projected overlap, and never feed these measurements into Resolve.
+        if (Study && Loop.FistGeometry && Replay && FParse::Param(FCommandLine::Get(),TEXT("M1Soles")) &&
+            (Loop.Round==8 || Loop.Round==9 || (Loop.Round>=16 && Loop.Round!=27)))
+        {
+            auto* Mesh=Body->GetSkeletalMeshRenderData();
+            auto* Weights=Body->GetSkinWeightBuffer(0);
+            if (Mesh && !Mesh->LODRenderData.IsEmpty() && Weights)
+            {
+                const auto& LOD=Mesh->LODRenderData[0];
+                TArray<FMatrix44f> Matrix;
+                Body->GetCurrentRefToLocalMatrices(Matrix,0);
+                TArray<FVector3f> Positions;
+                USkinnedMeshComponent::ComputeSkinnedPositions(Body,Positions,Matrix,LOD,*Weights);
+                TArray<uint32> Indices;
+                LOD.MultiSizeIndexContainer.GetIndexBuffer(Indices);
+                const auto& Basis=LOD.StaticVertexBuffers.PositionVertexBuffer;
+                const auto Component=Body->GetComponentTransform();
+                double MinZ[2]={DBL_MAX,DBL_MAX},Radius=DBL_MAX,NearestZ=0;
+                int Count=0,Overlap=0;
+                for (int J=0; J+2<Indices.Num(); J+=3)
+                {
+                    FVector V[3];
+                    int K=0;
+                    for (; K<3; ++K)
+                    {
+                        const uint32 I=Indices[J+K];
+                        if (Basis.VertexPosition(I).Z>22.f) break;
+                        V[K]=Component.TransformPosition(FVector(Positions[I]))-Loop.T;
+                    }
+                    if (K<3) continue;
+                    ++Count;
+                    for (int N=0; N<3; ++N)
+                    {
+                        const int FootSide=Basis.VertexPosition(Indices[J+N]).Y>0 ? 1 : 0;
+                        MinZ[FootSide]=FMath::Min(MinZ[FootSide],V[N].Z);
+                        if (V[N].Size2D()<Radius) { Radius=V[N].Size2D(); NearestZ=V[N].Z; }
+                    }
+                    Overlap+=Loop.FistGeometry->IntersectsPost(V[0],V[1],V[2]);
+                }
+                UE_LOG(LogTemp,Display,TEXT("M1Sole frame=%d round=%d triangles=%d touch=%d radius=%.4f z=%.4f left=%.4f right=%.4f"),
+                    Frame,Loop.Round,Count,Overlap,Radius,NearestZ,MinZ[0],MinZ[1]);
+            }
+        }
+#endif
         UE_LOG(LogTemp,Display,TEXT("M1Bones frame=%d round=%d left=(%s) right=(%s) ballL=(%s) ballR=(%s) hip=(%s) chest=(%s) handL=(%s) handR=(%s)"),
             Frame,Loop.Round,*At(TEXT("foot_l")),*At(TEXT("foot_r")),*At(TEXT("ball_l")),*At(TEXT("ball_r")),
             *At(TEXT("pelvis")),*At(TEXT("spine_02")),*At(TEXT("hand_l")),*At(TEXT("hand_r")));
@@ -115,7 +167,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
     if (Study)
     {
         static constexpr int Distances[] = {550,220,170,108,66,66,550,66,66,108,108,108,550,550,140};
-        const int Slots=UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 9 : 0);
+        const int Slots=UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
         MotionFrames=Slots*Span;
         if (Slot>=Slots) return In;
         if (Tick==0)
@@ -129,6 +181,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
             }
             if (Slot>=1 && Slot<=2) Loop.T.Y = 130;
             Loop.P.Y = Loop.T.Y+(Slot<15 ? Distances[Slot] : 550);
+            if (Slot>=24) Loop.P.Y=Loop.T.Y+66;
             if (Slot==15) Loop.P.Y=560;
             if (Slot==17 || Slot==19 || Slot==20) Loop.P.Y=-92;
             if (Slot==18) { Loop.P={-90,-115,0}; Loop.T={75,105,0}; Loop.Facing=(Loop.T-Loop.P).GetSafeNormal(); Loop.Camera.Yaw=Loop.Facing.Rotation().Yaw; }
@@ -143,7 +196,18 @@ FInput ATrainingPawn::MotionInput(double Dt)
         if (Slot>=15)
         {
             In.Lock=Slot!=19 && Slot!=22 && Tick==0;
-            if (Slot==21 || Slot==22)
+            if (Slot==24 || Slot==25)
+            {
+                In.Right=Tick>=.5*Hz && Tick<1.5*Hz ? -1 : 0;
+                In.Jump=Slot==25 && AtTime(.5);
+                In.Lock=Tick==0 || AtTime(1.6);
+            }
+            else if (Slot==26)
+            {
+                if (Tick==FMath::RoundToInt(.2*Hz)+1 || Tick==FMath::RoundToInt(.70*Hz)+1 ||
+                    Tick==FMath::RoundToInt(1.23*Hz)+1) In.Attack=EMove::Punch1;
+            }
+            else if (Slot==21 || Slot==22)
             {
                 In.Jump=AtTime(.2);
                 if (AtTime(.55)) In.Attack=EMove::Punch1;

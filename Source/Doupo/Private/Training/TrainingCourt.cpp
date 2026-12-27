@@ -215,7 +215,10 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
     const double Front = FRotator(0,Yaw,0).Vector() | ToTarget.GetSafeNormal();
     const double Close = 1.-FMath::SmoothStep(115.,490.,ToTarget.Size2D());
     const double Weight = FMath::SmoothStep(.36,.88,Front);
-    const double Goal = FMath::Lerp(Framing.FarAngle,Framing.CloseAngle,Close*Weight);
+    // Keep the approved side angle at 170 cm and beyond. Reserve room
+    // for both boots before takeoff, so Ctrl itself never turns the lens.
+    const double Clearance=(1.-FMath::SmoothStep(68.,130.,ToTarget.Size2D()))*LockBlend;
+    const double Goal = FMath::Lerp(Framing.FarAngle,Framing.CloseAngle+24.*Clearance,Close*Weight);
     SideAngle = FMath::Lerp(SideAngle,Goal,Smooth(4.,Dt));
     const double OpticalYaw = Yaw-(Framing.Legacy ? 0. : SideAngle);
     const FRotator R(Pitch,OpticalYaw,0);
