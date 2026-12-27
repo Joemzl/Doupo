@@ -206,6 +206,26 @@ def check_c(data):
                 step_267_283_cm=math.dist(guard[2]["wrist_cm"],guard[8]["wrist_cm"]))
 
 
+def interrupt(data):
+    p = pose(data,"DodgeBack",.28)
+    b = pose(data,"DodgeBackSettle",0)
+    a = pose(data,"DodgeBack",16/60)
+    c = pose(data,"DodgeBackSettle",17/60-.28)
+    def delta(m,n):
+        return (m["hand_r"].translation-n["hand_r"].translation).length
+    result = dict(wrist_seam_cm=delta(p,b),frame_16_17_cm=delta(a,c),shoe_cm={},pull={})
+    for t in (.033,.05,.054166667,.058333333,.133,.235):
+        q = pose(data,"DodgeBack",t)
+        result["shoe_cm"][str(t)] = [min(x.z for x in skin("sole_"+s,q)) for s in "rl"]
+    for t in (0,.003333,.020,.045,.105,.12,.136667,.18):
+        q = pose(data,"Pull",t)
+        u = min(1,t/.105)
+        w = u*u*(3-2*u)
+        result["pull"][str(t)] = dict(alpha=w,unblended_hand_gap_cm=delta(p,q),
+                                      target_r_cm=list(q["hand_r"].translation))
+    return result
+
+
 def seams(data):
     result = {}
     for a,t,b,v in [("Jump",.55,"Land",0),("RunStart",.2,"Run",.3),
@@ -215,7 +235,7 @@ def seams(data):
     for name in ("Idle","Run","RunLeft","RunRight","RunBack"):
         p,q = pose(data,name,0),pose(data,name,ref["clips"]["A_QY_"+name]["seconds"])
         result[name] = dict(cm=gap(p,q),degrees=angle(p,q))
-    if ref["take"]=="C":
+    if ref["take"].startswith("C"):
         for k in ("Run","RunLeft","RunRight","RunBack"):
             for a,t,b,v in [("Idle",0,k+"Start",0),(k+"Start",.2,k,.3),
                             (k,0,k+"Stop",0),(k+"Stop",.2,"Idle",0)]:
@@ -302,7 +322,10 @@ def back_profile(data):
                                                 ("DodgeBackSettle",.2),("Idle",0)))
         result["seams"] = dict(back_settle_cm=gap(a,b),back_settle_deg=angle(a,b),
                                settle_idle_cm=gap(c,d),settle_idle_deg=angle(c,d))
-        assert gap(a,b)<.5 and angle(a,b)<1
+        if ref["take"]=="C2B":
+            assert gap(a,b)>.5 or angle(a,b)>1, "B mismatch no longer reproducible"
+        else:
+            assert gap(a,b)<.5 and angle(a,b)<1
         assert abs(ref["clips"]["A_QY_DodgeBackSettle"]["seconds"]-.20)<1e-6
         assert abs(ref["clips"]["A_QY_DodgeBack"]["seconds"]-D)<1e-6
     return result
@@ -345,9 +368,13 @@ if __name__=="__main__":
     report["back_profile"] = back_profile(packed)
     if ref["take"]=="B":
         report["back_source"] = "ANIM-03 3793d10"
-    if ref["take"]=="C":
+    if ref["take"].startswith("C"):
         report.update(owners=ref["owners"],back_source="b1556df C + 3793d10 Settle",
                       ground="a8f1a4d",technical=check_c(packed))
+    if ref["take"].startswith("C2"):
+        report["back_source"] = "d0610ba C2 paired"
+        report["technical"]["raw_267_283_cm"] = check_c(raw)["step_267_283_cm"]
+        report["technical"]["switch"] = interrupt(packed)
     report["raw_brake_r"] = support(raw,"DodgeBack",240)["brake_r"]
     report["travel"] = {k:dodge_trace(packed,k) for k in AXES}
     source = batch["ANI"]/"contacts.json"

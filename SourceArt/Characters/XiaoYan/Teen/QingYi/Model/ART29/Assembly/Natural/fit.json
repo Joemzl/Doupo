@@ -1,0 +1,755 @@
+{
+  "meshes": {
+    "QY_BackFlap": {
+      "vertices": 5128,
+      "triangles": 9792,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "pelvis",
+      "zero_area": 0,
+      "vertex_sha256": "77ac9b72633e4e328a546b26dc7d598c2d3284f395499312be443d187d62eb08",
+      "triangle_sha256": "450098bf8ca4e6dcc896fa4cd90a3901dc2270f0fb8c141369186e931bcae3d8"
+    },
+    "QY_Belt": {
+      "vertices": 1701,
+      "triangles": 2983,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "pelvis",
+      "zero_area": 0,
+      "vertex_sha256": "8081fcece029cb68271f174afaf7f614ebf7c3ef7228b2a2449db66bd75aa17a",
+      "triangle_sha256": "6bd941986644e489f7c9627b13a5492f9cded295178543d5da6f253738260d15"
+    },
+    "QY_BootCuff_L": {
+      "vertices": 2719,
+      "triangles": 5074,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "calf_l",
+      "zero_area": 0,
+      "vertex_sha256": "21a24936724944239baef340f7b5f67816cd4ff44546e88818451b26c10da4ff",
+      "triangle_sha256": "ab70d5498aee466bb23b86523425252b56ea81c96c2b49fee568880b3a762287"
+    },
+    "QY_BootCuff_R": {
+      "vertices": 2701,
+      "triangles": 5011,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "calf_r",
+      "zero_area": 0,
+      "vertex_sha256": "67c28163f21e54d6034fb4c47fd2b72950eb70e90d5d8d2755fce1a5fcbb01b7",
+      "triangle_sha256": "dc34ed7dca7d22fd4a771030f4e2369f54e06844389ca9c23e27ad879d429775"
+    },
+    "QY_Boot_L": {
+      "vertices": 5230,
+      "triangles": 10363,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "foot_l",
+      "zero_area": 0,
+      "vertex_sha256": "7ab70ab854ec92976f25a75dc44f1119c7b2c8612f6ab9b2a98dbc007ae2431b",
+      "triangle_sha256": "8e3b6663236ac9a044955d5e554de2ed3e96d1ff53cc7d25062c3a1eed985e1b"
+    },
+    "QY_Boot_R": {
+      "vertices": 5101,
+      "triangles": 10111,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "foot_r",
+      "zero_area": 0,
+      "vertex_sha256": "b8d490de5463a2f3a0e3db546af48a82739a16313cde08359a6f52f8768e2ab5",
+      "triangle_sha256": "43c3416643dcd823d1c78470e523adec2575c8c46dd3788d88772ba08bd0a611"
+    },
+    "QY_Collar": {
+      "vertices": 3552,
+      "triangles": 6664,
+      "materials": 2,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "spine_02",
+      "zero_area": 0,
+      "vertex_sha256": "acc1483abde672d712a72a05222834075383136eac346b7c1c095ebe64d18bd7",
+      "triangle_sha256": "154a6e5164c5ae79c82b30e72b5fd2220765fbc2e648bb29259cb7c7fcc4d73a"
+    },
+    "QY_Cuff_L": {
+      "vertices": 2790,
+      "triangles": 5308,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "lowerarm_l",
+      "zero_area": 0,
+      "vertex_sha256": "44dde50178b191a89a7300592e502f416b5dcfb3dd717dfd04e700bb0aaec47a",
+      "triangle_sha256": "95f038f0c957a877b42c4a314664591d623d5431a269ac9348151502fb7c7cff"
+    },
+    "QY_Cuff_R": {
+      "vertices": 2791,
+      "triangles": 5310,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "lowerarm_r",
+      "zero_area": 0,
+      "vertex_sha256": "0177d4ca3f2eef3ab2aa7422d688a938dcf852e4f6abbc1cfd884cbed85538b1",
+      "triangle_sha256": "c5f8b8f2f0f185d3d7309fee124166191cb55a59e3e13bcdcd6aa91c993bcc70"
+    },
+    "QY_Forearm_L": {
+      "vertices": 1725,
+      "triangles": 3226,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "lowerarm_l",
+      "zero_area": 0,
+      "vertex_sha256": "f985c07e30364c5a44100148054aff2e32034af32137a131e02d867d6f1b9355",
+      "triangle_sha256": "fde6b20f162a26a71990b8672548d42f9977ddb641e2a411e91d2c0498b9bb1e"
+    },
+    "QY_Forearm_R": {
+      "vertices": 1765,
+      "triangles": 3312,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "lowerarm_r",
+      "zero_area": 0,
+      "vertex_sha256": "9a674db222ae02ca5be236912e87bd08415e0053c77e6a964e24ca31dec0cb6b",
+      "triangle_sha256": "baab9b6e22baee68a60865318fa1058a51b7934f0c017597652850343a57aea8"
+    },
+    "QY_FrontFlap": {
+      "vertices": 7205,
+      "triangles": 13766,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "pelvis",
+      "zero_area": 0,
+      "vertex_sha256": "3ff93585fd8834da235e2db1a8ae9b8b3d613215c0649c9ade19ecb710cd18e9",
+      "triangle_sha256": "825da5e789c3eb091f12a2bd222209a32165a3b3b7123cc084d3acbcfc2ca0be"
+    },
+    "QY_Neck": {
+      "vertices": 1894,
+      "triangles": 3483,
+      "materials": 2,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "neck",
+      "zero_area": 0,
+      "vertex_sha256": "e67980d898386671ff15ce1c8d09cfef75fbe67e153c3d7ee5f7f2c00cd75e1d",
+      "triangle_sha256": "2b2150cf7c9044d7acfcefc41892b4deee50fe6a64236bc73994c46c367106c5"
+    },
+    "QY_Palm_L": {
+      "vertices": 1563,
+      "triangles": 3058,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "hand_l",
+      "zero_area": 0,
+      "vertex_sha256": "8a3c99fb869f60e57db6962bfc2fb88765dccec6441b760c865599d70bbd4cf8",
+      "triangle_sha256": "ad92b58303c05d7a8920be157fe2c69144f8912bde7441350044ffbca3ff3158"
+    },
+    "QY_Palm_R": {
+      "vertices": 1522,
+      "triangles": 2972,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "hand_r",
+      "zero_area": 0,
+      "vertex_sha256": "f980f3d13b0d33558b1271748d7307a7a0701df8e2a6adc1cb09b33320595301",
+      "triangle_sha256": "c57ec097a7bb827602eefdaf3ab9c057289bee0a7494a4605bd72ff147aafeae"
+    },
+    "QY_Sleeve_L": {
+      "vertices": 4083,
+      "triangles": 7890,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "upperarm_l",
+      "zero_area": 0,
+      "vertex_sha256": "957e1f7f70a438305bc4393e28c7b54c6bbc4b65bc3b2a2aa4a82a93c331044e",
+      "triangle_sha256": "5f863fa755c65e2b43380a4e1776333f69190289a8c568137c77f8bc0d266885"
+    },
+    "QY_Sleeve_R": {
+      "vertices": 4227,
+      "triangles": 8174,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "upperarm_r",
+      "zero_area": 0,
+      "vertex_sha256": "d18941e3e49bec942a6aeda13771c0c9c971b33dc3772224cab7e80eded91e99",
+      "triangle_sha256": "a7784c0bfa4515ddc438418a4fb60af884ec7b6053c940bbecde366c15602574"
+    },
+    "QY_Tail_L": {
+      "vertices": 4067,
+      "triangles": 7945,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "pelvis",
+      "zero_area": 0,
+      "vertex_sha256": "f25deb98513a9f55a34d51503ad5369ce48c5987a2d74de528aed4698cde7eb7",
+      "triangle_sha256": "328204eb5d09d40d6a9dfc1af927cc2160082d1be973bbb339797dd9dee678b9"
+    },
+    "QY_Trouser_L": {
+      "vertices": 10279,
+      "triangles": 20024,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "thigh_l",
+      "zero_area": 0,
+      "vertex_sha256": "db7cac8192fc5766d50f10a1f4041b15878587cf96e99bd802f50941ed0507c1",
+      "triangle_sha256": "da82efeccb3f0953b021fa29bc070fb3004f3d3acfebfc048627f6e2f4b87dc1"
+    },
+    "QY_Trouser_R": {
+      "vertices": 10816,
+      "triangles": 20919,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "thigh_r",
+      "zero_area": 0,
+      "vertex_sha256": "08f8f1d06f9b0ecc7df03b69335fe226687234f619b2c9d8d2b36d4a1bb2962d",
+      "triangle_sha256": "6a288b578eb80c8d329b8753e12b6c1c207579a7b302e0c93b2bc7f60b3b74a4"
+    },
+    "QY_Tunic": {
+      "vertices": 9569,
+      "triangles": 18407,
+      "materials": 2,
+      "uv": 1,
+      "source": "ART29",
+      "bone": "spine_01",
+      "zero_area": 0,
+      "vertex_sha256": "dd5a64c0b76d15abb28cea988539676b4b7770d977a4d0855513943b31e824ee",
+      "triangle_sha256": "7b48eb67df3ea81a7fc4a92ba9acb8bda98df4d4e814c91abf9fa9ea9e400e0e"
+    },
+    "Digit_Index_L": {
+      "vertices": 182,
+      "triangles": 360,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29 local fitting",
+      "bone": "hand_l",
+      "zero_area": 0,
+      "vertex_sha256": "23c3d1fba7ea095ecd776a87fcd052e324c7850575bd0e63164262c6424a1621",
+      "triangle_sha256": "1401034ea6a4e4a84d273f47a8f8e2bc3f94bbdf8a9d81dd81bbda50577510a5"
+    },
+    "Digit_Middle_L": {
+      "vertices": 182,
+      "triangles": 360,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29 local fitting",
+      "bone": "hand_l",
+      "zero_area": 0,
+      "vertex_sha256": "785dd326f330aa1f162a27b14e510dea936ca5c8d4b5b770feb6032a56a6731e",
+      "triangle_sha256": "1401034ea6a4e4a84d273f47a8f8e2bc3f94bbdf8a9d81dd81bbda50577510a5"
+    },
+    "Digit_Ring_L": {
+      "vertices": 182,
+      "triangles": 360,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29 local fitting",
+      "bone": "hand_l",
+      "zero_area": 0,
+      "vertex_sha256": "f7bbfebec9e7f18efa0de4352aafa17585125890f4e8104119602c30ba107a64",
+      "triangle_sha256": "1401034ea6a4e4a84d273f47a8f8e2bc3f94bbdf8a9d81dd81bbda50577510a5"
+    },
+    "Digit_Pinky_L": {
+      "vertices": 182,
+      "triangles": 360,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29 local fitting",
+      "bone": "hand_l",
+      "zero_area": 0,
+      "vertex_sha256": "0e019b8b7b8b06975621217ae9f28b7ad3ff0bcdfc9efa523ea7343ad2aad619",
+      "triangle_sha256": "1401034ea6a4e4a84d273f47a8f8e2bc3f94bbdf8a9d81dd81bbda50577510a5"
+    },
+    "Digit_Thumb_L": {
+      "vertices": 140,
+      "triangles": 276,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29 local fitting",
+      "bone": "hand_l",
+      "zero_area": 0,
+      "vertex_sha256": "6f171f6b9d762be8c695e4ee52e163118be21ff0216eb1a25a7d2943425b75d3",
+      "triangle_sha256": "db7f1e1f4e3aed2a154c288f413d83150ed7c7d485614a4b8e0d3e6c9d7e8d46"
+    },
+    "Digit_Index_R": {
+      "vertices": 182,
+      "triangles": 360,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29 local fitting",
+      "bone": "hand_r",
+      "zero_area": 0,
+      "vertex_sha256": "7811df682a0f2cd343ec38ba071706b8f45b3099e4004911e48a713e28a2fe14",
+      "triangle_sha256": "1401034ea6a4e4a84d273f47a8f8e2bc3f94bbdf8a9d81dd81bbda50577510a5"
+    },
+    "Digit_Middle_R": {
+      "vertices": 182,
+      "triangles": 360,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29 local fitting",
+      "bone": "hand_r",
+      "zero_area": 0,
+      "vertex_sha256": "ae3cd4cb6500159692612022b060c8938266774e37d860924f1ca0cd50c92fec",
+      "triangle_sha256": "1401034ea6a4e4a84d273f47a8f8e2bc3f94bbdf8a9d81dd81bbda50577510a5"
+    },
+    "Digit_Ring_R": {
+      "vertices": 182,
+      "triangles": 360,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29 local fitting",
+      "bone": "hand_r",
+      "zero_area": 0,
+      "vertex_sha256": "17791291a3751fbaae40a9725ce3a8275138d3b48ef13babf1ffe9900d7b0d8c",
+      "triangle_sha256": "1401034ea6a4e4a84d273f47a8f8e2bc3f94bbdf8a9d81dd81bbda50577510a5"
+    },
+    "Digit_Pinky_R": {
+      "vertices": 182,
+      "triangles": 360,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29 local fitting",
+      "bone": "hand_r",
+      "zero_area": 0,
+      "vertex_sha256": "fc4fcd62a24632aed259df49a45eee618ee44ceb190540964c2513ee62783068",
+      "triangle_sha256": "1401034ea6a4e4a84d273f47a8f8e2bc3f94bbdf8a9d81dd81bbda50577510a5"
+    },
+    "Digit_Thumb_R": {
+      "vertices": 140,
+      "triangles": 276,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29 local fitting",
+      "bone": "hand_r",
+      "zero_area": 0,
+      "vertex_sha256": "0fd37da3377aad6467c77a4920c133b256893a79b5e3c42df1a7996ced4f8222",
+      "triangle_sha256": "db7f1e1f4e3aed2a154c288f413d83150ed7c7d485614a4b8e0d3e6c9d7e8d46"
+    },
+    "QY_Ring": {
+      "vertices": 1600,
+      "triangles": 3200,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29 local fitting",
+      "bone": "spine_02",
+      "zero_area": 0,
+      "vertex_sha256": "ee680fae2eb493ffa8428d1cb8a5bb5f810391009de08862ee0fefd285041316",
+      "triangle_sha256": "19d1ae5fc24432b3c70b26cca6b18394854fcad471eea49035f7793e08ddb989"
+    },
+    "QY_Cord_L": {
+      "vertices": 168,
+      "triangles": 332,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29 local fitting",
+      "bone": "spine_02",
+      "zero_area": 0,
+      "vertex_sha256": "65b19977f4e6bf4269033f31737fde25b7f2e1af06dc74ef49a34a48047722de",
+      "triangle_sha256": "5e23d8a4188dc07234e027ed855eee62af27f0efa677a980c1627edfde08db5f"
+    },
+    "QY_Cord_R": {
+      "vertices": 168,
+      "triangles": 332,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART29 local fitting",
+      "bone": "spine_02",
+      "zero_area": 0,
+      "vertex_sha256": "e68c6d6859a7df7595f27dfea8eb1edf756ae394dc32ca0d63ea4f13afbf450a",
+      "triangle_sha256": "5e23d8a4188dc07234e027ed855eee62af27f0efa677a980c1627edfde08db5f"
+    },
+    "Spark_R": {
+      "vertices": 673,
+      "triangles": 1288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "ff353409bb081cb5031650f33289f278e1cf2532c1c4738b569b695a9ed7599f",
+      "triangle_sha256": "ea0f0f5eed58c0e5a6fa7cb99e64847922f040b7aa696579aa1442109e7d894c"
+    },
+    "Spark_L": {
+      "vertices": 673,
+      "triangles": 1288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "4422e1dca53ad8a47107c1738b289459dbe478672db092d7ff87fb566cb8fb3c",
+      "triangle_sha256": "ea0f0f5eed58c0e5a6fa7cb99e64847922f040b7aa696579aa1442109e7d894c"
+    },
+    "Sclera_R": {
+      "vertices": 2498,
+      "triangles": 4992,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "1997e386eef3a930ded25ed57b4ca26da945b9744c5afae8a2dd7b66906be3e2",
+      "triangle_sha256": "5c1000365771c18b69ac3ad9ccd49586dc813c604da9eaf24b64a8e6700b54c4"
+    },
+    "Sclera_L": {
+      "vertices": 2498,
+      "triangles": 4992,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "0b47ec4f1ab02aed1d4e83188085789bb504c520cc7794703a9d446cdbfd2ccf",
+      "triangle_sha256": "e4c15189e541b79705da7be84b55e48ebedb809a5692c57b74858c0baf112c41"
+    },
+    "RimUpper_R": {
+      "vertices": 219,
+      "triangles": 288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "568ebbbc99ce84f970dc51ea8d2002b7264b7af6b9e04dc8f119dd640d4d40ea",
+      "triangle_sha256": "f84a29aa0440a7548f98040580d3e6d8ba0285b30c8f26313b1073ace5bba54a"
+    },
+    "RimUpper_L": {
+      "vertices": 219,
+      "triangles": 288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "455978d3709e19c419ec49646d55fbe72fb130cbac1ddeb9230625d6e494ef67",
+      "triangle_sha256": "6f8014fe20a840de331435a0a660e240bcbf5c3005bd11832d6fc07bbc1e316c"
+    },
+    "RimLower_R": {
+      "vertices": 219,
+      "triangles": 288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "4e5b9f8fc6d5bd47d85b85fd83314c2e39d73f6331ee572c57e41d797b4a6021",
+      "triangle_sha256": "6f8014fe20a840de331435a0a660e240bcbf5c3005bd11832d6fc07bbc1e316c"
+    },
+    "RimLower_L": {
+      "vertices": 219,
+      "triangles": 288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "e9a72a35c1301226c45d0c72f072fc157a05f02323143455406b6f531302d5ff",
+      "triangle_sha256": "f84a29aa0440a7548f98040580d3e6d8ba0285b30c8f26313b1073ace5bba54a"
+    },
+    "QY_Head_H35": {
+      "vertices": 39883,
+      "triangles": 79770,
+      "materials": 2,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "df984fecfaab3edf0574f63eb675632dab245b0f0065464ad3f4b1d14c5bdaa4",
+      "triangle_sha256": "6ed96e26a8e95286e33c599ae2102e127753b9e50a48836a8f7ebc46f36fc5fc"
+    },
+    "Pupil_R": {
+      "vertices": 673,
+      "triangles": 1288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "e2608d1b41bb484209b199cde589f3fe839fc50f0ab4e6ed2918e0354d3236bb",
+      "triangle_sha256": "ea0f0f5eed58c0e5a6fa7cb99e64847922f040b7aa696579aa1442109e7d894c"
+    },
+    "Pupil_L": {
+      "vertices": 673,
+      "triangles": 1288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "45ba28e13c5e2a43a4890f367f244a6e85fc808e7408d5a6b3d99eb2d038c318",
+      "triangle_sha256": "ea0f0f5eed58c0e5a6fa7cb99e64847922f040b7aa696579aa1442109e7d894c"
+    },
+    "OrbitalWall_R": {
+      "vertices": 1841,
+      "triangles": 3600,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "eee2d364c7c28741aee86332f30fb37829fa5e8fbb3663d973580ea849025a84",
+      "triangle_sha256": "232edb6f90289f1b61a7f7eb149316921888c7cd18adf54a7c833c2560d522a0"
+    },
+    "OrbitalWall_L": {
+      "vertices": 1841,
+      "triangles": 3600,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "cea8491d02419003a0db18baf80d1e38c1a84f4fda63a988ee92ecea40efa88f",
+      "triangle_sha256": "a61a94a3783d73321c14c6dc44fce502ebed6917caac71e5ad84bb3c3e37d5fc"
+    },
+    "LipLine": {
+      "vertices": 219,
+      "triangles": 288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "85cd0359861b6a87d2617dec9003de7b8f0fbc71584f407849d861c991356ad3",
+      "triangle_sha256": "6f8014fe20a840de331435a0a660e240bcbf5c3005bd11832d6fc07bbc1e316c"
+    },
+    "Limbus_R": {
+      "vertices": 673,
+      "triangles": 1288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "b21219dd28bbc7d40cc61678694ac32d49d76ed94cde99731588abd5a252c879",
+      "triangle_sha256": "ea0f0f5eed58c0e5a6fa7cb99e64847922f040b7aa696579aa1442109e7d894c"
+    },
+    "Limbus_L": {
+      "vertices": 673,
+      "triangles": 1288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "e9deae2fd2432c8dbb8270366adec63b44e95c77a11cd7fbd3cdff8a988c83f0",
+      "triangle_sha256": "ea0f0f5eed58c0e5a6fa7cb99e64847922f040b7aa696579aa1442109e7d894c"
+    },
+    "LidUpper_R": {
+      "vertices": 1022,
+      "triangles": 1872,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "b5836d03446a4101f9fd9aaa0c19129c530774dc21d48e194c6082632873952e",
+      "triangle_sha256": "cc8cba69f57ba7a7134bcb764d0ae1a317169f8a3140c4da0aedadb26518cfe0"
+    },
+    "LidUpper_L": {
+      "vertices": 1022,
+      "triangles": 1872,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "95201af40da205f76cec638bf05e88bcf253fef82f1fe59aa0e7af12bc4f35c5",
+      "triangle_sha256": "6264fc836a8de9503ac11b41f6eb5cb1cb6981180cc44b8cb6a3f0d4f2207131"
+    },
+    "LidLower_R": {
+      "vertices": 1022,
+      "triangles": 1872,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "4a916240994287b6d4246c97ff112918567c38ee7a10652ce85c53084ebe4585",
+      "triangle_sha256": "6264fc836a8de9503ac11b41f6eb5cb1cb6981180cc44b8cb6a3f0d4f2207131"
+    },
+    "LidLower_L": {
+      "vertices": 1022,
+      "triangles": 1872,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "07df33903a1727162e7a4a6a1586529c6067294bb7b0e80909b8850d43d07471",
+      "triangle_sha256": "cc8cba69f57ba7a7134bcb764d0ae1a317169f8a3140c4da0aedadb26518cfe0"
+    },
+    "Iris_R": {
+      "vertices": 673,
+      "triangles": 1288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "18859413e20ed699aaf221e7133e59d2acae9782407e27eb858aa3d88b8d6077",
+      "triangle_sha256": "ea0f0f5eed58c0e5a6fa7cb99e64847922f040b7aa696579aa1442109e7d894c"
+    },
+    "Iris_L": {
+      "vertices": 673,
+      "triangles": 1288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "54ebd8e276b23d17299aca917a15f58ecea29e9d772f57b1bc86b53bd7386624",
+      "triangle_sha256": "ea0f0f5eed58c0e5a6fa7cb99e64847922f040b7aa696579aa1442109e7d894c"
+    },
+    "Glint_R": {
+      "vertices": 673,
+      "triangles": 1288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "4326674b37c8f9349f7568935052bb9954e4f3d3b4c129e666555189171c63ee",
+      "triangle_sha256": "ea0f0f5eed58c0e5a6fa7cb99e64847922f040b7aa696579aa1442109e7d894c"
+    },
+    "Glint_L": {
+      "vertices": 673,
+      "triangles": 1288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "140b1dfb8dde7cdcc94f838db8f76aa7cddb706a43175a5fd0284784788a01d7",
+      "triangle_sha256": "ea0f0f5eed58c0e5a6fa7cb99e64847922f040b7aa696579aa1442109e7d894c"
+    },
+    "Brow_R": {
+      "vertices": 219,
+      "triangles": 288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "11fd2365b0abf17d9aa823b6cc8b1238a4fe149470aa97b554fe020d3b02441d",
+      "triangle_sha256": "f84a29aa0440a7548f98040580d3e6d8ba0285b30c8f26313b1073ace5bba54a"
+    },
+    "Brow_L": {
+      "vertices": 219,
+      "triangles": 288,
+      "materials": 1,
+      "uv": 1,
+      "source": "ART28 fbd4881",
+      "bone": "head",
+      "zero_area": 0,
+      "vertex_sha256": "f90d097371014dc6a6fa00b0e44a8155f46181e97e0e6910737b8cc02de5e47e",
+      "triangle_sha256": "6f8014fe20a840de331435a0a660e240bcbf5c3005bd11832d6fc07bbc1e316c"
+    }
+  },
+  "checks": {
+    "collar_head_pairs": 0,
+    "cord_ring_pairs": [
+      0,
+      0
+    ],
+    "ring_chest_pairs": 0
+  },
+  "section_mm": {
+    "shoulder_L": [
+      155.1999969482422,
+      3.9600000381469727,
+      1382.02001953125
+    ],
+    "elbow_L": [
+      188.0,
+      2.0199999809265137,
+      1138.0
+    ],
+    "wrist_L": [
+      253.02000427246094,
+      -25.739999771118164,
+      915.9600219726562
+    ],
+    "knee_L": [
+      114.6500015258789,
+      -14.529999732971191,
+      512.0399780273438
+    ],
+    "ankle_L": [
+      139.32000732421875,
+      -16.209999084472656,
+      87.9800033569336
+    ],
+    "sole_L": 0.0,
+    "shoulder_R": [
+      -156.4499969482422,
+      6.949999809265137,
+      1382.0999755859375
+    ],
+    "elbow_R": [
+      -188.8699951171875,
+      1.340000033378601,
+      1138.010009765625
+    ],
+    "wrist_R": [
+      -252.77999877929688,
+      -25.530000686645508,
+      915.9299926757812
+    ],
+    "knee_R": [
+      -111.58000183105469,
+      -7.960000038146973,
+      511.9599914550781
+    ],
+    "ankle_R": [
+      -139.25999450683594,
+      -16.3799991607666,
+      88.0
+    ],
+    "sole_R": 0.0328231006860733
+  },
+  "original_faces_assigned": {
+    "BackFlap": 8860,
+    "Belt": 2983,
+    "BootCuff_L": 5074,
+    "BootCuff_R": 5011,
+    "Boot_L": 10363,
+    "Boot_R": 10111,
+    "Collar": 5788,
+    "Cuff_L": 4764,
+    "Cuff_R": 4766,
+    "Forearm_L": 3226,
+    "Forearm_R": 3312,
+    "FrontFlap": 12470,
+    "Neck": 3483,
+    "Palm_L": 2378,
+    "Palm_R": 2420,
+    "Sleeve_L": 7338,
+    "Sleeve_R": 7614,
+    "Tail_L": 7555,
+    "Trouser_L": 20024,
+    "Trouser_R": 20919,
+    "Tunic": 18407
+  },
+  "head_sha256": "1b245a9ed2a44ad6499d72e1cba1842ed1aa1b37120c4b851263087c05cfea9c",
+  "body_sha256": "c91718680678f0a6ab28a49a6e6a0b41d3a0d179ae453f9063051d6273af007c",
+  "fit": "Natural",
+  "blend_sha256": {
+    "QY_Natural.blend": "d7da0e464685ffd393090985f228174c6e38171ec2d8d3ca2f8cb86d7b159557"
+  }
+}

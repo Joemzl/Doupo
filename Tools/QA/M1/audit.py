@@ -554,6 +554,11 @@ def verify_run(tags, build, fps):
     run = one(tags["Run"], "M1Run")
     require(run["build"] == build and run["dirty"] == "0" and int(run["fps"]) == fps
             and run["run"] and run["source"] == "FPlatformTime", "版本、修改、场次或档位异常")
+    return verify_trace(tags, run, fps)
+
+
+def verify_trace(tags, run, fps):
+    """仅查帧与事件。实时冒烟可单查，身份和版本仍须独立验证。"""
     n = int(tags["Result"][0]["frames"])
     timing = one(tags["Timing"], "M1Timing")
     require(int(timing["frames"]) == n and int(timing["intervals"]) == n-1

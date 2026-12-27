@@ -5,8 +5,8 @@ from pathlib import Path
 
 root=Path(__file__).resolve().parents[3]
 stage=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
-assert stage.parent==root/'Saved/ENV03' and stage.name in ('Stage','StageB','Night','Night2','Night3')
-src=root/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE01'
+assert stage.parent==root/'Saved/ENV03' and stage.name in ('Stage','StageB','Night','Night2','Night3','Night4')
+src=root/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE03'
 dst='/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit'
 manifest=json.loads((src/'manifest.json').read_text())['meshes']
 editor=u.EditorAssetLibrary
@@ -14,8 +14,8 @@ tools=u.AssetToolsHelpers.get_asset_tools()
 levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
 actors=u.get_editor_subsystem(u.EditorActorSubsystem)
 M=u.MaterialEditingLibrary
-textures={'Stone':['Crags','Ancient','Village','Crown','Hill'],'Loam':['Court'],'Cedar':['TrainingTarget'],'Sky':['Stars']}
-emit={'Ridges':1.,'Crescent':5.6,'Windows':2.9,'Stars':1.}
+textures={'Stone':['Crags','Village','Crown','Hill'],'Summits':['Ridges'],'Bark':['Ancient'],'Loam':['Court'],'Cedar':['TrainingTarget'],'Sky':['Stars']}
+emit={'Ridges':.69,'Crescent':5.6,'Windows':2.9,'Stars':1.}
 def fetch(name,ext):
     if editor.does_asset_exist(dst+'/'+name):
         return editor.load_asset(dst+'/'+name)
@@ -67,7 +67,7 @@ def material(key):
         rough.set_editor_property('r',.83)
         assert M.connect_material_property(rough,'',u.MaterialProperty.MP_ROUGHNESS)
         ambient=node(u.MaterialExpressionMultiply,-250,430)
-        ambient.set_editor_property('const_b',.21 if key=='TrainingTarget' else .105)
+        ambient.set_editor_property('const_b',{'TrainingTarget':.37,'Crags':.29,'Ancient':.265,'Crown':.28,'Court':.186,'Verge':.23}.get(key,.152))
         assert M.connect_material_expressions(value,'',ambient,'A')
         assert M.connect_material_property(ambient,'',u.MaterialProperty.MP_EMISSIVE_COLOR)
     M.recompile_material(mat)
@@ -103,9 +103,9 @@ def build():
         comp.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
         comp.set_cast_shadow(key in ('Crags','Crown','Ancient','Village'))
     for name,pitch,yaw,power,rgb in [
-        ('Moon',-42,127,2.55,(.47,.68,1.)),
-        ('SkyFill',-28,-58,1.18,(.42,.59,.89)),
-        ('SleeveRim',-12,85,2.05,(.29,.58,1.))]:
+        ('Moon',-38,127,3.85,(.67,.8,1.)),
+        ('SkyFill',-28,-58,2.24,(.64,.76,.93)),
+        ('SleeveRim',-12,85,2.63,(.36,.65,1.))]:
         obj=spawn(u.DirectionalLight,name,(0,0,750),(0,pitch,yaw))
         l=obj.light_component
         l.set_mobility(u.ComponentMobility.MOVABLE)

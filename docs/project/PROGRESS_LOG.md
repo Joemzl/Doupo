@@ -331,3 +331,11 @@ CL-12 `5002dc3` 的首轮无窗口联调日志 `Saved/W/CL-12/Saved/CL12/FirstTe
 **动作与联调**　两份无标识原速盲审均选[下排 C](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Guard.mp4)。保留 B 支撑及独立回架，修首段 f34–35 后手收肋，实机再定。30/60 Hz 固定步长回放两组战果成立，逐帧截图吞吐约 18 FPS，不能证明实机帧率。QA 另查到同轮多次闪避的蹬离标志未重置，交客户端补反例。
 
 **PM-24 整身复验**　[ART-29](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/README.md) 运行 `efcdb205-19a2-43a9-a772-8130ca0a1fc5`，工坊节点耗时 91.886 秒，四路输入与取回件相符。全身 GLB 共 239,460 三角和三张 2048 方图，回执标记复用，首次请求和作业关联可查，账户结算未知。主美核对衣装和带尾，TA 核对 UV 缝、腕距和头身对位，制作人确认可拆件试绑。整身原头只作对位，采用 ART-28 修形头。双手、独立古戒、摆尾、高领及发束需要动态复核。
+
+**PM-28 试装与退修**　角色修形 `1d68f83` 恢复右 38° 远瞳，正面与双斜面闭眼通过。主美、TA 和角色岗均在[左侧图](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/Edit/Views/04_Left_Base.png)像素 (241,546) 复现额外眼白，90° 闭眼仍有 464 个可见采样，退修外眼角并加验两侧全角度。本轮 Genesis 已用于实物[独立关卡](../../Handoff/ENV03/UE01/README.md)与独立活动靶，三岩收回原轮廓，清除双层顶盖。对照[出生](../../Handoff/ENV03/UE01/Shots/A.png)与[转身](../../Handoff/ENV03/UE01/Shots/Orbit180.png)，只收空间测试。转身无远景、树冠过暗、靶和中岩重叠，场景岗据 [ART-27 材质设计](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/Materials/README.md)返修。
+
+**动作、特效与复练**　[收肋片](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Rib.mp4)首段 f34→35 急甩消失，f326–339 可见直接接掌。TA 用同版源测得 267–283 ms 右腕跨段位移降至 3.58 cm，异版拼接会错约 46 cm，制作人已更正取段口径。动作和主策划以[真桩](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/C3.md)查到首拳 168 厘米起手隔空约 23.56 厘米，140 起手后两拳有深穿风险，保留 110/66、70/66，另测 82/108，等待实际拳面。特效首轮触发 218 次均与事件相符，视觉退修。客户端 `2994944` 六态复练和同轮重复闪避经 QA 独立复核。非固定步长采集首轮 960×540 约 60 FPS，912 帧无缺，修改中采集仅作工具冒烟。
+
+**眼部与空间实测**　[头修二版](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/Edit02/Sweep.png)新增双眼外眦包覆。角色岗 180 组、TA 独立试绑 252 组及主美对原失败视角的抽查均未再发现额外露白，准入实际头身联装。主美核对环境首版 23 个机位，三组自由机位全画面中位亮度落后确认稿约两档，局部补光并补齐转身后的远景。客户端 `cfe666b` 用 `801641f` 重开 PIE 两轮八次复位，玩家、靶与环境各一。1280×720 实时双档 29.998/60.000 FPS，无丢帧。正式青衣和动作尚未装入，保留为中途证据。另退回冷启动首次输入、H 重入锁定矛盾、打断提示清空和背向退距误导。
+
+**交付归档**　按任务表预留唯一入口、实机、独立 QA 和同机位美术证据目录。最终以同一干净提交复测，原速 MP4 纳入该目录的 Git LFS。落盘原始读回、缓存和临时工程不入库。

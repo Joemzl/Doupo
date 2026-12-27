@@ -1,6 +1,6 @@
 # ART-29 · 萧炎 · 少年期 · 青衣 · 全身自然姿
 
-第一章第一关 1-3 萧家后山，制作人 PM-24 放行单次全身小样。基线 cd00fb1。原件与审形图交主美、TA-10 复核，限项目内使用。头部以 ART-28 独立修订件为准。
+[修订头身装配、试绑副本与两姿验证](Assembly/README.md)。第一章第一关 1-3 萧家后山，制作人 PM-24 放行单次全身小样。基线 cd00fb1。原件与审形图交主美、TA-10 复核，限项目内使用。头部以 ART-28 独立修订件为准。
 
 [工坊原始 GLB](Full_v01/Received/original.glb) · [四路与脱敏回执](Full_v01/Received/manifest.json) · [未运行时清单](Full_v01/manifest.json) · [配方](Full_v01/recipe.redacted.json) · [网格量测](Full_v01/Review/mesh.json)
 

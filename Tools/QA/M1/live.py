@@ -1,0 +1,330 @@
+"""QA-02 只读核对 CL-12 Realtime 游戏窗口自动回放（167e22f 起）。
+
+python -X utf8 -B Tools/QA/M1/live.py <单批目录> --build <40 位候选提交>
+每档各一套 Realtime-档位-32位场次号.log/.csv/.json/.mp4。忽略轮转日志。
+依赖 ffprobe、OpenCV、NumPy。只用日志、影片和既有规则复算，不运行客户端。
+退出 0 仅说明双档数据自洽。打印的 SHA256 用于后续比对，不能证明二进制来源。
+平台时间为游戏线程采样，present 为渲染回调。均不代表屏幕扫描或真人操作。
+"""
+import argparse
+import csv
+import json
+import math
+from pathlib import Path
+import re
+import subprocess
+
+import audit as qa
+from audit import close, one, require
+import batch
+
+
+STOPS = dict(Punch1=.04, Punch2=.05, Punch3=.08, Pull=.05, Burst=.09)
+SUITE = re.compile(r"Realtime-(30|60)-([0-9a-f]{32})\.(log|csv|json|mp4)")
+COLUMNS = "video_index frame round game_start delta wall present pts_90k".split()
+
+
+def rows(text, name):
+    return [qa.fields(re.findall(r"(\w+)=(\S+)", line))
+            for line in re.findall(r"LogTemp: Display: M1"+name+r" (.*)", text)]
+
+
+def identity(tags, hz, token, build):
+    run = one(tags["Run"], "M1Run")
+    cmd = one(tags["engine"], "启动行")
+    require(run["build"] == build and run["run"] == token and run["fps"] == str(hz),
+            "候选版本、场次号或档位不符")
+    require(run["dirty"] == "0" and "-m1dirty" not in cmd, "dirty，不能归属干净候选")
+    qa.verify_identity(tags, build)
+    require(run["branch"].lower() == one(re.findall(r"-m1branch=(\S+)", cmd), "分支")
+            and run["engine"], "分支或引擎不符")
+
+
+def realtime(tags, hz):
+    cmd = one(tags["engine"], "启动行")
+    run, timing = one(tags["Run"], "M1Run"), one(tags["Timing"], "M1Timing")
+    require(run["fixed"] == "0" and not re.search(r"-(usefixedtimestep|benchmark|fixedfps|m1movie)\b", cmd),
+            "固定步长不可作实时证据")
+    require(run["source"] == timing["timer"] == "FPlatformTime" and run["nullrhi"] == "0"
+            and timing["rendered"] == timing["capture"] == tags["Start"][0]["replay"] == "1"
+            and {"-game", "-m1replay", "-m1realtime", "-m1trace", "-m1profile"} <= set(cmd.split())
+            and not re.search(r"-(nullrhi|m1(tour|practice|motion|unlocked|shots))\b", cmd),
+            "缺游戏窗口实时采集或混用其他模式")
+    require(one(re.findall(r"t\.maxfps\s+(\d+)\b", cmd), "t.MaxFPS") == str(hz), "帧率上限不符")
+
+
+def inputs(at):
+    # 客户端用上帧 delta 判跨点。在这里直接使用相邻两次起始时间。
+    prev = -1
+    for t in at:
+        now = t + .00001
+
+        def press(*times):
+            return any(prev < sec <= now for sec in times)
+
+        back = press(4.6)
+        forward = -1 if back else int(1.4 <= now < 2.1)
+        attack = (3 if press(2.65, 3.22, 3.8) else 6 if press(5.5, 8.9, 11.1, 13.3)
+                  else 7 if press(5.86, 9.24, 11.44, 13.64) else 0)
+        yield (forward, 0, 0, back, attack, press(2.25), press(8), press(7.6, 8.5, 10.7, 12.9))
+        prev = now
+
+
+def gameplay(tags, sim, hz):
+    qa.check_setup(tags)
+    qa.validate_events(tags)
+    qa.verify_trace(tags, one(tags["Run"], "M1Run"), hz)
+    qa.continuous(tags, trace=True)
+    batch.ledger(tags)
+    rounds = 1
+    elapsed = 0.
+    events = tags["Event"]
+    for f, (s, row, keys) in enumerate(zip(tags["Sample"], sim, inputs(float(v["at"]) for v in sim), strict=True)):
+        start, dt = float(row["at"]), float(row["delta"])
+        require(tuple(s["keys"]) == keys, f"f{f} 输入或时刻错，预期 {keys}")
+        if keys[-1]:
+            rounds += 1
+            elapsed = 0.
+        else:
+            elapsed += dt
+        require(s["round"] == row["round"] == str(rounds), f"f{f} F5 轮号不符")
+        require(int(s["lock"]) == int(2.25 <= start+.00001 < 7.6), f"f{f} 锁定错")
+        if start < 1.4:
+            close(s["yaw"], -88 if .75 <= start+.00001 < 1.1 else -90)
+        # 顿帧按真实秒消耗，战斗钟仍以 5% 运行。F5 帧不推进新局。
+        current = [e for e in events if e["round"] == rounds]
+
+        def combat(real):
+            return real - .95*sum(min(STOPS[e["action"]], max(0., real-e["real"]))
+                                  for e in current if e["event"] == "Hit")
+
+        require(abs(float(s["real"])-elapsed) < .000005 and abs(float(s["t"])-combat(elapsed)) < .000005,
+                f"f{f} 轮{rounds} 真实秒或战斗秒不符")
+        for e in current:
+            if e["frame"] == f:
+                require(elapsed-dt-.000002 <= e["real"] <= elapsed+.000002
+                        and abs(e["t"]-combat(e["real"])) < .000005, f"f{f} {e['event']} 事件钟不符")
+    require(rounds == 5, "缺 H 过渡或自由复练")
+
+
+def stats(samples, hz):
+    n = len(samples)
+    return dict(intervals=n, fps=n/sum(samples), avgMs=1000*sum(samples)/n,
+                p95Ms=1000*sorted(samples)[int(.95*(n-1))], maxMs=1000*max(samples),
+                slowIntervals=sum(v > 1.5/hz for v in samples))
+
+
+def validate_clocks(tags, sim, views, hz):
+    n = int(one(tags["Result"], "M1Result")["frames"])
+    require(len(sim) == len(views) == len(tags["Sample"]) == n > 1, "缺游戏帧或渲染回调")
+    at = delta = stamp = present = 0.
+    for i, (s, v) in enumerate(zip(sim, views)):
+        require(s["frame"] == v["frame"] == v["index"] == str(i), f"f{i} 帧序重复或跳号")
+        close(s["at"], at+delta, 3e-9)
+        at, delta, tick, render = map(float, (s["at"], s["delta"], s["stamp"], v["present"]))
+        require(all(map(math.isfinite, (at, delta, tick, render))) and delta > 0
+                and tick > stamp and render >= tick and render > present, f"f{i} 时钟异常")
+        close(s["wall"], tick-stamp if i else 0., 1e-8)
+        stamp, present = tick, render
+    require(at+.00001 < 15.2 <= at+delta+.00001, "连续回放提前截断或尾部多帧")
+    require(len({float(s["delta"]) for s in sim}) > 1, "全程固定步长，需查时间来源")
+    wall = sorted(float(s["wall"]) for s in sim[1:])
+    p = one([r for r in tags["Profile"] if r["unit"] == "Wall"], "Wall")
+    summary = stats(wall, hz)
+    require(int(p["over60"]) == sum(v > 1/60 for v in wall), "超 60 帧预算计数不符")
+    for key, val in [("avg", summary["avgMs"]), ("p95", summary["p95Ms"]),
+                     ("p99", 1000*wall[int(.99*(len(wall)-1))]), ("max", summary["maxMs"])]:
+        close(p[key], val, .000501)
+    close(tags["Timing"][0]["wallFps"], summary["fps"], .00051)
+    # 错档和超过一个标称帧的跨钟偏移列为人工复查项，不裁定性能合格线。
+    offset = float(sim[0]["delta"])
+    first = float(sim[0]["stamp"])
+    drift = max(abs(float(r["at"])+float(r["delta"])-offset-(float(r["stamp"])-first)) for r in sim)
+    render_span = float(views[-1]["present"])-float(views[0]["present"])
+    require(drift <= 1/hz, f"游戏时间与墙钟最大偏移 {drift*1000:.3f} ms")
+    require(abs(render_span-sum(wall)) <= 1/hz, "影片时长与墙钟偏差超过一帧")
+    print(f"  推进与墙钟最大偏移 {drift*1000:.3f} ms")
+    require(round(summary["fps"]) == hz, f"实测 {summary['fps']:.3f} FPS，需复核档位")
+
+
+def mapping(sim, views):
+    first = float(views[0]["present"])
+    for i, (s, v) in enumerate(zip(sim, views, strict=True)):
+        pts = round(90000*(float(v["present"])-first))
+        yield [str(i), s["frame"], s["round"], s["at"], s["delta"], s["wall"], v["present"], str(pts)]
+
+
+def check_table(table, expected):
+    require(next(table, None) == COLUMNS, "CSV 表头错误")
+    for f, (row, ref) in enumerate(zip(table, expected, strict=True)):
+        require(row == ref, f"f{f} CSV 帧、轮或时钟与日志不符")
+
+
+def receipt(raw, sim, views, hz, token):
+    first, file, end = rows(raw, "Recorder")
+    surface = one(rows(raw, "Surface"), "M1Surface")
+    require(first == dict(window="1", slate="1", null="0") and file["file"].replace("\\", "/").split("/")[-1] == token+".raw"
+            and end == dict(written=str(len(sim)), rejected="0", pending="0", saved="1"), "窗口、场次或写帧异常")
+    events = rows(raw, "Event")
+
+    def section(r):
+        idx = [i for i, row in enumerate(sim) if r == 0 or row["round"] == str(r)]
+        require(len(idx) > 1 and len(idx) == idx[-1]-idx[0]+1, f"轮{r} 不连续")
+        frames = [sim[i] for i in idx]
+        delta = [float(row["delta"]) for row in frames]
+        stamps = [float(views[i]["present"]) for i in idx]
+        return dict(first=idx[0], last=idx[-1], gameSeconds=sum(delta),
+                    delta=stats(delta, hz), wall=stats([float(s["wall"]) for s in frames[1:]], hz),
+                    present=stats([b-a for a, b in zip(stamps, stamps[1:])], hz),
+                    playbackSpeed=sum(delta[1:])/(stamps[-1]-stamps[0]),
+                    events=[e for e in events if e["round"] == str(r)])
+
+    return dict(run=one(rows(raw, "Run"), "M1Run"), recorder=end, surface=surface, missing=[],
+                whole=section(0), rounds={str(r): section(r) for r in range(1, 6)})
+
+
+def compare(data, expected, name="JSON"):
+    require(type(data) is type(expected), f"{name} 类型错误")
+    if isinstance(expected, dict):
+        require(data.keys() == expected.keys(), f"{name} 字段不一致")
+        for key, value in expected.items():
+            compare(data[key], value, name+"."+key)
+    elif isinstance(expected, float):
+        require(math.isclose(data, expected, rel_tol=1e-10, abs_tol=1e-9), f"{name} 统计值不符")
+    else:
+        require(data == expected, f"{name} 缺帧、事件或字段内容不符")
+
+
+def check_pts(probe, surface, expected):
+    stream = one([s for s in probe["streams"] if s["codec_type"] == "video"], "视频轨")
+    require(stream["time_base"] == "1/90000" and stream["start_pts"] == 0
+            and stream["codec_name"] == "h264" and int(stream["nb_frames"]) == len(expected)
+            and all(stream[k] == int(surface[k]) for k in ("width", "height")), "视频时基、编码、分辨率或帧数异常")
+    last = -1
+    frames = [v for v in probe["frames"] if v["media_type"] == "video"]
+    for f, (frame, row) in enumerate(zip(frames, expected, strict=True)):
+        require(frame["pts"] == int(row[-1]) > last, f"f{f} 影片 PTS 与实际渲染回调不符")
+        last = frame["pts"]
+    require(len(probe["streams"]) == 1, "含额外轨道，须查原片来源与 A/V 同步")
+
+
+def movie(path, surface, expected):
+    result = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
+                             "stream=codec_type,codec_name,width,height,time_base,start_pts,nb_frames:frame=pts,media_type",
+                             "-of", "json", str(path)], capture_output=True, check=True)
+    require(not result.stderr, f"ffprobe 解码异常 {result.stderr[:120]}")
+    check_pts(json.loads(result.stdout), surface, expected)
+    batch.decode(path, len(expected))
+    print("  影片逐帧解码与 PTS 相符，无音轨，实际出声与 A/V 同步未验")
+
+
+def report(tags, rec, table):
+    for r, part in [("全程", rec["whole"]), *rec["rounds"].items()]:
+        first, last = part["first"], part["last"]
+        wall, view = part["wall"], part["present"]
+        print(f"  {r} f{first}–{last} 墙钟/渲染 {wall['fps']:.3f}/{view['fps']:.3f} FPS"
+              f" P95 {wall['p95Ms']:.3f}/{view['p95Ms']:.3f} ms"
+              f" 最慢 {wall['maxMs']:.3f}/{view['maxMs']:.3f} ms"
+              f" 超1.5帧 {wall['slowIntervals']}/{view['slowIntervals']} 倍速 {part['playbackSpeed']:.6f}")
+        if r == "全程":
+            continue
+        s = tags["Sample"][last]
+        e = part["events"][-1]
+        f = int(e["frame"])
+        print(f"    {e['event']} {e['hits']}击/{e['damage']} f{f} 影片 {int(table[f][-1])/90000:.4f}s"
+              f" 战斗/真实 {e['t']}/{e['real']}s 局末 {s['t']}/{s['real']}s")
+
+
+def examine(base, hz, token, build, errors):
+    raw = base.with_suffix(".log").read_text(encoding="utf-8-sig")
+    tags = qa.read_log(raw)
+    sim, views = rows(raw, "Realtime"), rows(raw, "Video")
+
+    def check(label, func, *args):
+        try:
+            return func(*args)
+        except (ValueError, KeyError, IndexError, TypeError, ArithmeticError, OSError,
+                csv.Error, subprocess.SubprocessError) as ex:
+            errors.append(f"{hz} {label} {ex}")
+
+    check("版本", identity, tags, hz, token, build)
+    check("采集方式", realtime, tags, hz)
+    check("帧序与墙钟", validate_clocks, tags, sim, views, hz)
+    check("输入与四局", gameplay, tags, sim, hz)
+    if "M1Audio " in raw:
+        check("音效与特效事件", batch.feedback, raw, tags, "Movie")
+    else:
+        print("  未记录声音探针，音效事件未验")
+    table = list(mapping(sim, views))
+    with base.with_suffix(".csv").open(encoding="utf-8-sig", newline="") as stream:
+        check("映射", check_table, csv.reader(stream), table)
+    rec = receipt(raw, sim, views, hz, token)
+    check("影片", movie, base.with_suffix(".mp4"), rec["surface"], table)
+    check("回执", compare, json.loads(base.with_suffix(".json").read_bytes(), object_pairs_hook=qa.fields), rec)
+    report(tags, rec, table)
+    assets = {k: v for k, v in one(tags["Assets"], "M1Assets").items() if k != "_line"}
+    print("  资产", assets)
+    cmd = one(tags["engine"], "启动行")
+    framing = qa.fields(re.findall(r"-m1(reach|stop|shoulder|arm|lockarm|height|pitch|far|close)=(\S+)", cmd))
+    close(framing["reach"], 110)
+    close(framing["stop"], 66)
+    close(framing["shoulder"], float(tags["Start"][0]["shoulder"]))
+    for dim, key in [("x", "width"), ("y", "height")]:
+        require(one(re.findall(r"-res"+dim+r"=(\d+)", cmd), key) == rec["surface"][key], f"{key} 与启动行不符")
+    return rec["run"]["branch"], rec["run"]["engine"], rec["surface"], assets, framing
+
+
+def discover(paths, errors):
+    groups = {30: {}, 60: {}}
+    for path in paths:
+        match = SUITE.fullmatch(path.name)
+        if match:
+            hz, token, ext = match.groups()
+            groups[int(hz)].setdefault(token, {})[ext] = path
+    if groups[30].keys() & groups[60].keys():
+        errors.append("两档重复场次号")
+    for hz, choices in groups.items():
+        if len(choices) != 1:
+            errors.append(f"{hz} 档重复或混批" if choices else f"缺 {hz} 档场次号套件")
+            continue
+        token, paths = next(iter(choices.items()))
+        missing = {"log", "csv", "mp4", "json"} - paths.keys()
+        if missing:
+            errors.append(f"{hz} 缺 {sorted(missing)}")
+        else:
+            yield hz, token, paths
+
+
+def audit(root, build):
+    require(re.fullmatch("[a-f0-9]{40}", build), "需完整 40 位候选提交")
+    errors, configs, hashes = [], [], set()
+    for hz, token, paths in discover(root.iterdir(), errors):
+        print(f"{hz} {token} 候选 {build}")
+        try:
+            for kind, path in sorted(paths.items()):
+                sha = qa.hash_file(path)
+                print(f"  {kind} SHA256 {sha}")
+                if sha in hashes:
+                    errors.append(f"{hz} 跨档重复文件 {kind}")
+                hashes.add(sha)
+            configs.append(examine(paths["log"].with_suffix(""), hz, token, build, errors))
+        except (ValueError, KeyError, IndexError, TypeError, ArithmeticError, OSError) as ex:
+            errors.append(f"{hz} 套件不完整或格式错误 {ex}")
+    if len(configs) == 2 and configs[0] != configs[1]:
+        errors.append("双档分支、引擎、画幅、镜头或资产开关不一致")
+    return errors
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--build", required=True)
+    args = parser.parse_args()
+    try:
+        issues = audit(args.root, args.build)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    for issue in issues:
+        print("需复核", issue)
+    print("证据有缺口" if issues else "双档自动回放数据自洽", "｜ 真人、画面、实机听感与最终验收均未签署")
+    raise SystemExit(int(bool(issues)))
