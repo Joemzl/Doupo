@@ -1,10 +1,14 @@
-"""python -X utf8 -B Tools/QA/M1/test_live.py <cfe666b 套件目录> [e2b875ce 冒烟目录]
+"""python -X utf8 -B Tools/QA/M1/test_live.py <cfe666b 套件目录> [e2b875ce 冒烟目录 [Costs04 目录]]
 只读真实文件。反例在内存中修改，不能替代客户端复测。
 """
 from contextlib import redirect_stdout
 from copy import deepcopy
 from io import StringIO
+import csv
+import hashlib
+from tempfile import TemporaryDirectory
 import json
+import re
 from pathlib import Path
 import sys
 import unittest
@@ -16,6 +20,12 @@ BUILD = "cfe666b9adbfcb9602ec7c071a103c60bbfd34d2"
 
 
 class Realtime(unittest.TestCase):
+    def add_reset_state(self,tags):
+        for s in tags["Sample"]:
+            free = s["round"] not in ("1","2") or (s["round"]=="2" and float(s["real"])>.3)
+            s.update(run=self.token,mode="Free" if free else "Tutorial",lesson="0" if free else "1",
+                     qi="50",pullCD="0",burstCD="0",dodgeCD="0",hits="0",damage="0",chain="0",buffer="Idle")
+
     @classmethod
     def setUpClass(cls):
         cls.log = live.one(list(ROOT.glob("Realtime-60-*.log")), "60 档")
@@ -71,6 +81,7 @@ class Realtime(unittest.TestCase):
         tags["HillCourt"] = [live.NEAR.copy()]
         tags["Walk"] = [dict(run=self.token,realtime="1",begin="1.400",end="2.150")]
         self.assertEqual(live.walk_end(tags),2.15)
+        self.add_reset_state(tags)
         with self.assertRaises(ValueError):
             live.walk_end(dict(tags,HillCourt=[]))
         times = (1.39,1.40,2.10,2.149,2.15,2.25,2.65)
@@ -115,6 +126,100 @@ class Realtime(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 live.gameplay(tags, self.sim, 60)
 
+    def test_f5_same_sample(self):
+        tags = deepcopy(self.tags)
+        live.qa.verify_trace(tags,tags["Run"][0],60)
+        frames = [e["frame"] for e in tags["Event"] if e["source"]=="F5"]
+        self.assertEqual(len(frames),4)
+        for f in frames:
+            s = tags["Sample"][f]
+            before = tags["Sample"][f-1]
+            original = s.copy()
+            for change in [dict(p="(0,266,0)",target="(0,96)"),dict(lock="1"),dict(air="1"),
+                           dict(stage="1"),dict(id="2"),dict(target="(1,-200)"),dict(face="(0,1)"),
+                           dict(axis="(1,0)"),dict(vz="-1"),dict(capsuleZ="91"),dict(action="Pull")]:
+                s.update(change)
+                with self.subTest(f=f,change=change), self.assertRaisesRegex(ValueError,"F5"):
+                    live.verify_inputs(tags,self.sim)
+                s.update(original)
+            s.update(p=before["p"],target=before["target"])
+            if s["p"]!=original["p"] or s["target"]!=original["target"]:
+                with self.assertRaisesRegex(ValueError,"F5"):
+                    live.qa.verify_trace(tags,tags["Run"][0],60)
+            s.update(original)
+
+    def test_reset_resources(self):
+        tags=deepcopy(self.tags)
+        self.add_reset_state(tags)
+        run=tags["Run"][0]
+        live.qa.verify_trace(tags,run,60)
+        live.verify_inputs(tags,self.sim)
+        fs=[e["frame"] for e in tags["Event"] if e["source"]=="F5"]
+        for f in fs:
+            s=tags["Sample"][f]
+            for k in ("qi","pullCD","burstCD","dodgeCD","hits","damage","chain","buffer","mode","lesson","run"):
+                old=s[k]
+                for v in (None,"99"):
+                    if v is None:
+                        del s[k]
+                    else:
+                        s[k]=v
+                    with self.subTest(f=f,k=k,v=v),self.assertRaisesRegex(ValueError,"F5"):
+                        live.qa.verify_trace(tags,run,60)
+                    s[k]=old
+
+    def test_capture_chain(self):
+        root=Path(__file__).resolve().parents[3]/"Saved/QA02"
+        root.mkdir(exist_ok=True,parents=True)
+        sha=lambda b:hashlib.sha256(b).hexdigest()
+        token=self.token
+        with TemporaryDirectory(dir=root) as d:
+            base=Path(d)/("Realtime-60-"+token)
+            rawfile=base.with_name(token+".raw")
+            pixels=bytes(range(32))
+            rawfile.write_bytes(pixels)
+            log=(f"LogTemp: Display: M1Origin run={token} receipt=test role=Realtime\n"
+                 f"LogTemp: Display: M1Raw run={token} frames=2 bytes=32 sha256={sha(pixels)}\r\n")
+            table=self.table[:2]
+            data=[live.COLUMNS+"run time_base raw offset bytes sha256".split()]
+            for i,s in enumerate(table):
+                data.append(s+[token,"1/90000",rawfile.name,str(16*i),"16",sha(pixels[16*i:16*i+16])])
+            def write():
+                with base.with_suffix(".csv").open("w",newline="") as out:
+                    csv.writer(out).writerows(data)
+            write()
+            base.with_suffix(".mp4").write_bytes(b"test media, digest only")
+            base.with_suffix(".json").write_bytes(b"{}")
+            linked=dict(build=BUILD,receipt="test",run=token,hz=60,width=2,height=2,frames=2,first=0,last=1,
+                        rawSHA256=sha(pixels),logSHA256=sha(log.encode()),reportSHA256=sha(b"{}").upper(),
+                        csvSHA256=live.qa.hash_file(base.with_suffix(".csv")),mp4SHA256=live.qa.hash_file(base.with_suffix(".mp4")))
+            cert=dict(build=BUILD,receipt="test",run=token,role="Realtime",bindings=linked)
+            def verify():
+                return live.capture_bindings(base,log,table,dict(width=2,height=2),60,token,BUILD,cert)
+            self.assertEqual(verify()["frames"],2)
+            for k in linked:
+                old=linked[k]
+                linked[k]="0"*64
+                with self.subTest(k=k),self.assertRaises(ValueError):
+                    verify()
+                linked[k]=old
+            for col in range(len(data[0])):
+                old=data[1][col]
+                data[1][col]="bad"
+                write()
+                with self.subTest(col=col),self.assertRaisesRegex(ValueError,"f0"):
+                    verify()
+                data[1][col]=old
+            write()
+            for payload in (pixels[:-1],pixels[16:]+pixels[:16],pixels+pixels):
+                rawfile.write_bytes(payload)
+                with self.assertRaises(ValueError):
+                    verify()
+            rawfile.write_bytes(pixels)
+            base.with_suffix(".mp4").write_bytes(b"other video")
+            with self.assertRaises(ValueError):
+                verify()
+
     def test_real_clocks(self):
         for key, value in [("stamp", "140"), ("wall", ".01"), ("at", "0"), ("frame", "4")]:
             sim = deepcopy(self.sim)
@@ -158,7 +263,29 @@ class Realtime(unittest.TestCase):
             live.check_pts(probe, surf, self.table)
 
 
+    def test_resource_proof(self):
+        if not COSTS:
+            self.skipTest("未提供 Costs04 双档")
+        build = "797bf4f734757434655796ef5ca3719aafd49e28"
+        for hz in (30,60):
+            raw = (COSTS/f"Cost{hz}.log").read_text(encoding="utf-8-sig")
+            live.resource_proof(raw,build)
+            sample = next(line for line in raw.splitlines() if f"M1Sample frame={17*hz} " in line)
+            for old,new in ((sample,re.sub(r"\bburstCD=\S+","burstCD=7",sample)),
+                            (sample,re.sub(r"\bqi=\S+","qi=50",sample)),
+                            ("上次出招仍在冷却，现已就绪","已冷却"),
+                            ("M1Released ","MissingReleased "),
+                            ("expected=Repeat","expected=Start"),
+                            ("M1Resource ","MissingResource ")):
+                with self.subTest(hz=hz,mutation=new[:60]):
+                    self.assertIn(old,raw)
+                    self.assertNotEqual(old,new)
+                    with self.assertRaises(ValueError):
+                        live.resource_proof(raw.replace(old,new,1),build)
+
+
 if __name__ == "__main__":
     ROOT = Path(sys.argv[1])
     SMOKE = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+    COSTS = Path(sys.argv[3]) if len(sys.argv)>3 else None
     unittest.main(argv=sys.argv[:1], verbosity=2)
