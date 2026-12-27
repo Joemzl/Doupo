@@ -1,12 +1,12 @@
 # M1 · 萧家后山修炼
 
-**当前处于试装联调，未达交付标准。** 第一章第一关「乌坦城」1-3，`level/ch01-lv01-wutan`，启动基线 `eb4c084`。正式青衣、月夜和同版回归仍在制作。这里先收录已核实的流程和返修依据。试玩入口和 19 项实测将在同一页交接。
+**开发中，暂未达到试玩条件。** 第一章第一关「乌坦城」1-3，`level/ch01-lv01-wutan`，启动基线 `eb4c084`。当前可复核两条美术流程、玩法试验和动作取舍。试穿包与正式版分开。正式角色接入前，普通 Play 会报告缺件。
 
 ## 复查范围
 
 - 制作人按 [producer.toml](../../.codex/agents/producer.toml) 协调八个原专业对话，各岗按 [AGENTS.md](../../AGENTS.md) 的岗位配置接手。主策划兼 QA，独立审片和异常路径复核另记。按[任务清单](../../docs/project/TASKS.md)查每项基线、产物、交接与复验范围。
 - [GD-06 教学与实测用例](../../docs/design/GD-06.md)以本次[配置](../../data/combat_params.json)为准。程序独占角色位移。保留[后闪、起跳选型对照](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/Review60.mp4)与[动作时点](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/MOTION.md)，上排为前版，下排为本轮选用的 C3。静态受阻按[交接表](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/ADOPT.md)核对。以上为离线试片，实机还要核对触地、撞岩和转招。
-- [客户端](../../docs/engineering/CL-12.md)先行验证教学、复练和首轮角色试穿。[特效](../../Tools/VFX/VFX03/CFE/README.md)核对激活与消退。角色和环境使用隔离副本的取样、固定步长采集、实时复练、人工操作应分别判读。
+- [客户端](../../docs/engineering/CL-12.md)的试穿、固定步采集和[特效首帧复验](../../Tools/VFX/VFX03/P1-FirstDraw.md)用于定位问题。最终候选需在[普通工程入口](../../docs/engineering/README.md)验证，按[主策核对工具](../../Tools/QA/M1/)区分规则推算、试装实机、正常实机和真人操作。
 
 ## 两条美术流程的复查入口
 
@@ -25,6 +25,8 @@
 
 **返修依据**　[二版手掌与五指](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Hand02.md) · [三拳九档](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/CL.md) · [贴身 66 厘米新旧对比](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/YIELD.md) · [UE 压缩读回](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Arc.md)。旧的 15 段短打与九档试验需按版本区分。另查[衣领、腰封与补边](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/SurfaceB/README.md)和[试绑 B 连续危险帧](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/FitB_motion.md)，静态无裂缝仍须排查跑停、抬膝和混合时的穿插。
 
+**试穿 B**　[三件裁片](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Hem03/README.md)和[抬腕幅度](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/HEM.md)先在旧驱动上选 16°。移至 [UE 骨姿与连续形变](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Wear.md)后，157 点中原版有 34 点手衣相交，16° 有 9 点。改用 18°，157 点和 657 个转向混合样本均未检出手衣相交。据此选用 `307af89` 试穿，保留[腰带缝点与面拉伸](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/PreflightB/Seams.md)及[绕行脚步](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/ORBIT.md)复测要求。[近身小步](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/STEP.md)已交 [UE 四段试件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Circle.md)，按实走距离复核。
+
 ### 萧家后山 · 月下独练
 
 [月下独练 C 稿](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/HillCourt_C_v01.png) → 主美 [出生、近身、俯视与木靶设计](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md) → 场景美术 [AGE Genesis 独立工作流](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.workflow.json) `doupo-env03-moonlit-hill-a01` 修订 1。[输入布局](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.request.json) 已含三岩向 +Y 移 40 cm 的调整，不再平移。
@@ -34,3 +36,5 @@
 [原生场景与版本](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.md) · [构建检查](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/build.json) · [独立重开](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/Reopen.png) · [完整导出](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Portable/scenes/scene.gltf) · [Blender 读回](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/readback.json)。TA 和客户端独立复核 44 个网格、149,325 三角和 51 材质。采用场地、三岩、林木、远山云带、院落和木靶实物，派生资产保留独立活动靶。[首次空间验证](../../Handoff/ENV03/UE01/README.md) · [全周接缝问题定位](../../Handoff/ENV03/UE03/PM28.md)。
 
 主美[纹理、远山及侧背设计](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/Materials/README.md)用于独立三维图层。场景岗[第六版 106 机位](../ENV03/UE06/Pass6D/README.md)复核接区，保留[背向](../ENV03/UE06/Pass6D/Shots/Turn180.png)和[贴岩](../ENV03/UE06/Pass6D/Shots/RockC.png)。这些画面不含玩家和 HUD。[活动靶实物回读](../ENV03/C3/README.md)区分 4,792 个受击实体三角和 572 个装饰三角，范围与唯一性由客户端另验。
+
+[第八版场景](../ENV03/UE08/README.md)沿用[第七版](../ENV03/UE07/README.md)地形、光照和木靶几何，更新麻绳、木纹、林缘与地表。新副本以 [35 包完整清单](../ENV03/UE08/Moonlit.sha256)复核。第七版未变清单只有 26 包，曾因漏装更新包出现灰地。第八版增量也只适用于已有第七版全部 35 包的工程。
