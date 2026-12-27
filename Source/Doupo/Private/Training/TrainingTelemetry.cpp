@@ -157,6 +157,13 @@ void ATrainingPawn::LogSample(const FInput& Input)
                 const auto Component=Body->GetComponentTransform();
                 double MinZ[2]={DBL_MAX,DBL_MAX},Radius=DBL_MAX,NearestZ=0;
                 int Count=0,Overlap=0;
+                // A proxy-shoe overlap is not evidence of a skinned boot collision.
+                // Limit the pair probe to JumpFollow's second landing / orbit handoff.
+                const bool PairProbe=Loop.Round==2 && FParse::Param(FCommandLine::Get(),TEXT("M1JumpFollow"))
+                    && Loop.Real>=1.10 && Loop.Real<=1.45;
+                struct FBootFace { FVector P[3]; FBox Bounds; };
+                TArray<FBootFace> Boots[2];
+                FBox FootBounds[2]={FBox(ForceInit),FBox(ForceInit)};
                 for (int J=0; J+2<Indices.Num(); J+=3)
                 {
                     FVector V[3];
@@ -169,6 +176,13 @@ void ATrainingPawn::LogSample(const FInput& Input)
                     }
                     if (K<3) continue;
                     ++Count;
+                    if (PairProbe)
+                    {
+                        const int Side=Basis.VertexPosition(Indices[J]).Y>0 ? 1 : 0;
+                        const FBox Bounds(V,3);
+                        Boots[Side].Add(FBootFace{{V[0],V[1],V[2]},Bounds});
+                        FootBounds[Side]+=Bounds;
+                    }
                     for (int N=0; N<3; ++N)
                     {
                         const int FootSide=Basis.VertexPosition(Indices[J+N]).Y>0 ? 1 : 0;
@@ -176,6 +190,22 @@ void ATrainingPawn::LogSample(const FInput& Input)
                         if (V[N].Size2D()<Radius) { Radius=V[N].Size2D(); NearestZ=V[N].Z; }
                     }
                     Overlap+=Loop.FistGeometry->IntersectsPost(V[0],V[1],V[2]);
+                }
+                if (PairProbe)
+                {
+                    int Pairs=0,Hits=0;
+                    for (const auto& A : Boots[0])
+                    {
+                        if (!A.Bounds.Intersect(FootBounds[1])) continue;
+                        for (const auto& B : Boots[1])
+                        {
+                            if (!B.Bounds.Intersect(A.Bounds)) continue;
+                            ++Pairs;
+                            Hits+=Doupo::Training::FContactGeometry::OverlapTriangles(A.P,B.P);
+                        }
+                    }
+                    UE_LOG(LogTemp,Display,TEXT("M1Boot frame=%d round=%d triangles=%d,%d pairs=%d intersections=%d"),
+                        Frame,Loop.Round,Boots[0].Num(),Boots[1].Num(),Pairs,Hits);
                 }
                 UE_LOG(LogTemp,Display,TEXT("M1Sole frame=%d round=%d triangles=%d touch=%d radius=%.4f z=%.4f left=%.4f right=%.4f"),
                     Frame,Loop.Round,Count,Overlap,Radius,NearestZ,MinZ[0],MinZ[1]);

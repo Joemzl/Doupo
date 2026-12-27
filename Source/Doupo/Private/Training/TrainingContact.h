@@ -24,6 +24,10 @@ public:
     FContactResult Strike(int Index,double Predicted,double FlightAge,
         const FTransform& FeetInPost,FVector Advance) const;
     bool IntersectsPost(FVector A,FVector B,FVector C) const;
+#if WITH_EDITOR
+    // Exact, non-swept triangle test for the editor-only LOD0 shoe probe.
+    static bool OverlapTriangles(const FVector* A,const FVector* B);
+#endif
     bool Probe(FVector Center, FVector Delta, bool& AtEnd) const;
 
 private:
