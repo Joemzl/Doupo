@@ -35,10 +35,17 @@ void FGuide::OnCue(const FCue& C)
     if (Event==TEXT("Far")) Prompt(TEXT("靠近到 8 米内"),C.Real);
     if (Event==TEXT("Near")) Prompt(TEXT("退到 2.2 米外，再用吸掌"),C.Real);
     if (Event==TEXT("Obstructed") || Event==TEXT("Blocked")) Prompt(TEXT("绕开岩石，正对木桩"),C.Real);
-    if (Event==TEXT("Start")) Hint.Reset();
-    if (Event==TEXT("Miss") && C.Move!=EMove::Pull) Prompt(TEXT("挥空了，靠近并面向木桩"),C.Real);
+    // The action which breaks a follow-up starts at that exact timestamp.
+    // Its own miss must not replace the explanation before it can be read.
+    if (Event==TEXT("Start") && C.Real!=InterruptedAt)
+    {
+        InterruptedAt = -1;
+        Hint.Reset();
+    }
+    if (Event==TEXT("Miss") && C.Move!=EMove::Pull && InterruptedAt<0) Prompt(TEXT("挥空了，靠近并面向木桩"),C.Real);
     if (Event==TEXT("Interrupted"))
     {
+        InterruptedAt = C.Real;
         if (Step==ELesson::Finish) Step = ELesson::Pull;
         Prompt(TEXT("连招中断，退开再用吸掌"),C.Real);
     }

@@ -426,7 +426,9 @@ void FLoop::Advance(const FInput& In, double Dt)
             if (DodgePushed) Emit(TEXT("DodgePlant"));
         }
         AdvanceFlight(Slice);
-        Guide.Observe(Distance(),Walking,false,Real);
+        // Re-entering the tutorial keeps an existing lock. Only a new
+        // successful step can reuse that alignment.
+        Guide.Observe(Distance(),Walking,Walking && Camera.Locked,Real);
         if (Blocked)
         {
             Elapsed = 0;

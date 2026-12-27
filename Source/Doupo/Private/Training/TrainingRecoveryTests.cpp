@@ -18,6 +18,29 @@ bool FTrainingRecovery::RunTest(const FString& Parameters)
 
     for (const int Hz : {30,60,120})
     {
+        for (const bool Dodge : {true,false})
+        {
+            FLoop Retry = Initial;
+            Retry.Guide.Step = ELesson::Pull;
+            FInput Pull;
+            Pull.Attack = EMove::Pull;
+            Retry.Advance(Pull,Dodge ? .65 : .95);
+            TestTrue(TEXT("Interrupt inside arrival window"),Retry.Guide.Step==ELesson::Finish && Retry.ChainUntil>Retry.Clock);
+            FInput Cancel;
+            Cancel.Dodge = Dodge;
+            Cancel.Forward = Dodge ? -1 : 0;
+            if (!Dodge) Cancel.Attack = EMove::Punch1;
+            Retry.Advance(Cancel,1./Hz);
+            TestTrue(TEXT("Interrupted precedes Start and survives it"),
+                Retry.Events.Num()>=2 && Retry.Events[0].Kind==TEXT("Interrupted") && Retry.Events[1].Kind==TEXT("Start") &&
+                Retry.Guide.Step==ELesson::Pull && Retry.Guide.Hint.Contains(TEXT("连招中断")));
+            for (int Frame=0; Frame<Hz; ++Frame) Retry.Advance({},1./Hz);
+            TestTrue(TEXT("Interruption visible after first punch miss or landing"),Retry.Guide.Hint.Contains(TEXT("连招中断")));
+            FInput Fresh;
+            Fresh.Attack = EMove::Punch1;
+            Retry.Advance(Fresh,1./Hz);
+            TestTrue(TEXT("New valid action clears previous correction"),Retry.Guide.Hint.IsEmpty());
+        }
         FLoop S = Initial;
         FString Trace;
         auto Play = [&](double Duration,FInput Keys = {})
