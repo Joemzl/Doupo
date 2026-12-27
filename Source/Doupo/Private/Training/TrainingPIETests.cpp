@@ -72,6 +72,8 @@ class FExercisePIE : public IAutomationLatentCommand
         Test.TestTrue(TEXT("F5 clears the hit, cooldown and follow-up state"),
             S.Hits==0 && S.Damage==0 && S.Chains==0 && S.Id==0 && S.ChainUntil<0 && S.BufferedUntil<0 &&
             S.PullCD==0 && S.BurstCD==0 && S.DodgeCD==0 && !S.Camera.Locked);
+        Test.AddInfo(FString::Printf(TEXT("M1World session=%d round=%d players=%d targets=%d levels=%d fx=%d residue=%d"),
+            Session,S.Round,Players,Targets,World->GetStreamingLevels().Num(),Effects.Num(),Residue));
         ++Resets;
     }
 

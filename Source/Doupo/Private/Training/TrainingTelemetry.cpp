@@ -177,7 +177,7 @@ void ATrainingPawn::CheckMotion(double Dt)
     if (!Valid) ++AuditErrors;
     if (Frame%Span!=Span-1) return;
     const int ExpectedHits = Slot==2 ? 2 :
-        (Slot>=30 && Slot<=33) || Slot==35 || Slot==37 ? 1 : Slot==3 || Slot==5 || Slot==7 || Slot==24 || Slot==26 ? 1 :
+        (Slot>=30 && Slot<=33) || Slot==35 || Slot==37 ? 1 : Slot==3 || Slot==7 || Slot==24 || Slot==26 ? 1 : Slot==5 ? int(Loop.FistReach>=82) :
         Slot>=16 && Slot<=19 ? int(FMath::Max(Loop.StopDistance-26.,Slot==16 ? 69. : Slot==17 ? 82. : Slot==18 ? 110. : 111.)<=Loop.FistReach) : 0;
     bool Pass = Loop.Hits==ExpectedHits && !Loop.Airborne && Loop.VerticalSpeed==0;
     if (Slot==2) Pass &= Loop.Chains==1 && Loop.Damage==85;

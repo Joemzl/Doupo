@@ -161,7 +161,7 @@ bool FTrainingFlightTests::RunTest(const FString& Parameters)
         Hold(Fist,.24);
         TestTrue(TEXT("C3 top edge inclusive"),S.Hits==1);
         S.FistBand[0] = FVector2D(100,120);
-        for (int Reach : {70,110})
+        for (int Reach : {70,82,108,110})
         for (int Distance : {127,140,168,169})
         {
             S.Reset();
