@@ -362,12 +362,27 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
         TestTrue(TEXT("B7 same cooldown immutable"),Seen.Contains(TEXT("Cooldown")) && Near(S.BurstCD,Tick));
         Press(EMove::Burst,Tick);
         TestTrue(TEXT("B7 one tick before CD"),Seen.Contains(TEXT("Cooldown")) && S.Id==1 && Near(S.Qi-S.Regen,20));
+        TestTrue(TEXT("B7 CD cleared on rejection frame"),S.Guide.Hint.Contains(TEXT("现已就绪")));
         Press(EMove::Burst,1.);
         TestTrue(TEXT("B7 exact CD"),S.Id==2 && !S.Hits && Near(S.Qi,14) && Near(S.BurstCD,6));
         Press(EMove::Pull,2.-Tick);
         TestTrue(TEXT("B7 different skill rejected after miss"),Seen.Contains(TEXT("Exhausted")) && !S.PullCD && Near(S.BurstCD,4.+Tick));
         Press(EMove::Pull,Tick);
         TestTrue(TEXT("B7 last insufficient tick"),Seen.Contains(TEXT("Exhausted")) && !S.PullCD && Near(S.Qi,20) && Near(S.BurstCD,4));
+        TestTrue(TEXT("B7 Qi restored on rejection frame"),S.Guide.Hint.Contains(TEXT("现已就绪")));
+        for (bool Free : {false,true})
+        {
+            FLoop Wait=S;
+            Wait.Guide.Step=Free ? ELesson::Free : ELesson::Approach;
+            const double Until=Wait.Guide.Until;
+            for (int N=0; N<2*Hz; ++N)
+            {
+                Wait.Advance(FInput{},Tick);
+                if (N==Hz/2) TestTrue(TEXT("B7 reason stays accurate on release"),
+                    Wait.Guide.Hint.Contains(TEXT("上次斗气不足")) && Near(Wait.Guide.Until,Until));
+            }
+            TestTrue(TEXT("B7 no extra action or stale hint"),Wait.Guide.Hint.IsEmpty() && Wait.Id==2);
+        }
         Press(EMove::Pull,.5);
         TestTrue(TEXT("B7 exact Qi accepts once"),S.Id==3 && S.Hits==1 && Near(S.Qi-S.Regen,-30) && Near(S.Started,10));
         UE_LOG(LogTemp,Display,TEXT("M1Boundary hz=%d reset=%d through=%d dodge=%.0f pull=%d chain=%d/%d buffer=%d"),

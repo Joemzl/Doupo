@@ -88,6 +88,7 @@ struct FGuide
     bool Walked = false, Turned = false, Dodged = false;
     FString Hint;
     FName HintEvent;
+    EMove RejectedMove = EMove::Idle;
     EChainBreak Reason = EChainBreak::None;
     double Until = 0, InterruptedAt = -1;
     void OnCue(const FCue& Cue);

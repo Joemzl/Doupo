@@ -445,7 +445,7 @@ if ($Mode -in 'Court','Shots','Movie','MotionMovie','Audit','Rocks','Hits','Chec
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
     $Expected = if ($Mode -eq 'Court') { 6 } elseif ($Mode -eq 'MotionMovie') { 78*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
     if ($Study -and $Mode -eq 'MotionMovie') {
-        $Expected = if ($ResourceProof) { 22*$FPS } elseif ($RetryProof) { 26*$FPS } elseif ($JumpFollow) { 12*$FPS } elseif ($Wear) { 32*$FPS } elseif ($Footwork) { (8+4*[int]$Circle.IsPresent)*$FPS } elseif ($C3) { 54*$FPS } else { 30*$FPS }
+        $Expected = if ($ResourceProof) { 46*$FPS } elseif ($RetryProof) { 26*$FPS } elseif ($JumpFollow) { 12*$FPS } elseif ($Wear) { 32*$FPS } elseif ($Footwork) { (8+4*[int]$Circle.IsPresent)*$FPS } elseif ($C3) { 54*$FPS } else { 30*$FPS }
     }
     if ($Study -and $Mode -eq 'Court') {
         $Expected = @(Select-String -LiteralPath $Log -Pattern 'Display: M1Shot frame=').Count

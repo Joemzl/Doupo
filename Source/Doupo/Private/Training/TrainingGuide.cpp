@@ -28,8 +28,8 @@ void FGuide::Observe(double Distance, bool Walk, bool Turn, double Now)
 void FGuide::OnCue(const FCue& C)
 {
     const FName Event = C.Kind;
-    if (Event==TEXT("Cooldown")) Prompt(TEXT("斗技冷却中，请稍候"),C.Real);
-    if (Event==TEXT("Exhausted")) Prompt(TEXT("斗气不足，出拳回气"),C.Real);
+    if (Event==TEXT("Cooldown")) Prompt(TEXT("斗技冷却中，请稍候"),C.Real,Event);
+    if (Event==TEXT("Exhausted")) Prompt(TEXT("斗气不足，出拳回气"),C.Real,Event);
     if (Event==TEXT("AirDodgeDenied")) Prompt(TEXT("落地后再按空格闪避"),C.Real,Event);
     if (Event==TEXT("JumpDenied")) Prompt(TEXT("落地并收招后再起跳"),C.Real);
     if (Event==TEXT("DodgeDenied")) Prompt(TEXT("等收招或闪避恢复后再试"),C.Real);

@@ -260,7 +260,16 @@ FInput ATrainingPawn::MotionInput(double Dt)
         {
             // Spend the initial 50 through real inputs. Rejection and
             // recovery must occur in the same round, with natural regen.
-            MotionFrames=22*Hz;
+            MotionFrames=46*Hz;
+            if (Frame>=22*Hz)
+            {
+                const int R=(Frame-22*Hz)%(12*Hz)-1;
+                In.Reset=R<0;
+                In.Mode=R==0; // F5 retains mode, H switches once per run.
+                if (R==0 || R==7*Hz-1 || R==7*Hz+Hz/2) In.Attack=EMove::Burst;
+                if (R==10*Hz-1) In.Attack=EMove::Pull;
+                return In;
+            }
             if (Frame>=10*Hz)
             {
                 // F5 consumes its own tick. Burst twice into empty space.
@@ -740,13 +749,28 @@ void ATrainingPawn::CheckMotion(double Dt)
     if (Study && FParse::Param(FCommandLine::Get(),TEXT("M1ResourceProof")))
     {
         const int Hz=Span/2;
+        if (Frame>=22*Hz)
+        {
+            const int R=(Frame-22*Hz)%(12*Hz)-1;
+            const bool Free=Frame>=34*Hz;
+            const bool Cd=R==7*Hz-1 || R==7*Hz+Hz/3;
+            const bool Qi=R==10*Hz-1 || R==11*Hz;
+            if (Cd || Qi || R==12*Hz-2)
+            {
+                if (Free!=(Loop.Guide.Step==ELesson::Free) || Loop.Id!=(Cd ? 1 : 2) || Loop.Hits ||
+                    ((Cd || Qi) ? !Loop.Guide.Hint.Contains(TEXT("现已就绪")) : !Loop.Guide.Hint.IsEmpty())) ++AuditErrors;
+                UE_LOG(LogTemp,Display,TEXT("M1Released frame=%d free=%d id=%d qi=%.4f cd=%.5f hint=%s errors=%d"),
+                    Frame,Free,Loop.Id,Loop.Qi,Loop.BurstCD,*Loop.Guide.Hint,AuditErrors);
+            }
+            return;
+        }
         if (Frame>=10*Hz)
         {
             const int R=Frame-10*Hz-1;
             const bool Cooling=R==Hz || R==7*Hz-1;
             const bool Empty=R==8*Hz || R==10*Hz-1;
             const bool Started=R==0 || R==7*Hz || R==10*Hz;
-            if (Cooling || Empty || Started || R==1 || R<0 || Frame==MotionFrames-1)
+            if (Cooling || Empty || Started || R==1 || R<0 || Frame==22*Hz-1)
             {
                 const int ExpectedId=R<0 ? 0 : R<7*Hz ? 1 : R<10*Hz ? 2 : 3;
                 const double Paid=ExpectedId==0 ? 0. : ExpectedId==1 ? 30. : ExpectedId==2 ? 60. : 80.;
@@ -757,7 +781,7 @@ void ATrainingPawn::CheckMotion(double Dt)
                 const double Remaining=R<0 ? 0. : (R<7*Hz ? 7. : 14.)-Loop.Clock;
                 if (Loop.Id!=ExpectedId || Loop.Chains || FMath::Abs(Loop.Qi-Loop.Regen-(50.-Paid))>.001 ||
                     FMath::Abs(Loop.BurstCD-Remaining)>.001 || (ExpectedId<3 && Loop.PullCD>0.) ||
-                    (R<=10*Hz && Loop.Hits) || (Frame==MotionFrames-1 && Loop.Hits!=1)) ++AuditErrors;
+                    (R<=10*Hz && Loop.Hits) || (Frame==22*Hz-1 && Loop.Hits!=1)) ++AuditErrors;
                 UE_LOG(LogTemp,Display,TEXT("M1Resource frame=%d round=%d id=%d expected=%s qi=%.5f regen=%.5f pull=%.5f burst=%.5f hits=%d t=%.6f real=%.6f errors=%d"),
                     Frame,Loop.Round,Loop.Id,*Expected.ToString(),Loop.Qi,Loop.Regen,Loop.PullCD,Loop.BurstCD,Loop.Hits,Loop.Clock,Loop.Real,AuditErrors);
             }

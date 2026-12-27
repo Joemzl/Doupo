@@ -102,6 +102,9 @@ const TCHAR* FollowUp(const Doupo::Training::FLoop& S)
     if (!S.InReach(S.Rules.Burst))
         return !S.Camera.Locked && (S.Aim() | (S.T-S.P).GetSafeNormal2D())<.9 ?
             TEXT("转向木桩，或按 Tab 锁定") : TEXT("距离或路径受限，靠近再接招");
+    if (!S.Guide.Hint.IsEmpty() && S.Guide.HintEvent=="Cooldown" &&
+        S.Guide.RejectedMove==Doupo::Training::EMove::Pull && S.PullCD>1.e-6)
+        return TEXT("吸掌冷却中  ·  现在按 2");
     return TEXT("现在按 2  ·  八极崩");
 }
 

@@ -128,6 +128,7 @@ void FLoop::Start(EMove Next, FVector Direction)
     const double CD = Pull ? PullCD : Next==EMove::Burst ? BurstCD : 0;
     if (CD>Eps || Qi+Eps<Cost)
     {
+        Guide.RejectedMove=Next;
         Emit(CD>Eps ? TEXT("Cooldown") : TEXT("Exhausted"));
         return;
     }
@@ -619,6 +620,17 @@ void FLoop::Advance(const FInput& In, double Dt)
         if (!Guide.Hint.IsEmpty() && !Guide.HintEvent.IsNone())
         {
             const auto Kind=Guide.HintEvent;
+            if (Kind=="Cooldown" || Kind=="Exhausted")
+            {
+                const bool Pull=Guide.RejectedMove==EMove::Pull;
+                const bool Recharged=(Pull ? PullCD : BurstCD)<=Eps;
+                const bool Enough=Qi+Eps>=(Pull ? Rules.PullCost : Rules.BurstCost);
+                // Preserve the failed attempt, never restart its display timer.
+                if (Kind=="Cooldown" && Recharged)
+                    Guide.Hint=Enough ? TEXT("上次出招仍在冷却，现已就绪") : TEXT("冷却已结束，斗气不足");
+                if (Kind=="Exhausted" && Enough)
+                    Guide.Hint=Recharged ? TEXT("上次斗气不足，现已就绪") : TEXT("斗气已足，等待冷却");
+            }
             if ((Kind=="Near" && Distance()>Rules.PullStop+Eps) ||
                 (Kind=="Far" && Distance()<=Rules.Pull.Range+Eps) ||
                 (Kind=="AirDodgeDenied" && !Airborne) ||

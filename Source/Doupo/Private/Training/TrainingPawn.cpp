@@ -912,7 +912,8 @@ void ATrainingPawn::Capture(double Delta)
         const double T=2.*Frame/MotionSpan;
         Snap=Frame%(MotionSpan/4)==0 || (T>=.87 && T<1.4) || (T>=5.5 && T<5.9) || (T>=7.3 && T<7.95) ||
             (T>=9.95 && T<=10.15) || (T>=10.95 && T<=11.3) || (T>=16.9 && T<=17.2) ||
-            (T>=17.95 && T<=18.5) || (T>=19.9 && T<=20.55);
+            (T>=17.95 && T<=18.5) || (T>=19.9 && T<=20.55) ||
+            (T>=22. && (FMath::Abs(FMath::Fmod(T-22.,12.)-7.)<.4 || FMath::Abs(FMath::Fmod(T-22.,12.)-10.)<.4));
     }
     if (Study && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1RetryProof")))
     {
