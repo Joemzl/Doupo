@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$PalmProof, [switch]$PalmTrial, [switch]$ClothShots, [switch]$FitB03f, [switch]$FitB03, [switch]$Rim, [switch]$PassSide, [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$Veil, [switch]$ShiftStudy, [switch]$RetryProof, [switch]$ResourceProof, [switch]$HoldProof, [switch]$ControlProof, [switch]$CoverShots, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$CL05, [switch]$PalmProof, [switch]$PalmTrial, [switch]$ClothShots, [switch]$FitB03f, [switch]$FitB03, [switch]$Rim, [switch]$PassSide, [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$Veil, [switch]$ShiftStudy, [switch]$RetryProof, [switch]$ResourceProof, [switch]$HoldProof, [switch]$ControlProof, [switch]$CoverShots, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -48,6 +48,27 @@ $ParamsSHA = (Get-FileHash -LiteralPath $ParamsPath -Algorithm SHA256).Hash
 $ParamsBytes = (Get-FileHash -LiteralPath $ParamsPath -Algorithm MD5).Hash
 $Tune += @("-M1ConfigSHA256=$ParamsSHA","-M1ConfigBytes=$ParamsBytes")
 Write-Output "M1Inputs build=$BuildId run=$RunId dirty=$([int]($Changes.Count -gt 0)) sha256=$ParamsSHA"
+
+if ($CL05) {
+    if ($Mode -notin 'Shots','Court','Hits','Dodge','Motion','Replay' -or $FitA -or $FitB -or $FitB02 -or $FitB03 -or $FitB03f -or $Fixture -or $UE07 -or $NoFX -or (Test-Path "$Root/Content/Doupo/Characters/XiaoYan/Teen/QingYi")) { throw 'CL05 is an isolated offscreen trial only' }
+    $UE08=$true
+    $PalmTrial=$true
+    $Tune += '-M1CL05'
+    foreach ($Entry in @(
+        @{Name='CL05'; Folder='CL05'; Count=74; Hash='17f3ef32838ab6b6d13f26b0b8ad08ea820faf35e19e94be11a9a49b667862bb'},
+        @{Name='Moonlit'; Folder='UE08'; Count=36; Hash='de3f070829eb17c3fb50d48a014295c1fed49c72d8fb3f40ce0eb96f572a0c65'}
+    )) {
+        $List="$Root/Saved/CL12/CL05/$($Entry.Name).sha256"
+        if ((Get-FileHash -LiteralPath $List).Hash -ne $Entry.Hash) { throw 'CL05 source list mismatch' }
+        $Lines=Get-Content -LiteralPath $List
+        if ($Lines.Count -ne $Entry.Count) { throw 'CL05 incomplete' }
+        foreach ($Line in $Lines) {
+            $Hash,$Rel=$Line -split '  ',2
+            if ((Get-FileHash -LiteralPath "$Root/Saved/CL12/$($Entry.Folder)/$Rel").Hash -ne $Hash) { throw "CL05 mismatch $Rel" }
+        }
+        Write-Output "M1TrialPackages run=$RunId name=$($Entry.Name) count=$($Entry.Count) sha256=$($Entry.Hash)"
+    }
+}
 
 if ($Rim) {
     if (!$PassSide -or !$Circle) { throw 'Rim requires PassSide and Circle.' }
@@ -162,7 +183,7 @@ if ($StaticTest) {
 if ($UE07 -or $UE08) {
     if ($UE07 -and $UE08) { throw 'Select only one court.' }
     $Version = if ($UE08) { 'UE08' } else { 'UE07' }
-    if (!$FitA -or $Mode -in 'Editor','Tests','PIE','Play') { throw 'Court sample is a game-only trial.' }
+    if ((!$FitA -and !$CL05) -or $Mode -in 'Editor','Tests','PIE','Play') { throw 'Court sample is a game-only trial.' }
     $Sample = "$Root/Saved/CL12/$Version"
     $Files = Get-Content -LiteralPath "$Sample/packages.json" -Raw | ConvertFrom-Json
     $Sub = 'Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit'
@@ -185,7 +206,7 @@ if ($PalmProof) {
     $Tune += '-M1PalmProof'
 }
 if ($PalmTrial) {
-    if (!$FitB -or $Mode -notin 'Court','Motion','Replay','Shots','Hits','MotionMovie') { throw 'PalmTrial requires an isolated FitB run.' }
+    if ((!$FitB -and !$CL05) -or $Mode -notin 'Court','Motion','Replay','Shots','Hits','Dodge','MotionMovie') { throw 'PalmTrial requires an isolated FitB run.' }
     $Sub = 'Content/Doupo/FX/VFX03'
     if ((Get-FileHash -LiteralPath "$Root/Saved/CL12/B4/$Sub/M_BurstPalm.uasset").Hash -ne 'e7b75a9c32098cf00f5c955abe362e75773a876dec76422f2586d89a0f55e2be') { throw 'Unexpected trial stroke' }
     foreach ($Package in Get-ChildItem -LiteralPath "$Root/$Sub" -Filter '*.uasset') {
@@ -346,6 +367,7 @@ if ($LaunchRows.Count -ne 1 -or $LaunchRows[0].Line -notmatch " -M1RunId=$RunId(
 if (($UE07 -or $UE08) -and (Select-String -LiteralPath $Log -Pattern 'Error opening file|Failed to compile Material|Failed to load package')) {
     throw "$Version package or material failed to load, see $Log"
 }
+if ($CL05 -and (!(Select-String -LiteralPath $Log -SimpleMatch 'core=30 arc=27 pass=2 circle=4 official=0') -or !(Select-String -LiteralPath $Log -SimpleMatch 'variant=CL05 ta=066fb1e release=0'))) { throw "CL05 incomplete, see $Log" }
 if ($PalmTrial -and !$NoFX -and !(Select-String -LiteralPath $Log -SimpleMatch 'M1StrokeTrial ready=1')) {
     throw 'Requested BurstPalm trial missing. Normal effects remain available.'
 }

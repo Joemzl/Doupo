@@ -70,7 +70,7 @@ void ATrainingPawn::LogRun()
     const TCHAR* SessionRole=Automated ? (PIE ? TEXT("AutoPIE") : TEXT("Automation")) :
         Replay ? (RT ? TEXT("Realtime") : TEXT("Replay")) : PIE ? TEXT("PIE") : Game ? TEXT("Game") : TEXT("Other");
     bool Overrides=false;
-    for (auto* Param : {TEXT("-M1Fixture"),TEXT("-M1Fit"),TEXT("-M1Shoulder="),TEXT("-M1Close"),TEXT("-M1Stop="),
+    for (auto* Param : {TEXT("-M1CL05"),TEXT("-M1Fixture"),TEXT("-M1Fit"),TEXT("-M1Shoulder="),TEXT("-M1Close"),TEXT("-M1Stop="),
          TEXT("-M1Arm="),TEXT("-M1Reach="),TEXT("-M1LockArm="),TEXT("-M1Height="),TEXT("-M1Pitch="),TEXT("-M1Far="),
          TEXT("-M1Orbit="),TEXT("-M1Unlocked"),TEXT("-M1Side"),TEXT("-M1No"),TEXT("-M1Legacy"),TEXT("-M1Clean"),
          TEXT("-M1NearTrial"),TEXT("-M1Study"),TEXT("-M1DodgeView"),TEXT("-M1Motion"),TEXT("-M1Audit"),TEXT("-M1Art27")})

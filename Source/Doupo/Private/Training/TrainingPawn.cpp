@@ -796,7 +796,7 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
     SyncPresentation(Delta);
     if (Veil) UpdatePostVisibility(Delta);
     // Read-only residency snapshots. Do not pin mips or change streaming policy.
-    if (GDynamicRHI && !GUsingNullRHI && (Frame==0 || Frame==30 || Frame==120 || Frame==300))
+    if (GDynamicRHI && !GUsingNullRHI && (Frame==0 || Frame==30 || Frame==120 || Frame==300 || (Shots && TrialBody && Frame%15==0)))
     {
         const auto* Stream=IConsoleManager::Get().FindConsoleVariable(TEXT("r.TextureStreaming"));
         for (int Slot=0; Slot<Body->GetNumMaterials(); ++Slot)
@@ -992,6 +992,7 @@ void ATrainingPawn::Capture(double Delta)
         for (double Sec : {.5,2.18,2.6,2.9,3.46,4.16,4.82,5.6,5.73,5.83,6.28,7.1,7.8,8.95,9.16,9.31,9.65,14.5})
             Snap |= ReplayTime+1.e-5>=Sec && ReplayTime-Delta+1.e-5<Sec;
     }
+    if (Shots && TrialBody && (Frame==0 || Frame==1 || Frame==30 || Frame==60 || Frame==120)) Snap=true;
     if (Snap)
     {
         const FString Filename = FParse::Param(FCommandLine::Get(),TEXT("M1Hits")) ?
