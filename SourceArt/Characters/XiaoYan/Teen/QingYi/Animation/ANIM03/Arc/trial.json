@@ -1,0 +1,214 @@
+{
+  "DodgeBack": {
+    "Tail_L/FrontFlap": [
+      634,
+      0.35
+    ],
+    "Tail_L/BackFlap": [
+      60,
+      0.2
+    ],
+    "FrontFlap/Trouser_L": [
+      541,
+      0.15
+    ],
+    "BackFlap/Trouser_L": [
+      161,
+      0.4
+    ],
+    "Tunic/Sleeve_L": [
+      129,
+      0.45
+    ],
+    "FrontFlap/Trouser_R": [
+      259,
+      0.45
+    ],
+    "BackFlap/Trouser_R": [
+      368,
+      0.45
+    ],
+    "Tunic/Sleeve_R": [
+      217,
+      0.35
+    ],
+    "Tail_L/Trouser_L": [
+      46,
+      0.35
+    ],
+    "Head_H35/Collar": [
+      32,
+      0.4
+    ]
+  },
+  "Jump": {
+    "Tail_L/FrontFlap": [
+      713,
+      0.35
+    ],
+    "Tail_L/BackFlap": [
+      57,
+      0.65
+    ],
+    "FrontFlap/Trouser_L": [
+      257,
+      0.6
+    ],
+    "BackFlap/Trouser_L": [
+      166,
+      0.55
+    ],
+    "Tunic/Sleeve_L": [
+      139,
+      0.7
+    ],
+    "FrontFlap/Trouser_R": [
+      408,
+      0.25
+    ],
+    "BackFlap/Trouser_R": [
+      362,
+      0.0
+    ],
+    "Tunic/Sleeve_R": [
+      215,
+      0.7
+    ],
+    "Head_H35/Collar": [
+      33,
+      0.65
+    ],
+    "Tail_L/Trouser_L": [
+      29,
+      0.6
+    ]
+  },
+  "wall": {
+    "Tail_L/FrontFlap": [
+      608,
+      0.3
+    ],
+    "Tail_L/BackFlap": [
+      52,
+      0.3
+    ],
+    "FrontFlap/Trouser_L": [
+      227,
+      0.25
+    ],
+    "BackFlap/Trouser_L": [
+      159,
+      0.35
+    ],
+    "Tunic/Sleeve_L": [
+      128,
+      0.45
+    ],
+    "FrontFlap/Trouser_R": [
+      263,
+      0.45
+    ],
+    "BackFlap/Trouser_R": [
+      366,
+      0.35
+    ],
+    "Tunic/Sleeve_R": [
+      218,
+      0.25
+    ],
+    "Tail_L/Trouser_L": [
+      36,
+      0.25
+    ],
+    "Head_H35/Collar": [
+      38,
+      0.3
+    ]
+  },
+  "hard": {
+    "Tail_L/FrontFlap": [
+      648,
+      0.3
+    ],
+    "Tail_L/BackFlap": [
+      59,
+      0.1
+    ],
+    "FrontFlap/Trouser_L": [
+      434,
+      0.15
+    ],
+    "BackFlap/Trouser_L": [
+      161,
+      0.4
+    ],
+    "Tunic/Sleeve_L": [
+      124,
+      0.0
+    ],
+    "FrontFlap/Trouser_R": [
+      255,
+      0.0
+    ],
+    "BackFlap/Trouser_R": [
+      362,
+      0.0
+    ],
+    "Tunic/Sleeve_R": [
+      197,
+      0.3
+    ],
+    "Tail_L/Trouser_L": [
+      34,
+      0.2
+    ],
+    "Head_H35/Collar": [
+      32,
+      0.15
+    ]
+  },
+  "stationary": {
+    "Tail_L/FrontFlap": [
+      634,
+      0.35
+    ],
+    "Tail_L/BackFlap": [
+      54,
+      0.35
+    ],
+    "FrontFlap/Trouser_L": [
+      275,
+      0.1
+    ],
+    "BackFlap/Trouser_L": [
+      162,
+      0.4
+    ],
+    "Tunic/Sleeve_L": [
+      129,
+      0.45
+    ],
+    "FrontFlap/Trouser_R": [
+      256,
+      0.45
+    ],
+    "BackFlap/Trouser_R": [
+      364,
+      0.45
+    ],
+    "Tunic/Sleeve_R": [
+      217,
+      0.35
+    ],
+    "Tail_L/Trouser_L": [
+      46,
+      0.35
+    ],
+    "Head_H35/Collar": [
+      32,
+      0.4
+    ]
+  },
+  "DodgePull": {},
+  "ReleasePull": {}
+}
