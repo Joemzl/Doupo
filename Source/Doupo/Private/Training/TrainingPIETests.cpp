@@ -434,6 +434,143 @@ public:
     }
 };
 
+// Deliver complete edges through the same game viewport as a local player.
+// Read the pawn only, and wait for each input to reach its next controller tick.
+class FTapDodge : public IAutomationLatentCommand
+{
+    FAutomationTestBase& Test;
+    int Step=0, Round=0;
+    double Deadline=0., Prev=-1.;
+public:
+    static void Shot(const TCHAR* Label)
+    {
+        if (!FParse::Param(FCommandLine::Get(),TEXT("M1PIEShots")) || GUsingNullRHI) return;
+        const FString Dir=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("M1/PIE"));
+        IFileManager::Get().MakeDirectory(*Dir,true);
+        FScreenshotRequest::RequestScreenshot(Dir/FString::Printf(TEXT("PIE_Edge_%s.png"),Label),false,false);
+    }
+    explicit FTapDodge(FAutomationTestBase& In) : Test(In) {}
+    bool Update() override
+    {
+        if (!Deadline) Deadline=FPlatformTime::Seconds()+40.;
+        if (FPlatformTime::Seconds()>Deadline)
+        {
+            Test.AddError(FString::Printf(TEXT("M1KeyEdge timeout step=%d"),Step));
+            return true;
+        }
+        UWorld* World=GEditor->PlayWorld;
+        if (!World) return false;
+        auto* PC=World->GetFirstPlayerController();
+        auto* Pawn=PC ? Cast<ATrainingPawn>(PC->GetPawn()) : nullptr;
+        auto* View=World->GetGameViewport();
+        if (!Pawn || !Pawn->IsReady() || !View || !View->Viewport) return false;
+        const FLoop& S=Pawn->GetLoop();
+        if (Round==S.Round && Prev==S.Real) return false;
+        Round=S.Round;
+        Prev=S.Real;
+        auto Key=[&](FKey K,bool Down) { SendToViewport(View,K,Down ? IE_Pressed : IE_Released); };
+        auto Tap=[&](FKey K) { Key(K,true); Key(K,false); };
+        auto Check=[&](const TCHAR* Case,bool Pass)
+        {
+            UE_LOG(LogTemp,Display,TEXT("M1KeyEdge case=%s round=%d id=%d axis=(%.3f,%.3f) d=%.2f pass=%d"),
+                Case,S.Round,S.Id,S.DodgeAxis.X,S.DodgeAxis.Y,S.Distance(),Pass);
+            Test.TestTrue(Case,Pass);
+        };
+        switch (Step)
+        {
+        case 0: if (S.Guide.Step==ELesson::Free) Tap(EKeys::H); break;
+        case 1: Tap(EKeys::Tab); Key(EKeys::W,true); break;
+        case 2:
+            if (S.Guide.Step!=ELesson::Punch || S.Distance()>S.StopDistance+.01) return false;
+            Key(EKeys::W,false); Tap(EKeys::LeftMouseButton); break;
+        case 3: case 4:
+            if (S.Guide.Punches!=Step-2) return false;
+            Tap(EKeys::LeftMouseButton); break;
+        case 5:
+            if (S.Hits!=3 || S.Stage!=EStage::Ready) return false;
+            Key(EKeys::S,true); break;
+        case 6:
+            Tap(EKeys::SpaceBar); Key(EKeys::S,false); break;
+        case 7:
+            Check(TEXT("three-held-release"),S.DodgeCD>0 && S.DodgeAxis.Y>.999);
+            Tap(EKeys::F5); break;
+        case 8:
+            Key(EKeys::S,true); Tap(EKeys::SpaceBar); Key(EKeys::S,false); break;
+        case 9:
+            Check(TEXT("same-tick-release"),S.DodgeCD>0 && S.DodgeAxis.Y>.999);
+            Tap(EKeys::F5); break;
+        case 10: Tap(EKeys::SpaceBar); Key(EKeys::S,true); break;
+        case 11:
+            Check(TEXT("neutral-before-S"),S.DodgeCD>0 && S.DodgeAxis.Y<-.999);
+            Key(EKeys::S,false); Tap(EKeys::F5); break;
+        case 12:
+            Key(EKeys::A,true); Key(EKeys::S,true); Tap(EKeys::SpaceBar);
+            Key(EKeys::A,false); Key(EKeys::S,false); break;
+        case 13:
+            Check(TEXT("diagonal-release"),S.DodgeCD>0 && S.DodgeAxis.Y>.70 && S.DodgeAxis.X<-.70);
+            Tap(EKeys::F5); break;
+        case 14:
+            Key(EKeys::S,true); Tap(EKeys::SpaceBar); Key(EKeys::S,false); Tap(EKeys::F5); break;
+        case 15:
+            Check(TEXT("reset-priority"),S.Id==0 && S.DodgeCD==0 && S.P.Y==350);
+            Tap(EKeys::LeftControl); break;
+        case 16:
+            if (!S.Airborne) return false;
+            Key(EKeys::S,true); Tap(EKeys::SpaceBar); Key(EKeys::S,false); break;
+        case 17:
+            Check(TEXT("air-refusal"),S.DodgeCD==0 && S.Airborne && S.P.Y==350);
+            Tap(EKeys::F5); break;
+        case 18: Tap(EKeys::Tab); Key(EKeys::W,true); break;
+        case 19:
+            if (S.Guide.Step!=ELesson::Punch || S.Distance()>S.StopDistance+.01) return false;
+            Key(EKeys::W,false); Tap(EKeys::LeftMouseButton); break;
+        case 20: case 21:
+            if (S.Guide.Punches!=Step-19) return false;
+            Tap(EKeys::LeftMouseButton); break;
+        case 22:
+            if (S.Hits!=3 || S.Stage!=EStage::Ready) return false;
+            Key(EKeys::S,true); break;
+        case 23:
+            if (S.Distance()<500.) return false;
+            Key(EKeys::S,false); Tap(EKeys::One); break;
+        case 24:
+            if (S.ChainUntil<0.) return false;
+            Check(TEXT("walk-no-dodge"),S.Guide.Step==ELesson::Retreat && !S.Guide.Dodged);
+            Shot(TEXT("EarlyPull")); break;
+        case 25:
+            Tap(EKeys::Two); break;
+        case 26:
+            if (S.Chains==0) return false;
+            Check(TEXT("early-chain"),S.Guide.Step==ELesson::Retreat && S.Guide.Hint.Contains(TEXT("教学还缺后闪")));
+            Shot(TEXT("MissingDodge")); break;
+        case 27:
+            if (S.Stage!=EStage::Ready) return false;
+            Key(EKeys::S,true); Tap(EKeys::SpaceBar); Key(EKeys::S,false); break;
+        case 28:
+            if (S.Guide.Step!=ELesson::Pull) return false;
+            if (S.PullCD>0 || S.BurstCD>0 || S.Qi<50.) return false;
+            Tap(EKeys::One); break;
+        case 29:
+            if (S.ChainUntil<0.) return false;
+            Tap(EKeys::Two); break;
+        case 30:
+            if (S.Guide.Step!=ELesson::Complete) return false;
+            Check(TEXT("missing-step-recovered"),S.Chains==2 && S.Hits==7 && S.Damage==270);
+            Shot(TEXT("Recovered")); break;
+        case 31:
+            Tap(EKeys::H); break;
+        case 32:
+            Check(TEXT("free-no-missing-step"),S.Guide.Step==ELesson::Free && S.Guide.Hint.IsEmpty());
+            Tap(EKeys::F5); break;
+        case 33:
+            Check(TEXT("free-reset"),S.Guide.Step==ELesson::Free && S.Id==0 && !S.Guide.Dodged);
+            return true;
+        }
+        ++Step;
+        return false;
+    }
+};
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTrainingPIETest,"Doupo.M1.PIE",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FTrainingPIETest::RunTest(const FString& Parameters)
@@ -446,6 +583,7 @@ bool FTrainingPIETest::RunTest(const FString& Parameters)
     }
     ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
     ADD_LATENT_AUTOMATION_COMMAND(FStreamEntry(*this));
+    ADD_LATENT_AUTOMATION_COMMAND(FTapDodge(*this));
     ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
     ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(.5f));
     for (int32 Run=0; Run<2; ++Run)

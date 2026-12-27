@@ -438,7 +438,11 @@ void FLoop::Advance(const FInput& In, double Dt)
     const FVector Direction = (Forward*In.Forward+FVector(-Forward.Y,Forward.X,0)*In.Right).GetSafeNormal();
     Walking = false;
     if (In.Dodge && !Airborne && DodgeCD<=Eps && (Stage==EStage::Ready || Stage==EStage::Recovery))
-        Start(EMove::Dodge,Direction);
+    {
+        const FVector Right(-Forward.Y,Forward.X,0);
+        const FVector Edge=Forward*In.DodgeForward+Right*In.DodgeRight;
+        Start(EMove::Dodge,In.HasDodgeInput ? Edge.GetSafeNormal() : Direction);
+    }
     else
     {
         if (In.Dodge) Emit(Airborne ? TEXT("AirDodgeDenied") : TEXT("DodgeDenied"));

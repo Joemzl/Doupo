@@ -96,7 +96,9 @@ void FGuide::OnCue(const FCue& C)
     if (Event==TEXT("Chain"))
     {
         if (Step==ELesson::Finish) Step = ELesson::Complete;
-        Prompt(TEXT("吸掌接八极崩  ·  连招成功"),C.Real);
+        if (Step==ELesson::Retreat && !Dodged)
+            Prompt(TEXT("本次连招命中，教学还缺后闪"),C.Real);
+        else Prompt(TEXT("吸掌接八极崩  ·  连招成功"),C.Real);
     }
 }
 }
