@@ -1,0 +1,121 @@
+{
+  "format_version": 3,
+  "flow_id": "Doupo_ART28_XiaoYan_Teen_QingYi_Head_H35_v01",
+  "name": "Doupo_ART28_XiaoYan_Teen_QingYi_Head_H35_v01",
+  "bp": {
+    "nodes": [
+      {
+        "id": "input_front",
+        "typeId": "input.image",
+        "x": 20,
+        "y": 40,
+        "params": {
+          "path": "imported/025a9c06-df33-42da-9c65-b0eabefaf673/main_view.png",
+          "sha256": "dc3627dc28bca4e764e10c0f378bdcd3043aa485a320af9f074aef9edc13653d"
+        }
+      },
+      {
+        "id": "input_back",
+        "typeId": "input.image",
+        "x": 20,
+        "y": 410,
+        "params": {
+          "path": "imported/1b9aa475-6605-4662-b2ea-7fbf0e6f5227/back_view.png",
+          "sha256": "8e33abf4b0f908af9f00da167108a9bf98f966c21688ae9ddfed656937ee271d"
+        }
+      },
+      {
+        "id": "input_left",
+        "typeId": "input.image",
+        "x": 20,
+        "y": 780,
+        "params": {
+          "path": "imported/46c2021f-fcd8-4aa9-a3cb-35abf0d618e5/left_view.png",
+          "sha256": "35eb354b606dfc95d6924f67420f2da51387cfaad889e32619f71ac6abd863a7"
+        }
+      },
+      {
+        "id": "input_right",
+        "typeId": "input.image",
+        "x": 20,
+        "y": 1150,
+        "params": {
+          "path": "imported/8aea20a4-8e8b-468c-bd67-d7b6f53ff5ec/right_view.png",
+          "sha256": "2c0d99f0ab4329aa6a3d4c41bf808762efa407a5cc4078ff2dcef1c55c1b59d9"
+        }
+      },
+      {
+        "id": "m_head",
+        "typeId": "gen3d.image_to_high",
+        "x": 620,
+        "y": 400,
+        "params": {
+          "export_uv": true,
+          "face_limit": 80000,
+          "geometry_quality": "detailed",
+          "pbr": true,
+          "texture": true,
+          "texture_alignment": "original_image",
+          "texture_quality": "standard",
+          "model": "tripo-3d-3.5"
+        },
+        "viewCollapsed": false,
+        "muted_inputs": {
+          "model": "tripo-3d-3.5",
+          "ports": [
+            "image",
+            "pmt"
+          ]
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge_input_front",
+        "from": {
+          "nodeId": "input_front",
+          "portId": "out"
+        },
+        "to": {
+          "nodeId": "m_head",
+          "portId": "main_view"
+        }
+      },
+      {
+        "id": "edge_input_back",
+        "from": {
+          "nodeId": "input_back",
+          "portId": "out"
+        },
+        "to": {
+          "nodeId": "m_head",
+          "portId": "back_view"
+        }
+      },
+      {
+        "id": "edge_input_left",
+        "from": {
+          "nodeId": "input_left",
+          "portId": "out"
+        },
+        "to": {
+          "nodeId": "m_head",
+          "portId": "left_view"
+        }
+      },
+      {
+        "id": "edge_input_right",
+        "from": {
+          "nodeId": "input_right",
+          "portId": "out"
+        },
+        "to": {
+          "nodeId": "m_head",
+          "portId": "right_view"
+        }
+      }
+    ]
+  },
+  "nextId": 1,
+  "asset_root": "${LOCAL_STUDIO_ASSETS}"
+}
