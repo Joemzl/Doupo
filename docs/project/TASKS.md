@@ -19,14 +19,14 @@
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
 | GD-08 | P0 | 主策划 | 待验收 | 维护 `docs/design/GD-06.md`，核对 [GD-06](../design/GD-06.md) 与战斗总规，明确教学、跳跃、空中操作与各向闪避的判据，给出木靶活动范围和场地净空 | 首轮规格 `47ebe78` 已合入。动作、客户端按文中时钟与临界样本对接。拳距和后闪据实机择定，主策划组织复测，制作人验收 |
-| ART-27 | P0 | 主美 | 进行中 | 按[青衣确认稿](../art/ART-17.md)补前置四图与头发结构，按[月下独练](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)补机位、木靶和布局 | [青衣全身与含发头部](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/README.md) `65a8a89` 已交接，角色岗按 Head 四图预检，TA 核配准。后山同目录结构下的机位、木桩和布局由主美继续深化 |
-| ART-28 | P0 | 角色美术 | 进行中 | 用 [MagicLomix](../../.agents/skills/magiclomix-modeling/SKILL.md) 按全身比例验证青衣头部或发型的一件小样 | 按已审 Head 四图在 `QingYi/Model/ART28/` 预检。核实个人渠道覆盖后才发起作业，保留原始模型、回执与 Blender 读回。主美审形，TA 试绑复核 |
-| ENV-03 | P0 | 场景美术 | 进行中 | 用 [AGE Genesis](../../.agents/skills/age-genesis/SKILL.md) 新建后山局部场景，导出后独立核对视野和尺度 | 先预检工具与订阅，接 ART-27 布局、GD-08 尺度与制作人放行。写 `HillCourt/Moonlit/ENV03/`。交工作流、原生场景、导出物和机位对照。主美、TA 与客户端复验 |
-| CL-12 | P0 | 客户端 | 进行中 | 主工程后山独立入口、输入、跳跃、闪避、教学、镜头、特效接口、HUD 和实机自测 | `5002dc3` 初版入口和自动化联调，待正式集成。独占 Source/Doupo、Config、Tools/Training、Content/Doupo/Maps。主策划、制作人按验收单复核 |
+| ART-27 | P0 | 主美 | 进行中 | 按[青衣确认稿](../art/ART-17.md)补前置四图与头发结构，按[月下独练](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)补机位、木靶和布局 | [青衣](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/README.md) `65a8a89`、[月夜](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md) `2578558` 已分线交接。补三岩联调定位，复核外观及特效 |
+| ART-28 | P0 | 角色美术 | 进行中 | 用 [MagicLomix](../../.agents/skills/magiclomix-modeling/SKILL.md) 按全身比例验证青衣头部或发型的一件小样 | `6a20b24` 头部画布预检通过，用户核定个人积分。头部、全身各限一次，先只放行头部。写 `QingYi/Model/ART28/`，主美审形、TA 复验 |
+| ENV-03 | P0 | 场景美术 | 进行中 | 用 [AGE Genesis](../../.agents/skills/age-genesis/SKILL.md) 新建后山局部场景，导出后独立核对视野和尺度 | 已核本机 AGE 与个人订阅，接 `2578558` 和三岩调整。写 `HillCourt/Moonlit/ENV03/`，交本次回执、原生场景与导出。主美、TA 和客户端复核 |
+| CL-12 | P0 | 客户端 | 进行中 | 主工程后山独立入口、输入、跳跃、闪避、教学、镜头、特效接口、HUD 和实机自测 | `5002dc3` 联调入口、`b7213ee` 采样，`716bed7` 局部复用拟音和掌拳图集。独占 Source/Doupo、Config、Tools/Training、玩法地图及 UI/Training、Audio/HillCourt。主策划与制作人复验 |
 | TA-10 | P0 | TA | 进行中 | 试绑、导入、骨架与动作接口。写 Tools/TechArt/TA10 及角色 Rig/TA10 | `8fa5003` 纯骨架与 `c9f39c1` 挂点、四图配准表供动作实验，试绑待接真实网格。动作和客户端复核 |
-| ANIM-03 | P0 | 动作设计 | 进行中 | 在角色 Animation/ANIM03 开发独立后闪、跳跃和空中动作，复核跑停、三拳与双招 | 首测 `3ba88dd` 分段位移表。脚底与落地制动据同版原速复核，待接正式绑定。主美、主策划和客户端验收 |
+| ANIM-03 | P0 | 动作设计 | 进行中 | 在角色 Animation/ANIM03 开发独立后闪、跳跃和空中动作，复核跑停、三拳与双招 | `9c67fb0` 方向盲看可辨，接地和起跳返修。后闪两版再比较，主美、主策划、TA 和客户端复核 |
 | VFX-03 | P0 | 特效设计 | 进行中 | 斗气、三拳、牵引、爆发、中断与清理。独占 Content/Doupo/FX、Handoff/VFX03 | 先核资产与接口，专项预览和正式接入分验。主美和客户端复核 |
-| PM-24 | P0 | 制作人 | 待开始 | 汇总两份小样实际耗时、额度、返修与复现结果，裁定各自是否具备继续生产条件 | 结合 GD-08 更新排期。角色、场景分别验收，通过的按[路线](ROADMAP.md#后山修炼交付条件)续派粗模、试绑或空间验证，未通过的交责任岗返修复测 |
+| PM-24 | P0 | 制作人 | 进行中 | 汇总两份小样实际耗时、额度、返修与复现结果，裁定各自是否具备继续生产条件 | 分线核对本次运行、时间、用量、真实采用范围和接手岗复验。只放行已过线项目，制作人按结果续派 |
 | QA-02 | P0 | 主策划 / QA | 进行中 | 独立复核 M1 的 19 项证据，检查同版、缺项、错判和 C2 连续性。只写 `Tools/QA/M1/` 及本岗 `Saved/QA02/` | 基线 `d52592d`，用 game-feel、camera-systems。先校核取证要求，接 CL-12 实测后复验。制作人汇总到唯一交付入口 |
 
 <details>
