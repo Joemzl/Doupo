@@ -105,7 +105,7 @@ for i in range(44):
             p[:,:,:2]*=6/5.998
             rr=np.linalg.norm(p[:,:,:2],axis=2)
             edge=rr+.184*np.sin(3.42*p[:,:,0]+1.25*p[:,:,1])+.18*np.cos(5.55*p[:,:,1])
-            c*=np.array([1.68,1.62,1.75])*(1-.44*np.clip((edge-4.18)/1.69,0,1))[:,:,None]
+            c*=np.array([1.68,1.62,1.75])*(1-.39*np.clip((edge-4.18)/1.69,0,1))[:,:,None]
             add('Court',p,c,p[:,:,:2]/12+.5)
         elif 1<=i<=3:
             rock=rocks[i-1]

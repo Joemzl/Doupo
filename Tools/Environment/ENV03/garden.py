@@ -17,9 +17,10 @@ def branch(add,points,radii,col,sides=7,key='Ancient'):
     b=np.cross(t,d)
     a=np.linspace(0,tau,sides+1)[None,:,None]
     xy=d[:,None,:]*cos(a)+b[:,None,:]*sin(a)
-    grid=v[:,None,:]+np.array(radii)[:,None,None]*xy*(1+.07*cos(a*4))
+    grid=v[:,None,:]+np.array(radii)[:,None,None]*xy*(1+(.044*cos(a*4+.27*v[:,None,2:3]) if key=='Ancient' else .07*cos(a*4)))
     uu,vv=np.meshgrid(a.ravel()/tau,np.r_[0,np.cumsum(np.linalg.norm(np.diff(v,axis=0),axis=1))])
-    uv=np.stack((uu*(2 if radii[0]>.4 else 1)+.025*sin(vv*5),-vv*.295),2)
+    uv=np.stack((uu+.038*sin(vv*2.75+uu*tau),-vv*.295),2)
+    if key!='Ancient':uv[:,:,0]=uu+.025*sin(vv*5)
     p=strips(grid)
     tex=strips(uv)
     if key=='TrainingTarget':
@@ -48,12 +49,12 @@ def shoulder(add):
     z=land(x,y)*np.array([0,.06,.21,.56,.89,1.32])-.002
     grid=np.stack([x,y,z],2)
     c=np.broadcast_to(np.array([.087,.124,.156])[None,None,:],grid.shape)
-    c=c*(.82+.18*sin(11*a)+.10*cos(32*a))[:,:,None]
-    c=c*np.array([.57,.6,.73,.88,1,1])[None,:,None]
+    c=c*(.85+.12*sin(11*a)+.073*cos(32*a))[:,:,None]
+    c=c*np.array([.77,.79,.825,.91,1,1])[None,:,None]
     add('Hill',strips(grid),strips(c))
     for i in range(405):
         angle=rng.uniform(0,tau)
-        rad=6.235+1.76*rng.random()**1.7+.06*cos(angle*7)
+        rad=6.235+1.76*rng.random()**1.7+.06*cos(angle*7)+.29*(1+sin(angle*8+.52))
         x,y=rad*cos(angle),rad*sin(angle)
         z=max(land(x,y),-.19*(rad-6))-.028
         origin=[x,y,z]
@@ -71,7 +72,7 @@ def shoulder(add):
     for centre in brush.uniform(0,tau,38):
         for step in range(13):
             angle=centre+brush.normal(0,.056)
-            radius=brush.uniform(6.135,6.46)
+            radius=brush.uniform(6.135,6.46)+.32*(1+sin(angle*8+.52))
             base=np.array([radius*cos(angle),radius*sin(angle),-.15*(radius-6)-.025])
             leaf(add,base,[0,0,1.7],6,.137,[.048,.109,.073],'Verge')
 
@@ -104,7 +105,9 @@ def garden(add):
                     [-9.3,-11.8,3.63],[-8.2,-12.8,4.35],[-7.2,-13.3,4.75]])
     path=np.array([v*(1-t)+w*t for v,w in zip(trunk,trunk[1:]) for t in [.0,.28,.67]]+[trunk[-1]])
     path[1:-1]=(path[:-2]+3*path[1:-1]+path[2:])*.2
-    branch(add,path,np.linspace(.715,.233,len(path)),[.174,.157,.155],18)
+    path[:,0]+=.098*sin(np.linspace(0,3*np.pi,len(path)))
+    girth=np.linspace(.699,.239,len(path))+.18*np.exp(-np.arange(len(path))*.58)
+    branch(add,path,girth,[.162,.149,.154],27)
     for a in np.linspace(-.2,3.46,8):
         d=np.array([cos(a),sin(a),0])
         end=trunk[0]+1.68*d

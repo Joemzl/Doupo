@@ -39,19 +39,38 @@ def paint():
     cedar=detail(surfaces[:627,627:])
     rope=detail(surfaces[:72,:627])
     ridge=reference("Ridges","ad5fd13b9d24")
-    # Extend ART27 over the rear with a reverse, broad low-contrast shoulder, not three repetitions.
-    # Blend both joins on the flank, keeping the original centre scale and unbent snow lines.
+    # Half-height reserved for ART27 front and A01 rear. No flipped panorama.
+    def cyclic(w,h,W,H,seed):
+        f=np.random.default_rng(seed).standard_normal((h,w)).astype('f')
+        arr=cv2.resize(np.pad(f,((0,0),(2,2)),mode='wrap'),((w+4)*(W//w),H),interpolation=cv2.INTER_CUBIC)
+        return arr[:,2*(W//w):-2*(W//w)]
     a=np.linspace(-.5,.5,8192)
-    u=np.where(abs(a)<=1/6,.5+3*a,np.where(a>0,1.25-1.5*a,-.25-1.5*a))
+    u=np.clip(.5+3*a,0,1)
     scan=cv2.resize(ridge,(2172,1024),interpolation=cv2.INTER_CUBIC)
     atlas=scan[:,np.rint(u*2171).astype(int)]
     lum=atlas.mean(axis=2,keepdims=True)
-    rear=np.clip((abs(a)-.115)*10,0,1)[None,:,None].astype('f')
+    rear=np.clip((abs(a)-.123)/.042,0,1)[None,:,None].astype('f')
+    rear=rear*rear*(3-2*rear)
     haze=np.array([75,115,164],dtype='f')
-    atlas=(atlas*.83+lum*.17)*(.75-.25*rear)+haze*(.25+.25*rear)
-    atlas[:,0]=atlas[:,-1]
-    save('Summits',atlas)
-    save("Bark",201+bark*1.12)
+    atlas=(atlas*.83+lum*.17)*.75+haze*.25
+    def massif(k,height):
+        y=np.linspace(0,1,height,dtype='f')[:,None]
+        broad=cyclic(128,9,8192,height,723+k)
+        detail0=cyclic(512,32,8192,height,899+k)
+        grit=cyclic(2048,88,8192,height,344+k)
+        fog=np.exp(-((y-[.77,.65,.52][k]+.014*broad)/.088)**2)
+        tone=6.5*broad+3.8*detail0+2.3*grit+fog*(18 if k==2 else 11)
+        base=np.array([[36,70,108],[46,86,132],[59,108,162]],dtype='f')[k]
+        result=base+tone[:,:,None]*[.8,1.,1.1]
+        if k!=2:
+            # Forest brush grain only, with the bright bands removed.
+            forest=cv2.resize(ridge[389:719],(8192,height)).astype('f')
+            result+=(forest-cv2.GaussianBlur(forest,(29,13),4))*.52
+        result[:,:8]=result[:,-1:-9:-1]=(result[:,:8]+result[:,-1:-9:-1])*.5
+        return result.astype('f')
+    atlas=atlas*(1-rear)+massif(2,1024)*rear
+    save('Summits',np.concatenate((atlas,massif(0,512),massif(1,512))))
+    save("Bark",198+bark*.86)
     n=1024
     y,x=np.mgrid[:n,:n].astype('f')/n
     f=lambda a,b:noise(a,b,(n,n))
@@ -86,7 +105,7 @@ def paint():
     grain=cv2.remap(sand,(x*3.5*n).astype('f'),(y*3.5*n).astype('f'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
     edge=np.clip((rr-.406+.013*f(33,35)+.007*f(77,84))/.073,0,1)
     soil=earth[:,:,None]*np.array([.98,.98,1])+grain*1.04
-    save('Loam',soil*(1-edge[:,:,None]*[.18,.09,.095]))
+    save('Loam',soil*(1-edge[:,:,None]*[.146,.078,.086]))
     w,h=4096,2048
     y,x=np.mgrid[:h,:w].astype('f')
     alt=(.5-y/h)*np.pi
@@ -95,9 +114,20 @@ def paint():
     stars=np.zeros_like(horizon)
     for i in range(6900):
         u,v=rng.integers(w),rng.integers(95,980)
-        cv2.circle(stars,(int(u),int(v)),int(rng.choice([0,0,0,0,1])),float(rng.uniform(25,152)))
-    stars=cv2.GaussianBlur(stars,(5,5),.65)
+        r=int(rng.choice([0,0,0,0,1]))
+        value=float(rng.uniform(23,126))
+        cv2.circle(stars,(int(u),int(v)),r,value)
+        if u<r or u>=w-r:cv2.circle(stars,(int(u+w if u<r else u-w),int(v)),r,value)
+    # Wrap the actual star stamps and filter horizontally across the seam.
+    # Keep seeded cloud noise in the central field. Blend the border before adding stars.
+    stars=cv2.GaussianBlur(np.pad(stars,((0,0),(5,5)),mode='wrap'),(5,5),.84)[:,5:-5]
     haze=noise(64,62,(w,h))*2+noise(112,230,(w,h))*1.5
+    window=np.sin(np.linspace(0,np.pi/2,97))**2
+    mean=(haze[:,:97]+haze[:,-1:-98:-1])*.5
+    for edge in (haze[:,:97],haze[:,-1:-98:-1]):
+        edge[:]=mean+(edge-mean)*window
+    for edge in (haze[:,:36],haze[:,-1:-37:-1]):
+        edge[:]*=np.sin(np.linspace(0,np.pi/2,36))**2
     sky=np.stack([6+63*horizon,15+97*horizon,43+134*horizon],2)
     sky+=(haze+stars)[:,:,None]+(np.exp(-halo*98)*111)[:,:,None]*np.array([.63,.83,1])
     sky[:,-1]=sky[:,0]

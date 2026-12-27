@@ -5,8 +5,8 @@ from pathlib import Path
 
 root=Path(__file__).resolve().parents[3]
 stage=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
-assert stage.parent==root/'Saved/ENV03' and stage.name in ('Stage','StageB','Night','Night2','Night3','Night4')
-src=root/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE03'
+assert stage.parent==root/'Saved/ENV03' and stage.name in ('Stage','StageB','Night','Night2','Night3','Pass4','Pass4B','Pass4C')
+src=root/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE04'
 dst='/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit'
 manifest=json.loads((src/'manifest.json').read_text())['meshes']
 editor=u.EditorAssetLibrary

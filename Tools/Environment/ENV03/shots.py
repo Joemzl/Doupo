@@ -42,6 +42,8 @@ for yaw in [-115,-90,-65]:
     orbit('Offset85_%d'%abs(yaw),130,300,-14,yaw,shoulder=85)
 orbit('EdgeLow',-200,560,14,-90,580)
 view('Plan',-200,(0,0,1800),-90,-90)
+for step in range(-8,9):
+    orbit('Seam%02d'%(step+8),-200,0,-14,90+step*.5)
 (out/'eyes.json').write_text(json.dumps(frames,indent=2)+'\n',encoding='utf8')
 counter=0
 index=0

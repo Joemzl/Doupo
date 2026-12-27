@@ -1,0 +1,94 @@
+Geometry at y=125, azimuth +Y. Orbit180, left/right of suspected seam.
+946 106.03 4092 979 [45, 73, 122]
+950 106.05 4094 979 [45, 73, 122]
+952 106.05 4095 979 [38, 66, 115]
+953 106.05 4095 979 [38, 66, 115]
+955 106.05 0 979 [38, 66, 115]
+959 106.04 2 979 [38, 66, 115]
+Sky boundary across columns (native / offline box filter proxy, not cooked mips).
+source p90 RGB delta widths 1,2,4,8,16,32 [0.0, 3.4, 5.15, 6.075, 6.562, 6.206]
+96px paired border trial in RAM (no file) [0.0, 0.001, 0.006, 0.033, 0.158, 0.492]
+Orbit150 predicted wrap x 1777.78 local strongest column 1768 median adjacent delta 0.394 12px side means 39.11 38.11
+Orbit180 predicted wrap x 953.88 local strongest column 951 median adjacent delta 3.645 12px side means 48.41 41.26
+Orbit210 predicted wrap x 128.13 local strongest column 136 median adjacent delta 0.715 12px side means 45.84 42.54
+Projected mid-crest top and texture source comparison 3 pixels across (RGB order).
+x,y 185 236 layer v rgb [(3, 0.473, [58, 104, 157]), (2, 0.532, [67, 115, 171])]
+x,y 244 198 layer v rgb [(2, 0.498, [59, 105, 158])]
+x,y 350 226 layer v rgb [(3, 0.465, [70, 118, 178]), (2, 0.525, [69, 117, 172])]
+x,y 430 222 layer v rgb [(3, 0.461, [68, 115, 177]), (2, 0.522, [63, 111, 166])]
+x,y 470 238 layer v rgb [(3, 0.479, [70, 120, 178]), (3, 0.486, [87, 134, 190])]
+x,y 488 266 layer v rgb [(3, 0.51, [111, 156, 202]), (2, 0.566, [114, 154, 203])]
+x,y 1170 229 layer v rgb [(3, 0.471, [56, 102, 158]), (2, 0.531, [99, 144, 196])]
+x,y 1230 181 layer v rgb [(2, 0.482, [56, 103, 157])]
+x,y 1290 241 layer v rgb [(3, 0.484, [68, 114, 169]), (2, 0.542, [49, 93, 140])]
+x,y 1360 229 layer v rgb [(3, 0.47, [66, 111, 167]), (2, 0.53, [53, 100, 152])]
+x,y 1390 275 layer v rgb [(3, 0.523, [101, 146, 197]), (2, 0.575, [56, 102, 151])]
+Top-down edge: radial median luma, Plan pixels by distance from centre
+r 550 median 75.88 p25,p75 [69.9, 80.85]
+r 560 median 72.67 p25,p75 [65.81, 78.8]
+r 570 median 70.49 p25,p75 [62.69, 77.71]
+r 580 median 68.06 p25,p75 [61.27, 74.42]
+r 590 median 65.84 p25,p75 [59.2, 71.44]
+r 600 median 57.08 p25,p75 [47.09, 64.79]
+r 610 median 53.47 p25,p75 [45.9, 63.09]
+r 620 median 57.23 p25,p75 [47.15, 69.11]
+r 630 median 59.48 p25,p75 [49.96, 73.6]
+r 640 median 60.09 p25,p75 [50.1, 74.52]
+r 650 median 60.41 p25,p75 [50.46, 73.31]
+Comparison at original UE03 paired azimuths
+azimuths -34.8 -110.4 channel correlation 0.9887 red-only correlation 0.9999
+azimuths -16.8 -146.4 channel correlation 0.9735 red-only correlation 0.9465
+azimuths 31.2 117.6 channel correlation 0.9859 red-only correlation 0.9999
+azimuths 44.4 91.2 channel correlation 0.9887 red-only correlation 0.9998
+Mid crest higher than distant crest in overlapping projected columns (skyline only, no foliage occlusion).
+A []
+B220 []
+B170 []
+A_lock []
+B220_lock []
+B170_lock []
+Side [(77, 117, 10.7)]
+Face []
+Orbit000 []
+Orbit030 []
+Orbit060 []
+Orbit090 []
+Orbit120 [(1891, 1919, 11.3)]
+Orbit150 [(1088, 1140, 10.1)]
+Orbit180 [(362, 421, 13.3), (1206, 1253, 27.6)]
+Orbit210 [(491, 541, 32.9)]
+Orbit240 []
+Orbit270 []
+Orbit300 []
+Orbit330 []
+Offset85_115 []
+Offset85_90 []
+Offset85_65 []
+A median and P95 across projected middle edge
+390 740 [32.58, 99.41]
+915 1135 [70.25, 99.5]
+1160 1420 [16.98, 65.22]
+B220 median and P95 across projected middle edge
+390 740 [32.58, 99.41]
+915 1135 [69.87, 99.7]
+1160 1420 [17.18, 65.21]
+B170 median and P95 across projected middle edge
+390 740 [34.64, 99.24]
+915 1135 [69.8, 99.5]
+1160 1420 [16.84, 82.8]
+A_lock median and P95 across projected middle edge
+390 740 [29.41, 96.74]
+915 1135 [42.85, 86.74]
+1160 1420 [14.3, 96.8]
+B220_lock median and P95 across projected middle edge
+390 740 [29.19, 96.32]
+915 1135 [34.43, 82.74]
+1160 1420 [15.27, 98.68]
+B170_lock median and P95 across projected middle edge
+390 740 [28.55, 96.25]
+915 1135 [33.25, 86.3]
+1160 1420 [16.7, 98.7]
+Orbit180 median and P95 across projected middle edge
+390 740 [17.67, 69.31]
+915 1135 [41.72, 72.85]
+1160 1420 [30.44, 58.72]

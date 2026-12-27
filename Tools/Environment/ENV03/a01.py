@@ -6,7 +6,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[3]
 MOON = ROOT/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit'
 INPUT = MOON/'ENV03'
-OUT = MOON/'UE03'
+OUT = MOON/'UE04'
 OUT.mkdir(exist_ok=True)
 gl = INPUT/'Portable/scenes/scene.gltf'
 doc = json.loads(gl.read_text(encoding='utf8'))
@@ -67,7 +67,16 @@ def glb(name,p,color,uv):
     n=normals(xyz)
     n/=np.linalg.norm(n,axis=1,keepdims=True)
     v=xyz.reshape(-1,3)
-    arrays=[v,np.repeat(n,3,axis=0),np.clip(color.reshape(-1,3),0,1),
+    smooth=np.repeat(n,3,axis=0)
+    if name=='SM_Ancient':
+        # Use welded normal averages for bark, retaining independent UV corners.
+        _,idx=np.unique(v.round(5),axis=0,return_inverse=True)
+        idx=idx.reshape(-1)
+        sums=np.zeros((int(idx.max())+1,3))
+        np.add.at(sums,idx,smooth)
+        blended=.10*smooth+.9*sums[idx]
+        smooth=blended/np.maximum(np.linalg.norm(blended,axis=1,keepdims=True),1e-7)
+    arrays=[v,smooth,np.clip(color.reshape(-1,3),0,1),
             uv.reshape(-1,2),np.arange(len(v))[:,None]]
     blob=bytearray()
     acc=[]; views=[]
