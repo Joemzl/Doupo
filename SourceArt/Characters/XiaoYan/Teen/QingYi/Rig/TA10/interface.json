@@ -1,0 +1,30 @@
+{
+  "protocol": "QY_01",
+  "release": "TA10_v01",
+  "manifest": "QY_01_TA10_v01.json",
+  "reference": ["GD-08 47ebe78", "CL-12 f0c07ae"],
+  "status": "skeleton_only",
+  "ue_asset_planned": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/SK_XiaoYan_Teen_QingYi",
+  "blender_m_to_ue_cm": [[0,-100,0],[-100,0,0],[0,0,100]],
+  "sockets_installed": false,
+  "socket_plan": {
+    "Palm_L": "hand_l", "Palm_R": "hand_r",
+    "FistFace_L": "hand_l", "FistFace_R": "hand_r"
+  },
+  "morphs_installed": false,
+  "morph_plan": ["Fist_L", "Fist_R", "Blink"],
+  "morph_range": [0,1],
+  "rest_heads_ue_cm": {
+    "root": [0,0,0], "pelvis": [0,0,91], "spine_02": [0,0,123.5], "head": [0.8,0,151.5],
+    "hand_l": [1.6,-43.5,91.6], "hand_r": [1.6,43.5,91.6],
+    "foot_l": [-0.2,-13.8,8.8], "foot_r": [-0.2,13.8,8.8],
+    "ball_l": [12.2,-13.8,3.4], "ball_r": [12.2,13.8,3.4]
+  },
+  "proposed_ground_and_air": {
+    "Punch1": {"anchor":"FistFace_L","event_s":0.22,"fist_z_bounds_cm":null},
+    "Punch2": {"anchor":"FistFace_R","event_s":0.20,"fist_z_bounds_cm":null},
+    "Punch3": {"anchor":"FistFace_L","event_s":0.32,"fist_z_bounds_cm":null},
+    "Pull": {"anchor":"Palm_R","event_s":0.18},
+    "Burst": {"anchor":"FistFace_R","event_s":0.28}
+  }
+}
