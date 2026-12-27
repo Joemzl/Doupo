@@ -123,7 +123,11 @@ EMove FTravelBlend::Update(const FLoop& Loop, const FVector& Displacement, doubl
     }
     // Begin settling just before contact; resolved arc chords advance the
     // gait slightly less than one nominal frame per simulation step.
-    const double HalfStride = FMath::Fmod(RunTime+Dt+.010,.30);
+    // Use resolved displacement for the very first frame and the support
+    // forecast too. A full wall delta advanced a close start by ~22 ms.
+    const double Stride=Loop.Camera.Locked ? Displacement.Size2D()/Loop.Rules.Speed : Dt;
+    if (!Running) FirstStep=Stride;
+    const double HalfStride = FMath::Fmod(RunTime+(Running ? FirstStep : 0.)+Stride+.010,.30);
     const double Landing = SideTime>.10 ? .014 : .020;
     const double Response = QuickTurn && SideTime<.22 ? (HalfStride<.13 ? Landing : .066) : .030;
     SideTime += Dt;
@@ -135,7 +139,7 @@ EMove FTravelBlend::Update(const FLoop& Loop, const FVector& Displacement, doubl
         Lead[I] = Goal+Decay*(Lead[I]-Goal);
     }
     if (Running)
-        RunTime += Dt*(Loop.Camera.Locked ? FMath::Clamp(Speed/Loop.Rules.Speed,0.,1.) : 1.);
+        RunTime += Stride;
     Quiet = 0;
     Running = true;
     return EMove::Run;
@@ -492,7 +496,7 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
         if (Settle) SwitchTime = Loop.SettleAt;
         StopAt = !Reset && GroundRun && Move==EMove::Idle && BasePhase<0 && !Overlay ? Loop.Clock : -1;
         GroundRun = !Reset && Complete && Move==EMove::Run && !Loop.Airborne && !Overlay;
-        RunOffset = GroundRun ? FMath::Clamp(Loop.Clock-PreviousTime,0.,.05) : 0.;
+        RunOffset = GroundRun ? Travel.FirstStep : 0.;
         LastId = Loop.Id;
         Previous = Sequence;
         Proxy.Assets[0] = Sequence;

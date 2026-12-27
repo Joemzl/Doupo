@@ -32,7 +32,17 @@ $RunId = [guid]::NewGuid().ToString('N')
 $Tune = @("-M1Build=$BuildId","-M1RunId=$RunId","-M1Branch=$Branch")
 if ($PSBoundParameters.ContainsKey('Reach')) { $Tune += "-M1Reach=$Reach" }
 if ($PSBoundParameters.ContainsKey('StopCm')) { $Tune += "-M1Stop=$StopCm" }
-if (git -C $Root status --porcelain -- Source Config Tools/Training Doupo.uproject Content/Doupo) { $Tune += '-M1Dirty' }
+# Include both tracked and new runtime files, and the recorder that selected them.
+$Inputs = 'Source','Config','data/combat_params.json','Tools/Training','Doupo.uproject','Content/Doupo'
+$Changes = @(git -C $Root status --porcelain --untracked-files=all -- @Inputs)
+if ($LASTEXITCODE -ne 0) { throw 'Cannot determine runtime input status' }
+if ($Changes.Count) { $Tune += '-M1Dirty' }
+$ParamsPath = Join-Path $Root 'data/combat_params.json'
+$ParamsSHA = (Get-FileHash -LiteralPath $ParamsPath -Algorithm SHA256).Hash
+$ParamsBytes = (Get-FileHash -LiteralPath $ParamsPath -Algorithm MD5).Hash
+$Tune += @("-M1ConfigSHA256=$ParamsSHA","-M1ConfigBytes=$ParamsBytes")
+Write-Output "M1Inputs build=$BuildId run=$RunId dirty=$([int]($Changes.Count -gt 0)) sha256=$ParamsSHA"
+
 if ($Feedback) {
     if ($Mode -ne 'Court') { throw 'Feedback is only valid for Court' }
     $Tune += '-M1Feedback'
@@ -169,7 +179,13 @@ if ($Short -and !(Select-String -LiteralPath $Log -SimpleMatch 'M1CloseStudy val
 if ($FitA -and !(Select-String -LiteralPath $Log -SimpleMatch 'M1Takes total=30 edges=8 backPair=1')) {
     throw "FitA missing paired moves, see $Log"
 }
+if ((Get-FileHash -LiteralPath $ParamsPath -Algorithm SHA256).Hash -ne $ParamsSHA) {
+    throw 'combat_params.json changed during recording'
+}
 if ($Mode -notin 'Tests','PIE','Editor') {
+    if (!(Select-String -LiteralPath $Log -SimpleMatch "M1HillCourt source=json sha256=$ParamsSHA bytesMatch=1")) {
+        throw "Runtime did not consume the measured configuration, see $Log"
+    }
     $ExpectedRun = "M1Run build=$BuildId run=$RunId fps=$FPS "
     $Runs = @(Select-String -LiteralPath $Log -SimpleMatch $ExpectedRun)
     if ($Runs.Count -ne 1) { throw "Run mismatch, expected $ExpectedRun in $Log" }

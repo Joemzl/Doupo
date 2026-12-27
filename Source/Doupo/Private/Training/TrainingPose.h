@@ -17,7 +17,7 @@ struct FTravelBlend
 {
     double Weight[4] = {1,0,0,0};
     double Lead[4] = {1,0,0,0};
-    double Quiet = 0, RunTime = 0;
+    double Quiet = 0, RunTime = 0, FirstStep = 0;
     bool Running = false;
     bool QuickTurn = false;
     int LastSide = 0;
