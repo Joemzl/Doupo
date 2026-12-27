@@ -9,13 +9,12 @@ static bool ApplyHillCourt(const FJsonObject& Root,FLoop& Loop)
 {
     constexpr auto Key=TEXT("training_hill_court");
     const TSharedPtr<FJsonObject>* Config=nullptr;
-    const bool Specified=Root.HasField(Key);
-    if (Specified && !Root.TryGetObjectField(Key,Config)) return false;
-    auto Read=[&](const TCHAR* Field,double& Dest,double Default,double Low,double High,double Scale=1.)
+    if (!Root.TryGetObjectField(Key,Config)) return false;
+    auto Read=[&](const TCHAR* Field,double& Dest,double Low,double High,double Scale=1.)
     {
-        double Value=Default;
-        if (Specified && (!(*Config)->HasTypedField<EJson::Number>(Field) ||
-            !(*Config)->TryGetNumberField(Field,Value))) return false;
+        double Value=0.;
+        if (!(*Config)->HasTypedField<EJson::Number>(Field) ||
+            !(*Config)->TryGetNumberField(Field,Value)) return false;
         if (!FMath::IsFinite(Value) || Value<Low || Value>High) return false;
         Dest=Value*Scale;
         return true;
@@ -23,17 +22,17 @@ static bool ApplyHillCourt(const FJsonObject& Root,FLoop& Loop)
     auto& Rig=Loop.Camera.Framing;
     Rig.Legacy=false;
     Rig.FarAngle=0;
-    if (!Read(TEXT("lock_orbit_deg_per_sec"),Loop.OrbitLimit,180,1,720) ||
-        !Read(TEXT("free_arm_m"),Rig.FreeArm,4.30,2.65,10,100) ||
-        !Read(TEXT("lock_arm_m"),Rig.LockArm,4.85,2.65,10,100) ||
-        !Read(TEXT("pivot_height_m"),Rig.Height,1.40,.5,3,100) ||
-        !Read(TEXT("shoulder_right_m"),Loop.Shoulder,.85,-1.4,1.4,100) ||
-        !Read(TEXT("close_yaw_deg"),Rig.CloseAngle,25,-90,90) ||
-        !Read(TEXT("pitch_deg"),Rig.BasePitch,-14,-62,14) ||
-        !Read(TEXT("fov_4_3_deg"),Rig.Fov,68,30,120) ||
-        !Read(TEXT("punch_reach_m"),Loop.FistReach,1.10,.1,2,100) ||
-        !Read(TEXT("post_stop_m"),Loop.StopDistance,.66,.66,1.08,100) ||
-        !Read(TEXT("lesson_distance_m"),Loop.Guide.LessonDistance,1.40,.66,3,100)) return false;
+    if (!Read(TEXT("lock_orbit_deg_per_sec"),Loop.OrbitLimit,1,720) ||
+        !Read(TEXT("free_arm_m"),Rig.FreeArm,2.65,10,100) ||
+        !Read(TEXT("lock_arm_m"),Rig.LockArm,2.65,10,100) ||
+        !Read(TEXT("pivot_height_m"),Rig.Height,.5,3,100) ||
+        !Read(TEXT("shoulder_right_m"),Loop.Shoulder,-1.4,1.4,100) ||
+        !Read(TEXT("close_yaw_deg"),Rig.CloseAngle,-90,90) ||
+        !Read(TEXT("pitch_deg"),Rig.BasePitch,-62,14) ||
+        !Read(TEXT("fov_4_3_deg"),Rig.Fov,30,120) ||
+        !Read(TEXT("punch_reach_m"),Loop.FistReach,.1,2,100) ||
+        !Read(TEXT("post_stop_m"),Loop.StopDistance,.66,1.08,100) ||
+        !Read(TEXT("lesson_distance_m"),Loop.Guide.LessonDistance,.66,3,100)) return false;
     return Loop.Guide.LessonDistance>=Loop.StopDistance;
 }
 
@@ -44,8 +43,7 @@ bool FLoop::ReadHillCourt()
     if (!FFileHelper::LoadFileToString(Json,*(FPaths::ProjectDir()/TEXT("data/combat_params.json"))) ||
         !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Root) || !Root.IsValid() ||
         !ApplyHillCourt(*Root,*this)) return false;
-    UE_LOG(LogTemp,Display,TEXT("M1HillCourt source=%s lesson=%.2f"),
-        Root->HasField(TEXT("training_hill_court")) ? TEXT("json") : TEXT("PM28-defaults"),Guide.LessonDistance);
+    UE_LOG(LogTemp,Display,TEXT("M1HillCourt source=json lesson=%.2f"),Guide.LessonDistance);
     return true;
 }
 }
@@ -60,7 +58,8 @@ bool FHillCourtConfig::RunTest(const FString& Parameters)
     using namespace Doupo::Training;
     FLoop Loop;
     FJsonObject Root;
-    TestTrue(TEXT("Legacy JSON fallback"),ApplyHillCourt(Root,Loop) && Loop.OrbitLimit==180);
+    TestFalse(TEXT("Missing section must fail"),ApplyHillCourt(Root,Loop));
+    TestTrue(TEXT("Checked-in JSON accepted"),Loop.ReadHillCourt() && Loop.OrbitLimit>0);
     auto Section=MakeShared<FJsonObject>();
     Root.SetObjectField(TEXT("training_hill_court"),Section);
     TestFalse(TEXT("Incomplete overrides rejected"),ApplyHillCourt(Root,Loop));

@@ -7,7 +7,7 @@ import struct
 
 ROOT = Path(__file__).resolve().parents[2]
 POST = ROOT / "Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_TrainingTarget.uasset"
-CACHE = ROOT / "Saved/CL12/C3"
+CACHE = ROOT / "Config/Training/C3"
 EXPORT = "3ff46ad0c082faab575310b06065824a33a0fde848523c3e816a3f9806f56f93"
 
 
@@ -89,6 +89,15 @@ def build_arc(folder):
         for q in doc["base"][k]["pelvis"]:
             out.extend(struct.pack("<7d", *q))
     (CACHE / "arc.bin").write_bytes(out)
+    # Never alter the shared source or the original nine-band comparison.
+    changes = (folder / "yield.json").read_bytes()
+    if hashlib.sha256(changes).hexdigest() != "7c38385aeeefba160e46295a27fd97baf027f5b92eeb351e949e16ed37fcfdba":
+        raise ValueError("Expected Yield 6c40383")
+    variant = bytearray()
+    for i in (1, 2, 3):
+        for q in json.loads(changes)["replace"][f"Arc{i}_066"]:
+            variant.extend(struct.pack("<7d", *q))
+    (CACHE / "yield.bin").write_bytes(variant)
     tests = bytearray()
     for case in json.loads(refs):
         tests.extend(struct.pack("<iidd", case["i"], int(case["k"] == "air"), case["x"], case["band"][0]))

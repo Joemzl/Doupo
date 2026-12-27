@@ -220,11 +220,13 @@ void ATrainingPawn::PrepareScene()
         }
         if (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1Arc")))
         {
+            const bool Yield=Loop.MotionC3 && FParse::Param(FCommandLine::Get(),TEXT("M1Yield66"));
+            const FString Replacement=FPaths::GetPath(Character)/TEXT("FitB_v01");
             int Found=0;
             for (int I=0; I<27; ++I)
             {
                 const FString Key=FString::Printf(TEXT("A_QY_Arc%d_%03d"),1+I/9,FContactGeometry::Bands[I%9]);
-                auto* Seq=TrainingAsset<UAnimSequence>(Character,Key);
+                auto* Seq=TrainingAsset<UAnimSequence>(Yield && I%9==0 ? Replacement : Character,Key);
                 if (!Conforms(Seq,I<18 ? .62 : .88,I<18 ? 38 : 54)) continue;
 #if WITH_EDITOR
                 Seq->WaitOnExistingCompression();
@@ -234,13 +236,13 @@ void ATrainingPawn::PrepareScene()
                 ++Found;
             }
             auto Geometry=MakeShared<FContactGeometry>();
-            if (Found!=27 || !Geometry->Load(FPaths::ProjectSavedDir()/TEXT("CL12/C3")))
+            if (Found!=27 || !Geometry->Load(FPaths::ProjectDir()/TEXT("Config/Training/C3"),Yield))
             {
                 FailEntry(ETrainingEntry::Character);
                 return;
             }
             Loop.FistGeometry=Geometry;
-            UE_LOG(LogTemp,Display,TEXT("M1Arc clips=%d body=FitA_v01 query=Hand02 post=UE03 pose=6698822"),Found);
+            UE_LOG(LogTemp,Display,TEXT("M1Arc clips=%d body=FitA_v01 query=Hand02 post=UE03 pose=6698822 yield66=%d"),Found,Yield);
         }
         else if (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1CloseStudy")))
         {

@@ -6,7 +6,7 @@
 
 namespace Doupo::Training
 {
-bool FContactGeometry::Load(const FString& Folder)
+bool FContactGeometry::Load(const FString& Folder,bool Yield)
 {
     // The converter pins both source SHA256s. Check the compiled layouts before
     // accepting any count, index or weight. A mismatched pair is never queried.
@@ -51,7 +51,24 @@ bool FContactGeometry::Load(const FString& Folder)
             Soft.Point=ReadPoint(Skin);
         }
     }
-    return !Skin.IsError() && Skin.AtEnd() && Surface.AtEnd() && LoadArc(Folder);
+    if (Skin.IsError() || !Skin.AtEnd() || !Surface.AtEnd() || !LoadArc(Folder)) return false;
+    if (Yield)
+    {
+        TArray<uint8> Bytes;
+        if (!FFileHelper::LoadFileToArray(Bytes,*(Folder/TEXT("yield.bin"))) || Bytes.Num()!=2184 ||
+            FCrc::MemCrc32(Bytes.GetData(),Bytes.Num())!=0xf12758f1) return false;
+        FMemoryReader Reader(Bytes);
+        for (auto& Stroke : Track)
+        for (auto& Joint : Stroke[2])
+        {
+            FQuat Q;
+            FVector V;
+            Reader << Q.X << Q.Y << Q.Z << Q.W << V.X << V.Y << V.Z;
+            Joint=FTransform(Q.GetNormalized(),V);
+        }
+        if (Reader.IsError() || !Reader.AtEnd()) return false;
+    }
+    return true;
 }
 
 int FContactGeometry::Build(int Start,int Count)
@@ -130,6 +147,14 @@ bool FContactGeometry::Visit(int Node,const FFace& End,const FBox& Sweep,FVector
     for (int I=N.Start; I<N.Start+N.Count && !AtEnd; ++I)
         if (Sweep.Intersect(Post[I].Box)) Any |= Intersect(End,Post[I],Delta,AtEnd);
     return Any;
+}
+
+bool FContactGeometry::IntersectsPost(FVector A,FVector B,FVector C) const
+{
+    FFace F{{A,B,C}};
+    for (const auto& V : F.P) F.Box+=V;
+    bool Touch=false;
+    return Visit(0,F,F.Box,FVector::ZeroVector,Touch);
 }
 
 bool FContactGeometry::Probe(FVector Center,FVector Delta,bool& AtEnd) const

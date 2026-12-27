@@ -16,13 +16,14 @@ struct FContactResult
 class FContactGeometry
 {
 public:
-    bool Load(const FString& Folder);
+    bool Load(const FString& Folder,bool Yield=false);
     FContactResult Query(bool Right,const FTransform& Hand,const FTransform& Forearm,
         const FTransform& FeetInPost,FVector Advance = FVector::ZeroVector) const;
     static constexpr int Bands[] = {66,79,82,92,95,105,106,107,108};
     static int ArcBand(double Distance,double& Alpha);
     FContactResult Strike(int Index,double Predicted,double FlightAge,
         const FTransform& FeetInPost,FVector Advance) const;
+    bool IntersectsPost(FVector A,FVector B,FVector C) const;
     bool Probe(FVector Center, FVector Delta, bool& AtEnd) const;
 
 private:
