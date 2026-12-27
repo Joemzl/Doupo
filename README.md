@@ -5,7 +5,7 @@ UE 5.8 第三人称动作 RPG。当前准备重做第一章第一关「乌坦城
 ## 从这里开始
 
 - **领任务**　[岗位与协作约定](AGENTS.md) → [任务清单](docs/project/TASKS.md) → 任务指定的专业资料和技能。日常接单无需通读历史。
-- **排期和验收**　[路线与阶段条件](docs/project/ROADMAP.md) · [后山玩法及用例](docs/design/GD-06.md) · [美术交接](docs/art/ART_PIPELINE.md) · [资产索引](docs/art/ART_DIRECTION.md)
+- **排期和验收**　[路线与阶段条件](docs/project/ROADMAP.md) · [M1 验收单与 Persistent 启动指令](docs/qa/M1_ACCEPTANCE.md) · [后山玩法及用例](docs/design/GD-06.md) · [美术交接](docs/art/ART_PIPELINE.md) · [资产索引](docs/art/ART_DIRECTION.md)
 - **查依据**　[决策](docs/project/DECISIONS.md) · [进度](docs/project/PROGRESS_LOG.md) · [分支规范](docs/project/GIT_BRANCHES.md) · [第一章剧情](docs/narrative/WORLDBUILDING.md)
 
 ## 选择工程版本
