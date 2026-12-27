@@ -139,7 +139,7 @@ void ATrainingHUD::DrawHUD()
     Super::DrawHUD();
     using namespace Doupo::Training;
     const auto* Pawn = Cast<ATrainingPawn>(GetOwningPawn());
-    if (!Canvas || !Pawn || Pawn->HideOverlay) return;
+    if (!Canvas || !Pawn) return;
     const FLoop& S = Pawn->GetLoop();
     const FGuide& G = S.Guide;
     const FTrainingLayout Layout(Canvas->SizeX,Canvas->SizeY);
@@ -211,6 +211,7 @@ void ATrainingHUD::DrawHUD()
 
     if (Pawn->Technical)
         Text(TEXT("技术联调  ·  美术待接入"),W*.5f,5,15,Gold,true);
+    if (Pawn->HideOverlay) return;
     Text(S.Airborne ? TEXT("空中  ·  可出招") : TEXT("Ctrl  跳跃"),W-111,94,17,Jade,true);
     const ELesson Display = DisplayLesson(S);
     const int Step = int(Display);

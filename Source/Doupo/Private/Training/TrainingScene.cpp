@@ -190,16 +190,18 @@ void ATrainingPawn::PrepareScene()
         if (auto* Ground = TrainingAsset<UMaterialInterface>(Effect,TEXT("M_GroundWave")))
         {
             Wave->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Plane.Plane")));
-            Wave->SetWorldScale3D({2.9,2.9,1});
+            Wave->SetWorldScale3D({2.35,2.35,1});
             WaveMaterial = Wave->CreateDynamicMaterialInstance(0,Ground);
         }
     }
-    Thread->SetStaticMesh(Cylinder);
     auto* Line = NoFX ? nullptr : TrainingAsset<UMaterialInterface>(Effect,TEXT("M_PullThread"));
-    if (Line) Thread->SetMaterial(0,Line);
-    else Tint(Thread,{.06f,.95f,.73f});
+    if (Line)
+    {
+        Thread->SetStaticMesh(Cylinder);
+        Thread->SetMaterial(0,Line);
+    }
     int Count = 0;
-    for (const TCHAR* Key : {TEXT("NS_Qi"),TEXT("NS_Pull"),TEXT("NS_Impact"),TEXT("NS_Punch")})
+    for (const TCHAR* Key : {TEXT("NS_Qi"),TEXT("NS_Pull"),TEXT("NS_Impact"),TEXT("NS_Punch"),TEXT("NS_Palm"),TEXT("NS_Step")})
     {
         auto* FXAsset = NoFX ? nullptr : TrainingAsset<UNiagaraSystem>(Effect,Key);
         UNiagaraComponent* Part = nullptr;
@@ -216,7 +218,7 @@ void ATrainingPawn::PrepareScene()
         }
         FX.Add(Part);
     }
-    Technical = !Loaded || !Target || !Skin || AnimCount!=int(EMove::Count) || Count!=4;
+    Technical = !Loaded || !Target || !Skin || AnimCount!=int(EMove::Count) || Count!=6 || !Line || !WaveMaterial;
     UE_LOG(LogTemp,Display,TEXT("CL12Entry technical=%d band=provisional"),Technical);
     UE_LOG(LogTemp,Display,TEXT("M1Assets environment=%d target=%d skin=%d animations=%d effects=%d line=%d wave=%d"),
         Loaded,Target!=nullptr,Skin!=nullptr,AnimCount,Count,Line!=nullptr,WaveMaterial!=nullptr);

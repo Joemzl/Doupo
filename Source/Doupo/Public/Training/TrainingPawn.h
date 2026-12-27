@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
 #include "Training/TrainingLoop.h"
+#include "../../../../Tools/VFX/VFX03/TrainingFX.h"
 #include "TrainingPawn.generated.h"
 
 class UNiagaraComponent;
@@ -22,7 +23,7 @@ public:
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
     FTrainingCue OnTrainingCue;
-    bool IsTrainingMoving() const { return Loop.Walking; }
+    bool IsTrainingMoving() const { return Loop.Walking && !Loop.Airborne; }
     float GetTrainingSpeed() const;
     const Doupo::Training::FLoop& GetLoop() const { return Loop; }
     void PlayFrame(const Doupo::Training::FInput& LiveInput, double Delta);
@@ -49,8 +50,10 @@ private:
     double DummyLift = 0, WaveStart = -1;
     bool NoFX = false;
     int32 PrewarmFrames = 0;
-    int32 LastFXEvent[4] = {-1,-1,-1,-1};
-    double FXUntil[4] = {-1,-1,-1,-1};
+    Doupo::VFX03::Router FXRouter;
+    uint64 JumpSerial = 0;
+    void StopSlots(unsigned Mask);
+    void RouteFX(const Doupo::Training::FCue& Event, FVector Contact, FVector Normal);
     FVector Palm() const;
     bool Side = false, NoShake = false, Profile = false;
     int32 Frame = 0, Passes = 0, LastClip = -1, Warmup = 0;

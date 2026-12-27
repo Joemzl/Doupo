@@ -18,7 +18,6 @@ void ATrainingPawn::BeginPlay()
 {
     Super::BeginPlay();
     const TCHAR* Args = FCommandLine::Get();
-    LogRun();
     FFraming& Rig = Loop.Camera.Framing;
     Rig.Legacy = FParse::Param(Args,TEXT("M1Legacy"));
     // GD-08 first-pass lens with obstacle recovery. Near framing is an opt-in comparison.
@@ -45,6 +44,7 @@ void ATrainingPawn::BeginPlay()
     Loop.FistReach = FMath::Clamp(Loop.FistReach,10.,200.);
     Loop.Shoulder = FMath::Clamp(Loop.Shoulder,-140.,140.);
     Replay = FParse::Param(Args,TEXT("M1Replay"));
+    LogRun();
     Motion = Replay && FParse::Param(Args,TEXT("M1Motion"));
     Trace = Motion || FParse::Param(Args,TEXT("M1Trace"));
     Audit = FParse::Param(Args,TEXT("M1Audit"));
@@ -164,8 +164,6 @@ void ATrainingPawn::ClearFX()
         Part->SetVisibility(false);
         Part->DeactivateImmediate();
     }
-    for (auto& Id : LastFXEvent) Id = -1;
-    for (auto& End : FXUntil) End = -1;
     WaveStart = -1;
     Wave->SetVisibility(false);
     if (WaveMaterial) WaveMaterial->SetScalarParameterValue(TEXT("Phase"),0);
@@ -178,38 +176,123 @@ void ATrainingPawn::ClearFX()
 
 FVector ATrainingPawn::Palm() const
 {
+    if (Body->GetSkeletalMeshAsset() && Body->DoesSocketExist(TEXT("Palm_R")))
+        return Body->GetSocketLocation(TEXT("Palm_R"));
     static const FName Wrist(TEXT("hand_r"));
     if (Body->GetSkeletalMeshAsset() && Body->GetBoneIndex(Wrist)!=INDEX_NONE)
-        return Body->GetSocketLocation(Wrist)+Loop.Facing*8+FVector(0,0,4);
+        return Body->GetSocketLocation(Wrist);
     return Loop.Feet()+Loop.Facing*82+FVector(-Loop.Facing.Y,Loop.Facing.X,0)*16+FVector(0,0,125);
+}
+
+void ATrainingPawn::StopSlots(unsigned Mask)
+{
+    namespace V = Doupo::VFX03;
+    for (int I=0; I<FX.Num(); ++I)
+        if ((Mask & (1u<<I)) && FX[I])
+        {
+            FX[I]->SetVisibility(false);
+            FX[I]->DeactivateImmediate();
+        }
+    if (Mask & V::Bit(V::Thread)) Thread->SetVisibility(false);
+    if (Mask & V::Bit(V::Wave))
+    {
+        WaveStart = -1;
+        Wave->SetVisibility(false);
+        if (WaveMaterial) WaveMaterial->SetScalarParameterValue(TEXT("Phase"),0);
+    }
+}
+
+void ATrainingPawn::RouteFX(const FCue& C, FVector Contact, FVector Normal)
+{
+    namespace V = Doupo::VFX03;
+    using Signal = V::Cue;
+    if (NoFX) return;
+    V::Change Change;
+    const bool Back = Loop.DodgeDir==EDodgeDir::Back && C.Move==EMove::Dodge;
+    auto Send = [&](Signal Kind) { return FXRouter.Event(C.Round,C.Id,C.Clock,Kind); };
+    if (C.Kind=="Reset")
+    {
+        JumpSerial = 0;
+        Change = FXRouter.Reset(C.Round);
+    }
+    else if (C.Kind=="Jump") Change = FXRouter.Event(C.Round,++JumpSerial,C.Clock,Signal::JumpTakeoff);
+    else if (C.Kind=="Land") Change = FXRouter.Event(C.Round,JumpSerial,C.Clock,Signal::Land);
+    else if (Back && C.Kind=="DodgePush") Change = Send(Signal::BackstepPush);
+    else if (Back && C.Kind=="DodgePlant") Change = Send(Signal::BackstepPlant);
+    else if (C.Kind=="Start" && C.Move==EMove::Dodge) Change = Send(Signal::Interrupt);
+    else if (C.Kind=="Start" && C.Move==EMove::Pull) Change = Send(Signal::PullWindup);
+    else if (C.Kind=="PullStart") Change = Send(Signal::PullStart);
+    else if (C.Kind=="Arrive") Change = Send(Signal::Arrive);
+    else if (C.Kind=="Blocked") Change = Send(Signal::Blocked);
+    else if (C.Kind=="Miss") Change = Send(Signal::Miss);
+    else if (C.Kind=="Hit")
+    {
+        switch (C.Move)
+        {
+        case EMove::Punch1: Change = Send(Signal::HitPunch1); break;
+        case EMove::Punch2: Change = Send(Signal::HitPunch2); break;
+        case EMove::Punch3: Change = Send(Signal::HitPunch3); break;
+        case EMove::Pull: Change = Send(Signal::HitPull); break;
+        case EMove::Burst: Change = Send(Signal::HitBurst); break;
+        default: break;
+        }
+    }
+    if (!Change.Start && !Change.Stop) return;
+    StopSlots(Change.Stop | Change.Start);
+    if ((Change.Start & V::Bit(V::Wave)) && WaveMaterial)
+    {
+        WaveStart = C.Clock;
+        Wave->SetWorldLocation(C.Target+FVector(0,0,3));
+        Wave->SetVisibility(true);
+    }
+    for (int I=0; I<FX.Num(); ++I)
+    {
+        if (!(Change.Start & (1u<<I)) || !FX[I]) continue;
+        auto* Part = FX[I].Get();
+        FVector Location = Contact+Normal*5., Direction = Normal;
+        if (I==V::Qi) { Location = Palm(); Direction = C.Facing; }
+        if (I==V::Pull)
+        {
+            Location = Contact;
+            Direction = (Palm()-Location).GetSafeNormal();
+            Part->SetVariablePosition(TEXT("User.Start"),Palm());
+            Part->SetVariablePosition(TEXT("User.End"),Contact);
+        }
+        if (I==V::Punch) Part->SetVariableInt(TEXT("User.Combo"),int(C.Move)-int(EMove::Punch1)+1);
+        if (I==V::Step)
+        {
+            Location = C.Kind=="DodgePush" ? Loop.DodgeOrigin : C.Player;
+            const FName Foot = C.Kind=="DodgePush" ? TEXT("ball_l") : TEXT("ball_r");
+            if (Body->GetSkeletalMeshAsset() && Body->GetBoneIndex(Foot)!=INDEX_NONE)
+            {
+                const FVector Offset = Body->GetSocketLocation(Foot)-GetActorLocation();
+                Location += FVector(Offset.X,Offset.Y,0);
+            }
+            Location.Z = 3;
+            Direction = C.Facing;
+        }
+        Part->SetWorldLocationAndRotation(Location,Direction.Rotation());
+        Part->SetWorldScale3D(FVector(Change.Strength));
+        Part->SetVisibility(true);
+        Part->Activate(true);
+        if (I>=V::Impact && Part->IsActive() && Part->GetAsset()->IsReadyToRun())
+            Part->AdvanceSimulation(1,.002f);
+        if (Replay) UE_LOG(LogTemp,Display,TEXT("M1FX frame=%d round=%d id=%d index=%d active=%d pos=%s"),
+            Frame,C.Round,C.Id,I,Part->IsActive(),*Location.ToString());
+    }
 }
 
 void ATrainingPawn::Present(const FCue& C)
 {
     if (C.Round!=Loop.Round) return;
     const FVector Axis = (C.Target-C.Player).GetSafeNormal2D();
-    const double Level = C.Move==EMove::Punch3 ? 138 : C.Move==EMove::Punch1 || C.Move==EMove::Punch2 ? 130 :
-        C.Move==EMove::Burst ? 121 : 110;
-    const FVector Contact = C.Target-Axis*(C.Move==EMove::Pull ? 26 : 18.5)+FVector(0,0,Level);
-    const FVector Surface = C.Target-Axis*26;
-    auto Fire = [&](int Index, FVector Location, FVector Direction)
+    double Level = C.Move==EMove::Burst ? 117 : 104;
+    if (C.Move>=EMove::Punch1 && C.Move<=EMove::Punch3)
     {
-        if (LastFXEvent[Index]==C.Id) return false;
-        LastFXEvent[Index] = C.Id;
-        if (auto* Part = FX[Index].Get())
-        {
-            static constexpr double Lifetime[] = {.180,.103,.210,.125};
-            FXUntil[Index] = C.Clock+Lifetime[Index];
-            Part->SetWorldLocationAndRotation(Location,Direction.Rotation());
-            Part->SetVisibility(true);
-            Part->Activate(true);
-            if (Index>=2 && Part->IsActive() && Part->GetAsset()->IsReadyToRun())
-                Part->AdvanceSimulation(1,.002f);
-            if (Replay) UE_LOG(LogTemp,Display,TEXT("M1FX frame=%d round=%d id=%d index=%d active=%d pos=%s"),
-                Frame,C.Round,C.Id,Index,Part->IsActive(),*Location.ToString());
-        }
-        return true;
-    };
+        const auto Band = Loop.FistBand[int(C.Move)-int(EMove::Punch1)];
+        Level = FMath::Clamp(C.Player.Z+(Band.X+Band.Y)*.5,0.,160.);
+    }
+    const FVector Contact = C.Target-Axis*26+FVector(0,0,Level);
     if (C.Kind==TEXT("Reset"))
     {
         ClearFX();
@@ -220,39 +303,13 @@ void ATrainingPawn::Present(const FCue& C)
         C.Round==1 ? TEXT("entry") : Seeding ? TEXT("fixture") : TEXT("F5");
     UE_LOG(LogTemp,Display,TEXT("M1Detail frame=%d round=%d serial=%d event=%s source=%s z=%.5f facing=(%.5f,%.5f)"),
         Frame,C.Round,CueSerial,*C.Kind.ToString(),Source,C.Player.Z,C.Facing.X,C.Facing.Y);
-    if (C.Kind==TEXT("Start") && C.Move==EMove::Pull) Fire(0,Palm(),C.Facing);
-    if (C.Kind==TEXT("PullStart")) Fire(1,Contact,-Axis);
-    if (C.Kind==TEXT("Arrive") || C.Kind==TEXT("Blocked"))
-    {
-        if (FX[1])
-        {
-            FXUntil[1] = -1;
-            FX[1]->SetVisibility(false);
-            FX[1]->DeactivateImmediate();
-        }
-        Thread->SetVisibility(false);
-    }
+    RouteFX(C,Contact,-Axis);
     if (C.Kind==TEXT("Hit"))
     {
         LastImpact = C.Real;
         ImpactPoint = Contact;
         LastDamage = FMath::RoundToInt(C.Move==EMove::Burst ? Loop.Rules.Burst.Damage :
             C.Move==EMove::Pull ? Loop.Rules.Pull.Damage : Loop.Rules.Combo[int(C.Move)-int(EMove::Punch1)].Damage);
-        const FVector Outward = Surface-Axis*6;
-        if (C.Move==EMove::Burst && Fire(2,Outward+FVector(0,0,117),-Axis) && WaveMaterial)
-        {
-            WaveStart = C.Clock;
-            Wave->SetWorldLocation(C.Target+FVector(0,0,3));
-            WaveMaterial->SetScalarParameterValue(TEXT("Phase"),0);
-            Wave->SetVisibility(true);
-        }
-        if (C.Move>=EMove::Punch1 && C.Move<=EMove::Punch3)
-        {
-            // ANIM-02 v02 leading knuckle heights on the wrapped post,
-            // independent of gameplay, HUD coordinates and target recoil.
-            constexpr double Heights[] = {112.63,111.19,113.99};
-            Fire(3,Outward+FVector(0,0,Heights[int(C.Move)-int(EMove::Punch1)]),-Axis);
-        }
     }
     const bool AtTarget = C.Kind==TEXT("Hit") || C.Kind==TEXT("PullStart") || C.Kind==TEXT("Arrive");
     OnTrainingCue.Broadcast(C.Kind,FName(Doupo::Training::Name(C.Move)),C.Round,C.Id,AtTarget ? Contact : C.Player,C.Clock);
@@ -310,29 +367,27 @@ void ATrainingPawn::SyncPresentation(double Delta)
     const FVector Hand = !NoFX && Loop.Move==EMove::Pull ? Palm() : FVector::ZeroVector;
     if (Loop.Move==EMove::Pull && Loop.Stage==EStage::Windup && FX[0])
         FX[0]->SetWorldLocationAndRotation(Hand,Loop.Facing.Rotation());
-    const bool Linked = Loop.Stage==EStage::Travel && !NoFX;
-    Thread->SetVisibility(Linked);
+    StopSlots(FXRouter.Tick(Loop.Clock,Loop.Stage==EStage::Travel).Stop);
+    const bool Linked = (FXRouter.Active() & Doupo::VFX03::Bit(Doupo::VFX03::Thread))!=0;
+    Thread->SetVisibility(Linked && Thread->GetStaticMesh());
     if (Linked)
     {
-        const FVector End = Loop.T-N*26+FVector(0,0,110);
+        const FVector End = Loop.T-N*26+FVector(0,0,104);
+        if (FX[1])
+        {
+            FX[1]->SetVariablePosition(TEXT("User.Start"),Hand);
+            FX[1]->SetVariablePosition(TEXT("User.End"),End);
+        }
+        if (End.Equals(Hand)) Thread->SetVisibility(false);
         Thread->SetWorldLocationAndRotation((Hand+End)*.5,FRotationMatrix::MakeFromZ(End-Hand).Rotator());
         Thread->SetWorldScale3D({.36,.36,(End-Hand).Size()/100});
     }
     const float Rate = Delta>0 ? float(FMath::Clamp((Loop.Clock-LastCombat)/Delta,.05,1.)) : 1;
-    // A stateless emitter can exhaust its sprites before the reusable
-    // component goes inactive. Cap activity at the authored combat duration.
-    for (int32 Index=0; Index<FX.Num(); ++Index)
-    {
-        auto* Part = FX[Index].Get();
-        if (!Part || FXUntil[Index]<0) continue;
-        if (Loop.Clock+1.e-6>=FXUntil[Index])
-        {
-            Part->SetVisibility(false);
-            Part->DeactivateImmediate();
-            FXUntil[Index] = -1;
-        }
-        else Part->SetCustomTimeDilation(Rate);
-    }
+    for (const auto& Part : FX)
+        if (Part && Part->IsActive()) Part->SetCustomTimeDilation(Rate);
+    if (Trace && !NoFX)
+        UE_LOG(LogTemp,Display,TEXT("M1FXState frame=%d mask=%u line=%d wave=%d"),
+            Frame,FXRouter.Active(),Thread->IsVisible(),Wave->IsVisible());
     LastCombat = Loop.Clock;
 }
 
