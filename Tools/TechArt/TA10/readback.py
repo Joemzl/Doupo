@@ -201,6 +201,65 @@ def crossing(data):
     return result
 
 
+def back_profile(data):
+    """Keep the stance target and the measured plant position as distinct anchors."""
+    frames = []
+    for clip,offset in (("DodgeBack",0.),("DodgeBackSettle",D)):
+        if "A_QY_"+clip not in data:
+            continue
+        for local in sorted(float(k) for k in data["A_QY_"+clip]):
+            p = pose(data,clip,local)
+            t = local+offset
+            shift = Vector((-clock["dodge"](t)[0],0,0))
+            frame = dict(t=t,clip=clip,pelvis_cm=p["pelvis"].translation.z)
+            for side in "rl":
+                ankle = p["foot_"+side].translation+shift
+                lead = side=="r"
+                pushing = t<=(2 if lead else 3)*H+1e-8
+                braking = t>=(14 if lead else 15)*H-1e-8
+                target = Vector((-13.,16.9) if lead else (12.6,-16.9))
+                if braking:
+                    target.x -= 450
+                sole = [v+shift for v in skin("sole_"+side,p)]
+                frame[side] = dict(z=min(v.z for v in sole),sole=sole,
+                    stance=(ankle.xy-target).length if pushing or braking else None)
+            frames.append(frame)
+    moments = (.2,13/60,.225,14*H,14/60,.2375,15*H,.28)
+    clearances = []
+    for t in moments:
+        row = min(frames,key=lambda r:abs(r["t"]-t))
+        assert abs(row["t"]-t)<1e-7
+        clearances.append(dict(t=t,right_cm=row["r"]["z"],left_cm=row["l"]["z"]))
+    result = dict(clearance=clearances,lowest_cm=min(r[k]["z"] for r in frames for k in "rl"),
+                  pelvis_low_cm=min(r["pelvis_cm"] for r in frames))
+    for side in "rl":
+        valid = [r for r in frames if r[side]["stance"] is not None]
+        peak = max(valid,key=lambda r:r[side]["stance"])
+        result[side] = dict(peak_stance_cm=peak[side]["stance"],t=peak["t"])
+        for hz in (30,60,240):
+            selected = [r for r in frames if r["clip"]=="DodgeBackSettle" and
+                        (abs(r["t"]*hz-round(r["t"]*hz))<1e-6 or
+                         abs(r["t"]-D)<1e-7 or abs(r["t"]-.48)<1e-7)]
+            if not selected:
+                continue
+            foot = selected[0][side]
+            indices = [i for i,v in enumerate(foot["sole"]) if v.z<=foot["z"]+.2]
+            result[side]["settle_"+str(hz)] = dict(samples=len(selected),
+                low_cm=min(r[side]["z"] for r in selected),
+                high_cm=max(r[side]["z"] for r in selected),
+                max_sole_cm=max((r[side]["sole"][i]-foot["sole"][i]).xy.length
+                                for r in selected for i in indices))
+    if "A_QY_DodgeBackSettle" in data:
+        a,b,c,d = (pose(data,k,t) for k,t in (("DodgeBack",D),("DodgeBackSettle",0),
+                                                ("DodgeBackSettle",.2),("Idle",0)))
+        result["seams"] = dict(back_settle_cm=gap(a,b),back_settle_deg=angle(a,b),
+                               settle_idle_cm=gap(c,d),settle_idle_deg=angle(c,d))
+        assert gap(a,b)<.5 and angle(a,b)<1
+        assert abs(ref["clips"]["A_QY_DodgeBackSettle"]["seconds"]-.20)<1e-6
+        assert abs(ref["clips"]["A_QY_DodgeBack"]["seconds"]-D)<1e-6
+    return result
+
+
 def rounded(v):
     if isinstance(v,dict):
         return {k:rounded(n) for k,n in v.items()}
@@ -214,7 +273,8 @@ if __name__=="__main__":
     ref = read("reference")
     check = read("reload")
     assert read("import")["packages"]==check["packages"]
-    assert len(check["packages"])==25
+    version_b = ref["take"]=="B"
+    assert len(check["packages"])==25+int(version_b)
     for name,h in check["packages"].items():
         assert batch["digest"](folder/"Content/TA10"/(name+".uasset"))==h
     points = probes()
@@ -223,7 +283,7 @@ if __name__=="__main__":
     inverse = {k:transform(v).inverted() for k,v in packed["rest"].items()}
     report = {k:check[k] for k in ("engine","height_cm","base_cm","bones","morphs","rest_cm","inputs")}
     report.update(protocol="QY_01 TA10_v01",prototype="709ebc1 v04, diagnostic only",
-                  source="ANIM-03 9c67fb0",client="CL-12 b7213ee",unchanged_packages=25,clips={})
+                  source="ANIM-03 9c67fb0",client="CL-12 b7213ee",unchanged_packages=len(check["packages"]),clips={})
     for name,entry in check["animations"].items():
         p = entry["compressed"]
         assert raw[name].keys()==packed[name].keys()
@@ -234,6 +294,9 @@ if __name__=="__main__":
     report["support"] = {clip:{str(hz):support(packed,clip,hz) for hz in (30,60,240)}
                          for clip in AXES}
     report["braking_travel_cm"] = [450-clock["dodge"](t)[0] for t in (14*H,15*H)]
+    report["back_profile"] = back_profile(packed)
+    if version_b:
+        report["back_source"] = "ANIM-03 3793d10"
     report["raw_brake_r"] = support(raw,"DodgeBack",240)["brake_r"]
     report["travel"] = {k:dodge_trace(packed,k) for k in AXES}
     source = batch["ANI"]/"contacts.json"
@@ -245,7 +308,7 @@ if __name__=="__main__":
     print("TA10 SUPPORT",report["support"]["DodgeBack"]["240"]["brake_r"])
     print("TA10 CONTACT",[(c["clip"],round(c["world_lower_cm"],2)) for c in report["contacts"]])
     print("TA10 SEAMS",report["seams"])
-    assert len(report["contacts"])==12 and len(report["clips"])==23
+    assert len(report["contacts"])==12 and len(report["clips"])==23+int(version_b)
     assert [c["height_ok"] for c in report["contacts"] if c["clip"]=="AirPunch1"]==[False,True,True]
     assert all(v["cm"]<.5 and v["degrees"]<1 for v in report["seams"].values())
     (folder/"audit.json").write_text(json.dumps(rounded(report),indent=2,allow_nan=False)+"\n",encoding="utf8")
