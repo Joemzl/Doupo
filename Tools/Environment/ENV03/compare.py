@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[3]
 def comparison(old,new):
     poses=lambda d:{x['name']:x for x in json.loads((d/'eyes.json').read_text())}
     a,b=poses(old),poses(new)
-    assert len(a)==27 and len(b)==44 and all(b[k]==v for k,v in a.items())
+    assert len(a)==44 and len(b)==48 and all(b[k]==v for k,v in a.items())
     records={}
     for name in b:
         file=new/(name+'.png')
@@ -32,6 +32,6 @@ def comparison(old,new):
     return records
 if __name__=='__main__':
     base=ROOT/'Handoff/ENV03'
-    result=comparison(base/'UE03/Shots',base/'UE04/Shots')
-    (base/'UE04/pixels.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
+    result=comparison(base/'UE04/Shots',base/'UE05/Shots')
+    (base/'UE05/pixels.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
     print('verified',len(result),'frames',result['A'])

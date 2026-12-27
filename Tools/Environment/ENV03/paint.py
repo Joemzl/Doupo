@@ -53,19 +53,49 @@ def paint():
     rear=rear*rear*(3-2*rear)
     haze=np.array([75,115,164],dtype='f')
     atlas=(atlas*.83+lum*.17)*.75+haze*.25
+    # Local relief from the insides of painted rock faces and forest slopes.
+    # No painted silhouette is transferred onto another ridge. Fog follows
+    # the measured crest and spills through low saddles; details use fixed angular UV.
+    from mountains import traces
     def massif(k,height):
+        width=8192
         y=np.linspace(0,1,height,dtype='f')[:,None]
-        broad=cyclic(128,9,8192,height,723+k)
-        detail0=cyclic(512,32,8192,height,899+k)
-        grit=cyclic(2048,88,8192,height,344+k)
-        fog=np.exp(-((y-[.77,.65,.52][k]+.014*broad)/.088)**2)
-        tone=6.5*broad+3.8*detail0+2.3*grit+fog*(18 if k==2 else 11)
-        base=np.array([[36,70,108],[46,86,132],[59,108,162]],dtype='f')[k]
-        result=base+tone[:,:,None]*[.8,1.,1.1]
-        if k!=2:
-            # Forest brush grain only, with the bright bands removed.
-            forest=cv2.resize(ridge[389:719],(8192,height)).astype('f')
-            result+=(forest-cv2.GaussianBlur(forest,(29,13),4))*.52
+        angle=(a*2*np.pi).astype('f')[None,:]
+        crest=np.interp(a+.5,np.linspace(0,1,len(traces[k])),traces[k]).astype('f')[None,:]
+        delta=y-crest
+        # All samples are inside ART27 body material. High pass removes any existing horizon.
+        forest=ridge[438:683]
+        cliff=surfaces[627:,0:627].mean(2)
+        forest=forest.mean(2)
+        def grain(src,blur):
+            residual=src-cv2.GaussianBlur(src,(0,0),blur)
+            return residual/np.maximum(residual.std(),.3)
+        fx=cyclic(64,9,width,height,97+k)
+        fy=cyclic(32,11,width,height,271+k)
+        def project(img,u,v):
+            return cv2.remap(img,(u+fx*4).astype('f'),(v+fy*3).astype('f'),
+                             cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
+        u=angle*width/(2*np.pi)
+        # Tie rock shear direction and forest frequency to each depth layer.
+        strata=project(grain(cliff,19),u*.77+y*275+437*k,820*y-.25*u+210*k)
+        brush=project(grain(forest,12),u*(1.04+k*.18)+232*k,510*y+62*k+15*np.sin(angle*15))
+        deep=cyclic(32,5,width,height,889+k)
+        plane=np.clip(.38+.32*np.sin(angle*7+1.32*k)+.23*deep+.14*fy,0,1)
+        face=(strata*13+fx*4)*plane+brush*(1-plane)*10
+        lights=13*np.sin(12*angle+k+3*y)+5*deep
+        base=np.array([[29,64,103],[42,84,131],[58,102,155]],dtype='f')[k]
+        col=base+(face+lights)[:,:,None]*np.array([.72,.93,1.],dtype='f')
+        crest_blur=cv2.GaussianBlur(np.tile(crest,3),(0,1),44)[:,width:2*width]
+        valley=np.clip((crest_blur-crest.mean())*6+.47,0,1)
+        d=y-crest_blur
+        # Use intermittent banks, offsetting the toes of the three slopes.
+        center=[.138,.129,.065][k]+.033*np.sin(angle*9+k)+.009*fy
+        pull=.5+.5*np.cos(angle*7+1.15*k)
+        amount=(.19+.37*pull+.28*valley)*np.exp(-((d-center)/(.056+.027*pull))**2)
+        amount+=.13*np.exp(-((d-center*.44+.035*np.cos(14*angle))/.025)**2)
+        amount=np.clip(amount,0,.79)*np.clip((delta+.007)/.038,0,1)
+        mist=np.array([[98,146,185],[131,178,212],[121,164,205]],dtype='f')[k]
+        result=col*(1-amount[:,:,None])+mist*amount[:,:,None]
         result[:,:8]=result[:,-1:-9:-1]=(result[:,:8]+result[:,-1:-9:-1])*.5
         return result.astype('f')
     atlas=atlas*(1-rear)+massif(2,1024)*rear
@@ -91,7 +121,9 @@ def paint():
     save('Cedar',atlas)
     stone=211+13*f(10,11)+10*f(44,35)+8*f(170,154)+6*f(720,760)
     stone-=np.clip(1-abs(f(8,8)+.14*f(38,37))/.018,0,1)*21
-    save('Stone',(stone[:,:,None]*np.array([.96,.98,1]))+rock*1.10)
+    shear=(x+.32*y+.008*np.sin(y*14+x*17))*n
+    strata=cv2.remap(rock,shear.astype('f'),((y+.076*x)*n).astype('f'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
+    save('Stone',(stone[:,:,None]*np.array([.96,.98,1]))+strata*1.16)
     n=2048
     y,x=np.mgrid[:n,:n].astype('f')/n
     earth=220+6*f(12,14)+6*f(33,35)+7*f(72,97)+6*f(238,284)+7*f(750,770)+7*f(n,n)
@@ -102,10 +134,47 @@ def paint():
         cv2.ellipse(earth,(int(u*n),int(v*n)),(int(rng.uniform(18,105)),int(rng.uniform(3,11))),
                     int(rng.uniform(-70,60)),90,220,int(rng.uniform(151,206)),1)
     sand=detail(reference('Sandstone','af1d241f6475'),n)
-    grain=cv2.remap(sand,(x*3.5*n).astype('f'),(y*3.5*n).astype('f'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
+    grain=cv2.remap(sand,(x*5*n).astype('f'),(y*5*n).astype('f'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
     edge=np.clip((rr-.406+.013*f(33,35)+.007*f(77,84))/.073,0,1)
     soil=earth[:,:,None]*np.array([.98,.98,1])+grain*1.04
+    # Quiet mineral warmth and worn breaks. A separate seed preserves the approved sky.
+    terrain=np.random.default_rng(332)
+    shell=np.clip((rr-.31)*4.1,0,1)
+    pore=np.zeros((n,n),dtype='f')
+    patch=np.zeros_like(pore)
+    for i in range(84):
+        a=terrain.uniform(0,2*np.pi)
+        r=terrain.uniform(.18,.49)
+        loc=np.array([.5+r*np.cos(a),.5+r*np.sin(a)])*n
+        for j in range(terrain.integers(8,38)):
+            xx,yy=np.rint(loc+terrain.normal(0,[53,15])).astype(int)
+            size=int(terrain.integers(1,6))
+            cv2.ellipse(pore,(xx,yy),(size,1+size//2),float(terrain.uniform(-30,45)),0,360,-34, -1)
+            cv2.line(pore,(xx-size,yy),(xx+1,yy-1),16,1)
+        if i%5==0:
+            p=loc.astype(int)
+            axis=terrain.uniform(-3.14,3.14)
+            for j in range(13):
+                axis+=terrain.uniform(-.75,.75)
+                q=p+(terrain.uniform(4,17)*np.array([np.cos(axis),np.sin(axis)])).astype(int)
+                cv2.line(pore,tuple(p),tuple(q),-31,1+(j<5))
+                if j==4:
+                    cv2.line(pore,tuple(p),tuple(p+[16,19]),-24,1)
+                p=q
+    for j in range(114):
+        a=terrain.uniform(0,2*np.pi)
+        radius=terrain.uniform(.355,.489)
+        pt=((.5+radius*np.cos(a))*n,(.5+radius*np.sin(a))*n)
+        angle=terrain.uniform(0,2*np.pi)
+        e=np.array([np.cos(angle),np.sin(angle)])
+        b=e[::-1]*[1,-1]
+        coords=np.rint(pt+terrain.uniform(5,12)*np.array([-e,b*.38,e*1.31,-b*.49])).astype('int32')
+        cv2.fillConvexPoly(patch,coords,float(terrain.uniform(.3,.87)))
+    wear=cv2.GaussianBlur(pore,(3,3),.55)
+    soil+=wear[:,:,None]*(.69+shell*.31)[:,:,None]
+    soil=soil*(1-patch[:,:,None])+patch[:,:,None]*np.array([146,158,101])
     save('Loam',soil*(1-edge[:,:,None]*[.146,.078,.086]))
+
     w,h=4096,2048
     y,x=np.mgrid[:h,:w].astype('f')
     alt=(.5-y/h)*np.pi

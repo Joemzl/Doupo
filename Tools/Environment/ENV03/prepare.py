@@ -106,6 +106,11 @@ for i in range(44):
             rr=np.linalg.norm(p[:,:,:2],axis=2)
             edge=rr+.184*np.sin(3.42*p[:,:,0]+1.25*p[:,:,1])+.18*np.cos(5.55*p[:,:,1])
             c*=np.array([1.68,1.62,1.75])*(1-.39*np.clip((edge-4.18)/1.69,0,1))[:,:,None]
+            # A meandering seam of warmer weathered soil, with the actual moon still dynamic.
+            x,y=p[:,:,0],p[:,:,1]
+            t=.82*np.exp(-((x+.9*np.sin(y*1.14)-.47)/2.63)**2-((y-.22)/3.37)**2)
+            t+=.22*np.exp(-((x+3.1)**2+(y-1.6)**2)/1.83)
+            c*=1+t[:,:,None]*np.array([.71,.197,-.147])
             add('Court',p,c,p[:,:,:2]/12+.5)
         elif 1<=i<=3:
             rock=rocks[i-1]
@@ -148,6 +153,17 @@ def finish():
         if key in ['Ancient','Crown']:
             radius=np.linalg.norm(p[:,:,:2],axis=2,keepdims=True)
             p[:,:,:2]*=1+1.35*np.maximum(12.36-radius,0)/radius
+        if key in ['Ancient','Crown']:
+            # Sculpt a broken silver edge where foliage and bark face the source.
+            norm=-normals(p)
+            norm/=np.maximum(np.linalg.norm(norm,axis=1,keepdims=True),1e-10)
+            facing=np.maximum(norm@np.array([.55,-.42,.73]),0)[:,None,None]
+            glint=np.maximum(norm@np.array([.77,.54,.34]),0)[:,None,None]
+            c*=1.19
+            c+=facing**3*[.092,.173,.21]+glint**4*[.065,.11,.121]
+            if key=='Ancient':
+                h=p[:,:,2:]
+                c+=np.maximum(1-h/1.23,0)*np.array([.025,.058,.023])
         good=np.linalg.norm(normals(p),axis=1)>1e-10
         p,c,uv=p[good],c[good],uv[good]
         # For almost point-like cap UVs fall back to the dominant projection.

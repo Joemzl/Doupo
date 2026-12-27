@@ -33,7 +33,7 @@ def leaf(add,origin,direction,n,size,col,key='Crown'):
     phi=rng.uniform(0,tau,(n,1))
     vec=np.concatenate([cos(phi),sin(phi),rng.uniform(-.57,.76,(n,1))],1)
     vec=(vec+direction)*size*rng.uniform(.44,1.,(n,1))
-    side=np.cross(vec,[0,0,1])*.27
+    side=np.cross(vec,[0,0,1])*(.163 if key=='Verge' and size==.42 else .27)
     mid=origin+.44*vec+[0,0,size*.16]
     tip=origin+vec
     p=np.stack([origin,mid-side,tip,tip,mid+side,origin],1).reshape(-1,3,3)
@@ -114,6 +114,30 @@ def garden(add):
         end[2]=land(*end[:2])-.045
         branch(add,[trunk[0]+[0,0,1.03],trunk[0]+d*.57+[0,0,.39],end],
                [.28,.295,.015],[.12,.13,.096],9)
+    state=rng.bit_generator.state
+    for dx,dy in [(2.73,-.27),(1.52,.73),(-2.5,.87),(-1.84,1.22)]:
+        org=trunk[0]
+        coords=np.array([org+[dx*t,dy*t+.17*sin(t*5),0] for t in [0,.32,.54,.73,.82,1.]])
+        coords[:,2]=land(*coords[:,:2].T)+[1.,.51,.23,.13,.086,-.07]
+        branch(add,coords,[.36,.347,.239,.167,.084,.018],[.202,.177,.135],13)
+        for v in coords[1:-1]:
+            for j in range(12):
+                tip=v+rng.normal(0,[.105,.084,.027])+[0,0,.13]
+                leaf(add,tip,[.43,0,.13],5,.134,[.102,.196,.087],'Crown')
+    # Let small forks catch light against the open sky.
+    for org in [[-8.58,-11.86,3.51],[-7.8,-12.17,3.16],[-9.83,-11.24,2.42]]:
+        tip=np.array(org)+[2.4,-.88,.79]
+        mid=np.array(org)+[1.2,-.51,.26]
+        branch(add,[org,mid,tip],[.19,.126,.028],[.206,.19,.169],11)
+        for t in np.linspace(.17,1,8):
+            p=mid+(tip-mid)*t
+            e=p+rng.uniform([.31,-.51,-.28],[1.13,.68,.55])
+            branch(add,[p,e],[.056,.012],[.153,.14,.123],6)
+            for j in range(6):
+                dest=e+rng.normal(0,[.24,.22,.089])
+                branch(add,[e,dest],[.021,.004],[.125,.12,.108],4)
+                leaf(add,dest,[.36,.1,.07],10,.225,[.098,.237,.227])
+    rng.bit_generator.state=state
     old=next(raw(5))[2]
     tips=old[old[:,:,2].mean(1)>5.1,1]
     for end in tips[::12]:
@@ -162,18 +186,31 @@ def village(add):
     for i in range(11,39):
         p=next(raw(i))[2]
         c=next(raw(i))[3]
-        for x,y,z,s,yaw in [(6.35,-13.65,0,1,0),(3.03,-17.1,-.23,.82,-.39),
-                            (9.32,-18.38,.22,1.18,.14),(12.79,-16.3,-.45,.86,-.89),
-                            (5.55,-21.4,.15,1.16,-.32)]:
+        for x,y,z,s,yaw in [(6.87,-15.72,-.14,.92,.055),
+                             (10.9,-20.6,.016,1.01,.16),
+                             (5.61,-20.7,.32,.91,-.35)]:
             mat=np.array([[cos(yaw),sin(yaw),0],[-sin(yaw),cos(yaw),0],[0,0,1]])
             offset=[x,y,z-.95]
             q=(p-[6.35,-13.65,-.95])@mat*s+offset
             if i==37:
                 q[q[:,:,2]<offset[2]-.13,2]-=2.5
-            if i in [16,29]:add('Windows',q,np.array([1,.415,.111])*(.61+.35*sin(x*4+i)))
-            else:add('Village',q,c*[.84,.96,1.23])
-            if i in range(16,23) and x!=3.03:
-                for step in ([-.73] if x>8 else [-.73,.57]):
+            haze=.035 if y<-20 else .009
+            c=(c*[.71,.84,1.19])+haze*np.array([.45,.8,1.])
+            if i in [16,29]:add('Windows',q,np.array([1,.39,.116])*(.56+.19*sin(x*4+i)))
+            else:add('Village',q,c)
+            if i in range(16,23) and x!=5.61:
+                for step in ([-.73] if x>8 else [.57]):
                     pane=q+np.array([step*.976,step*.218,0])@mat*s
-                    if i==16:add('Windows',pane,[.68,.225,.061])
+                    if i==16:add('Windows',pane,[.54,.207,.06])
                     else:add('Village',pane,c)
+
+    # Real foreground growth screens the lower wall, never crosses the camera envelope.
+    for x,y,h in [(4.51,-13.7,1.31),(5.54,-13.01,.86),(7.77,-13.7,.55),
+                  (9.31,-14.3,1.78),(10.41,-15.3,.89),(12.4,-16.4,1.61)]:
+        base=np.array([x,y,land(x,y)-.15])
+        root=base+[0,0,h*.66]
+        branch(add,[base,root],[.103,.048],[.032,.046,.058],6,'Verge')
+        for j in range(26):
+            end=base+[rng.uniform(-.64,.64),rng.uniform(-.38,.38),h*rng.uniform(.47,.9)]
+            branch(add,[root,end],[.033,.01],[.029,.052,.061],4,'Verge')
+            leaf(add,end,[.11,0,.14],11,.35,[.023,.064,.081],'Verge')
