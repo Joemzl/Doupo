@@ -1,0 +1,16 @@
+// The mesh origin is the base. Its bounds are centered at Z80 cm.
+// Compute signed distance across the camera-facing section of the post.
+// Limit rear layers of the rope so repeated transparent surfaces stay readable.
+float3 rel = PosCm - CenterCm;
+float2 view = CamCm.xy - CenterCm.xy;
+view *= rsqrt(max(dot(view,view),1.e-4));
+float side = abs(dot(rel.xy,float2(-view.y,view.x)));
+float z = rel.z + 80.;
+float wrap = smoothstep(80.,87.,z)*(1.-smoothstep(114.,121.,z));
+float rim = smoothstep(.68,1.,side/(20.0+6.0*wrap));
+float front = smoothstep(-2.,2.,dot(rel.xy,view));
+float foot = 1.-smoothstep(12.,34.,z);
+float cap = smoothstep(157.,159.9,z);
+float o = (.15+.58*rim)*lerp(1.,.85,wrap)*lerp(.10,1.,front);
+o = lerp(o,.23+.52*rim,cap);
+return lerp(1.,lerp(o,.94,foot),saturate(OcclusionFade));
