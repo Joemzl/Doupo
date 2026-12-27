@@ -1,0 +1,925 @@
+{
+  "variant": "CL05Nape",
+  "packages": {
+    "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Idle.uasset": "f43402d04325717ef636567d42059ba7d0811857f4e191ccc5854e6f97fe25d8",
+    "Content/Doupo/Characters/XiaoYan/Teen/QingYi/M_QY_05_Cloth.uasset": "ebc41b9237237d47d2b6e2abdff629c5b50d753ae7f8f4503706257762c29e57",
+    "Content/Doupo/Characters/XiaoYan/Teen/QingYi/M_QY_05_Detail.uasset": "f451c97d4064c5fc2ed6f5c643b5a6b4c9cc0b3e224c4bb1f9058b31d10f512d",
+    "Content/Doupo/Characters/XiaoYan/Teen/QingYi/M_QY_05_Head.uasset": "94d31bc33706e8c906dc3f3119dde52ac5deca1f4d82c251e35d8bf55fa8d33d",
+    "Content/Doupo/Characters/XiaoYan/Teen/QingYi/SK_XiaoYan_Teen_QingYi.uasset": "28c24276cb43d0d2c6f3ca535721507053f39734811a2b7bb743602d8e165455",
+    "Content/Doupo/Characters/XiaoYan/Teen/QingYi/SK_XiaoYan_Teen_QingYi_Skeleton.uasset": "f9637b0ea2e746d4c683b25bcc965463ac8c1624e9a5949eb51ddb9d7c35f4a9",
+    "Content/Doupo/Characters/XiaoYan/Teen/QingYi/T_QY_05_Arms_BaseColor.uasset": "337195261f71b53f01d0d5d7a6a27b23cd835c8a7d51891e85024118effeafbd",
+    "Content/Doupo/Characters/XiaoYan/Teen/QingYi/T_QY_05_Arms_Normal.uasset": "ab163214a7a723092a463eb10532569a9dc3a7a792b4194d7bb03ebcd515a593",
+    "Content/Doupo/Characters/XiaoYan/Teen/QingYi/T_QY_05_Arms_ORM.uasset": "a06e26a72f66e1eac7fd2eb3e778417bd05ec7f58a7ef0232877c8d77b27315c",
+    "Content/Doupo/Characters/XiaoYan/Teen/QingYi/T_QY_05_Portrait_BaseColor.uasset": "ba394ff338ab346abf4a0140ee6d6206dff2bd974d235de34acd6acf8b9b92f1",
+    "Content/Doupo/Characters/XiaoYan/Teen/QingYi/T_QY_05_Portrait_Normal.uasset": "25aecaeb0f695fd46ed3612791a184f676bad4080e962c5ddc4972a2fdd3886b",
+    "Content/Doupo/Characters/XiaoYan/Teen/QingYi/T_QY_05_Portrait_ORM.uasset": "1fc095ca8f0f9d1f2e1c4f60e4a11181b5c64052dfc96c3c9d1d57f06f0f130d"
+  },
+  "manifest": "9f9ef43ec41ad6a36c9fe824f52b22df9d6f357b35931ce1efff67c2b030d222",
+  "lights": [
+    [
+      -37,
+      64,
+      8.4
+    ],
+    [
+      -14,
+      137,
+      4.48
+    ],
+    [
+      -26,
+      -55,
+      5.92
+    ],
+    [
+      -12,
+      -140,
+      4.8
+    ],
+    [
+      48,
+      15,
+      1.76
+    ]
+  ],
+  "mesh": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/SK_XiaoYan_Teen_QingYi.SK_XiaoYan_Teen_QingYi",
+  "clip": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Idle.A_QY_Idle",
+  "time_s": 0,
+  "materials": [
+    "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/M_QY_05_Head",
+    "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/M_QY_05_Cloth",
+    "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/M_QY_05_Detail"
+  ],
+  "shots": [
+    {
+      "file": "Head_Front.png",
+      "angle": 0,
+      "position": [
+        -0.00048063156382704975,
+        -143.62477874020323,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "bba9479cfbdb84704a3aa3ace5c013831a71d51f90c9b79203728ae473302bdc",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 2,
+        "bbox": [
+          766,
+          470,
+          766,
+          471
+        ],
+        "changed_blue": 0,
+        "peak": 1,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Body_Front.png",
+      "angle": 0,
+      "position": [
+        0.0,
+        -350.0,
+        87.0
+      ],
+      "aim": [
+        0.0,
+        0.0,
+        87.0
+      ],
+      "fov": 32.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "932cc470f6d7a78b7c5ab19979e5e522529d814cd9878e9da6510f38ba7f366c",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 3,
+        "bbox": [
+          558,
+          132,
+          559,
+          133
+        ],
+        "changed_blue": 0,
+        "peak": 1,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Half_Front.png",
+      "angle": 0,
+      "position": [
+        -0.00048063156382704975,
+        -143.62477874020323,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 0.5,
+      "grip": 0.12,
+      "sha256": "f3710f8ff873b97e0fa08e9073a0e57caee98bb01015e43dc5bc0de1c046bd7f",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 2,
+        "bbox": [
+          766,
+          470,
+          766,
+          471
+        ],
+        "changed_blue": 0,
+        "peak": 1,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Closed_Front.png",
+      "angle": 0,
+      "position": [
+        -0.00048063156382704975,
+        -143.62477874020323,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 1.0,
+      "grip": 0.12,
+      "sha256": "4531395eb7e07f8c3031066737e461d2d2ab0747c50f974ef6532704f77e5372",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 2,
+        "bbox": [
+          766,
+          470,
+          766,
+          471
+        ],
+        "changed_blue": 0,
+        "peak": 1,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Reopen_Front.png",
+      "angle": 0,
+      "position": [
+        -0.00048063156382704975,
+        -143.62477874020323,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "bba9479cfbdb84704a3aa3ace5c013831a71d51f90c9b79203728ae473302bdc",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 2,
+        "bbox": [
+          766,
+          470,
+          766,
+          471
+        ],
+        "changed_blue": 0,
+        "peak": 1,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Head_P38.png",
+      "angle": 38,
+      "position": [
+        -86.19308717715599,
+        -113.94628424514428,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "5a7f55876111763ca4f3fa65469a290e4bc431261e5cbd4c8676f8c82824a563",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 1,
+        "bbox": [
+          617,
+          238,
+          617,
+          238
+        ],
+        "changed_blue": 0,
+        "peak": 1,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Body_P38.png",
+      "angle": 38,
+      "position": [
+        -215.4815163639804,
+        -275.8037637623527,
+        87.0
+      ],
+      "aim": [
+        0.0,
+        0.0,
+        87.0
+      ],
+      "fov": 32.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "0f67f9ac2655c7b65bcdad69142f2fa1c849e42f4e7140684fac7ceb05190f6d",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 5,
+        "bbox": [
+          555,
+          162,
+          560,
+          163
+        ],
+        "changed_blue": 0,
+        "peak": 5,
+        "over3": 2,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Half_P38.png",
+      "angle": 38,
+      "position": [
+        -86.19308717715599,
+        -113.94628424514428,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 0.5,
+      "grip": 0.12,
+      "sha256": "46dc6f227e81f79f718e450dcb484ce3e451482238b1558b59cf19cd9f93bc38",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 1,
+        "bbox": [
+          617,
+          238,
+          617,
+          238
+        ],
+        "changed_blue": 0,
+        "peak": 1,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Closed_P38.png",
+      "angle": 38,
+      "position": [
+        -86.19308717715599,
+        -113.94628424514428,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 1.0,
+      "grip": 0.12,
+      "sha256": "9606ed89f33ac7317df27a3ab266108e47c821e4fdf96477844c6eb84fe23971",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 1,
+        "bbox": [
+          617,
+          238,
+          617,
+          238
+        ],
+        "changed_blue": 0,
+        "peak": 1,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Reopen_P38.png",
+      "angle": 38,
+      "position": [
+        -86.19308717715599,
+        -113.94628424514428,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "5a7f55876111763ca4f3fa65469a290e4bc431261e5cbd4c8676f8c82824a563",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 1,
+        "bbox": [
+          617,
+          238,
+          617,
+          238
+        ],
+        "changed_blue": 0,
+        "peak": 1,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Head_N38.png",
+      "angle": -38,
+      "position": [
+        86.19212591402832,
+        -113.94628424514428,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "e309b63411676e2b5b5fe9196e446dd74b390a005eadbcc08c66965b4b16dcd4",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 0,
+        "bbox": [],
+        "changed_blue": 0,
+        "peak": 0,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Body_N38.png",
+      "angle": -38,
+      "position": [
+        215.4815163639804,
+        -275.8037637623527,
+        87.0
+      ],
+      "aim": [
+        0.0,
+        0.0,
+        87.0
+      ],
+      "fov": 32.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "e8c85ff14cf2af066217767a38a7387a0492e226a1118608b7f0d4df1e49258e",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 2,
+        "bbox": [
+          512,
+          177,
+          513,
+          178
+        ],
+        "changed_blue": 0,
+        "peak": 1,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Half_N38.png",
+      "angle": -38,
+      "position": [
+        86.19212591402832,
+        -113.94628424514428,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 0.5,
+      "grip": 0.12,
+      "sha256": "3ceea25ebc0aca1397f3b27bd2bd94f5868709933597bec8c0e5ede880c92fb3",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 0,
+        "bbox": [],
+        "changed_blue": 0,
+        "peak": 0,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Closed_N38.png",
+      "angle": -38,
+      "position": [
+        86.19212591402832,
+        -113.94628424514428,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 1.0,
+      "grip": 0.12,
+      "sha256": "a85eeab63c60f1168a6b6299952310c8435d5e02ea7d6f99ccfdceb66f20f908",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 0,
+        "bbox": [],
+        "changed_blue": 0,
+        "peak": 0,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Reopen_N38.png",
+      "angle": -38,
+      "position": [
+        86.19212591402832,
+        -113.94628424514428,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "e309b63411676e2b5b5fe9196e446dd74b390a005eadbcc08c66965b4b16dcd4",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 0,
+        "bbox": [],
+        "changed_blue": 0,
+        "peak": 0,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Head_P90.png",
+      "angle": 90,
+      "position": [
+        -140.00048063156382,
+        -3.624778740203227,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "76982665581137d1e14a8f09822ba905143776233f4da0c06a7a06ea3bb18523",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 48,
+        "bbox": [
+          314,
+          532,
+          604,
+          704
+        ],
+        "changed_blue": 13,
+        "peak": 44,
+        "over3": 28,
+        "over15": 10
+      }
+    },
+    {
+      "file": "Body_P90.png",
+      "angle": 90,
+      "position": [
+        -350.0,
+        -2.1431318985078682e-14,
+        87.0
+      ],
+      "aim": [
+        0.0,
+        0.0,
+        87.0
+      ],
+      "fov": 32.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "84abe35e8e67f182c8e0d198ab005499f635bd843c053c2c2c6943e97cfe9f54",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 11,
+        "bbox": [
+          507,
+          213,
+          516,
+          224
+        ],
+        "changed_blue": 0,
+        "peak": 9,
+        "over3": 2,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Head_N90.png",
+      "angle": -90,
+      "position": [
+        139.99951936843618,
+        -3.624778740203227,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "34201b5730286b07e2f94c8365018c0741bcca1f7f6f78fbb8f740f0c103dd65",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 93,
+        "bbox": [
+          422,
+          641,
+          447,
+          699
+        ],
+        "changed_blue": 2,
+        "peak": 95,
+        "over3": 60,
+        "over15": 49
+      }
+    },
+    {
+      "file": "Body_N90.png",
+      "angle": -90,
+      "position": [
+        350.0,
+        -2.1431318985078682e-14,
+        87.0
+      ],
+      "aim": [
+        0.0,
+        0.0,
+        87.0
+      ],
+      "fov": 32.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "d95bce3720d28beebbd44fd779577824e360273413b0accc9c2134f2ec6db1d0",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 8,
+        "bbox": [
+          512,
+          214,
+          515,
+          216
+        ],
+        "changed_blue": 0,
+        "peak": 10,
+        "over3": 1,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Head_Rear.png",
+      "angle": 180,
+      "position": [
+        -0.0004806315638441948,
+        136.37522125979677,
+        158.1550392574816
+      ],
+      "aim": [
+        -0.00048063156382704975,
+        -3.6247787402032188,
+        151.1550392574816
+      ],
+      "fov": 21.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "7d2ee9d14df55002654c6be401be4b8e1b41f353b87967eaab7925877e56bdbd",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 3636,
+        "bbox": [
+          459,
+          637,
+          565,
+          701
+        ],
+        "changed_blue": 23,
+        "median": {
+          "0": [
+            [
+              162.0,
+              96.0,
+              55.0
+            ],
+            [
+              209.0,
+              184.0,
+              158.0
+            ]
+          ],
+          "2": [
+            [
+              209.0,
+              185.0,
+              159.0
+            ],
+            [
+              209.0,
+              185.0,
+              159.0
+            ]
+          ]
+        },
+        "sample": [
+          [
+            144,
+            76,
+            46
+          ],
+          [
+            209,
+            185,
+            159
+          ]
+        ],
+        "edge_p95": [
+          13.3841199999999,
+          4.8596
+        ],
+        "peak": 131,
+        "over3": 3491,
+        "over15": 3332
+      }
+    },
+    {
+      "file": "Body_Rear.png",
+      "angle": 180,
+      "position": [
+        -4.2862637970157365e-14,
+        350.0,
+        87.0
+      ],
+      "aim": [
+        0.0,
+        0.0,
+        87.0
+      ],
+      "fov": 32.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "fbabf5b2b3b6b21cf5207aa4548d6297c7e72d87a9fc7ea784f3278c69b04103",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 222,
+        "bbox": [
+          498,
+          214,
+          526,
+          226
+        ],
+        "changed_blue": 4,
+        "peak": 119,
+        "over3": 194,
+        "over15": 162
+      }
+    },
+    {
+      "file": "Grip_Open.png",
+      "angle": 0,
+      "position": [
+        0.0,
+        -350.0,
+        87.0
+      ],
+      "aim": [
+        0.0,
+        0.0,
+        87.0
+      ],
+      "fov": 32.0,
+      "blink": 0.0,
+      "grip": 0.0,
+      "sha256": "7c2fc00513bca42fd6c5eb3ce3517e4bdb1ee02cfe0bf3cc284d19e5f3c63a0d",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 3,
+        "bbox": [
+          558,
+          132,
+          559,
+          133
+        ],
+        "changed_blue": 0,
+        "peak": 1,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Grip_Half.png",
+      "angle": 0,
+      "position": [
+        0.0,
+        -350.0,
+        87.0
+      ],
+      "aim": [
+        0.0,
+        0.0,
+        87.0
+      ],
+      "fov": 32.0,
+      "blink": 0.0,
+      "grip": 0.5,
+      "sha256": "036bd8d5fcb32dbff1d50a2cb5867d03f093f869c3c938dce37631d819a0369c",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 3,
+        "bbox": [
+          558,
+          132,
+          559,
+          133
+        ],
+        "changed_blue": 0,
+        "peak": 1,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "Grip_Fist.png",
+      "angle": 0,
+      "position": [
+        0.0,
+        -350.0,
+        87.0
+      ],
+      "aim": [
+        0.0,
+        0.0,
+        87.0
+      ],
+      "fov": 32.0,
+      "blink": 0.0,
+      "grip": 1.0,
+      "sha256": "0a77206fce660aeeec5315182a846bb73837bf7619a8176b73c9417576e29c1d",
+      "width": 1024,
+      "height": 1024,
+      "vs_CL05": {
+        "changed": 3,
+        "bbox": [
+          558,
+          132,
+          559,
+          133
+        ],
+        "changed_blue": 0,
+        "peak": 1,
+        "over3": 0,
+        "over15": 0
+      }
+    },
+    {
+      "file": "OverShoulder_R.png",
+      "angle": null,
+      "position": [
+        30.0,
+        113.0,
+        159.0
+      ],
+      "aim": [
+        22.0,
+        0.0,
+        138.0
+      ],
+      "fov": 64.0,
+      "blink": 0.0,
+      "grip": 0.12,
+      "sha256": "7151506beaebd46c7df88b1764c6f4a11052478c008e01bbea011d8afc3c856d",
+      "width": 1920,
+      "height": 1080,
+      "vs_CL05": {
+        "changed": 1654,
+        "bbox": [
+          631,
+          443,
+          702,
+          486
+        ],
+        "changed_blue": 16,
+        "peak": 130,
+        "over3": 1571,
+        "over15": 1457
+      }
+    }
+  ],
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "role": "technical studio, not gameplay",
+  "light_fields": [
+    "pitch_deg",
+    "yaw_deg",
+    "intensity"
+  ],
+  "shadows": false,
+  "exposure": "manual EV0, physical disabled",
+  "bloom": 0,
+  "vignette": 0,
+  "streaming": false,
+  "actor_cm": [
+    0,
+    0,
+    0
+  ],
+  "actor_yaw": -90,
+  "accepted": "fb9c70867a9cb1ece94cc55c438b564a07937257",
+  "receipt": "5853c827dc7e30c86894edc947b6ff288f54ff0b0a7011519393a8894e3d2a97",
+  "source_commit": "2f8059691751270885364289a7c730fa8d2e6126",
+  "source": "SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Nape/T_QY_05_Portrait_BaseColor.png",
+  "reference": "../StudioCL05/index.json"
+}
