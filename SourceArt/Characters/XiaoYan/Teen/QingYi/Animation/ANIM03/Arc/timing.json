@@ -1,0 +1,361 @@
+[
+  {
+    "i": 1,
+    "d": 66,
+    "band": [
+      42.633,
+      -3.438,
+      108.954,
+      113.475,
+      106.524,
+      114.816
+    ],
+    "gap": -2.2463,
+    "bend": 116.60233939705972,
+    "intersections": {
+      "Tail_L/FrontFlap": 553,
+      "Tail_L/BackFlap": 32,
+      "Tail_L/Trouser_L": 8,
+      "FrontFlap/Trouser_L": 163,
+      "BackFlap/Trouser_L": 134,
+      "Tunic/Sleeve_L": 81,
+      "finger_L": 0,
+      "FrontFlap/Trouser_R": 259,
+      "BackFlap/Trouser_R": 309,
+      "Tunic/Sleeve_R": 79,
+      "finger_R": 0
+    },
+    "first_ms": -25.0,
+    "last_ms": 25.0,
+    "peak": -2.2463
+  },
+  {
+    "i": 2,
+    "d": 66,
+    "band": [
+      42.101,
+      2.077,
+      103.648,
+      108.741,
+      101.403,
+      109.717
+    ],
+    "gap": -1.8222,
+    "bend": 109.15282965424524,
+    "intersections": {
+      "Tail_L/FrontFlap": 441,
+      "Tail_L/BackFlap": 56,
+      "FrontFlap/Trouser_L": 125,
+      "BackFlap/Trouser_L": 127,
+      "Tunic/Sleeve_L": 79,
+      "finger_L": 0,
+      "FrontFlap/Trouser_R": 162,
+      "BackFlap/Trouser_R": 152,
+      "Tunic/Sleeve_R": 53,
+      "finger_R": 0
+    },
+    "first_ms": -25.0,
+    "last_ms": 50.0,
+    "peak": -2.0474
+  },
+  {
+    "i": 3,
+    "d": 66,
+    "band": [
+      42.708,
+      -3.809,
+      109.358,
+      114.496,
+      106.986,
+      115.341
+    ],
+    "gap": -2.1877,
+    "bend": 127.80462827744601,
+    "intersections": {
+      "Tail_L/FrontFlap": 604,
+      "Tail_L/BackFlap": 52,
+      "Tail_L/Trouser_L": 37,
+      "FrontFlap/Trouser_L": 111,
+      "BackFlap/Trouser_L": 122,
+      "Tunic/Sleeve_L": 30,
+      "finger_L": 0,
+      "FrontFlap/Trouser_R": 170,
+      "BackFlap/Trouser_R": 370,
+      "Tunic/Sleeve_R": 61,
+      "finger_R": 0
+    },
+    "first_ms": -50.0,
+    "last_ms": 58.333,
+    "peak": -2.398
+  },
+  {
+    "i": 1,
+    "d": 82,
+    "band": [
+      58.679,
+      -2.022,
+      110.128,
+      114.257,
+      107.805,
+      116.014
+    ],
+    "gap": -1.8813,
+    "bend": 95.52632905250299,
+    "intersections": {
+      "Tail_L/FrontFlap": 553,
+      "Tail_L/BackFlap": 32,
+      "Tail_L/Trouser_L": 8,
+      "FrontFlap/Trouser_L": 163,
+      "BackFlap/Trouser_L": 134,
+      "Tunic/Sleeve_L": 145,
+      "finger_L": 0,
+      "FrontFlap/Trouser_R": 259,
+      "BackFlap/Trouser_R": 309,
+      "Tunic/Sleeve_R": 80,
+      "finger_R": 0
+    },
+    "first_ms": -16.667,
+    "last_ms": 16.667,
+    "peak": -1.8813
+  },
+  {
+    "i": 2,
+    "d": 82,
+    "band": [
+      58.392,
+      1.213,
+      105.79,
+      110.023,
+      103.354,
+      111.643
+    ],
+    "gap": -2.0742,
+    "bend": 90.85988233984776,
+    "intersections": {
+      "Tail_L/FrontFlap": 441,
+      "Tail_L/BackFlap": 56,
+      "FrontFlap/Trouser_L": 125,
+      "BackFlap/Trouser_L": 127,
+      "Tunic/Sleeve_L": 80,
+      "finger_L": 0,
+      "FrontFlap/Trouser_R": 162,
+      "BackFlap/Trouser_R": 152,
+      "Tunic/Sleeve_R": 63,
+      "finger_R": 0
+    },
+    "first_ms": -16.667,
+    "last_ms": 16.667,
+    "peak": -2.0742
+  },
+  {
+    "i": 3,
+    "d": 82,
+    "band": [
+      58.387,
+      -1.163,
+      110.525,
+      115.088,
+      108.273,
+      116.499
+    ],
+    "gap": -1.9931,
+    "bend": 108.77946419345565,
+    "intersections": {
+      "Tail_L/FrontFlap": 604,
+      "Tail_L/BackFlap": 52,
+      "Tail_L/Trouser_L": 37,
+      "FrontFlap/Trouser_L": 111,
+      "BackFlap/Trouser_L": 122,
+      "Tunic/Sleeve_L": 50,
+      "finger_L": 0,
+      "FrontFlap/Trouser_R": 170,
+      "BackFlap/Trouser_R": 370,
+      "Tunic/Sleeve_R": 63,
+      "finger_R": 0
+    },
+    "first_ms": -25.0,
+    "last_ms": 41.667,
+    "peak": -2.3269
+  },
+  {
+    "i": 1,
+    "d": 95,
+    "band": [
+      71.729,
+      -2.273,
+      110.058,
+      114.594,
+      107.949,
+      116.226
+    ],
+    "gap": -2.0387,
+    "bend": 71.18625326586721,
+    "intersections": {
+      "Tail_L/FrontFlap": 553,
+      "Tail_L/BackFlap": 32,
+      "Tail_L/Trouser_L": 8,
+      "FrontFlap/Trouser_L": 163,
+      "BackFlap/Trouser_L": 134,
+      "Tunic/Sleeve_L": 122,
+      "finger_L": 0,
+      "FrontFlap/Trouser_R": 259,
+      "BackFlap/Trouser_R": 309,
+      "Tunic/Sleeve_R": 78,
+      "finger_R": 0
+    },
+    "first_ms": -16.667,
+    "last_ms": 16.667,
+    "peak": -2.0387
+  },
+  {
+    "i": 2,
+    "d": 95,
+    "band": [
+      71.538,
+      1.952,
+      106.161,
+      110.994,
+      104.218,
+      112.509
+    ],
+    "gap": -2.0558,
+    "bend": 68.37852642261505,
+    "intersections": {
+      "Tail_L/FrontFlap": 441,
+      "Tail_L/BackFlap": 56,
+      "FrontFlap/Trouser_L": 125,
+      "BackFlap/Trouser_L": 127,
+      "Tunic/Sleeve_L": 78,
+      "finger_L": 0,
+      "FrontFlap/Trouser_R": 162,
+      "BackFlap/Trouser_R": 152,
+      "Tunic/Sleeve_R": 82,
+      "finger_R": 0
+    },
+    "first_ms": -8.333,
+    "last_ms": 8.333,
+    "peak": -2.0558
+  },
+  {
+    "i": 3,
+    "d": 95,
+    "band": [
+      71.475,
+      -1.093,
+      111.043,
+      115.191,
+      108.919,
+      117.051
+    ],
+    "gap": -2.1304,
+    "bend": 88.29542634426393,
+    "intersections": {
+      "Tail_L/FrontFlap": 604,
+      "Tail_L/BackFlap": 52,
+      "Tail_L/Trouser_L": 37,
+      "FrontFlap/Trouser_L": 111,
+      "BackFlap/Trouser_L": 122,
+      "Tunic/Sleeve_L": 38,
+      "finger_L": 0,
+      "FrontFlap/Trouser_R": 170,
+      "BackFlap/Trouser_R": 370,
+      "Tunic/Sleeve_R": 64,
+      "finger_R": 0
+    },
+    "first_ms": -16.667,
+    "last_ms": 41.667,
+    "peak": -2.1304
+  },
+  {
+    "i": 1,
+    "d": 108,
+    "band": [
+      84.211,
+      -1.06,
+      109.205,
+      114.122,
+      107.096,
+      116.341
+    ],
+    "gap": -1.9897,
+    "bend": 25.895849445592113,
+    "intersections": {
+      "Head_H35/Collar": 15,
+      "Tail_L/FrontFlap": 553,
+      "Tail_L/BackFlap": 32,
+      "Tail_L/Trouser_L": 8,
+      "FrontFlap/Trouser_L": 163,
+      "BackFlap/Trouser_L": 134,
+      "Tunic/Sleeve_L": 138,
+      "finger_L": 0,
+      "FrontFlap/Trouser_R": 259,
+      "BackFlap/Trouser_R": 309,
+      "Tunic/Sleeve_R": 74,
+      "finger_R": 0
+    },
+    "first_ms": -16.667,
+    "last_ms": 16.667,
+    "peak": -1.9897
+  },
+  {
+    "i": 2,
+    "d": 108,
+    "band": [
+      83.86,
+      0.953,
+      106.256,
+      111.397,
+      104.276,
+      113.647
+    ],
+    "gap": -1.5225,
+    "bend": 26.54966076615512,
+    "intersections": {
+      "Head_H35/Collar": 5,
+      "Tail_L/FrontFlap": 441,
+      "Tail_L/BackFlap": 56,
+      "FrontFlap/Trouser_L": 125,
+      "BackFlap/Trouser_L": 127,
+      "Tunic/Sleeve_L": 79,
+      "finger_L": 0,
+      "FrontFlap/Trouser_R": 162,
+      "BackFlap/Trouser_R": 152,
+      "Tunic/Sleeve_R": 97,
+      "finger_R": 0
+    },
+    "first_ms": -16.667,
+    "last_ms": 16.667,
+    "peak": -1.5225
+  },
+  {
+    "i": 3,
+    "d": 108,
+    "band": [
+      84.353,
+      1.082,
+      110.685,
+      115.364,
+      108.864,
+      117.024
+    ],
+    "gap": -1.9527,
+    "bend": 57.60095919538766,
+    "intersections": {
+      "Head_H35/Collar": 28,
+      "Tail_L/FrontFlap": 604,
+      "Tail_L/BackFlap": 52,
+      "Tail_L/Trouser_L": 37,
+      "FrontFlap/Trouser_L": 111,
+      "BackFlap/Trouser_L": 122,
+      "Tunic/Sleeve_L": 49,
+      "finger_L": 0,
+      "FrontFlap/Trouser_R": 170,
+      "BackFlap/Trouser_R": 370,
+      "Tunic/Sleeve_R": 62,
+      "finger_R": 0
+    },
+    "first_ms": -25.0,
+    "last_ms": 33.333,
+    "peak": -1.9527
+  }
+]
