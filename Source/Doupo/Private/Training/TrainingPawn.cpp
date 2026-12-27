@@ -2,6 +2,8 @@
 #include "TrainingReplay.h"
 #include "Animation/AnimSequence.h"
 #include "TrainingPose.h"
+#include "TrainingRecorder.h"
+#include "Engine/GameViewportClient.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/LevelStreamingDynamic.h"
@@ -44,6 +46,11 @@ void ATrainingPawn::BeginPlay()
     Loop.FistReach = FMath::Clamp(Loop.FistReach,10.,200.);
     Loop.Shoulder = FMath::Clamp(Loop.Shoulder,-140.,140.);
     Replay = FParse::Param(Args,TEXT("M1Replay"));
+    if (Replay && FParse::Param(Args,TEXT("M1Realtime")) && FParse::Param(Args,TEXT("RenderOffscreen")) &&
+        FParse::Param(Args,TEXT("game")) && !FApp::UseFixedTimeStep())
+    {
+        Recorder = MakeShared<FTrainingRecorder>();
+    }
     LogRun();
     Motion = Replay && FParse::Param(Args,TEXT("M1Motion"));
     Trace = Motion || FParse::Param(Args,TEXT("M1Trace"));
@@ -123,6 +130,7 @@ void ATrainingPawn::BeginPlay()
 
 void ATrainingPawn::EndPlay(const EEndPlayReason::Type Reason)
 {
+    if (Recorder) Recorder->Finish();
     ClearFX();
     OnTrainingCue.Clear();
     Super::EndPlay(Reason);
@@ -419,6 +427,12 @@ void ATrainingPawn::SyncPresentation(double Delta)
 
 void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
 {
+    if (Finishing)
+    {
+        Recorder->Finish();
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
     if (PrewarmFrames>0)
     {
         if (--PrewarmFrames>0) return;
@@ -434,9 +448,21 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
         Ready = false;
         return;
     }
-    if (Replay && Warmup++<45) return;
+    if (Replay && Warmup++<(Recorder ? 120 : 45)) return;
+    if (Recorder && Frame==0)
+    {
+        if (!GetWorld()->GetGameViewport() || !Recorder->Open(GetWorld()->GetGameViewport()->GetWindow()))
+        {
+            UE_LOG(LogTemp,Error,TEXT("M1Recorder cannot open game surface or new run file"));
+            Recorder.Reset();
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+    }
     if (Replay && Audit) { AuditFrame(Delta); return; }
-    FInput Input = Motion ? MotionInput(Delta) : Replay ? Doupo::Training::Replay(ReplayTime,Delta) : LiveInput;
+    FInput Input = Motion ? MotionInput(Delta) : Replay ? Doupo::Training::Replay(
+        ReplayTime,Recorder && PreviousDelta>0 ? PreviousDelta : Delta) : LiveInput;
+    PreviousDelta = Delta;
     if (Replay && FParse::Param(FCommandLine::Get(),TEXT("M1Unlocked"))) Input.Lock = false;
     const ELesson Before = Loop.Guide.Step;
     Loop.Advance(Input,Delta);
@@ -459,6 +485,12 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
 void ATrainingPawn::Capture(double Delta)
 {
     const double Stamp = FPlatformTime::Seconds();
+    if (Recorder)
+    {
+        Recorder->Mark(Frame);
+        UE_LOG(LogTemp,Display,TEXT("M1Realtime frame=%d round=%d at=%.9f delta=%.9f wall=%.9f stamp=%.9f"),
+            Frame,Loop.Round,ReplayTime,Delta,LastFrameStamp==0 ? 0. : Stamp-LastFrameStamp,Stamp);
+    }
     if (LastFrameStamp!=0) FrameTimes.Add((Stamp-LastFrameStamp)*1000);
     LastFrameStamp = Stamp;
     if (Profile && Frame>0)
@@ -543,12 +575,13 @@ void ATrainingPawn::Capture(double Delta)
         for (double Value : FrameTimes) Total += Value;
         const int32 Num = FrameTimes.Num();
         UE_LOG(LogTemp,Display,TEXT("M1Timing timer=FPlatformTime frames=%d intervals=%d wallFps=%.3f rendered=%d capture=%d"),
-            Frame+1,Num,Total>0 ? 1000.*Num/Total : 0.,!GUsingNullRHI,Movie || Shots || FParse::Param(FCommandLine::Get(),TEXT("M1Hits")) || FParse::Param(FCommandLine::Get(),TEXT("M1Dodge")));
+            Frame+1,Num,Total>0 ? 1000.*Num/Total : 0.,!GUsingNullRHI,Recorder.IsValid() || Movie || Shots || FParse::Param(FCommandLine::Get(),TEXT("M1Hits")) || FParse::Param(FCommandLine::Get(),TEXT("M1Dodge")));
         const bool Pass = Motion ? MotionFrames>0 && !AuditErrors : Touring ? Completed && Passes==1 && Loop.Chains==1 && Loop.Round==2 :
             Completed && Passes==3 && Loop.Chains==1 && Loop.Round==5;
         UE_LOG(LogTemp,Display,TEXT("M1Result %s tutorial=%d free=%d rounds=%d frames=%d wallAvgMs=%.3f wallP95Ms=%.3f"),
             Pass ? TEXT("PASS") : TEXT("FAIL"),Completed,Passes,Loop.Round,Frame+1,
             Num ? Total/Num : 0,Num ? FrameTimes[int32((Num-1)*.95)] : 0);
-        FPlatformMisc::RequestExit(false);
+        if (Recorder) Finishing = true;
+        else FPlatformMisc::RequestExit(false);
     }
 }

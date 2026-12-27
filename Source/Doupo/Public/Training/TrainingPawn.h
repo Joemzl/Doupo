@@ -59,6 +59,9 @@ private:
     FVector Palm() const;
     bool Side = false, NoShake = false, Profile = false;
     int32 Frame = 0, Passes = 0, LastClip = -1, Warmup = 0;
+    TSharedPtr<class FTrainingRecorder> Recorder;
+    bool Finishing = false;
+    double PreviousDelta = 0;
     double ReplayTime = 0, LastFrameStamp = 0, LastCombat = 0;
     FString CaptureDir;
     TArray<double> FrameTimes, GameTimes, DrawTimes, GPUTimes;

@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Play','Tests','Motion','Court','MotionMovie','Replay','Shots','Movie','Profile','PIE','Audit','Rocks','Hits','Editor','Checks','Dodge')][string]$Mode = 'Play',
+    [ValidateSet('Play','Tests','Realtime','Motion','Court','MotionMovie','Replay','Shots','Movie','Profile','PIE','Audit','Rocks','Hits','Editor','Checks','Dodge')][string]$Mode = 'Play',
     [string]$Engine = 'D:\Softwares\Epic Game\UE_5.8\Engine',
     [ValidateSet(30,60)][int]$FPS = 30,
     [int]$Width = 1280,
@@ -70,7 +70,11 @@ if ($Mode -in 'Tests','PIE','Editor') {
     $Filter = if ($Mode -eq 'Editor') { 'Doupo.M1.Editor+Doupo.M1.PIE' } elseif ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else { 'Doupo.' }
     $Flags += @("-ExecCmds=Automation RunTests $Filter",'-TestExit=Automation Test Queue Empty')
 } else {
-    $Flags += @('-game','-M1Replay','-usefixedtimestep',"-fps=$FPS",'-NoVSync','-ExecCmds=r.VSync 0,t.MaxFPS 0')
+    if ($Mode -eq 'Realtime') {
+        $Flags += @('-game','-M1Replay','-M1Realtime','-M1Trace','-M1Profile',"-fps=$FPS",'-NoVSync',"-ExecCmds=r.VSync 0,t.MaxFPS $FPS")
+    } else {
+        $Flags += @('-game','-M1Replay','-usefixedtimestep',"-fps=$FPS",'-NoVSync','-ExecCmds=r.VSync 0,t.MaxFPS 0')
+    }
     if ($Mode -in 'Replay','Motion') { $Flags += '-nullrhi' }
     else {
         $Flags += @('-RenderOffscreen') + $View
@@ -149,3 +153,10 @@ if ($Mode -in 'Court','Shots','Movie','MotionMovie','Audit','Rocks','Hits','Chec
     }
 }
 Write-Output $Log
+if ($Mode -eq 'Realtime') {
+    $Record = Join-Path $Out "Realtime-$FPS-$RunId.log"
+    Copy-Item -LiteralPath $Log -Destination $Record
+    python -I "$PSScriptRoot/realtime.py" $Record
+    if ($LASTEXITCODE) { throw "Real-time collection incomplete: $Record" }
+    Write-Output $Record
+}
