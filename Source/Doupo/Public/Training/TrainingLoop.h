@@ -47,6 +47,8 @@ struct FView
     void Update(FVector Player, FVector Target, double Dt, double Trauma, double Time, double Shoulder, bool Dodging = false);
 };
 
+enum class EChainBreak : uint8 { None, Expired, Action, Miss };
+
 struct FCue
 {
     FName Kind;
@@ -55,6 +57,7 @@ struct FCue
     double Clock, Real, Qi, Regen, Range;
     FVector Player, Target, Facing;
     int32 Hits, Damage;
+    EChainBreak Cause = EChainBreak::None;
 };
 
 // Visual selection at the start of a single swing. Indices are not hit ranges.
@@ -74,6 +77,7 @@ struct FGuide
     bool RetreatBlocked = false;
     bool Walked = false, Turned = false, Dodged = false;
     FString Hint;
+    EChainBreak Reason = EChainBreak::None;
     double Until = 0, InterruptedAt = -1;
     void OnCue(const FCue& Cue);
     void Observe(double Distance, bool Walk, bool Turn, double Now);
@@ -125,8 +129,8 @@ struct FLoop
     FPunchFit PredictPunch() const;
     bool InReach(const FStrike& Action) const;
 private:
-    void Emit(FName Kind);
-    void CancelChain();
+    void Emit(FName Kind, EChainBreak Cause = EChainBreak::None);
+    void CancelChain(EChainBreak Cause = EChainBreak::Action);
     void Start(EMove Next, FVector Direction);
     void Resolve();
     void Hit();

@@ -522,6 +522,19 @@ bool FTrainingPrompts::RunTest(const FString& Parameters)
             if (Trap)
             {
                 TestTrue(TEXT("B8 rock warning survives hint expiry"),S.Distance()<220 && Objective(S).Contains(TEXT("绕")));
+                const FLoop Trapped = S;
+                for (int Side : {-1,1})
+                {
+                    S=Trapped;
+                    FInput Step;
+                    Step.Right=Side;
+                    Play(.1,Step);
+                    Play(.3,Back);
+                    UE_LOG(LogTemp,Display,TEXT("M1Reblock hz=%d side=%d d=%.3f hint=%s"),Hz,Side,S.Distance(),*Objective(S));
+                    if (Side<0) TestTrue(TEXT("B8 trapped again"),S.Distance()<220 && Objective(S).Contains(TEXT("绕")));
+                    else TestTrue(TEXT("B8 short right escapes"),S.Distance()>220 && S.Guide.Step==ELesson::Pull);
+                }
+                S=Trapped;
                 Play(.45,Orbit);
                 Play(.65,Back);
             }
@@ -542,6 +555,7 @@ bool FTrainingPrompts::RunTest(const FString& Parameters)
             Play(.75,Burst);
             UE_LOG(LogTemp,Display,TEXT("M1ReachCase hz=%d retreat=%d before=%.2f after=%.2f damage=%d chain=%d qi=%.4f cd=%.4f prompt=%s"),
                 Hz,Retreat,Range,S.Distance(),S.Damage,S.Chains,S.Qi,S.BurstCD,*Hint);
+            if (Retreat) TestTrue(TEXT("B5 missed finisher explains miss"),S.Guide.Reason==EChainBreak::Miss && S.Guide.Hint.Contains(TEXT("挥空")));
             TestTrue(TEXT("B5 do not change cost, damage or chain"),S.Damage==(Retreat ? 30 : 85) && S.Chains==int(!Retreat) && S.BurstCD>0);
         }
         S.Reset();
@@ -558,6 +572,28 @@ bool FTrainingPrompts::RunTest(const FString& Parameters)
         Play(.55);
         Play(.01,Punch);
         TestTrue(TEXT("B5 new action replaces old explanation"),S.Guide.Hint.IsEmpty());
+        for (int Kind=0; Kind<3; ++Kind)
+        {
+            S.Reset();
+            FInput Cut;
+            Cut.Jump = Kind==0;
+            Cut.Dodge = Kind==1;
+            if (Kind==2) Cut.Attack = EMove::Punch1;
+            Play(Kind==1 ? .60 : .90,Pull);
+            Play(.10,Cut);
+            if (Kind!=2) Play(.65,Burst);
+            UE_LOG(LogTemp,Display,TEXT("M1Interrupt hz=%d kind=%d chain=%d last=%s hint=%s"),
+                Hz,Kind,S.Chains,Name(S.Move),*S.Guide.Hint);
+            TestTrue(TEXT("B5 active interruption is not timeout"),S.Chains==0 && S.Guide.Reason==EChainBreak::Action &&
+                S.Guide.Hint.Contains(TEXT("中断")) && !S.Guide.Hint.Contains(TEXT("已过")));
+            if (Kind!=2) TestTrue(TEXT("B5 actual burst after cut"),S.Move==EMove::Burst);
+            FInput Clear;
+            Clear.Mode = Kind==0;
+            Clear.Reset = !Clear.Mode;
+            Play(Dt,Clear);
+            TestTrue(TEXT("B5 H/F5 clear reason"),S.Guide.Hint.IsEmpty() && S.Guide.Reason==EChainBreak::None);
+            if (Clear.Mode) Play(Dt,Clear);
+        }
     }
     S.Reset();
     struct FRangeCase { double Cm; const TCHAR* Expected; };
