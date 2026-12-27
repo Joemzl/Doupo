@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -96,10 +97,58 @@ Log file closed,"""
         for raw,editor in [(game,True),(pie,False),(self.auto,True),
                            (game.replace("map=L_Training","map=UEDPIE_0_L_Training"),False),
                            (pie.replace("Doupo.uproject","Doupo.uproject -RenderOffscreen"),True),
+                           (pie.replace("Doupo.uproject","Doupo.uproject -QA02Slate="+"c"*32),True),
+                           (pie+"\nLogTemp: Display: QA02Origin id=removed",True),
+                           (game+"\nLogPluginManager: Mounting External plugin SlatePlay",False),
                            (pie+"\nLogAutomationController: M1Entry trial=1 viewport=1",True),
                            (game.replace("-game","-game -ExecCmds=\"Automation RunTests Doupo.\""),False)]:
             with self.assertRaises(ValueError):
                 ix.ordinary(raw,ix.qa.read_log(raw),pie=editor)
+
+    def test_slate(self):
+        import numpy as np
+        token = "a"*32
+        lines = ["LogInit: Command Line: -Plugin=D:/Probe/SlatePlay.uplugin "
+                 f"-EnablePlugins=SlatePlay -QA02Slate={token} -QA02Window",
+                 "LogPluginManager: Mounting External plugin SlatePlay",
+                 f"LogTemp: Display: QA02Origin id={token} mode=EditorSlate host=0 null=0",
+                 "LogTemp: Display: M1Start map=UEDPIE_0_L_Training",
+                 f"LogTemp: Display: QA02Viewport id={token} map=UEDPIE_0_L_Training size=X=128 Y=100",
+                 'Tracing Screenshot "Frame0" taken with size: 128 x 100']
+        keys = "Tab Tab W W " + "LeftMouseButton "*6 + "S SpaceBar SpaceBar S One One Two Two"
+        for i,(key,edge) in enumerate(zip(keys.split(),"010101010100110101",strict=True),1):
+            lines.append(f"LogTemp: Display: QA02Input id={token} step={i} key={key} edge={edge}")
+        lines.extend(['Tracing Screenshot "Frame19" taken with size: 128 x 100',
+                      f"LogTemp: Display: QA02Result id={token} PASS step=20 walk=1",
+                      f"LogTemp: Display: QA02EndPIE id={token} step=20",
+                      f"LogTemp: Display: QA02Stopped id={token} end=1 active=0",
+                      "LogExit: Exiting.","Log file closed,"])
+        raw = "\n".join(lines)
+        root = Path(__file__).resolve().parents[3]/"Saved/QA02"
+        root.mkdir(exist_ok=True,parents=True)
+        with TemporaryDirectory(dir=root) as tmp:
+            folder = Path(tmp)/token
+            folder.mkdir()
+            def check(data):
+                return ix.slate_input(data,ix.qa.read_log(data),folder)
+            for i in (0,19):
+                frame = np.zeros((100,128,3),dtype=np.uint8)
+                frame[30:60+i]=255
+                self.assertTrue(ix.batch.cv2.imwrite(str(folder/f"Frame{i}.png"),frame))
+            check(raw)
+            for old,bad in [("step=8","step=9"),("key=W","key=S"),("walk=1","walk=0"),
+                            ("host=0","host=1"),("QA02Window","QA02Window -M1Trace"),
+                            ("QA02Window","QA02Window -RenderOffscreen"),("External","Project"),
+                            ("Frame19","Frame0"),("size=X=128","size=X=129"),
+                            ("end=1","end=0"),("QA02EndPIE","MissingEnd"),
+                            ("LogExit:", "Fatal error!\nLogExit:"),("active=0","active=1"),
+                            ("LogExit:","QA02Focus initial=1\nQA02Focus initial=1\nLogExit:"),
+                            ("PASS","FAIL"),("id="+token,"id="+"b"*32)]:
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    check(raw.replace(old,bad,1))
+            (folder/"Frame19.png").write_bytes((folder/"Frame0.png").read_bytes())
+            with self.assertRaises(ValueError):
+                check(raw)
 
     def test_near_config(self):
         data = json.dumps({"training_hill_court":ix.live.COURT|ix.live.NEAR}).encode()

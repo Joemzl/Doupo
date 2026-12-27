@@ -1,0 +1,11 @@
+{
+    "FileVersion": 3,
+    "Version": 1,
+    "VersionName": "1",
+    "FriendlyName": "QA02 Slate Play",
+    "EnabledByDefault": false,
+    "CanContainContent": false,
+    "Modules": [
+        { "Name": "SlatePlay", "Type": "Editor", "LoadingPhase": "PostEngineInit", "PlatformAllowList": ["Win64"] }
+    ]
+}
