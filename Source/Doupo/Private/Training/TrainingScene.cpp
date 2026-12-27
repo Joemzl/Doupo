@@ -62,12 +62,29 @@ void ATrainingPawn::PrepareScene()
     using namespace Doupo::Training;
     const FString Court = TEXT("/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit");
     FString Character = TEXT("/Game/Doupo/Characters/XiaoYan/Teen/QingYi");
-    bool Trial = false;
+    bool Trial = false, WearB = false, SampleCourt=false;
+    FString Alternate=Character;
 #if WITH_EDITOR
     Trial = FParse::Param(FCommandLine::Get(),TEXT("M1FitA"));
     TrialBody = Trial;
     if (Trial)
     {
+        Alternate /= TEXT("Trials/FitB_v01");
+        WearB=FParse::Param(FCommandLine::Get(),TEXT("M1FitB"));
+        SampleCourt=FParse::Param(FCommandLine::Get(),TEXT("M1UE07")) && IsRunningGame();
+        if (SampleCourt)
+        {
+            const FString Alias=Court+TEXT("/");
+            const FString Base=FPaths::ProjectSavedDir()/TEXT("CL12/UE07/Content")/Alias.RightChop(6);
+            FPackageName::RegisterMountPoint(Alias,Base);
+            UE_LOG(LogTemp,Display,TEXT("M1StudyCourt UE07 base=%s"),*Base);
+        }
+        if (WearB || FParse::Param(FCommandLine::Get(),TEXT("M1C3")))
+        {
+            const FString Alias=Alternate+TEXT("/");
+            if (!FPackageName::MountPointExists(Alias))
+                FPackageName::RegisterMountPoint(Alias,FPaths::ProjectSavedDir()/TEXT("FitA/Content")/Alias.RightChop(6));
+        }
         Character /= TEXT("Trials/FitA_v01");
         const FString Mount = Character+TEXT("/");
         const FString Folder = FPaths::ProjectSavedDir()/TEXT("FitA/Content")/Mount.RightChop(6);
@@ -146,6 +163,12 @@ void ATrainingPawn::PrepareScene()
     }
 
     auto* Target = TrainingAsset<UStaticMesh>(Court,TEXT("SM_TrainingTarget"));
+    if (SampleCourt)
+    {
+        const FString Source=Target ? Target->GetOutermost()->GetLoadedPath().GetLocalFullPath() : TEXT("");
+        UE_LOG(LogTemp,Display,TEXT("M1StudyCourt target=%s"),*Source);
+        if (!Source.Contains(TEXT("CL12/UE07/"))) { FailEntry(ETrainingEntry::Court); return; }
+    }
     Dummy->SetStaticMesh(Target ? Target : Cylinder);
     DummyLift = Target ? 0 : 80;
     if (!Target)
@@ -158,7 +181,8 @@ void ATrainingPawn::PrepareScene()
     }
     Dummy->SetWorldRotation(FRotator::ZeroRotator);
 
-    auto* Skin = TrainingAsset<USkeletalMesh>(Character,Trial ? TEXT("SK_QY_FitA") : TEXT("SK_XiaoYan_Teen_QingYi"));
+    GarmentDriver=WearB;
+    auto* Skin = TrainingAsset<USkeletalMesh>(WearB ? Alternate : Character,WearB ? TEXT("SK_QY_FitB") : Trial ? TEXT("SK_QY_FitA") : TEXT("SK_XiaoYan_Teen_QingYi"));
     int32 AnimCount = 0;
     if (Skin)
     {
@@ -168,7 +192,7 @@ void ATrainingPawn::PrepareScene()
         Body->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
         for (int I=0; I<int(EMove::Count); ++I)
         {
-            UAnimSequence* Sequence = TrainingAsset<UAnimSequence>(Character,FString(TEXT("A_QY_"))+Doupo::Training::Name(EMove(I)));
+            UAnimSequence* Sequence = TrainingAsset<UAnimSequence>(WearB && EMove(I)==EMove::Run ? Alternate : Character,FString(TEXT("A_QY_"))+Doupo::Training::Name(EMove(I)));
             if (Sequence && Sequence->GetSkeleton()!=Skin->GetSkeleton()) Sequence = nullptr;
             Clips.Add(Sequence);
             if (Sequence) ++AnimCount;
@@ -189,12 +213,11 @@ void ATrainingPawn::PrepareScene()
                 FMath::Abs(Seq->GetPlayLength()-Duration)<.01 && Seq->GetNumberOfSampledKeys()==Keys;
         };
 #if WITH_EDITOR
+        if (WearB && (!Conforms(Clips[int(EMove::Run)],.60,37) || Skin->GetRefSkeleton().GetNum()!=22 ||
+            Skin->GetMorphTargets().Num()!=39)) { FailEntry(ETrainingEntry::Character); return; }
         if (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1C3")))
         {
-            const FString Folder=FPaths::GetPath(Character)/TEXT("FitB_v01");
-            const FString Mount=Folder+TEXT("/");
-            if (!FPackageName::MountPointExists(Mount))
-                FPackageName::RegisterMountPoint(Mount,FPaths::ProjectSavedDir()/TEXT("FitA/Content")/Mount.RightChop(6));
+            const FString& Folder=Alternate;
             for (int I : {0,3,10})
             {
                 auto* Clip=TrainingAsset<UAnimSequence>(Folder,FString(TEXT("A_QY_"))+Extras[I]);
@@ -242,7 +265,7 @@ void ATrainingPawn::PrepareScene()
                 return;
             }
             Loop.FistGeometry=Geometry;
-            UE_LOG(LogTemp,Display,TEXT("M1Arc clips=%d body=FitA_v01 query=Hand02 post=UE03 pose=6698822 yield66=%d"),Found,Yield);
+            UE_LOG(LogTemp,Display,TEXT("M1Arc clips=%d body=%s query=Hand02 post=12f3bdd pose=6698822 yield66=%d"),Found,*GetNameSafe(Skin),Yield);
         }
         else if (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1CloseStudy")))
         {
@@ -266,7 +289,7 @@ void ATrainingPawn::PrepareScene()
             for (int I=0; I<8; ++I)
             {
                 const FString Name = FString::Printf(TEXT("A_QY_Run%s%s"),Directions[I%4],I<4 ? TEXT("Start") : TEXT("Stop"));
-                auto* Seq = TrainingAsset<UAnimSequence>(Character,Name);
+                auto* Seq = TrainingAsset<UAnimSequence>(WearB && I==0 ? Alternate : Character,Name);
                 if (Conforms(Seq,.2,13)) RunEdges[I] = Seq;
             }
             const TCHAR* Names[] = {TEXT("A_QY_RunLeft"),TEXT("A_QY_RunRight"),TEXT("A_QY_RunBack")};
