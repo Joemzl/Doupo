@@ -18,6 +18,12 @@ def assemble(stage,wear=False,study=None,body04=False,atlas=None):
     bones = set(rig.data.bones.keys())
     head = bpy.data.objects["QY_Head_H35"]
     bpy.ops.object.select_all(action="DESELECT")
+    import os,runpy
+    surface=os.getenv("TA10_SURFACE")=="1"
+    if surface:
+        assert atlas is not None and os.getenv("TA10_UV05")=="1"
+        mark=runpy.run_path(str(Path(__file__).with_name("surface_mask.py")))["apply"]
+        masks={}
     probes = {}
     slots = ["Head","Cloth","Detail"]
     if study and len(study)>2:
@@ -75,6 +81,7 @@ def assemble(stage,wear=False,study=None,body04=False,atlas=None):
                     attr.data[i].color = iris.data[i if iris.domain=="CORNER" else mesh.loops[i].vertex_index].color if iris else mat.diffuse_color
                     if study:
                         study[1](o,p,i,mat,attr)
+        if surface:mark(o,mesh,attr,index,masks)
         if iris:
             mesh.color_attributes.remove(iris)
         mesh.color_attributes.active_color = mesh.color_attributes["FitColor"]
@@ -96,4 +103,7 @@ def assemble(stage,wear=False,study=None,body04=False,atlas=None):
         data[k].value = 0
     info = dict(vertices=len(head.data.vertices),triangles=len(head.data.loops)-2*len(head.data.polygons),height=174.,
                 morphs=keys,textures=images,destination=DEST)
+    if surface:
+        assert set(masks)=={"QY_Tail_L","QY_Tunic","QY_Neck"}
+        info["masks"]=masks
     return rig,head,info

@@ -27,6 +27,11 @@ def capture_review(neck):
     jaw=os.getenv("TA10_JAW")=="1"
     if zone:folder=root.parent/("Bake03Jaw" if jaw else "Bake03UE08")/("Mip"+zone)
     if os.getenv("TA10_NECK")=="1":folder=root.parent/"Neck03"
+    surface=os.getenv("TA10_REVIEW")
+    if surface:
+        assert not any((zone,look,shade,night,jaw,os.getenv("TA10_NECK")))
+        assert surface.isascii() and surface.isalnum()
+        folder=root.parent/("Surface05" if surface.startswith("Probe") else "Bake05UE08")/surface
     folder.mkdir(exist_ok=True,parents=True)
     A = "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/"
     B = A.replace("FitA_v01","FitB_v01")
@@ -51,11 +56,19 @@ def capture_review(neck):
         folder.mkdir(exist_ok=True)
     if zone:asset=B.replace("FitB_v01","FitB_v03")+"SK_QY_Zone03Study"
     if jaw:asset=asset.replace("Zone03Study","Zone03Jaw")
+    if surface:
+        sm=runpy.run_path(str(Path(__file__).with_name("surface05.py")))
+        asset=sm["trial"]+("SK_QY_Surface05" if surface.startswith("Probe") else "SK_QY_Bake05")
     mesh=load(asset)
     if zone:runpy.run_path(str(Path(__file__).with_name("wear_level.py")))["select"](mesh)
     assert mesh and len(mesh.get_all_morph_target_names())==39
     if look=="Test":runpy.run_path(str(Path(__file__).with_name("wear_response.py")))["apply"](mesh,False)
     comp.set_skeletal_mesh_asset(mesh)
+    if surface:
+        assert mesh.get_path_name().split(".")[0]==asset
+        assert [str(m.get_editor_property("material_slot_name")) for m in mesh.materials]==["Slot_Head","Slot_Cloth","Slot_Detail"]
+        if surface.startswith("Probe"):sm["probe"](comp,surface)
+        else:sm["apply"](comp,surface)
     cam = actors.spawn_actor_from_class(u.SceneCapture2D,v(85,815.742,286.123),u.Rotator(yaw=-90,pitch=-14),transient=True)
     cap = cam.get_component_by_class(u.SceneCaptureComponent2D)
     cap.set_editor_property("capture_every_frame",False)
@@ -113,6 +126,12 @@ def capture_review(neck):
         rows.append(dict(name=name,clip=path,phase=t,grip=grip,blink=blink,corrected=corrected,stats=stats))
         if bench:
             rows[-1].update(channel=channel,view=view,angle=angle,readback=weight,sha256=hashlib.sha256((folder/(name+".png")).read_bytes()).hexdigest())
+        if surface:
+            if not surface.startswith("Probe"):
+                assert all(comp.get_material(i) for i in range(3))
+                assert not any("DefaultMaterial" in comp.get_material(i).get_path_name() for i in range(3))
+            rows[-1].update(subject=asset,review=surface,camera=list(point),aim=list(aim),fov=fov,
+                            materials=[comp.get_material(i).get_path_name() for i in range(3)])
         u.log("PREVIEW SHOT "+name+" "+stats)
 
     def gaze(y,p):
@@ -125,7 +144,14 @@ def capture_review(neck):
     angle=0
     shot("Warm0","Idle",0,True)
     shot("Warm1","Idle",0,True)
-    if bench in ("Mip","MipFull"):
+    if surface and surface.startswith("Probe"):
+        angle=-38
+        for channel,suffix in (("SCS_FINAL_COLOR_LDR","lit"),("SCS_BASE_COLOR","base"),("SCS_NORMAL","normal")):
+            shot("Down2_"+suffix,"NeckProbe",.75,True,channel=channel)
+        angle=0
+        shot("Open0_lit","Idle",0.,True)
+        shot("Up0_lit","NeckProbe",.25,True)
+    elif bench in ("Mip","MipFull"):
         edit=u.MaterialEditingLibrary
         report={}
         vdir=B.replace("FitB_v01","FitB_v03")
@@ -162,6 +188,11 @@ def capture_review(neck):
                       ("Up","NeckProbe",.25,0.),("Down","NeckProbe",.75,0.),("Arm","DodgeRight",.13/.28,0.)):
                 for channel,suffix in (("SCS_FINAL_COLOR_LDR","lit"),("SCS_BASE_COLOR","base"),("SCS_NORMAL","normal")):
                     shot(f"{prefix}{j}_{suffix}",clip,phase,True,blink=blink,view="arm" if prefix=="Arm" else "front",channel=channel)
+    if surface and not surface.startswith("Probe"):
+        for angle,tag in ((180,"RearHead"),(145,"HairSide"),(0,"Wrist")):
+            for channel,suffix in (("SCS_FINAL_COLOR_LDR","lit"),("SCS_BASE_COLOR","base")):
+                shot(tag+"_"+suffix,"Idle",.516667,True,grip=.12,view="arm" if tag=="Wrist" else "front",channel=channel)
+        u.SystemLibrary.execute_console_command(world,"ListTextures")
     for j,angle in enumerate(() if bench else (0,38,-38)):
         if inspect:
             gaze(0,0)
@@ -238,7 +269,19 @@ def capture_review(neck):
     del comp,cam,cap,actor,rt,world,actors
     u.log("WEAR IMAGES PASS")
 
-if os.getenv("TA10_BENCH")=="Neck":
+if os.getenv("TA10_BENCH")=="Bake05":
+    import runpy
+    os.environ["TA10_BENCH"]="Reference"
+    for mode in os.environ["TA10_VIEWS"].split(","):
+        os.environ["TA10_REVIEW"]=mode
+        capture_review(False)
+        runpy.run_path(str(Path(__file__).with_name("wear_player.py")))
+elif os.getenv("TA10_BENCH")=="Probe05":
+    os.environ["TA10_BENCH"]="Reference"
+    for mode in ("ProbeOff","ProbeBack","ProbeBoth"):
+        os.environ["TA10_REVIEW"]=mode
+        capture_review(False)
+elif os.getenv("TA10_BENCH")=="Neck":
     os.environ.update(TA10_BENCH="Baked",TA10_JAW="1",TA10_LEVEL="0",TA10_NECK="1")
     capture_review(False)
 elif os.getenv("TA10_BENCH")=="Jaw":
