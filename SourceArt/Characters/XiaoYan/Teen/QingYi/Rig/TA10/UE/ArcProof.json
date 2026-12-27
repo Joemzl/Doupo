@@ -1,0 +1,2123 @@
+{
+  "inputs": {
+    "Hand02_closed.json": "58184bbb6109595eb696713d49ec08ce1617a9a07a8c39dee38d5bb6b8757213",
+    "SM_TrainingTarget.json": "3ff46ad0c082faab575310b06065824a33a0fde848523c3e816a3f9806f56f93",
+    "chain.json": "39c65d100d4ef4e59c0403e296e5d27f726353cd2acddfee3cdffc2242c3e6e5",
+    "readback.json": "2f8911c10920742b81b47fbaf735660509ca5a9195f66747b216f28a9f50d89c",
+    "fixed.json": "1ddc98164ea5ff41bcaa671d740e9ee55263219b468d264bdf48e135f96ac813"
+  },
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "unchanged": 52,
+  "packages": {
+    "A_QY_Arc1_066": "f3e74cfc833da6446592bea6e378b640d8bd2624e044408a7919d6c433600f34",
+    "A_QY_Arc1_079": "48607fdb64a41758fa32dc626294098a1b7e375ae8576c0fdcc99e6b47926376",
+    "A_QY_Arc1_082": "f6835153714129df52f6bcc58737cd6c27a11c38725ed988440e4cef17d3a6fa",
+    "A_QY_Arc1_092": "85318f94efbcfe5d7226602d3fb0db508b134e61f5905933d7044c959b1f8cf8",
+    "A_QY_Arc1_095": "ae24a3d45d000f1f838e3c658f932b52b2a795c3bc83778341c441fbbfa49608",
+    "A_QY_Arc1_105": "8deef3c84864a5134f39a2a24969c7f3021d31a7ca1c3ec4d6f18fb70f92315c",
+    "A_QY_Arc1_106": "484898bea3b2b78156789e377df74b06573efdeb4f5864c8da980497a36ab12b",
+    "A_QY_Arc1_107": "ae275309b1a75847d55319b0736c4e7e5b52db4cca058ba6506c7027c0d2758a",
+    "A_QY_Arc1_108": "61936f19b387225888ee98ab61cefe554d5208b447ff8cecba40b2f0512ebfe4",
+    "A_QY_Arc2_066": "c4d1b49cd3f0bb07f5df83d283a86cc54007d995e37e689261c0d4b4148e7091",
+    "A_QY_Arc2_079": "70c2f0ef1f239ae78dd25c8c37a67b68e0512473c7128ea5e8437cae13a0550f",
+    "A_QY_Arc2_082": "c9cb1efb88c3e93cc1c446252cfe214f576f104c8982fa27313078ab065d0a0c",
+    "A_QY_Arc2_092": "5b0e8eed8b8e69b939eda50796fccf72dda90a1d7cdf35c10cd4d1ef542b4ae7",
+    "A_QY_Arc2_095": "d226c84d12b08f8c361bd0edc7954c7ebd39d6114a62fdfb41f639ce2a5d2884",
+    "A_QY_Arc2_105": "a096bf593ab4ece6c1d95904736d447272aa5da85fb15950f71bbebb74c7068d",
+    "A_QY_Arc2_106": "6930950113309114aa509dc8b9a24bcc00ddcf3bb2426c38b478f2fe3c33fcdc",
+    "A_QY_Arc2_107": "d1d5a8d0a6d753a1bd6e42a840b67bccdb269141b3b61fbfd13f82128087c12e",
+    "A_QY_Arc2_108": "7273f9aed1e83706f1e8aa92e72e8446596130f991346325deb47a171ec74c4f",
+    "A_QY_Arc3_066": "4c70f1fe37fa91fce4a5c5d599afe0a252c7bee4bfad14d836c715708b9445ec",
+    "A_QY_Arc3_079": "746303a9e5db5cadcd7eef12dd53913869e8512f8ef354a1c572730cc1983362",
+    "A_QY_Arc3_082": "b854edf368411120906792dd7eb40142686fa92c8843a7a7f9e07b62fde25f81",
+    "A_QY_Arc3_092": "c25660516baad16245b185b3385ff1d2ee4eab9c3bbd724cf4e2cee19d90de3e",
+    "A_QY_Arc3_095": "d9c9f8b68988d50e73d60fd189ccb154510f4dc4614d81cf0b7b5bfdd1868c1b",
+    "A_QY_Arc3_105": "14644c0897f5ceb4357d313419827d4b5e6f3ede23e7e6189159e18fd74f6f2f",
+    "A_QY_Arc3_106": "f578fb47097ce6d0b0f6a19dd5d33b2b1e7e26a3aaf6c8be28c70e93863a3ff2",
+    "A_QY_Arc3_107": "ad3f423987c5276ca6f6172e81c537c3dba7b6d0da1915684323ad5c43ebb80e",
+    "A_QY_Arc3_108": "d9db86df9df295a5e98205fda5cca6e33be6561c64adc928b5b38e91373d8452"
+  },
+  "clips": {
+    "A_QY_Arc1_066": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.032414905335593144,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.033605927577051754,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc1_079": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.03241403151539749,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.03183143553217985,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc1_082": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.032423814693358255,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.03297668034614596,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc1_092": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.03240482469544821,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.030127136611471518,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc1_095": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.03241725696383819,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.033596194020417365,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc1_105": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.03242109941872721,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.03275832192027392,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc1_106": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.032417883604221306,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.03359834196985834,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc1_107": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.03241856154265306,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.03060795395544384,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc1_108": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.032418863667617114,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.0331364165865583,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc2_066": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.05820002201251167,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.058317514337508584,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc2_079": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.029057889855887094,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.030466571056802817,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc2_082": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.02905642150923878,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.029263234602187084,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc2_092": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.02905783405042205,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.03141440279392272,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc2_095": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.029052683321148454,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.031014529153315977,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc2_105": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.08535388468231632,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.08457936673359352,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc2_106": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.029057889855887094,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.02919831986543759,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc2_107": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.02905783405042205,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.02949617909845011,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc2_108": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.029057973223344958,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.027318687485424892,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc3_066": {
+      "raw": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.03646895492604534,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.03530822825437533,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc3_079": {
+      "raw": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.036474773202695265,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.03500036015218141,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc3_082": {
+      "raw": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.036477680443865464,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.03671881224999427,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc3_092": {
+      "raw": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.03646487894801123,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.03552122868118247,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc3_095": {
+      "raw": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.036474773202695265,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.03575580329906837,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc3_105": {
+      "raw": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.036467735264186917,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.03806589299301962,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc3_106": {
+      "raw": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.03648179308373229,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.035710827738675066,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc3_107": {
+      "raw": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.036479406482736426,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.03688598086345009,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc3_108": {
+      "raw": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.036474773202695265,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.03542128751995172,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    }
+  },
+  "cases": [
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 66,
+      "joint": 0.0009106791265813791,
+      "probe": 0.0008609295901353845,
+      "compression": 0.0009586624060111258,
+      "reach": 42.63241140561841,
+      "source": 42.633,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 79,
+      "joint": 0.000919165463029722,
+      "probe": 0.001035097210252567,
+      "compression": 0.0010510277449138588,
+      "reach": 55.53542394390263,
+      "source": 55.536,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 82,
+      "joint": 0.0017930683097361988,
+      "probe": 0.0022009076096152005,
+      "compression": 0.002280304649074803,
+      "reach": 58.67786676651053,
+      "source": 58.679,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 92,
+      "joint": 0.0009350700646001444,
+      "probe": 0.0007897243513890595,
+      "compression": 0.0008164369121852109,
+      "reach": 68.48740478439368,
+      "source": 68.488,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 95,
+      "joint": 0.0009747744396737304,
+      "probe": 0.0010041204422518732,
+      "compression": 0.0010301203763030244,
+      "reach": 71.72849597936228,
+      "source": 71.729,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 105,
+      "joint": 0.0010771193897999424,
+      "probe": 0.0011767639241451215,
+      "compression": 0.0011538616825647488,
+      "reach": 80.74448747340357,
+      "source": 80.745,
+      "foot": 0,
+      "hits": {
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 106,
+      "joint": 0.0009265587655671144,
+      "probe": 0.0008998305793745457,
+      "compression": 0.0009355104989243806,
+      "reach": 81.83927885001458,
+      "source": 81.84,
+      "foot": 0,
+      "hits": {
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 107,
+      "joint": 0.0009599448168249582,
+      "probe": 0.001048112481295201,
+      "compression": 0.0010735039955079588,
+      "reach": 83.29971632772893,
+      "source": 83.301,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 108,
+      "joint": 0.00086876229141351,
+      "probe": 0.0008917556489165582,
+      "compression": 0.0008877121394799548,
+      "reach": 84.20979520161778,
+      "source": 84.211,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 75.4,
+      "joint": 0.0008435625626452141,
+      "probe": 0.0009306183097271732,
+      "compression": 0.0009317517990188551,
+      "reach": 52.1199275850226,
+      "source": 52.121,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 87,
+      "joint": 0.0012039354882613126,
+      "probe": 0.0013904470791847665,
+      "compression": 0.0014042352270326574,
+      "reach": 63.747414205961896,
+      "source": 63.748,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 100,
+      "joint": 0.0010132836497385679,
+      "probe": 0.0010782590574954613,
+      "compression": 0.0010723090557582175,
+      "reach": 76.57320409703289,
+      "source": 76.574,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 106.25,
+      "joint": 0.0009066254408530892,
+      "probe": 0.0008736043413067325,
+      "compression": 0.0008693323725675835,
+      "reach": 82.22525345955074,
+      "source": 82.226,
+      "foot": 0,
+      "hits": {
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 107.75,
+      "joint": 0.0008634327128176029,
+      "probe": 0.0008862590687999642,
+      "compression": 0.0009128945517850367,
+      "reach": 83.99762449125231,
+      "source": 83.998,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 1,
+      "x": 110,
+      "joint": 0.00086876229141351,
+      "probe": 0.0008917556489165582,
+      "compression": 0.0008877121394799548,
+      "reach": 84.20979520161778,
+      "source": 84.211,
+      "foot": 0,
+      "hits": {
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 1,
+      "x": 0.055,
+      "joint": 0.000976352915176671,
+      "probe": 0.0008199400689558146,
+      "compression": 0.0008539300517520456,
+      "reach": 81.64194920171798,
+      "source": 81.642,
+      "foot": 90.0,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 1,
+      "x": 0.28,
+      "joint": 0.0012524767906888744,
+      "probe": 0.0012722415805259653,
+      "compression": 0.0012851298876099836,
+      "reach": 81.50581028570235,
+      "source": 81.505,
+      "foot": 29.752066115702487,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 1,
+      "x": 0.36,
+      "joint": 0.0012560240953362676,
+      "probe": 0.0012638010608771056,
+      "compression": 0.0013025802593845373,
+      "reach": 79.03520634283126,
+      "source": 79.036,
+      "foot": 0,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 1,
+      "x": 0.415,
+      "joint": 0.002712370931407652,
+      "probe": 0.0027329303101301466,
+      "compression": 0.0027678426319687715,
+      "reach": 78.31533482183517,
+      "source": 78.316,
+      "foot": 0,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 1,
+      "x": 0.51,
+      "joint": 0.0026310543074260294,
+      "probe": 0.0027860389774233925,
+      "compression": 0.002816345527466683,
+      "reach": 81.83663047037736,
+      "source": 81.837,
+      "foot": 0,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 1,
+      "x": 0.54,
+      "joint": 0.0026876608374401777,
+      "probe": 0.0028216246772188275,
+      "compression": 0.002818556495940153,
+      "reach": 81.93136098659917,
+      "source": 81.931,
+      "foot": 0,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 66,
+      "joint": 0.0012775679641769742,
+      "probe": 0.0016052441491488734,
+      "compression": 0.001572217869461184,
+      "reach": 42.09962425657928,
+      "source": 42.101,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 79,
+      "joint": 0.001372693344389464,
+      "probe": 0.0015881106539544954,
+      "compression": 0.0015336352096055415,
+      "reach": 55.18820336421668,
+      "source": 55.189,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 82,
+      "joint": 0.0016391850606202725,
+      "probe": 0.0019215810167082328,
+      "compression": 0.00190728842795697,
+      "reach": 58.3910985846734,
+      "source": 58.392,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 92,
+      "joint": 0.0018766911028243799,
+      "probe": 0.0021919031533736088,
+      "compression": 0.002144226775171945,
+      "reach": 68.20726970987938,
+      "source": 68.208,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 95,
+      "joint": 0.0017222517249759798,
+      "probe": 0.001963299266213887,
+      "compression": 0.0018816302545226734,
+      "reach": 71.53726204518765,
+      "source": 71.538,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 105,
+      "joint": 0.0018164549094509814,
+      "probe": 0.0020173876290495423,
+      "compression": 0.0019464352728682506,
+      "reach": 80.66227941835284,
+      "source": 80.663,
+      "foot": 0,
+      "hits": {
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 106,
+      "joint": 0.0017959368403148194,
+      "probe": 0.001980033049940478,
+      "compression": 0.0019203299742657416,
+      "reach": 81.74693357107222,
+      "source": 81.748,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 107,
+      "joint": 0.001896334853691617,
+      "probe": 0.0021246905806934693,
+      "compression": 0.0021280086176731234,
+      "reach": 83.04675364786088,
+      "source": 83.048,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 108,
+      "joint": 0.0017526656974905022,
+      "probe": 0.0019244826832646605,
+      "compression": 0.0019096621134207165,
+      "reach": 83.85919196404218,
+      "source": 83.86,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 75.4,
+      "joint": 0.0013123020865742768,
+      "probe": 0.0015453908298247003,
+      "compression": 0.001495580559978966,
+      "reach": 51.7689382585597,
+      "source": 51.77,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 87,
+      "joint": 0.0017171032989638502,
+      "probe": 0.0019911927132619106,
+      "compression": 0.0019506255323180886,
+      "reach": 63.503128237828015,
+      "source": 63.504,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 100,
+      "joint": 0.001784035730401759,
+      "probe": 0.0020060302053742196,
+      "compression": 0.0019387456988405264,
+      "reach": 76.42799304735549,
+      "source": 76.429,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 106.25,
+      "joint": 0.0017495511198536151,
+      "probe": 0.0019294485656847552,
+      "compression": 0.0019574431760967684,
+      "reach": 82.0904262933004,
+      "source": 82.091,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 107.75,
+      "joint": 0.0017704048199593048,
+      "probe": 0.001952558972429085,
+      "compression": 0.0019734840683875506,
+      "reach": 83.66603263717592,
+      "source": 83.667,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Index": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 2,
+      "x": 110,
+      "joint": 0.0017526656974905022,
+      "probe": 0.0019244826832646605,
+      "compression": 0.0019096621134207165,
+      "reach": 83.85919196404218,
+      "source": 83.86,
+      "foot": 0,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 2,
+      "x": 0.055,
+      "joint": 0.003097102528447494,
+      "probe": 0.0025307358032045347,
+      "compression": 0.0025350222098730916,
+      "reach": 82.90061188714921,
+      "source": 82.901,
+      "foot": 89.52396694214876,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 2,
+      "x": 0.28,
+      "joint": 0.002256600762695843,
+      "probe": 0.0025464592016416015,
+      "compression": 0.002617406406521882,
+      "reach": 82.89706421869218,
+      "source": 82.897,
+      "foot": 39.98677685950415,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 2,
+      "x": 0.36,
+      "joint": 0.002692269718769714,
+      "probe": 0.002933646942876576,
+      "compression": 0.0029437938717196857,
+      "reach": 81.90729523675859,
+      "source": 81.907,
+      "foot": 0,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 2,
+      "x": 0.415,
+      "joint": 0.0031234553290063975,
+      "probe": 0.003421255962841653,
+      "compression": 0.0034976282068025204,
+      "reach": 78.9560546972078,
+      "source": 78.957,
+      "foot": 0,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 2,
+      "x": 0.51,
+      "joint": 0.004318670743207308,
+      "probe": 0.004723604880157741,
+      "compression": 0.004836825224942189,
+      "reach": 82.85372721248925,
+      "source": 82.854,
+      "foot": 0,
+      "hits": {
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "air",
+      "i": 2,
+      "x": 0.54,
+      "joint": 0.00440189929302086,
+      "probe": 0.004796050474701196,
+      "compression": 0.0048864021924851925,
+      "reach": 83.14990245978773,
+      "source": 83.15,
+      "foot": 0,
+      "hits": {
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 66,
+      "joint": 0.0026548462625045305,
+      "probe": 0.002745485795306048,
+      "compression": 0.0027147440361022534,
+      "reach": 42.7107259813723,
+      "source": 42.708,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 79,
+      "joint": 0.0024297788322956266,
+      "probe": 0.0025344635529591744,
+      "compression": 0.0025458578918429375,
+      "reach": 55.27302572799355,
+      "source": 55.271,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 82,
+      "joint": 0.0026753247173422175,
+      "probe": 0.0027419577387138676,
+      "compression": 0.0027335255496128636,
+      "reach": 58.38944484963343,
+      "source": 58.387,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 92,
+      "joint": 0.002273278328388427,
+      "probe": 0.002266158990552661,
+      "compression": 0.002302221858199605,
+      "reach": 68.12649471434703,
+      "source": 68.124,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 95,
+      "joint": 0.0023769053368376514,
+      "probe": 0.0024113071269282926,
+      "compression": 0.0024289402931879263,
+      "reach": 71.47681317158148,
+      "source": 71.475,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 105,
+      "joint": 0.0025725354738360923,
+      "probe": 0.0026811179883977645,
+      "compression": 0.0026933961870522537,
+      "reach": 80.950107381711,
+      "source": 80.948,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 106,
+      "joint": 0.0024239362555607776,
+      "probe": 0.002562272772743215,
+      "compression": 0.0026018774230094598,
+      "reach": 81.93892903243433,
+      "source": 81.937,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 107,
+      "joint": 0.0023644724029773805,
+      "probe": 0.0024984810084146053,
+      "compression": 0.0025287849091963316,
+      "reach": 83.35329679517355,
+      "source": 83.351,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 108,
+      "joint": 0.0023418081401628357,
+      "probe": 0.002253443668331636,
+      "compression": 0.002294469712025833,
+      "reach": 84.35469947698078,
+      "source": 84.353,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 75.4,
+      "joint": 0.0024791872368637867,
+      "probe": 0.002575872040734348,
+      "compression": 0.0025834562962645576,
+      "reach": 51.93240015706703,
+      "source": 51.93,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 87,
+      "joint": 0.002391047229950316,
+      "probe": 0.0024776165109655886,
+      "compression": 0.002474059749454783,
+      "reach": 63.41456230107852,
+      "source": 63.412,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 100,
+      "joint": 0.002455948363775448,
+      "probe": 0.0025302067869199026,
+      "compression": 0.0025538412103462862,
+      "reach": 76.48409029405317,
+      "source": 76.482,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 106.25,
+      "joint": 0.002393720309361367,
+      "probe": 0.0025315104959511853,
+      "compression": 0.002580638069709401,
+      "reach": 82.29964621203739,
+      "source": 82.298,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 107.75,
+      "joint": 0.0023201136742135886,
+      "probe": 0.0022822215460198687,
+      "compression": 0.0023079754192922865,
+      "reach": 84.10894201985013,
+      "source": 84.107,
+      "foot": 0,
+      "hits": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "ground",
+      "i": 3,
+      "x": 110,
+      "joint": 0.0023418081401628357,
+      "probe": 0.002253443668331636,
+      "compression": 0.002294469712025833,
+      "reach": 84.35469947698078,
+      "source": 84.353,
+      "foot": 0,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 3,
+      "x": 0.055,
+      "joint": 0.0015677433463950567,
+      "probe": 0.002122978577255246,
+      "compression": 0.0022821566805306804,
+      "reach": 82.23018719351221,
+      "source": 82.23,
+      "foot": 78.09917355371901,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 3,
+      "x": 0.28,
+      "joint": 0.0019724232784585206,
+      "probe": 0.0025043893179991965,
+      "compression": 0.0025171196965805592,
+      "reach": 78.14029003775049,
+      "source": 78.14,
+      "foot": 0,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 3,
+      "x": 0.36,
+      "joint": 0.0026168652853956983,
+      "probe": 0.0031529550458164533,
+      "compression": 0.0033060862460424934,
+      "reach": 81.27334970097769,
+      "source": 81.273,
+      "foot": 0,
+      "hits": {},
+      "contact": false
+    },
+    {
+      "k": "air",
+      "i": 3,
+      "x": 0.415,
+      "joint": 0.0041972672001718185,
+      "probe": 0.004842489344015875,
+      "compression": 0.004900264761334461,
+      "reach": 82.46562539500714,
+      "source": 82.466,
+      "foot": 0,
+      "hits": {
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "air",
+      "i": 3,
+      "x": 0.51,
+      "joint": 0.00631294450783818,
+      "probe": 0.006958036859965306,
+      "compression": 0.006990553700064707,
+      "reach": 82.6176002675454,
+      "source": 82.618,
+      "foot": 0,
+      "hits": {
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    },
+    {
+      "k": "air",
+      "i": 3,
+      "x": 0.54,
+      "joint": 0.004774664010845014,
+      "probe": 0.0054606269106003535,
+      "compression": 0.005487899713674936,
+      "reach": 82.6538290952624,
+      "source": 82.655,
+      "foot": 0,
+      "hits": {
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "contact": true
+    }
+  ],
+  "commandlet": {
+    "import": {
+      "errors": 0,
+      "warnings": 3,
+      "bind_pose_rebuilt": false
+    },
+    "reload": {
+      "errors": 0,
+      "warnings": 0,
+      "bind_pose_rebuilt": false
+    }
+  }
+}
