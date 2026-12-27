@@ -136,6 +136,7 @@ float ATrainingPawn::GetTrainingSpeed() const
 void ATrainingPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 {
     OutResult.FOV = 68;
+    OutResult.PerspectiveNearClipPlane = 8;
     OutResult.Location = Loop.Camera.Eye;
     OutResult.Rotation = Loop.Camera.Angles;
     // Behind the rocks the elevated boom can pass through the canopy.
@@ -146,9 +147,7 @@ void ATrainingPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
         const FVector Focus = Loop.Feet()+FVector(0,0,90)-OutResult.Location;
         const double Depth = Focus | OutResult.Rotation.Vector();
         const double Clearance = FMath::Clamp(Depth-130.,10.,190.);
-        const double Cover = FMath::Max(FMath::SmoothStep(0.,70.,Loop.Camera.Rise),
-            FMath::SmoothStep(535.,650.,OutResult.Location.Size2D()));
-        OutResult.PerspectiveNearClipPlane = FMath::Lerp(10.,Clearance,Cover);
+        OutResult.PerspectiveNearClipPlane = FMath::Lerp(8.,Clearance,FMath::SmoothStep(0.,70.,Loop.Camera.Rise));
     }
     if (Side)
     {
@@ -274,7 +273,7 @@ void ATrainingPawn::SyncPresentation(double Delta)
     const FQuat Tilt(N ^ FVector::UpVector,FMath::DegreesToRadians(-Rock));
     const FVector Anchor = Loop.T;
     Dummy->SetWorldLocationAndRotation(Anchor+Tilt.RotateVector(FVector(0,0,DummyLift)),
-        Tilt*FRotator(0,-80,0).Quaternion());
+        Tilt*FRotator::ZeroRotator.Quaternion());
     if (!Clips.IsEmpty())
     {
         if (auto* Instance = Cast<UTrainingPose>(Body->GetAnimInstance()))
@@ -387,7 +386,9 @@ void ATrainingPawn::Capture(double Delta)
         DrawTimes.Add(FPlatformTime::ToMilliseconds(GRenderThreadTime));
         GPUTimes.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
     }
-    bool Snap = Movie;
+    const int MotionSpan = 2*FMath::RoundToInt(1./Delta);
+    bool Snap = Movie || (Motion && Shots && Frame/MotionSpan>=20 && Frame/MotionSpan<=22 &&
+        (Frame%MotionSpan==MotionSpan/2-1 || Frame%MotionSpan==MotionSpan-2));
     if (FParse::Param(FCommandLine::Get(),TEXT("M1Dodge")) &&
         ReplayTime+1.e-5>=4.5 && ReplayTime+1.e-5<5.1)
     {
@@ -409,7 +410,7 @@ void ATrainingPawn::Capture(double Delta)
         }
         Snap |= Loop.Real-LastImpact<Delta*3.-1.e-6;
     }
-    if (Shots)
+    if (Shots && !Motion)
     {
         for (double Sec : {.5,2.18,2.6,2.9,3.46,4.16,4.82,5.6,5.73,5.83,6.28,7.1,7.8,8.95,9.16,9.31,9.65,14.5})
             Snap |= ReplayTime+1.e-5>=Sec && ReplayTime-Delta+1.e-5<Sec;

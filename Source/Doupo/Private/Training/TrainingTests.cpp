@@ -33,6 +33,43 @@ bool FTrainingTests::RunTest(const FString& Parameters)
     S.StopDistance = 66;
     S.FistReach = 110;
     for (auto& Punch : S.Rules.Combo) Punch.Range = 110;
+    if (RockShift()==40)
+    {
+        for (const int Hz : {30,60,120})
+        for (const int Sign : {-1,1})
+        {
+            FLoop Lap = S;
+            Lap.P = {0,546,0};
+            Lap.T = FVector::ZeroVector;
+            Lap.Camera.Locked = true;
+            FInput Turn;
+            Turn.Right = Sign;
+            const double Period = 2*UE_DOUBLE_PI*546/Lap.Rules.Speed;
+            double Margin = 1.e6;
+            for (int I=0; I<Period*Hz; ++I)
+            {
+                Lap.Advance(Turn,FMath::Min(1./Hz,Period-I/double(Hz)));
+                for (const auto& R : Rocks()) Margin = FMath::Min(Margin,R.Clearance(Lap.P)-40.);
+            }
+            AddInfo(FString::Printf(TEXT("M1Lap hz=%d sign=%d margin=%.3f drift=%.4f"),Hz,Sign,Margin,(Lap.P-FVector(0,546,0)).Size()));
+            TestTrue(TEXT("A2 full orbit"),Lap.P.Equals(FVector(0,546,0),.01) && Margin>13.);
+        }
+        for (int X : {75,115})
+        {
+            FLoop Pull = S;
+            Pull.P = {double(X),20,0};
+            Pull.T = {double(X),-530,0};
+            FInput Cast;
+            Cast.Attack = EMove::Pull;
+            Pull.Advance(Cast,.45);
+            const bool Blocked = Pull.Events.ContainsByPredicate([](const FCue& C){return C.Kind=="Blocked";});
+            TestTrue(TEXT("B3 convex rim vs full path"),Blocked==(X==75) && Pull.Hits==(X==115 ? 1 : 0) &&
+                FMath::Abs(Pull.T.Y-(X==75 ? -382.00619 : -200.))<.001 && (Pull.ChainUntil>0)==(X==115));
+            AddInfo(FString::Printf(TEXT("M1Path x=%d y=%.5f blocked=%d hit=%d"),X,Pull.T.Y,Blocked,Pull.Hits));
+        }
+        TestTrue(TEXT("A2 right gap"),SweepRocks({115,20,0},{0,-550,0},40)==1);
+        TestTrue(TEXT("A2 left gap"),SweepRocks({-175,20,0},{0,-500,0},40)<1);
+    }
     Near(TEXT("A1 distance"),S.Distance(),550);
     TestTrue(TEXT("A1 eye"),S.Camera.Eye.Equals(FVector(45,816,286),1));
     FInput In;
@@ -42,9 +79,17 @@ bool FTrainingTests::RunTest(const FString& Parameters)
     In.Forward = 1;
     S.Advance(In,2);
     Near(TEXT("A2 body"),S.Distance(),66);
-    S.P = FVector(-60,-100,0);
-    S.Advance(In,1);
-    Near(TEXT("A2 rock"),S.P.Y,-291.87);
+    S.P = FVector(-100,-100,0);
+    S.Advance(In,.39+(40.-RockShift())/600.);
+    TestTrue(TEXT("A2 follows left slope tangent"),S.P.X<-100);
+    Near(TEXT("A2 slide along slope"),Rocks()[1].Clearance(S.P),40.);
+    S.P = FVector(-33,-345+RockShift()+40,0);
+    FLoop JumpAtRock = S;
+    JumpAtRock.T = {300,0,0};
+    FInput Leap = In;
+    Leap.Jump = true;
+    JumpAtRock.Advance(Leap,.275);
+    TestTrue(TEXT("A2 aerial sweep"),JumpAtRock.Airborne && JumpAtRock.P.Equals(S.P,.001));
     S.Camera.Yaw = 90;
     S.Camera.Pitch = 10;
     S.Camera.Follow = S.P;
@@ -139,8 +184,8 @@ bool FTrainingTests::RunTest(const FString& Parameters)
     for (int X : {0,75})
     {
         S.Reset();
-        S.P = FVector(X,-100,0);
-        S.T = FVector(X,-550,0);
+        S.P = FVector(X,20,0);
+        S.T = FVector(X,-530,0);
         Press(EMove::Pull,.4);
         TestTrue(TEXT("B3 blocked"),S.Hits==0 && Has(X==0 ? TEXT("Obstructed") : TEXT("Blocked")));
     }
@@ -326,11 +371,11 @@ bool FTrainingTests::RunTest(const FString& Parameters)
             TestTrue(TEXT("cardinal dodge endpoint"),S.P.Equals(Expected,.001) && S.Stage==EStage::Ready);
         }
         S.Reset();
-        S.P = FVector(-60,-100,0);
+        S.P = FVector(-100,-100,0);
         S.T = FVector(400,0,0);
         Dash(1,0,Dt);
         for (int N=1; N*Dt<.28-1.e-7; ++N) S.Advance({},Dt);
-        Near(TEXT("rock sweep no tunnelling"),S.P.Y,-291.87);
+        Near(TEXT("rock sweep no tunnelling"),S.P.Y,-345.-67.*19/102.+40.*FMath::Sqrt(1.+FMath::Square(19./102.))+RockShift());
     }
     S.Reset();
     S.P.Y = S.T.Y+108;

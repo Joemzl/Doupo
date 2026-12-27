@@ -19,7 +19,13 @@ struct FInput
     bool Jump = false, Dodge = false, Lock = false, Mode = false, Reset = false;
 };
 
-struct FRock { FVector Center; FVector Extent; };
+struct FRock
+{
+    FVector Center, Extent;
+    FVector2D Hull[6];
+    double Clearance(FVector Point) const;
+};
+double RockShift();
 TConstArrayView<FRock> Rocks();
 
 struct FFraming

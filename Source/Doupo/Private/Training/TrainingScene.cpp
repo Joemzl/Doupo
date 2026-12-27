@@ -105,6 +105,7 @@ void ATrainingPawn::PrepareScene()
         Part->RegisterComponent();
         return Part;
     };
+    UE_LOG(LogTemp,Display,TEXT("M1Court hull=ART27 shift=%.0f"),RockShift());
     if (!Loaded)
     {
         Shape(Cylinder,{0,0,-12},{1200,1200,24},{.092f,.13f,.18f});
@@ -139,7 +140,7 @@ void ATrainingPawn::PrepareScene()
         Shape(Cylinder,{0,0,22},{106,106,8},{.76f,.07f,.035f},Dummy);
         Shape(Cylinder,{0,0,39},{103,103,3},{.93f,.54f,.15f},Dummy);
     }
-    Dummy->SetWorldRotation(FRotator(0,-80,0));
+    Dummy->SetWorldRotation(FRotator::ZeroRotator);
 
     auto* Skin = TrainingAsset<USkeletalMesh>(Character,TEXT("SK_XiaoYan_Teen_QingYi"));
     int32 AnimCount = 0;

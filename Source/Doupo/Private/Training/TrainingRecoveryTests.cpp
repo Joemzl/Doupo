@@ -131,6 +131,9 @@ bool FTrainingRecovery::RunTest(const FString& Parameters)
             const double Dt = Frame%109==0 ? .166 : 1./Rng.RandRange(25,110);
             const double Before = S.Real;
             S.Advance(Input,Dt);
+            if (Seed==317 && Frame>=5513 && Frame<=5516)
+                AddInfo(FString::Printf(TEXT("M1Seam seed=317 frame=%d p=(%.4f,%.4f) gap=%.5f lock=%d"),
+                    Frame,S.P.X,S.P.Y,Rocks()[1].Clearance(S.P)-40.,S.Camera.Locked));
             bool Valid = !S.P.ContainsNaN() && !S.T.ContainsNaN() && !S.Camera.Eye.ContainsNaN() &&
                 !S.Camera.Angles.ContainsNaN() && S.P.Size2D()<=560.001 && S.T.Size2D()<=574.001 &&
                 S.Distance()>=S.StopDistance-.001 && S.Qi>=0 && S.Qi<=S.Rules.QiMax+.001 &&
@@ -139,9 +142,7 @@ bool FTrainingRecovery::RunTest(const FString& Parameters)
             {
                 const auto Clear = [&](const FVector& Position,double Radius)
                 {
-                    const FVector Local = Position-Rock.Center;
-                    return FMath::Abs(Local.X)>=Rock.Extent.X+Radius-.001 ||
-                           FMath::Abs(Local.Y)>=Rock.Extent.Y+Radius-.001;
+                    return Rock.Clearance(Position)>=Radius-.001;
                 };
                 Valid &= Clear(S.P,S.Rules.Radius) && Clear(S.T,26.);
             }
