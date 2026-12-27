@@ -1,0 +1,50 @@
+UE05 Plan at Z0, R599 vs 601, 3600 azimuths incl. grass. Median luma at each radius, absolute delta P50/90/99 [69.33000183105469, 59.90999984741211] [11.81, 26.12, 38.97]
+UE06 Plan at Z0, R599 vs 601, 3600 azimuths incl. grass. Median luma at each radius, absolute delta P50/90/99 [70.06999969482422, 69.68000030517578] [1.85, 5.34, 9.15]
+Turn and Join. Largest adjacent column median over rows 152:345 near bearing (x840:1050), largest adjacent row median across x300:1620 in rows 300:680.
+Turn000 0 deg 0.72 at x 956 5.14 at y 528
+Turn015 15 deg 1.64 at x 1033 4.65 at y 505
+Turn030 30 deg 5.72 at x 962 4.57 at y 510
+Turn045 45 deg 1.65 at x 853 4.57 at y 485
+Turn060 60 deg 1.14 at x 1010 5.18 at y 525
+Turn075 75 deg 0.86 at x 842 5.51 at y 460
+Turn090 90 deg 0.93 at x 963 6.04 at y 524
+Turn105 105 deg 0.93 at x 960 7.22 at y 501
+Turn120 120 deg 0.93 at x 957 5.33 at y 518
+Turn135 135 deg 1.57 at x 853 7.46 at y 524
+Turn150 150 deg 0.86 at x 893 6.64 at y 481
+Turn165 165 deg 0.72 at x 888 6.08 at y 526
+Turn180 180 deg 0.72 at x 876 6.52 at y 524
+Turn195 195 deg 0.72 at x 959 5.86 at y 482
+Turn210 210 deg 0.79 at x 921 5.79 at y 460
+Turn225 225 deg 0.79 at x 859 5.91 at y 506
+Turn240 240 deg 0.86 at x 966 6.64 at y 486
+Turn255 255 deg 0.86 at x 1040 7.11 at y 475
+Turn270 270 deg 1.0 at x 1010 7.43 at y 469
+Turn285 285 deg 0.93 at x 879 4.43 at y 475
+Turn300 300 deg 1.21 at x 1037 4.08 at y 525
+Turn315 315 deg 5.5 at x 923 4.21 at y 672
+Turn330 330 deg 3.58 at x 930 4.87 at y 475
+Turn345 345 deg 1.89 at x 840 4.39 at y 479
+Join0_0 50.0 deg 1.5 at x 945 5.01 at y 497
+Join0_1 52.35 deg 1.57 at x 903 4.93 at y 498
+Join0_2 54.7 deg 1.14 at x 867 5.54 at y 469
+Join0_3 57.05 deg 0.93 at x 942 5.72 at y 469
+Join0_4 59.4 deg 1.08 at x 1041 5.22 at y 525
+Join1_0 110.0 deg 1.07 at x 866 6.03 at y 513
+Join1_1 113.75 deg 0.93 at x 881 5.62 at y 491
+Join1_2 117.5 deg 1.0 at x 995 5.58 at y 513
+Join1_3 121.25 deg 1.08 at x 958 5.52 at y 513
+Join1_4 125.0 deg 1.65 at x 974 5.51 at y 509
+Join2_0 235.0 deg 0.72 at x 1037 6.76 at y 484
+Join2_1 238.75 deg 0.93 at x 1008 6.36 at y 476
+Join2_2 242.5 deg 0.86 at x 958 7.28 at y 468
+Join2_3 246.25 deg 0.93 at x 980 6.94 at y 475
+Join2_4 250.0 deg 0.93 at x 913 6.87 at y 490
+Join3_0 300.6 deg 1.24 at x 1048 3.96 at y 456
+Join3_1 302.95 deg 2.72 at x 1036 3.86 at y 477
+Join3_2 305.3 deg 4.01 at x 1037 4.8 at y 451
+Join3_3 307.65 deg 4.66 at x 1042 3.79 at y 563
+Join3_4 310.0 deg 4.86 at x 1001 4.0 at y 674
+RockL boom cm 123.5 probe center to hull cm 39.472
+RockC boom cm 132.2 probe center to hull cm 39.219
+RockR boom cm 192.2 probe center to hull cm 39.722

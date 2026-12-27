@@ -1,0 +1,554 @@
+{
+  "A": {
+    "sha256": "26ac559e1be60f261090eaf9ec9e3fb312a6fa36c89c2c64238b68081e24963a",
+    "ridge_strip": {
+      "old": [
+        62.94,
+        10.39,
+        0.064263
+      ],
+      "new": [
+        62.94,
+        10.39,
+        0.064259
+      ],
+      "display_stops": -0.0
+    },
+    "soil": {
+      "old": [
+        127.73,
+        9.16,
+        0.218247
+      ],
+      "new": [
+        127.73,
+        9.16,
+        0.218249
+      ],
+      "display_stops": 0.0
+    },
+    "zenith_strip": {
+      "old": [
+        29.51,
+        3.61,
+        0.01723
+      ],
+      "new": [
+        29.5,
+        3.61,
+        0.017228
+      ],
+      "display_stops": -0.0
+    }
+  },
+  "Short": {
+    "sha256": "7196b398888a96e8000cb3d2ced975e556422fb2f8824a6e2edc3dd62e4a0e64"
+  },
+  "Orbit090": {
+    "sha256": "610327795b4c3e812b5aa73b89ef6611e86d2ec98b503f2d404fcb3ec19db0df"
+  },
+  "Orbit180": {
+    "sha256": "84c9bead899f707059a85caaa973246c825f296338c26f9bc7949996b068cce1"
+  },
+  "Orbit270": {
+    "sha256": "3a3077dd040b403ecca6f819fe86a28f58643e80e727f2369b1ce0f93b0a9725"
+  },
+  "B220": {
+    "sha256": "22b2fdfa4c007c2016a8862e9cb6fdfa472f827856485d8fc2d1085bbd7ca5aa",
+    "ridge_strip": {
+      "old": [
+        62.94,
+        10.39,
+        0.064263
+      ],
+      "new": [
+        62.94,
+        10.39,
+        0.064255
+      ],
+      "display_stops": -0.0
+    },
+    "soil": {
+      "old": [
+        125.55,
+        12.94,
+        0.21182
+      ],
+      "new": [
+        125.55,
+        12.94,
+        0.211821
+      ],
+      "display_stops": 0.0
+    },
+    "zenith_strip": {
+      "old": [
+        29.5,
+        3.61,
+        0.017227
+      ],
+      "new": [
+        29.5,
+        3.61,
+        0.017226
+      ],
+      "display_stops": -0.0
+    }
+  },
+  "B170": {
+    "sha256": "b565387b61325f5fa12dd181bcb4fe738b2ac409742ac24062647356353d126c",
+    "ridge_strip": {
+      "old": [
+        62.92,
+        10.44,
+        0.064239
+      ],
+      "new": [
+        62.92,
+        10.43,
+        0.06423
+      ],
+      "display_stops": -0.0
+    },
+    "soil": {
+      "old": [
+        126.05,
+        17.1,
+        0.215392
+      ],
+      "new": [
+        126.05,
+        17.1,
+        0.215395
+      ],
+      "display_stops": 0.0
+    },
+    "zenith_strip": {
+      "old": [
+        29.54,
+        3.59,
+        0.017263
+      ],
+      "new": [
+        29.54,
+        3.59,
+        0.017262
+      ],
+      "display_stops": -0.0
+    }
+  },
+  "A_lock": {
+    "sha256": "c101741c48e6a465e75cddf1300f0341f506519546039007c94275bb61e04278",
+    "ridge_strip": {
+      "old": [
+        43.25,
+        5.86,
+        0.032119
+      ],
+      "new": [
+        43.25,
+        5.86,
+        0.032117
+      ],
+      "display_stops": -0.0
+    },
+    "soil": {
+      "old": [
+        133.88,
+        9.84,
+        0.241503
+      ],
+      "new": [
+        133.88,
+        9.84,
+        0.241504
+      ],
+      "display_stops": 0.0
+    },
+    "zenith_strip": {
+      "old": [
+        17.4,
+        4.48,
+        0.008139
+      ],
+      "new": [
+        17.39,
+        4.48,
+        0.008135
+      ],
+      "display_stops": -0.001
+    }
+  },
+  "B220_lock": {
+    "sha256": "095bad2659ba887e4fd5378987b15b1201f854b8e65f52ff8f8f9e63efb1f915",
+    "ridge_strip": {
+      "old": [
+        67.07,
+        17.72,
+        0.075318
+      ],
+      "new": [
+        67.06,
+        17.72,
+        0.075305
+      ],
+      "display_stops": -0.0
+    },
+    "soil": {
+      "old": [
+        119.09,
+        9.1,
+        0.188691
+      ],
+      "new": [
+        119.09,
+        9.09,
+        0.188687
+      ],
+      "display_stops": -0.0
+    },
+    "zenith_strip": {
+      "old": [
+        31.66,
+        3.41,
+        0.019307
+      ],
+      "new": [
+        31.66,
+        3.41,
+        0.019305
+      ],
+      "display_stops": -0.0
+    }
+  },
+  "B170_lock": {
+    "sha256": "6040fc09b095da0084325f9b865eb9cb77d4b3aa3d1a9c2ab39fcb9b21485f6e",
+    "ridge_strip": {
+      "old": [
+        91.68,
+        33.06,
+        0.137389
+      ],
+      "new": [
+        91.9,
+        32.85,
+        0.137663
+      ],
+      "display_stops": 0.003
+    },
+    "soil": {
+      "old": [
+        119.62,
+        10.11,
+        0.190602
+      ],
+      "new": [
+        119.62,
+        10.11,
+        0.1906
+      ],
+      "display_stops": -0.0
+    },
+    "zenith_strip": {
+      "old": [
+        37.45,
+        4.37,
+        0.025297
+      ],
+      "new": [
+        37.45,
+        4.37,
+        0.025294
+      ],
+      "display_stops": -0.0
+    }
+  },
+  "Side": {
+    "sha256": "b07f1b8a3d7015e3152c837edf906c9bba802b8bb01641248d363f2f53481a63"
+  },
+  "Face": {
+    "sha256": "a59337291116d3d54803d9eea5124786c57c5f0e4c6c4b5e65a3d6f4dfd7bded"
+  },
+  "Orbit000": {
+    "sha256": "2d9a69af8899668a693a4d1793344051742e75a6fbe6b9f67920751523214c36"
+  },
+  "Orbit030": {
+    "sha256": "e5f990f6458f2b8d8e5b2829dc620c329ee9cfb338e80a8b06a8cb53d380e654"
+  },
+  "Orbit060": {
+    "sha256": "d90792fd470a892970db054bccac416d4913b707a3d150886e64781e675511e5"
+  },
+  "Orbit120": {
+    "sha256": "494fc99d6e126b77cea62272e6cc3c2419b0c41f9abd1283fac519f49bc5593d"
+  },
+  "Orbit150": {
+    "sha256": "d9fbaa448519eac1648999348d1b678d018f8d78d8acda549c8fb010a8d55bb0"
+  },
+  "Orbit210": {
+    "sha256": "e2740b2bc463589241f4a12072d034bee28dae0c64e5a784e4287e39e56850e4"
+  },
+  "Orbit240": {
+    "sha256": "5f498aa248cbb3c5affa72cbcee918e18ef47bcb8a30595321918302d093d233"
+  },
+  "Orbit300": {
+    "sha256": "dec174ecbe4d969a5b94de491eca6c51aa1c547e0b2c995771a4cf0bec78d0e7"
+  },
+  "Orbit330": {
+    "sha256": "6bd5f8ce2950771ec8dedeab1f113d5361177da419ef6a62a464928893f8d700"
+  },
+  "Up": {
+    "sha256": "adc125bd40f88a2739043ee73b91904c30089baf15c37b9cff9c1f8a1319981c"
+  },
+  "Down": {
+    "sha256": "11f875f61517822fe10bb82dca9a8ecd3897c4a4455343302dc2836fd12393d5"
+  },
+  "Offset85_115": {
+    "sha256": "21b66100c8524f37f804fce6772309a3a9b808b04e5a61d5def15f9b6803f83c"
+  },
+  "Offset85_90": {
+    "sha256": "f61c7b336a5e97f8518fe492d7d9dcc3fda2c3aefa8713de473992b7ea451dc5"
+  },
+  "Offset85_65": {
+    "sha256": "6cd268ff89761d87c777edc6953e431e4ec302f8d6aacbb054fd7151577a6735"
+  },
+  "EdgeLow": {
+    "sha256": "a72022d4d02f90b5017b7ad64aefb89a0c00323af8ca63a05286efea9ddc9791"
+  },
+  "Plan": {
+    "sha256": "d1965163cb06019bcb8f69cf01983de78e7ae74479375ff4a85c5c9f5559c8da"
+  },
+  "Seam00": {
+    "sha256": "27d394db5b6e2ba19db59c0d204f827ac6e00675b7009d49f271da158f910186"
+  },
+  "Seam01": {
+    "sha256": "e2bbfc2a9028c7a7d1f222d2ebdeeb7c6fbc28fb024e282559fb22c1e3ff1bbc"
+  },
+  "Seam02": {
+    "sha256": "893008fe2279779178d8658d6eb4ca48cc22a0ac51b215a03b97803b1443d335"
+  },
+  "Seam03": {
+    "sha256": "10eef33e6dcb978a57202e1cc43878889af093e2a35cc7af9332f6e53936e086"
+  },
+  "Seam04": {
+    "sha256": "4b9c1b4caadc1775f7ea80a639fd96b8dbd2c88e3c722df82ca8ffde661d529f"
+  },
+  "Seam05": {
+    "sha256": "77a3230c0b65446f94143f69515ae302275102a6d98e64c458f945fc1fb174c7"
+  },
+  "Seam06": {
+    "sha256": "2656bbbe58f7c5bfe1d9485c615a1eb2990e74119fe7689f963826a80fd24fb2"
+  },
+  "Seam07": {
+    "sha256": "457707c1dabbc1058a5e485bc6e3010feecbb6febaed1cebb80b10dccf829dd7"
+  },
+  "Seam08": {
+    "sha256": "dc07918286c7c3f37dd809a5bfb95df1d54f9d3c08fd6130a77f8f995e55b405"
+  },
+  "Seam09": {
+    "sha256": "7cff14728ab0377b26435294be195758f001a757ce8ab64ef9c6baa3bb7138ea"
+  },
+  "Seam10": {
+    "sha256": "0bc486e613a37a931268ac7e9386cd4588c9f460d2211c700c2318d06c554397"
+  },
+  "Seam11": {
+    "sha256": "0004336fc6df3a86d3f002d340135384eb3ed91e6f783d6e7d1511e56153006a"
+  },
+  "Seam12": {
+    "sha256": "0c98ced4a9ea7a265d383958850937e0610f8089bc809f60456d46655ecd702e"
+  },
+  "Seam13": {
+    "sha256": "ead9911e23d548029969bfda8b62fb44479d4157104e08ccc2646aee00ccd3dc"
+  },
+  "Seam14": {
+    "sha256": "d7fefc46f9dc86fe715dc893b788085a49a406a250dfe034c2d75e5e1bfc1eaa"
+  },
+  "Seam15": {
+    "sha256": "3e4339460b25586a6d90842f6afe4c4f64f911aa0f71fd2e5b56414c5b089bce"
+  },
+  "Seam16": {
+    "sha256": "e5c2b1ffd2a76aedd1fb679f0cc20749ae6689db02399159f956f4cac2c4e173"
+  },
+  "Wide": {
+    "sha256": "465f0432b50d4f6a985c936be29f1a263c9b5c7f9e0232ca0e6576250b40650a"
+  },
+  "Wide_lock": {
+    "sha256": "fab6f86895446ea24216c7f880aba7bdb46b20b3429d1266645d8eb418619dea"
+  },
+  "Short_lock": {
+    "sha256": "3a64b09caea55a9ec83aa8b5d37c2c90df4ac2ae8d83d5566f7185cc7dc841ad"
+  },
+  "ProposedA": {
+    "sha256": "a109084947997874602c21b5b576ed7abf4950529ff3b7bfb94b86dbdf15bc29"
+  },
+  "ProposedB220": {
+    "sha256": "accb872f8fd0feb6a3a6f1b1e79ec8e3f0ed85e7690a9eabe4a53eef8a23dabc"
+  },
+  "ProposedB170": {
+    "sha256": "7774997333c2fb0d89767b3d62149b45d25aefa3ee8ac69067bfba4aad2c8fe7"
+  },
+  "ProposedA_lock": {
+    "sha256": "683c6fd0cdff71b80ea1c0f61d171e143548552f0bb7ea83d60efca41e8d0c02"
+  },
+  "ProposedB220_lock": {
+    "sha256": "2dc09b10014d8c149ee7022392fb6789cc7ba34c861629afbe37a6a25cdca09d"
+  },
+  "ProposedB170_lock": {
+    "sha256": "8cd9be8463789b04c5b6ef9f7ea5cc8bf8ec59e0e7072ca81785725e10a6756c"
+  },
+  "Turn000": {
+    "sha256": "3c1329ff3c56f4211b2399ba0cadce3007e1d50c747aee8b2d584def2c8ff9b0"
+  },
+  "Turn015": {
+    "sha256": "ebebc2d210fef1df56b499a58bf0d8671d2c8ec51c1e72d625e4100d66c157e9"
+  },
+  "Turn030": {
+    "sha256": "a3a31658c6f69ee2fb101fe06de20b52140a8e6c2d884b4df82d92eb01087beb"
+  },
+  "Turn045": {
+    "sha256": "169c5468e1db6cfef317b01b9c0c7ea5dfbdf44f1ec0be63f99655fe01c08dad"
+  },
+  "Turn060": {
+    "sha256": "187f9172fb467bf4203e7f8ebb09264ea33d51c78cd42d3cb138d3b38c00937a"
+  },
+  "Turn075": {
+    "sha256": "aaaf7583f170ae9acee4d38b638f9067beec526a0f1d7c60ab25a1a12a922a61"
+  },
+  "Turn090": {
+    "sha256": "4db738801c77829f638dd26095e0c8a638e979ecbdf92425653c4312ab20212e"
+  },
+  "Turn105": {
+    "sha256": "e033c3eaafe197f01cd1f049f5b64b75c0bef816dc77d0c1d32d64810b44fb34"
+  },
+  "Turn120": {
+    "sha256": "5717416f3ad11f96c6f86361790fa729a849a2feca0412069709441470e83866"
+  },
+  "Turn135": {
+    "sha256": "a8deb17142bee34e8c60184bbf2fa453eb603b1fcdd6729d21c84cf1f284adcc"
+  },
+  "Turn150": {
+    "sha256": "983bf4769459629a499ba342016a7e3ac91637e04e23a557a3d860e99037d69b"
+  },
+  "Turn165": {
+    "sha256": "5ee110b8224d741bbbbdc914287c01bb1de731b7ec19e1b21d9d713f2aea721a"
+  },
+  "Turn180": {
+    "sha256": "9c3466f6559848aac05b10fa6227b5609a5f67bb1c417993a746b03eaf5c5b38"
+  },
+  "Turn195": {
+    "sha256": "11fc3fdcab3f6320d4e147a54249b552c34ac7288e1840cb6d834bfb49eade46"
+  },
+  "Turn210": {
+    "sha256": "aa261fe480ed7d131d6433c681695a5d0fe3a7040e549a0bd4d83f5d6ff1afa4"
+  },
+  "Turn225": {
+    "sha256": "6e0a162b5543c6b5410361a8b3b24adf06946c8fe4722c2f651439ccbba1ec2c"
+  },
+  "Turn240": {
+    "sha256": "e779f8a87190553fbca390dcf59c7a6449f6ce89f94e2af485931955dd362c95"
+  },
+  "Turn255": {
+    "sha256": "9ba3a6ebbcbc8d6db4bdc484fe971f135605f8e90ae3dd93aa15f3586607fa70"
+  },
+  "Turn270": {
+    "sha256": "1842639a1f34eed57488da3b965ed4f98da925a1cc8e39b41519bd4d92c12aa6"
+  },
+  "Turn285": {
+    "sha256": "5d0cc8f9c5c891f28db7bde9825b92c8ba9267c9cddb869c069e30c6a6febf97"
+  },
+  "Turn300": {
+    "sha256": "14e4ace804abb5011c765a32082d1fb53f1e92a31b2a543de7c17377a00d2bf9"
+  },
+  "Turn315": {
+    "sha256": "004958cd401fcec3479a2ad33fde59e90424c45fe6c524aa277257debaf474a1"
+  },
+  "Turn330": {
+    "sha256": "0023d7e76c30562931500a32c4cc1b815dcae539d034ddc0aed23bbd557798a9"
+  },
+  "Turn345": {
+    "sha256": "ff7590405249058afaedbb58e1a6a5a135381afae9db9db49af35a4647729b3b"
+  },
+  "Join0_0": {
+    "sha256": "1ec17b588580d8f19148d3e6bd07433853e7047603dddb6e3b7a2e6af8746e24"
+  },
+  "Join0_1": {
+    "sha256": "ec3638033c1dd731b9a592ed6bf9ce0845e82e1ac21940775be593ef0612c6e6"
+  },
+  "Join0_2": {
+    "sha256": "345b4eec60a98ac9f0660af89b05299a984b3ff2a85d99e3b73516dc8e51a8ff"
+  },
+  "Join0_3": {
+    "sha256": "b6b64ed1d5356812b4fc95516060615c6a5c2f10c3a6c5f921cd6e8402cfec69"
+  },
+  "Join0_4": {
+    "sha256": "38efa2e20ea34b4a0fb27ee06989b521ad89985c61b16a46728a2bf721579275"
+  },
+  "Join1_0": {
+    "sha256": "803720c992780a7e8620cd53c02dd2d480df75999f99e0ce9922b0c9e219aede"
+  },
+  "Join1_1": {
+    "sha256": "2292f140949d419af0c25e44bc5f06a2d9ba2a779f9cfe60b5996ecb80a86d77"
+  },
+  "Join1_2": {
+    "sha256": "46b9e8b5333664007cb5d793d21590a792ff9cc13bec216f81b8a307cb278ab2"
+  },
+  "Join1_3": {
+    "sha256": "73891987232e1a67d6de97c5db5788fcb464b93e15f95ec6d3f2ced9fbc10257"
+  },
+  "Join1_4": {
+    "sha256": "8b472a3536442e1e60c362d761d28d92ceef2e03cb62937f54f092c5b2b86a48"
+  },
+  "Join2_0": {
+    "sha256": "f8bd5b5cd3c4a6a68d55ebc46e49e0941906f72049f16cc0a675c373d26bdac9"
+  },
+  "Join2_1": {
+    "sha256": "0a182331dab1cbd161afc8649381d091d70d420f97015745e6d8752376ba1b03"
+  },
+  "Join2_2": {
+    "sha256": "98f1d4538e2582db00cfaed6952a8765a99821ec88982a6ee24b3243d18e6b03"
+  },
+  "Join2_3": {
+    "sha256": "485077f89f8a7c2a341f590a4b23a430dbe7c36f7a480a0a8ec39aaf75465a92"
+  },
+  "Join2_4": {
+    "sha256": "b3b0ee645bc7e0e5fc4dae175a70089c515e330d5c420d9d41400eb38b45c11a"
+  },
+  "Join3_0": {
+    "sha256": "5089c0a78506d45334423c4aa76c13e24bbe9dc9701ee84cfb794a701067438d"
+  },
+  "Join3_1": {
+    "sha256": "9eb4670d07f5f5698e18bc6efb4644119120e5900e55a204d606a08ee6a61329"
+  },
+  "Join3_2": {
+    "sha256": "ceb9044cf4b5941d8ba7be3a75a267c043fe15151df302523e52d205ce1e6a76"
+  },
+  "Join3_3": {
+    "sha256": "4ec996a9ba9ddba241792f90ea0a0831c9808194c0392b3508833b2d2d85056d"
+  },
+  "Join3_4": {
+    "sha256": "d235523bb7684829e8e98fe076894ff333452004c3480b13a57cdaed2886be4d"
+  },
+  "Strafe-250": {
+    "sha256": "e6fe7b9cc58156541b0eee0158bab96d8b1e4b8f3548077dc1995f2b2fc5b64b"
+  },
+  "Strafe250": {
+    "sha256": "f38ac880e2c6ca16368553ba89854ef7bc090c68e4c5975684ebb4d7161e56fe"
+  },
+  "JumpUp": {
+    "sha256": "9f0157d3b168e1fde11ff0baacf6188425ecdd21e8d0aad1cfa548dbd9eeb49e"
+  },
+  "JumpDown": {
+    "sha256": "33b9a1abc1c230af7c4659ffd1bef452d4c2bfca5938c5fff7c3bec7099268f3"
+  },
+  "JumpRidge": {
+    "sha256": "c4b89d79636797091d3915eadf22ed46c7efb1c99692a6ff10709538c16aa71b"
+  },
+  "RockL": {
+    "sha256": "25dc404e9f44467e0830bd3e56ed66a5ee6e3c44dfeab4ace1325e90f1e99cfc"
+  },
+  "RockC": {
+    "sha256": "68234518bb68b083130983ae32b3c1e299d0d664a77d35c4170d2e951a2c980a"
+  },
+  "RockR": {
+    "sha256": "72965bafd28cc88528b8537a49398f7f67ef97a75b20a48a783c73e7254eb17b"
+  }
+}

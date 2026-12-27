@@ -52,6 +52,55 @@ for tag,arms,pivot in [('Wide',(480,580),170),('Short',(430,485),140)]:
         look=u.MathLibrary.find_look_at_rotation(u.Vector(*eye),u.Vector(0,-200,100))
         view(tag+('_lock' if lock else ''),-200,eye,look.pitch if lock else -14,look.yaw if lock else -90)
         frames[-1].update(hfov=84.,arm=arm,pivot=pivot,shoulder=85)
+# PM-28. Additional CL-12 16:9 projection. Static camera probes only.
+def proposed(name,px,py,az,pitch=-14,foot=0,y=-200,lock=False,arm=None):
+    yaw=az-90
+    if arm is None:arm=485 if lock else 430
+    a=math.radians(yaw)
+    r=arm*math.cos(math.radians(pitch))
+    eye=(px-85*math.sin(a)-r*math.cos(a),py+85*math.cos(a)-r*math.sin(a),
+         foot+140-arm*math.sin(math.radians(pitch)))
+    if lock:
+        look=u.MathLibrary.find_look_at_rotation(u.Vector(*eye),u.Vector(0,y,100))
+        pitch,yaw=look.pitch,look.yaw
+    view(name,y,eye,pitch,yaw)
+    frames[-1].update(hfov=83.9331,arm=arm,pivot=140,shoulder=85,foot=[px,py,foot],az=az)
+
+for lock in [False,True]:
+    for tag,py,y in [('A',350,-200),('B220',350,130),('B170',300,130)]:
+        proposed('Proposed'+tag+('_lock' if lock else ''),0,py,0,y=y,lock=lock)
+for az in range(0,360,15):
+    proposed('Turn%03d'%az,0,0,az)
+for i,(lo,hi) in enumerate([(50,59.4),(110,125),(235,250),(300.6,310)]):
+    for j in range(5):
+        proposed('Join%d_%d'%(i,j),0,0,lo+(hi-lo)*j/4)
+for x in [-250,250]:
+    proposed('Strafe%d'%x,x,0,180)
+proposed('JumpUp',0,350,0,14,90)
+proposed('JumpDown',0,350,180,-62,90)
+proposed('JumpRidge',35,-140,180,-14,90)
+
+# Static conservative probe against the approved extruded hull (25 cm sphere, 15 cm setback).
+request=root/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.request.json'
+rocks=json.loads(json.loads(request.read_text(encoding='utf8'))['input']['layout'])['rock_proposals']
+for rock,py in zip(rocks,[-105,-140,-38]):
+    x=rock['center_xy'][0]
+    poly=rock['outline_xy']
+    def clearance(d):
+        y=py-d*math.cos(math.radians(14))
+        z=140-d*math.sin(math.radians(14))
+        def edge(a,b):
+            dx,dy=b[0]-a[0],b[1]-a[1]
+            t=min(1,max(0,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)))
+            return math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)
+        return math.hypot(min(edge(a,b) for a,b in zip(poly,poly[1:]+poly[:1])),max(z-rock['height'],0))
+    hit=next(d*.1 for d in range(4301) if clearance(d*.1)<=25)
+    assert clearance(hit-15)>25
+    proposed('Rock'+rock['id'],x+85,py,180,14,arm=hit-15)
+    frames[-1].update(hull_clearance=clearance(hit-15))
+priority=['A','Short','Orbit090','Orbit180','Orbit270']
+frames.sort(key=lambda row:priority.index(row['name']) if row['name'] in priority else len(priority))
+assert len(frames)==106
 (out/'eyes.json').write_text(json.dumps(frames,indent=2)+'\n',encoding='utf8')
 counter=0
 index=0

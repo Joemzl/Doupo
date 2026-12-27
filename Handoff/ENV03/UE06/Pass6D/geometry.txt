@@ -1,0 +1,25 @@
+Weights at 0,50,54.7,59.4,110,117.5,125,180,235,242.5,250,300.6,305.3,310
+[[1.  0.  0.  0. ]
+ [1.  0.  0.  0. ]
+ [0.5 0.5 0.  0. ]
+ [0.  1.  0.  0. ]
+ [0.  1.  0.  0. ]
+ [0.  0.5 0.5 0. ]
+ [0.  0.  1.  0. ]
+ [0.  0.  1.  0. ]
+ [0.  0.  1.  0. ]
+ [0.  0.  0.5 0.5]
+ [0.  0.  0.  1. ]
+ [0.  0.  0.  1. ]
+ [0.5 0.  0.  0.5]
+ [1.  0.  0.  0. ]]
+Byte-identical GLBs ['TrainingTarget', 'Court', 'Crags', 'Stars', 'Crescent', 'Windows', 'Village', 'Crown', 'Ancient', 'Verge']
+front +/-50 degrees max xyz delta mm 0.0782012939453125
+A01 mountain XY/colors and 48 degree frontal profile unchanged
+layer 0 front residual min/max ART27 Y 441.1274 678.8726 min step 0.43834 fog min/max m [-2.47, -1.029] lateral nominal fog vs world peak corr -0.2287
+max linear height to V residual 5.960464477539063e-08
+layer 1 front residual min/max ART27 Y 441.002 678.998 min step 0.43834 fog min/max m [-1.983, -0.416] lateral nominal fog vs world peak corr 0.2723
+max linear height to V residual 5.960464477539063e-08
+layer 2 front residual min/max ART27 Y 441.0723 678.9277 min step 0.21895 fog min/max m [-1.231, 0.407] lateral nominal fog vs world peak corr -0.1926
+R600 shared upper rim count, max errors xyz, RGB, UV 220 [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+Periodic edge checks and unchanged interior soil and original far-front samples PASS

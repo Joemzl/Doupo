@@ -61,39 +61,40 @@ def forest_rows(u,v,k):
     _,raw=forest_coords(y,2*np.pi*(u-.5),k)
     return raw,(raw<=0)|(raw>=244),438+raw
 def percent(q):return round(float(100*np.mean(q)),2)
-yy,xx=np.mgrid[155:251,820:1111]+.5
-depth,layer,coords=backproject('Orbit180',xx,yy)
-u,v=coords.transpose(2,0,1)
-print('Orbit180 x820..1110 y155..250; counts sky/near/mid/far/grove/other')
-print([int((layer==k).sum()) for k in range(-1,5)])
-far=layer==2
-raw,flip,row=forest_rows(u,v,2)
-print('Far depth m, source rows in patch and absolute ART27 row range')
-for data in [depth,raw,row]:
-    print(np.percentile(data[far],[0,50,100]).round(3).tolist())
-same=far[:-1]&far[1:]
-dv=np.diff(v,axis=0)[same]
-print('far pixels out of range %, negative GLB delta V for consecutive far pixels %',percent(flip[far]),percent(dv<0))
-for x in [840,890,952,1010,1080]:
-    print('x',x,'screen Y / layer / depth m / direct ART27 row')
-    print([(y,int(layer[y-155,x-820]),round(float(depth[y-155,x-820]),2),
-        round(float(row[y-155,x-820]),2) if far[y-155,x-820] else None) for y in [155,175,195,215,235,250]])
-print('Per view, visible far layer samples outside ART27 front core and beyond front blend, in percent')
-for name in ['A','Wide','Short','Wide_lock','Short_lock']+['Orbit%03d'%a for a in range(0,360,30)]:
-    y,x=np.mgrid[22:406:8,4:1920:8]+.5
-    distance,k,tex=backproject(name,x,y)
-    far_strip=k==2
-    azi=abs(tex[...,0][far_strip]-.5)
-    raw,flip,real=forest_rows(tex[...,0][far_strip],tex[...,1][far_strip],2)
-    print(name,len(azi),percent(azi>.123),percent(azi>=.165),percent((azi>=.165)&flip))
-print('Atlas row change per screen pixel, same-layer consecutive pairs, p10/50/90, at Orbit180')
-y,x=np.mgrid[72:410,0:1920]+.5
-_,layer,t=backproject('Orbit180',x,y)
-dy_tex=np.diff(t[:,:,1],axis=0)*2048
-for k in range(3):
-    good=(layer[:-1]==k)&(layer[1:]==k)
-    print('layer',k,good.sum(),'negative percent',percent(dy_tex[good]<0),'rows/px',np.percentile(dy_tex[good],[10,50,90]).round(3).tolist())
-print('All UE06 Grove tip deltas from base midpoint in cm')
-trees,_=glb('Grove')
-lift=100*(trees[:,1,2]-.5*(trees[:,0,2]+trees[:,2,2]))
-print(len(lift),'min, max',round(float(lift.min()),3),round(float(lift.max()),3),'nonpositive',int((lift<=0).sum()))
+if __name__=='__main__':
+    yy,xx=np.mgrid[155:251,820:1111]+.5
+    depth,layer,coords=backproject('Orbit180',xx,yy)
+    u,v=coords.transpose(2,0,1)
+    print('Orbit180 x820..1110 y155..250; counts sky/near/mid/far/grove/other')
+    print([int((layer==k).sum()) for k in range(-1,5)])
+    far=layer==2
+    raw,flip,row=forest_rows(u,v,2)
+    print('Far depth m, source rows in patch and absolute ART27 row range')
+    for data in [depth,raw,row]:
+        print(np.percentile(data[far],[0,50,100]).round(3).tolist())
+    same=far[:-1]&far[1:]
+    dv=np.diff(v,axis=0)[same]
+    print('far pixels out of range %, negative GLB delta V for consecutive far pixels %',percent(flip[far]),percent(dv<0))
+    for x in [840,890,952,1010,1080]:
+        print('x',x,'screen Y / layer / depth m / direct ART27 row')
+        print([(y,int(layer[y-155,x-820]),round(float(depth[y-155,x-820]),2),
+            round(float(row[y-155,x-820]),2) if far[y-155,x-820] else None) for y in [155,175,195,215,235,250]])
+    print('Per view, visible far layer samples outside ART27 front core and beyond front blend, in percent')
+    for name in ['A','Wide','Short','Wide_lock','Short_lock']+['Orbit%03d'%a for a in range(0,360,30)]:
+        y,x=np.mgrid[22:406:8,4:1920:8]+.5
+        distance,k,tex=backproject(name,x,y)
+        far_strip=k==2
+        azi=abs(tex[...,0][far_strip]-.5)
+        raw,flip,real=forest_rows(tex[...,0][far_strip],tex[...,1][far_strip],2)
+        print(name,len(azi),percent(azi>.123),percent(azi>=.165),percent((azi>=.165)&flip))
+    print('Atlas row change per screen pixel, same-layer consecutive pairs, p10/50/90, at Orbit180')
+    y,x=np.mgrid[72:410,0:1920]+.5
+    _,layer,t=backproject('Orbit180',x,y)
+    dy_tex=np.diff(t[:,:,1],axis=0)*2048
+    for k in range(3):
+        good=(layer[:-1]==k)&(layer[1:]==k)
+        print('layer',k,good.sum(),'negative percent',percent(dy_tex[good]<0),'rows/px',np.percentile(dy_tex[good],[10,50,90]).round(3).tolist())
+    print('All UE06 Grove tip deltas from base midpoint in cm')
+    trees,_=glb('Grove')
+    lift=100*(trees[:,1,2]-.5*(trees[:,0,2]+trees[:,2,2]))
+    print(len(lift),'min, max',round(float(lift.min()),3),round(float(lift.max()),3),'nonpositive',int((lift<=0).sum()))

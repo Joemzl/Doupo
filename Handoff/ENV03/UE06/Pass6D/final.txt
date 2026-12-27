@@ -1,0 +1,10 @@
+106 B and 14 C poses match D (all fields).
+C Orbit180 horizontal 1px rms difference in 826:876/110:156 1.621
+D Orbit180 horizontal 1px rms difference in 826:876/110:156 0.611
+C Orbit270 -60 deg seam rows, x range, abs 4px difference p50/p90 108 1683 1720 [3.755, 7.35]
+D Orbit270 -60 deg seam rows, x range, abs 4px difference p50/p90 108 1683 1720 [0.213, 0.99]
+Orbit180 ridge projection x 947 y at -35/0/+35 pixels [294.3, 288.18, 289.05]
+Turn180 ridge projection x 942 y at -35/0/+35 pixels [349.72, 342.84, 342.15]
+SM_Ridges.uasset 5934032bb198f70e5d1aa87e9991ef54175077b68fef7c62937df25b54e23e5a
+SM_Grove.uasset ad67c5820a9357b0afcab7c5e6e0647036b56cb307ddb29047e1cfd2f86bd658
+T_Summits.uasset b77fd20ddde7b3a869b6c8f462aec2247b626b84f6b2bce5081b1b0133f0accf

@@ -56,6 +56,8 @@ def paint():
     # Local relief from the insides of painted rock faces and forest slopes.
     # Valley banks are independent of the skyline. Trace positions only clip fog outside the rock.
     from mountains import traces,height_grid
+    from panorama import sections,enrich
+    images=sections(reference)
     def massif(k,height):
         width=8192
         y=np.linspace(0,1,height,dtype='f')[:,None]
@@ -105,6 +107,33 @@ def paint():
         lights=13*np.sin(12*angle+k+3*y)+5*deep
         base=np.array([[29,64,103],[42,84,131],[58,102,155]],dtype='f')[k]
         col=base+(face+lights)[:,:,None]*np.array([.72,.93,1.],dtype='f')
+        # Remove elongated residuals from the flanks. Keep upright brush at a
+        # common aspect ratio, using the lateral forest as the shoulder underpaint.
+        weight=(1-blend_zones(a*2*np.pi)[:,0]).astype('f')[None,:]
+        height_row=304-z*[13,9,7][k]+6*np.sin(angle*6)
+        h=np.clip(height_row,262,356)
+        src=images[1]
+        ux=np.broadcast_to((a+.5)*3.0*(src.shape[1]-1),delta.shape).astype('f')
+        uy=(h*(src.shape[0]-1)/360).astype('f')
+        low=cv2.remap(src,ux,uy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
+        # Only low-contrast granular interior detail. No copied skyline or directional tips.
+        small=low.mean(2)
+        detail_band=small-cv2.GaussianBlur(small,(0,0),6)
+        # Never repeat the row of a pine at a high peak. Taper contrast in
+        # the valid rows before hitting either limit. At the +/-60 degree
+        # wrap of the grain, also leave a quiet margin wider than the filter.
+        def soft(value):
+            t=np.clip(value,0,1)
+            return t*t*(3-2*t)
+        phase=(a+.5)*3*(src.shape[1]-1)%src.shape[1]
+        seam=soft((np.minimum(phase,src.shape[1]-phase)-18)/62)
+        ends=soft(np.minimum(height_row-262,356-height_row)/14)
+        detail_band*=ends*seam[None,:]
+        assert np.all(detail_band[ends==0]==0)
+        wash=np.array([[19,44,78],[29,64,101],[47,89,138]],'f')[k]
+        backing=wash+(detail_band*.68+.27*lights+deep*2)[:,:,None]
+        col=col*(1-weight[:,:,None])+backing*weight[:,:,None]
+        col=enrich(col,k,a*2*np.pi,z,images)
         center,drift=fog_planes(angle,k)
         # Low-frequency cloud banks drift through slopes. Vary density and break
         # the veil, not its direction. A narrow ramp keeps crests clear.
@@ -116,6 +145,13 @@ def paint():
         density=np.clip(.11+.65*drift+.129*eddy+.077*vapor,0,.78)
         amount=band*density+.28*np.exp(-((d+1.35+.195*fy)/.63)**2)*(1-drift)
         amount*=np.clip(delta/(.009 if k!=2 else .019),0,1)
+        # Stagger discontinuous ribbons with broad cushions in world space,
+        # no vertical tie to any rock vertex.
+        bank_z=[-1.52,-1.05,-.35][k]+.56*np.sin(angle*4+2*k)+.39*np.cos(angle*8-1.7*k)
+        amp=np.clip(.32+.21*np.cos(angle*6+2*k)+.15*np.sin(angle*3-1.4*k)+.11*deep+.045*eddy,.06,.59)
+        wisps=np.exp(-((z-bank_z+.20*eddy+.04*vapor)/[.95,1.38,1.80][k])**2)
+        soft=amp*wisps+.13*np.exp(-((z-bank_z+1.7+.17*eddy)/1.43)**2)
+        amount=amount*(1-weight)+weight*soft
         mist=np.array([[98,146,185],[131,178,212],[121,164,205]],dtype='f')[k]
         result=col*(1-amount[:,:,None])+mist*amount[:,:,None]
         result[:,:8]=result[:,-1:-9:-1]=(result[:,:8]+result[:,-1:-9:-1])*.5
