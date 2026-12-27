@@ -1,4 +1,4 @@
-"""python -X utf8 -B Tools/QA/M1/test_index.py <b6df0c4 原始批次目录> [Boundary02 试装目录]"""
+"""python -X utf8 -B Tools/QA/M1/test_index.py <b6df0c4 原始批次目录> [Boundary02 试装目录 [CL05Nape 正式工程根]]"""
 from contextlib import redirect_stdout
 from copy import deepcopy
 import hashlib
@@ -536,6 +536,39 @@ LogTemp: Display: M1Circle clips=4 source=14bbe0b"""
         with self.assertRaisesRegex(ValueError,"字段缺项"):
             check(missing)
 
+    def test_nape(self):
+        if not RELEASE:
+            self.skipTest("未提供 CL05Nape 发布工程")
+        l = ix.live
+        rig = RELEASE/"SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.json"
+        content = RELEASE/"Content"
+        old = "cb6283f04be8a060ab06d4f7ee76aa3997bc58ac76d9ebe70a0661cb0efc5808"
+        portrait = l.SURFACES[l.PORTRAIT]
+        listing = rig.with_name("Release.sha256").read_bytes()
+        files = {p:h for h,p in (s.split("  ") for s in listing.decode().splitlines())}
+        self.assertEqual(files[portrait],l.NAPE_SHA)
+        scratch = Path(__file__).resolve().parents[3]/"Saved/QA02"
+        scratch.mkdir(parents=True,exist_ok=True)
+        with TemporaryDirectory(dir=scratch) as tmp:
+            build = Path(tmp)/"Build.json"
+            def check():
+                digest = hashlib.sha256(json.dumps(files,separators=(",",":")).encode()).hexdigest()
+                build.write_text(json.dumps(dict(files=files,digest=digest)),encoding="utf8")
+                return l.verify_assets(rig,content,build)
+            self.assertIsInstance(check(),l.Release)
+            with patch.dict(files,{portrait:old}),self.assertRaisesRegex(ValueError,"主构建"):
+                check()  # 即使回执内部摘要自洽，也不能跨版本签入。
+            with self.assertRaisesRegex(ValueError,"禁止签入"):
+                l.verify_assets(rig,content,build,archive=True)
+            with self.assertRaisesRegex(ValueError,"历史 CL05"):
+                l.verify_assets(rig,content,archive=True)
+            copy = Path(tmp)/"Release.json"
+            copy.write_bytes(rig.read_bytes())
+            for bad in (listing.replace(l.NAPE_SHA.encode(),old.encode()),listing.replace(b"\n",b"\r\n")):
+                copy.with_name("Release.sha256").write_bytes(bad)
+                with self.assertRaisesRegex(ValueError,"Release.sha256 非核准"):
+                    l.verify_assets(copy,content)
+
     def test_court_source(self):
         raw = self.court_log()
         self.assertEqual(ix.live.court_source(raw,ix.qa.read_log(raw),False,DATA)["sha256"],SHA.lower())
@@ -748,4 +781,5 @@ LogTemp: Display: M1Circle clips=4 source=14bbe0b"""
 if __name__ == "__main__":
     ROOT = Path(sys.argv[1])
     BOUNDARY = Path(sys.argv[2]) if len(sys.argv)>2 else None
+    RELEASE = Path(sys.argv[3]) if len(sys.argv)>3 else None
     unittest.main(argv=sys.argv[:1], verbosity=2)
