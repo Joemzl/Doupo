@@ -30,19 +30,15 @@ void ATrainingPawn::BeginPlay()
 {
     Super::BeginPlay();
     const TCHAR* Args = FCommandLine::Get();
+    const bool ValidTuning=Loop.ReadHillCourt();
     FFraming& Rig = Loop.Camera.Framing;
     Rig.Legacy = FParse::Param(Args,TEXT("M1Legacy"));
-    // GD-08 first-pass lens with obstacle recovery. Near framing is an opt-in comparison.
-    if (!FParse::Param(Args,TEXT("M1CloseView")))
+    if (FParse::Param(Args,TEXT("M1CloseView")))
     {
-        Rig.FreeArm = 480;
-        Rig.LockArm = 580;
-        Rig.Height = 170;
-        Rig.BasePitch = -14;
-        Rig.FarAngle = Rig.CloseAngle = 0;
-        Loop.Shoulder = 45;
+        Rig=FFraming();
+        Rig.Legacy=false;
+        Loop.Shoulder=100;
     }
-    else Loop.Shoulder = 100;
     FParse::Value(Args,TEXT("M1Arm="),Rig.FreeArm);
     FParse::Value(Args,TEXT("M1LockArm="),Rig.LockArm);
     FParse::Value(Args,TEXT("M1Height="),Rig.Height);
@@ -52,8 +48,8 @@ void ATrainingPawn::BeginPlay()
     FParse::Value(Args,TEXT("M1Reach="),Loop.FistReach);
     FParse::Value(Args,TEXT("M1Stop="),Loop.StopDistance);
 #if WITH_EDITOR
-    int Orbit=0;
-    if (FParse::Value(Args,TEXT("M1Orbit="),Orbit) && (Orbit==180 || Orbit==210))
+    int Orbit=-1;
+    if (FParse::Value(Args,TEXT("M1Orbit="),Orbit) && (Orbit==0 || Orbit==180 || Orbit==210))
         Loop.OrbitLimit=Orbit;
 #endif
     Loop.StopDistance = FMath::Clamp(Loop.StopDistance,66.,108.);
@@ -94,7 +90,7 @@ void ATrainingPawn::BeginPlay()
     }
     if (Shots || Movie || Audit) IFileManager::Get().MakeDirectory(*CaptureDir,true);
     FString Error;
-    if (!Loop.Initialize(Error))
+    if (!ValidTuning || !Loop.Initialize(Error))
     {
         UE_LOG(LogTemp,Error,TEXT("M1 config failed: %s"),*Error);
         FailEntry(ETrainingEntry::Configuration);
@@ -160,7 +156,9 @@ float ATrainingPawn::GetTrainingSpeed() const
 
 void ATrainingPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 {
-    OutResult.FOV = 68;
+    OutResult.FOV = Loop.Camera.Framing.Fov;
+    OutResult.AspectRatio=4.f/3.f;
+    OutResult.AspectRatioAxisConstraint=AspectRatio_MaintainYFOV;
     OutResult.PerspectiveNearClipPlane = 8;
     OutResult.Location = Loop.Camera.Eye;
     OutResult.Rotation = Loop.Camera.Angles;
@@ -171,7 +169,9 @@ void ATrainingPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
     {
         const FVector Focus = Loop.Feet()+FVector(0,0,90)-OutResult.Location;
         const double Depth = Focus | OutResult.Rotation.Vector();
-        const double Clearance = FMath::Clamp(Depth-130.,10.,190.);
+        // A steep high-angle view can see through the foliage yet leave the
+        // lower body occluded. Keep the clip clear of the head and both hands.
+        const double Clearance = FMath::Clamp(Depth-105.,10.,340.);
         OutResult.PerspectiveNearClipPlane = FMath::Lerp(8.,Clearance,FMath::SmoothStep(0.,70.,Loop.Camera.Rise));
     }
     if (Side)
@@ -539,8 +539,8 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
     if (!IsReady())
     {
         if (Replay && Warmup++<(Recorder ? 120 : 45)) return;
-        UE_LOG(LogTemp,Display,TEXT("M1Ready streamWait=%d replay=%d shading=%s inputFov=68 reach=%.1f stop=%.1f shoulder=%.1f free=%.1f lock=%.1f height=%.1f close=%.1f orbit=%.1f"),
-            StreamWait,Replay,GUsingNullRHI ? TEXT("NullRHI") : TEXT("ready"),Loop.FistReach,Loop.StopDistance,Loop.Shoulder,Loop.Camera.Framing.FreeArm,
+        UE_LOG(LogTemp,Display,TEXT("M1Ready streamWait=%d replay=%d shading=%s inputFov=%.1f reach=%.1f stop=%.1f shoulder=%.1f free=%.1f lock=%.1f height=%.1f close=%.1f orbit=%.1f"),
+            StreamWait,Replay,GUsingNullRHI ? TEXT("NullRHI") : TEXT("ready"),Loop.Camera.Framing.Fov,Loop.FistReach,Loop.StopDistance,Loop.Shoulder,Loop.Camera.Framing.FreeArm,
             Loop.Camera.Framing.LockArm,Loop.Camera.Framing.Height,Loop.Camera.Framing.CloseAngle,Loop.OrbitLimit);
         StreamWait = 0;
         Entry = ETrainingEntry::Ready;

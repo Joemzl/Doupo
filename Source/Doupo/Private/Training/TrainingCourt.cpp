@@ -188,7 +188,12 @@ void FView::Look(const FInput& In, FVector ToTarget, double Dt)
     {
         Orbit = FMath::Clamp(Orbit+In.Yaw*.45,-35.,35.);
         Tilt = FMath::Clamp(Tilt+In.Pitch*.35,-18.,18.);
-        Yaw += FMath::FindDeltaAngleDegrees(Yaw,ToTarget.Rotation().Yaw+Orbit)*Smooth(8,Dt);
+        const double Error=FMath::FindDeltaAngleDegrees(Yaw,ToTarget.Rotation().Yaw+Orbit);
+        // At 66 cm the old chase delay almost cancelled the entire shoulder
+        // angle on a right orbit. Preserve the old turn for large corrections.
+        const double Close=Framing.Legacy ? 0. : (1.-FMath::SmoothStep(75.,145.,ToTarget.Size2D()))*
+            (1.-FMath::SmoothStep(12.,35.,FMath::Abs(Error)))*LockBlend;
+        Yaw += Error*Smooth(8.+32.*Close,Dt);
         Pitch = FMath::Lerp(Pitch,(Framing.Legacy ? -14. : Framing.BasePitch)+Tilt,Smooth(6,Dt));
     }
     else
@@ -226,7 +231,7 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
     // pivot would obscure the pawn. Lower and extend on independent real clocks.
     const double Limit = Framing.Legacy ? Safe : FMath::Max(Safe,FMath::Min(265.,Desired));
     Arm = Framing.Legacy ? FMath::Min(Limit,FMath::Lerp(Arm,Desired,Smooth(6,Dt))) :
-        FMath::Lerp(Arm,Limit,Smooth(Limit<Arm ? 12 : 6,Dt));
+        (Dt<=0 ? Limit : FMath::Lerp(Arm,Limit,Smooth(6.,Dt)));
     const FVector OpticPivot = Framing.Legacy ? Pivot : Anchor+Offset;
     Eye = OpticPivot-R.Vector()*Arm;
     Angles = R;
@@ -250,7 +255,7 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
             const double WeightNear = 1.-FMath::SmoothStep(20.,110.,FMath::Max(D.X,D.Y));
             Floor = FMath::Max(Floor,(Rock.Center.Z+Rock.Extent.Z+25.-Eye.Z)*WeightNear);
         }
-        Rise = FMath::Max(Floor,FMath::Lerp(Rise,Required,Smooth(Required>Rise ? 10 : 6,Dt)));
+        Rise = FMath::Max(Floor,Dt<=0 ? Required : FMath::Lerp(Rise,Required,Smooth(Required>Rise ? 10 : 6,Dt)));
         Eye.Z += Rise;
         if (Rise>0)
         {
