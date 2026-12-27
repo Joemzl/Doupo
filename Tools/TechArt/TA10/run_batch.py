@@ -100,9 +100,17 @@ def main():
                 pointer = sp.check_output(["git","-C",origin,"cat-file","blob",fields.split()[-1]])
                 h = sha256(source.read_bytes()).hexdigest()
                 if ("sha256:"+h).encode() not in pointer:
-                    raise RuntimeError(path)
+                    # The environment team can advance independently. Use only the pinned local LFS blob.
+                    oid = next(line[11:] for line in pointer.decode("ascii").splitlines() if line.startswith("oid sha256:"))
+                    if len(oid)!=64 or not all(c in "0123456789abcdef" for c in oid):
+                        raise RuntimeError(path)
+                    common = Path(sp.check_output(["git","-C",origin,"rev-parse","--path-format=absolute","--git-common-dir"],text=True).strip())
+                    source = common/"lfs/objects"/oid[:2]/oid[2:4]/oid
+                    h = sha256(source.read_bytes()).hexdigest()
+                    if h!=oid:
+                        raise RuntimeError(path)
                 scene[path[8:]] = h
-                shutil.copyfile(source,dst/source.name)
+                shutil.copyfile(source,dst/Path(path).name)
             if len(scene)!=31:
                 raise RuntimeError("ENV inventory")
             (stage/"env_packages.json").write_text(json.dumps(scene))
@@ -127,7 +135,7 @@ def main():
         if args.verify_fit:
             assert all(sha256((stage/"Content"/p).read_bytes()).hexdigest()==v for p,v in scene.items())
             out = WORK/"FitA/compat.json"
-            for filename in ("anchors.json","tracks.csv"):
+            for filename in ("anchors.json","tracks.csv","compressed.json"):
                 shutil.copyfile(stage/filename,out.parent/filename)
             report = dict(scene=scene,character=report["packages"],ue03=report["ue03"],engine=report["engine"],
                           readback=json.loads((stage/"compat.json").read_text()),commandlet=phases)
