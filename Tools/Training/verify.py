@@ -15,7 +15,7 @@ def require(condition, message):
 
 
 for path in sorted(root.glob("*.log")):
-    if path.stem == "UBT":
+    if path.stem == "UBT" or re.fullmatch(r"Build-[0-9a-f]{32}", path.stem):
         continue
     text = path.read_text("utf-8-sig", errors="replace")
 
