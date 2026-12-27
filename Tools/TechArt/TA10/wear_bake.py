@@ -1,23 +1,27 @@
 """Read the packed local Bake02, transfer by triangle/corner into a new skinned trial."""
 from pathlib import Path
 from hashlib import sha256
-import bpy,shutil,numpy as np,json
+import os,bpy,shutil,numpy as np,json
 def prepare(study,folder,fallback):
     src=study["state"]["source"]/"Assembly"
-    tmp=study["work"]/"Bake02"
+    new=os.getenv("TA10_ZONE03")=="1"
+    label="Bake03" if new else "Bake02"
+    tmp=study["work"]/label
     tmp.mkdir(exist_ok=True)
-    for path,sha in (("Bake02/LocalBake.blend","a910432d9e09ac98b7a413c761427a6d5fa296d170c59f6a995765725212921e"),
-                    ("Zone02/Zone02.npz","ffec528f453fae7e3348114cc2aaef5555568cb7a9c6c3d001cbf4f6a8dae860")):
+    items=(("Bake03/LocalBake.blend","e229dda1c30f2aa29375730257479490482cb2b6d317cd21fb5679116b744240"),
+           ("Bake03/Zone03.npz","f43a8478ddff3280c6baf1084436179cb36a8bccfd5684517c79a628a5eed80d")) if new else (("Bake02/LocalBake.blend","a910432d9e09ac98b7a413c761427a6d5fa296d170c59f6a995765725212921e"),
+                    ("Zone02/Zone02.npz","ffec528f453fae7e3348114cc2aaef5555568cb7a9c6c3d001cbf4f6a8dae860"))
+    for path,sha in items:
         local=tmp/Path(path).name
         shutil.copyfile(src/path,local)
         assert sha256(local.read_bytes()).hexdigest()==sha
-    pack=np.load(tmp/"Zone02.npz")
+    pack=np.load(tmp/Path(items[1][0]).name)
     data={}
     with bpy.data.libraries.load(str(tmp/"LocalBake.blend")) as (lib,dst):
         assert not lib.actions and not lib.armatures
         names=list(lib.objects)
         dst.objects=names[:]
-    assert len(names)==36
+    assert len(names)==(38 if new else 36)
     parts=dict(zip(names,dst.objects))
     for im in bpy.data.images:
         if im.name.startswith("Color_") and im.name.count("."):
@@ -25,10 +29,10 @@ def prepare(study,folder,fallback):
         if not im.name.startswith(("Arms_","Portrait_")):continue
         payload=bytes(im.packed_file.data)
         assert im.name in [a+"_"+b+".png" for a in ("Portrait","Arms") for b in ("BaseColor","Normal","ORM")],im.name
-        assert payload==(src/"Bake02/Maps"/im.name).read_bytes()
+        assert payload==(src/label/"Maps"/im.name).read_bytes()
         assert tuple(im.size)==(2048,2048)
         assert im.colorspace_settings.name==("sRGB" if "BaseColor" in im.name else "Non-Color")
-        (tmp/("T_QY_"+im.name)).write_bytes(payload)
+        (tmp/(("T_QY_B03_" if new else "T_QY_")+im.name)).write_bytes(payload)
         data[im.name]=sha256(payload).hexdigest()
     assert len(data)==6
     counts=[0,0]
@@ -43,6 +47,20 @@ def prepare(study,folder,fallback):
         a=verts(s.vertices,"co",3)
         b=verts(m.vertices,"co",3)
         assert np.max(abs(a-b))<(.03201 if o.name.startswith("QY_Cord_") else .02),o.name
+        if new and o.name=="QY_Head_H35" and os.getenv("TA10_CHIN")=="1":
+            # A/B only. Restore pre-Zone02 split normals inside the submental window.
+            x,y,z=(a*1000).T
+            ids=verts(m.loops,"vertex_index",1,np.int32).ravel()
+            mask=((abs(x)<30)&(y<-45)&(z>1454)&(z<1499))[ids]
+            field=verts(s.corner_normals,"vector",3)
+            field[mask]=verts(m.corner_normals,"vector",3)[mask]
+            s.normals_split_custom_set(field.tolist())
+            s.update()
+        if new:
+            assert np.array_equal(a,b),o.name
+            def blocks(mesh):return {k.name:verts(k.data,"co",3) for k in mesh.shape_keys.key_blocks} if mesh.shape_keys else {}
+            l,r=blocks(m),blocks(s)
+            assert l.keys()==r.keys() and all(np.array_equal(l[k],r[k]) for k in l),o.name
         # Keep Blender's packed custom normals intact. Re-encoding can zero a tangent on Tunic 6827.
         weights=[[(o.vertex_groups[g.group].name,g.weight) for g in v.groups] for v in m.vertices]
         old=m
@@ -102,7 +120,9 @@ def prepare(study,folder,fallback):
             attr.data[i].color=parts[o.name].data.color_attributes["FitColor"].data[i].color
         else:fallback(o,p,i,mat,attr)
     def finish(mesh):
-        assert counts==[38548,48409],counts
+        assert counts==[38548,59337 if new else 48409],counts
+        if new:
+            assert len(slots)==16 and len(slots["QY_Tail_L"])==7945 and len(slots["QY_Belt"])==2983
         assert len(mesh.data.uv_layers)==1
         dst=mesh.data
         stats=np.bincount([p.material_index for p in dst.polygons])

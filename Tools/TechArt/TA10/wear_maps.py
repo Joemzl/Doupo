@@ -2,23 +2,24 @@
 import unreal as u
 from pathlib import Path
 from hashlib import sha256
-import json
+import json,os
 
 def setup(root,dst,cold):
     assert dst.endswith("/Trials/FitB_v03/")
     lib=u.EditorAssetLibrary
     tools=u.AssetToolsHelpers.get_asset_tools()
     edit=u.MaterialEditingLibrary
-    inputs=root.parent.parent/"Bake02"
+    new=os.getenv("TA10_ZONE03")=="1"
+    inputs=root.parent.parent/("Bake03" if new else "Bake02")
     hashes=json.loads((inputs/"read.json").read_bytes())["sha"]
     result={}
     audit={}
     for label in ("Portrait","Arms"):
         maps={}
         for kind,mode,srgb,green in (("BaseColor","TC_DEFAULT",True,False),("Normal","TC_NORMALMAP",False,True),("ORM","TC_MASKS",False,False)):
-            name="T_QY_"+label+"_"+kind
+            name=("T_QY_B03_" if new else "T_QY_")+label+"_"+kind
             file=inputs/(name+".png")
-            assert sha256(file.read_bytes()).hexdigest()==hashes[file.name[5:]]
+            assert sha256(file.read_bytes()).hexdigest()==hashes[label+"_"+kind+".png"]
             if not lib.does_asset_exist(dst+name):
                 assert not cold
                 task=u.AssetImportTask()
@@ -32,6 +33,10 @@ def setup(root,dst,cold):
             else:tex=lib.load_asset(dst+name)
             if not cold:
                 tex.set_editor_property("compression_settings",getattr(u.TextureCompressionSettings,mode))
+                if new:
+                    group={"Normal":"TEXTUREGROUP_CHARACTER_NORMAL_MAP","BaseColor":"TEXTUREGROUP_CHARACTER","ORM":"TEXTUREGROUP_CHARACTER_SPECULAR"}[kind]
+                    group=next(g for g in dir(u.TextureGroup) if g.replace("_","")==group.replace("_",""))
+                    tex.set_editor_property("lod_group",getattr(u.TextureGroup,group))
                 tex.set_editor_property("srgb",srgb)
                 tex.set_editor_property("flip_green_channel",green)
                 assert lib.save_loaded_asset(tex,only_if_is_dirty=False)
@@ -40,7 +45,8 @@ def setup(root,dst,cold):
             assert tex.get_editor_property("compression_settings")==getattr(u.TextureCompressionSettings,mode)
             maps[kind]=tex
             audit[name]=[mode,srgb,green]
-        name="M_QY_Bake02_"+label
+            if new:audit[name].append(str(tex.get_editor_property("lod_group")))
+        name=("M_QY_Bake03_" if new else "M_QY_Bake02_")+label
         if lib.does_asset_exist(dst+name):
             mat=lib.load_asset(dst+name)
         else:

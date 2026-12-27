@@ -11,7 +11,9 @@ def focus():
     log=(repo.parent/"CL-12/Saved/CL12/Wear05/Step30.log").read_bytes()
     assert hashlib.sha256(log).hexdigest()=="96310fa0093ac0f0ba4ce9ae2f8f429f43d8affdb5411f7fab0346e9ac2ef754"
     source=log.decode("utf8",errors="replace")
-    dest=root.parent/"Focus05"
+    import os
+    body=os.getenv("TA10_BODY04")=="1"
+    dest=root.parent/("FocusBody04" if body else "Focus05")
     dest.mkdir(exist_ok=True)
     base="/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/"
     world=u.EditorLoadingAndSavingUtils.load_map("/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit")
@@ -32,8 +34,8 @@ def focus():
     cap.set_editor_property("texture_target",rt)
     rows=[]
     load=u.EditorAssetLibrary.load_asset
-    for rev in ("b","f"):
-        mesh=load(base+"FitB_v03/SK_QY_FitB03"+rev)
+    for rev in (("f","Body04") if body else ("b","f")):
+        mesh=load(base+"FitB_v03/SK_QY_"+("Body04Study" if rev=="Body04" else "FitB03"+rev))
         assert mesh and len(mesh.get_all_morph_target_names())==39
         comp.set_skeletal_mesh_asset(mesh)
         for frame in (*range(72,80),*range(315,327)):
@@ -56,6 +58,10 @@ def focus():
             actor.set_actor_location_and_rotation(v(0,350,0),u.Rotator(yaw=rot),False,True)
             stats=u.FitBPreview.sample(comp,anim,phase,True,.58,0.)
             assert stats!="INVALID"
+            if body:
+                cap.set_editor_property("camera_cut_this_frame",True)
+                u.FitBPreview.capture(cap)
+                assert stats==u.FitBPreview.sample(comp,anim,phase,True,.58,0.)
             point=v(ex-x,350+ey-y,ez)
             for kind,fov,look in (("Player",83.9329,u.Rotator(yaw=yaw,pitch=pitch)),
                                   ("Zoom",30,u.MathLibrary.find_look_at_rotation(point,v(0,350,76)))):
