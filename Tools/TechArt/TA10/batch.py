@@ -27,14 +27,14 @@ sources = [
     (PROTO/"Animation/Travel/XiaoYan_Teen_QingYi_Travel.blend",
      "7389695f59ed79c9fc357307a2bbf99ff2d22467730f3bfbaefd285325518b60", "RunLeft RunRight RunBack")]
 TAKE = os.environ.get("TA10_TAKE","A")
-EXPECTED = {"A":23,"B":24,"C":30}[TAKE]
-if TAKE in ("B","C"):
+EXPECTED = {"A":23,"B":24,"C":30,"C2":30}[TAKE]
+if TAKE in ("B","C","C2"):
     path,checksum,labels = sources[0]
     sources[0] = (path,checksum,labels.replace(" DodgeBack "," "))
     sources.append((ANI/"Back_B.blend",
                     "af150308d6be6773f4bb60c8a76275d72b7ce0757f5d40cc5af6ba21b13d03e6",
                     "DodgeBack DodgeBackSettle"))
-if TAKE=="C":
+if TAKE.startswith("C"):
     sources = [
         (ANI/"Ground_JumpB.blend","1173b2297ab824fec39b3eb70d17e35d1f8b6bd924d400230882bdac31a31258",
          "Idle Run RunLeft RunRight RunBack RunStart RunStop RunLeftStart RunLeftStop RunRightStart "
@@ -42,6 +42,14 @@ if TAKE=="C":
         (*sources[0][:2],"Dodge DodgeLeft DodgeRight AirPunch1 AirPunch2 AirPunch3 AirPull AirBurst"),
         (*sources[-1][:2],"DodgeBackSettle"),
         (ANI/"Back_C.blend","992faca71537c6f1f9f49ff438dc95c4139fbfe9ab7986ed0f6c2a39bf775c61","DodgeBack")]
+if TAKE=="C2":
+    manifest = ANI/"take.json"
+    plan = json.loads(manifest.read_text("utf8"))
+    assert sha256(manifest.read_bytes().replace(b"\r\n",b"\n")).hexdigest()=="72a9ba95f587a8f8ddfc8a492a6090bc701613f4461abcb0a53d51b25ef2a584"
+    assert plan["bones"]==22 and plan["fps"]==FPS and plan["frame_zero"]==1
+    sources = sources[:2]
+    sources.append((ANI/"Back_C2.blend", plan["sha256"]["Back_C2.blend"],
+                    "DodgeBack DodgeBackSettle"))
 model = PROTO/"Model/V04/XiaoYan_Teen_QingYi_v04.blend"
 exporter = PROTO/"Rig/export.py"
 hands = PROTO/"Animation/hands.py"
@@ -117,6 +125,11 @@ def main():
         checked = api["check"](path)
         assert all("A_QY_"+k in checked["actions"] for k in labels.split())
         inputs[path.name] = expected
+    if TAKE.startswith("C2"):
+        assert plan["rig"]==inputs[api["FILE"].name]
+        assert set(owners)==set(plan["clips"])
+        for k,v in plan["clips"].items():
+            assert owners[k]==v["file"] and inputs[owners[k]]==plan["sha256"][owners[k]]
     OUT.mkdir(parents=True,exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -146,6 +159,11 @@ def main():
         for a in lib.actions:
             assert a.name in names and a.name not in clips
             clips[a.name] = bake(rig,a)
+            if TAKE.startswith("C2"):
+                v = plan["clips"][a.name]
+                assert abs(a["duration_s"]-v["duration_s"])<1.e-6 and len(clips[a.name]["poses"])==v["samples"]
+                assert abs(1+a["duration_s"]*FPS-v["last_frame"])<.001
+                assert abs(clips[a.name]["contact"]-v["contact_s"])<1.e-6
     assert len(clips)==EXPECTED and set(clips)==set(owners)
     info.update(take=TAKE,owners=owners,inputs=inputs,rest=rest,parents=parents,clips=clips,
                 fbx={k:digest(OUT/(k+".fbx")) for k in [SK,*clips]})
