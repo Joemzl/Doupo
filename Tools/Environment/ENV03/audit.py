@@ -3,7 +3,7 @@ import unreal as u,json
 from pathlib import Path
 root=Path(__file__).resolve().parents[3]
 stage=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
-assert stage.parent==root/'Saved/ENV03' and stage.name in ('Pass7','Pass7B','Pass7C','Pass7D')
+assert stage.parent==root/'Saved/ENV03' and stage.name in ('Pass7','Pass7B','Pass7C','Pass7D','Pass8B','Pass8C','Pass8D')
 dst='/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit'
 src=root/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE07'
 manifest=json.loads((src/'manifest.json').read_text())['meshes']

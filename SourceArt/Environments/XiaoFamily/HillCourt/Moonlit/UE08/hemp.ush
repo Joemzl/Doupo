@@ -1,0 +1,34 @@
+// U runs along the original eight-turn, 12m-long helical tube.
+// V winds once around each 4cm section. Keep the cloth and endgrain quadrants.
+float2 t=(ST-float2(.51,.01))/.48;
+if (ST.x>.5 && ST.y<.5)
+{
+    float theta=6.2831853*(t.y+0.179*t.x);
+    float rim=abs(cos(theta));
+    float load=smoothstep(.70,1.,rim);
+    float along=t.x*292.;
+    float thread=along + theta*.47746 + .044*sin(theta*5.+along*.15);
+    float footprint=fwidth(thread);
+    float lod=saturate(1.18-1.51*footprint)*(1.-.29*smoothstep(.09,.40,footprint));
+    float a=6.2831853*thread;
+    float valley=pow(saturate(.5+.5*cos(a)),3.);
+    float key=pow(saturate(.5+.5*cos(a-1.63)),2.);
+    float fray=sin(3.*a+sin(a*.23)+.5*cos(theta*15.));
+    float yarn=1.03 + lod*(.28*key-.61*valley+.064*fray*saturate(1.-4.*footprint));
+    float3 wash=lerp(Pigment,float3(.489,.337,.149),.28);
+    wash*=lerp(float3(1.08,1.01,.93),float3(.52,.38,.29),load);
+    return wash*yarn;
+}
+if (ST.x<.5 && ST.y<.5)
+{
+    float2 uv=(ST-.01)/.48;
+    float p=uv.x*72.+.23*sin(uv.y*9.+uv.x*30.)+.07*sin(uv.y*18.+uv.x*116.);
+    float light=1.+.18*sin(6.2831853*p)+.05*sin(p*15.+.3*cos(uv.y*34.));
+    float split=pow(saturate(.5+.5*sin(p*2.54+1.65*sin(p*.36+uv.y*3.))),9.);
+    float wear=smoothstep(-.25,.72,sin(uv.y*8.+p*2.1));
+    float cut=1.-.58*split*(.38+.62*wear);
+    float ends=smoothstep(.0,.041,min(uv.y,1.-uv.y));
+    float3 tone=Pigment*float3(.94,.965,1.00);
+    return tone*lerp(1.,light*cut,saturate(1.32-2.*fwidth(p)))*(.81+.19*ends);
+}
+return Pigment;

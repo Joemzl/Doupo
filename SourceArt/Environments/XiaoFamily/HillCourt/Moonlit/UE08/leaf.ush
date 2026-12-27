@@ -1,0 +1,10 @@
+// Diffuse colour variation on existing leaf islands. Unit direction follows Moon.
+float3 p=WorldCm*.01;
+float leaf=sin(dot(p,float3(5.48,3.42,2.1)))+.42*cos(dot(p,float3(-8.24,3.51,2.7)));
+float group=.5+.5*sin(dot(p,float3(1.7,-2.54,4.65))+.5*leaf);
+float facing=saturate(dot(N,float3(.474,-.629,.616)));
+float side=pow(facing,2.)*group;
+float3 cool=float3(.73,.88,1.06);
+float3 warm=float3(1.25,1.08,.78);
+float3 color=lerp(cool,warm,group)*Pigment*(.81+.17*leaf+.24*group);
+return color+MOON_GAIN*min(float3(.087,.17,.22),side*float3(.105,.225,.294));

@@ -109,6 +109,11 @@ assert len(frames)==len(selection)
 view('Bark',-200,(-615,-419,183),6,-119)
 view('Stone',-200,(122,-258,92),-9,-144)
 view('Cord',130,(47,243,112),-4,-112.6)
+if stage.name in ('Pass8B','Pass8C','Pass8D'):
+    selected=['Cord','Face','Short','ProposedA','ProposedB220','ProposedB170','ProposedB170_lock',
+              'ProposedB220_lock','A','Bark','Turn300','Orbit180','RockC','Plan','Side','JumpDown']
+    frames=sorted([r for r in frames if r['name'] in selected],key=lambda r:selected.index(r['name']))
+    assert len(frames)==len(selected)
 (out/'eyes.json').write_text(json.dumps(frames,indent=2)+'\n',encoding='utf8')
 counter=0
 index=0

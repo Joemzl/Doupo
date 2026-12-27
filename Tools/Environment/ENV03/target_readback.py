@@ -1,11 +1,11 @@
-"""Only read the approved LOD0 render section in the disposable Pass5 project."""
+"""Only read the approved LOD0 render section in a disposable project."""
 from pathlib import Path
 import unreal as u
 import hashlib,json
 
 root=Path(__file__).resolve().parents[3]
 stage=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
-assert stage.parent==root/'Saved/ENV03' and stage.name in ('Night4','Pass4','Pass5')
+assert stage.parent==root/'Saved/ENV03' and stage.name in ('Night4','Pass4','Pass5','Pass8B','Pass8C','Pass8D')
 rel='Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_TrainingTarget'
 digest=hashlib.sha256((stage/'Content'/(rel+'.uasset')).read_bytes()).hexdigest()
 assert digest=='12f3bddf4727c7d170ff870f76679044f795698f89cfb65a5eae78956733299e'
