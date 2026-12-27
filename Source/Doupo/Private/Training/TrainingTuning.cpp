@@ -2,6 +2,7 @@
 #include "Dom/JsonObject.h"
 #include "Serialization/JsonSerializer.h"
 #include "Misc/FileHelper.h"
+#include "Misc/SecureHash.h"
 
 namespace Doupo::Training
 {
@@ -40,10 +41,23 @@ bool FLoop::ReadHillCourt()
 {
     FString Json;
     TSharedPtr<FJsonObject> Root;
-    if (!FFileHelper::LoadFileToString(Json,*(FPaths::ProjectDir()/TEXT("data/combat_params.json"))) ||
+    TArray<uint8> Bytes;
+    if (!FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectDir()/TEXT("data/combat_params.json"))) || Bytes.IsEmpty()) return false;
+    // Compare the very buffer passed to the parser to the script's input,
+    // including BOM and line endings. SHA256 is recorded by the launcher.
+    FString SHA=TEXT("unmeasured"),Expected;
+    const TCHAR* Cmd=FCommandLine::Get();
+    FParse::Value(Cmd,TEXT("M1ConfigSHA256="),SHA);
+    const bool Measured=FParse::Value(Cmd,TEXT("M1ConfigBytes="),Expected);
+    if (Measured && !FMD5::HashBytes(Bytes.GetData(),Bytes.Num()).Equals(Expected,ESearchCase::IgnoreCase)) return false;
+    FFileHelper::BufferToString(Json,Bytes.GetData(),Bytes.Num());
+    if (
         !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Root) || !Root.IsValid() ||
         !ApplyHillCourt(*Root,*this)) return false;
-    UE_LOG(LogTemp,Display,TEXT("M1HillCourt source=json lesson=%.2f"),Guide.LessonDistance);
+    const auto& Rig=Camera.Framing;
+    UE_LOG(LogTemp,Display,TEXT("M1HillCourt source=json sha256=%s bytesMatch=%d lesson=%.2f lock_orbit_deg_per_sec=%.2f free_arm_m=%.4f lock_arm_m=%.4f pivot_height_m=%.4f shoulder_right_m=%.4f close_yaw_deg=%.3f pitch_deg=%.3f fov_4_3_deg=%.3f punch_reach_m=%.4f post_stop_m=%.4f lesson_distance_m=%.4f"),
+        *SHA,Measured,Guide.LessonDistance,OrbitLimit,Rig.FreeArm/100.,Rig.LockArm/100.,Rig.Height/100.,
+        Shoulder/100.,Rig.CloseAngle,Rig.BasePitch,Rig.Fov,FistReach/100.,StopDistance/100.,Guide.LessonDistance/100.);
     return true;
 }
 }

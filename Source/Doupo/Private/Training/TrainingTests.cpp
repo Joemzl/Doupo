@@ -523,7 +523,9 @@ bool FTrainingTests::RunTest(const FString& Parameters)
             S.Advance(Axes,FrameSeconds);
             return Travel.Update(S,S.P-Before,FrameSeconds,false);
         };
+        const FVector BeforeLeft=S.P;
         TestTrue(TEXT("travel left at rim"),Walk(0,-1,true)==EMove::Run && Travel.Weight[1]>.999);
+        Near(TEXT("orbit first phase uses swept chord"),Travel.FirstStep,(S.P-BeforeLeft).Size2D()/S.Rules.Speed);
         TestTrue(TEXT("travel neutral gap"),Walk(0,0)==EMove::Run && Travel.Weight[1]>.999);
         double LastRight = 0;
         for (int Frame=0; Frame<FPS/5; ++Frame)
