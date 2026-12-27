@@ -9,10 +9,11 @@ lab=base/"Saved/TA10"
 rig=base/"SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE"
 def read(p):return json.loads(p.read_bytes())
 def digest(p):return sha256(p.read_bytes()).hexdigest()
-p=rig/"Release.sha256"
+historical=rig/"History/CL05"
+p=historical/"Release.sha256"
 assets={k:h for h,k in (row.split() for row in p.read_text().splitlines())}
 assert len(assets)==74
-lfs=subprocess.check_output(["git","lfs","ls-files","-l","--include=Content/Doupo/Characters/XiaoYan/Teen/QingYi/**"],cwd=base,text=True)
+lfs=subprocess.check_output(["git","lfs","ls-files","-l","--include=Content/Doupo/Characters/XiaoYan/Teen/QingYi/**","ad0e11c"],cwd=base,text=True)
 assert {row[67:]:row[:64] for row in lfs.splitlines()}==assets
 folder=lab/"Lineup05/Studio/CL05"
 rec=read(folder/"capture.json")
@@ -43,7 +44,7 @@ for state in ("Half","Fist"):
     assert checks[state]>20
 print("Studio",checks)
 bench=lab/"BWear/Wear/Bake05UE08"
-summary=dict(release="bbbf1f0",receipt=digest(rig/"Release.json"),studio=rec,studio_changes=checks,
+summary=dict(release="bbbf1f0",receipt=digest(historical/"Release.json"),studio=rec,studio_changes=checks,
              client=read(lab/"Bake05A.json"),comparison=read(lab/"CL05P2/client.json"),
              veil=read(lab/"VeilD01.json"),source=read(lab/"BWear/Bake05/read.json"),
              scenes={name:read(bench/name/"check.json") for name in ("Auto","Full","Mip0","Mip3","Mip4","Raw","Both","Warm","MoonRef","MoonA","MoonB","MoonCold")})

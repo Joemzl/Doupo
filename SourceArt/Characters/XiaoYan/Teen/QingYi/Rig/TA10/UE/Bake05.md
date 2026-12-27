@@ -1,6 +1,8 @@
 # 萧炎 · 少年期 · 青衣 | 整身材质与正式发布
 
-第一章 1-3，PM-28。制作人、主美选定原版 [CL05](CL05.md)，排除 [CL05P2](CL05P2.md)。TA-10 释放 bbbf1f0 的正式目录 `Content/Doupo/Characters/XiaoYan/Teen/QingYi/`、[Release.json](Release.json) 与 [Release.sha256](Release.sha256)。4cb6215 只固定两份回执为 LF。后续由制作人合入，CL-12 核普通入口和原速动作，主美核同版画面，QA-02 复核正式构建。以下主关图均属发布前对照。
+当前版本请看 [CL05Nape 后颈定版](StudioCL05Nape/README.md)。下文保留首次 CL05 发布记录。
+
+第一章 1-3，PM-28。制作人、主美选定原版 [CL05](CL05.md)，排除 [CL05P2](CL05P2.md)。TA-10 释放 bbbf1f0 的正式目录 `Content/Doupo/Characters/XiaoYan/Teen/QingYi/`、[原 Release.json](History/CL05/Release.json) 与 [原 Release.sha256](History/CL05/Release.sha256)。4cb6215 只固定两份回执为 LF。后续由制作人合入，CL-12 核普通入口和原速动作，主美核同版画面，QA-02 复核正式构建。以下主关图均属发布前对照。
 
 ## 交接与复跑
 
