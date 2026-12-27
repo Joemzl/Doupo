@@ -12,7 +12,9 @@ def capture_review(neck):
     root = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
     assert root==Path(__file__).resolve().parents[3]/"Saved/TA10/BWear/Wear/QYTest"
     assert inspect in ("","SkinA","SkinB","SkinD","FaceP1")
-    folder = root.parent/("FaceP1b" if inspect=="FaceP1" else inspect or ("Tilt" if neck else "Face"))
+    bench=os.getenv("TA10_BENCH","")
+    assert bench in ("","Reference","Baked")
+    folder = root.parent/("Bench"+bench) if bench else root.parent/("FaceP1b" if inspect=="FaceP1" else inspect or ("Tilt" if neck else "Face"))
     folder.mkdir(exist_ok=True)
     A = "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/"
     B = A.replace("FitA_v01","FitB_v01")
@@ -24,7 +26,14 @@ def capture_review(neck):
     actor = actors.spawn_actor_from_class(u.SkeletalMeshActor,v(0,350,0),u.Rotator(yaw=-90),transient=True)
     comp = actor.get_component_by_class(u.SkeletalMeshComponent)
     comp.set_mobility(u.ComponentMobility.MOVABLE)
-    comp.set_skeletal_mesh_asset(load(B.replace("FitB_v01","FitB_v03")+"SK_QY_FitB03b" if inspect=="FaceP1" else B.replace("FitB_v01","FitB_v02")+"SK_QY_FitB02" if inspect=="SkinD" else B+"SK_QY_"+(inspect if inspect in ("SkinB","SkinD","FaceP1") else "FitB")))
+    asset=B+"SK_QY_"+("SkinB" if inspect=="SkinB" else "FitB")
+    if inspect=="SkinD":asset=B.replace("FitB_v01","FitB_v02")+"SK_QY_FitB02"
+    if inspect=="FaceP1" or bench:asset=B.replace("FitB_v01","FitB_v03")+"SK_QY_FitB03b"
+    if bench=="Reference":asset=B.replace("FitB_v01","FitB_v03")+"SK_QY_FitB03f"
+    if bench=="Baked":asset=B.replace("FitB_v01","FitB_v03")+"SK_QY_Zone02Study"
+    mesh=load(asset)
+    assert mesh and len(mesh.get_all_morph_target_names())==39
+    comp.set_skeletal_mesh_asset(mesh)
     cam = actors.spawn_actor_from_class(u.SceneCapture2D,v(85,815.742,286.123),u.Rotator(yaw=-90,pitch=-14),transient=True)
     cap = cam.get_component_by_class(u.SceneCaptureComponent2D)
     cap.set_editor_property("capture_every_frame",False)
@@ -45,12 +54,16 @@ def capture_review(neck):
         assert stats!="INVALID"
         point,aim,fov = {"front":((164,162,125),(0,350,87),35),"rear":((75,570,115),(0,350,83),33),
                          "side":((-153,470,110),(-12,350,79),39),"tail":((-89,519,105),(-16,350,78),22),"head":((74,182,161),(0,350,147),21),
+                         "arm":((0,0,0),(0,0,1),38),
                          "player":((85,815.742,286.123),(85,350,170),55)}[view]
         h = comp.get_socket_location("head")
         ang = math.radians(angle)
         point = (-140*math.sin(ang)+h.x,h.y-140*math.cos(ang),h.z+11)
         aim = (h.x,h.y,h.z+4)
         fov = 21
+        if view=="arm":
+            aim=(h.x+8,h.y,h.z-29)
+            fov=38
         cam.set_actor_location_and_rotation(v(*point),u.MathLibrary.find_look_at_rotation(v(*point),v(*aim)),False,True)
         cap.set_editor_property("fov_angle",fov)
         token = channel
@@ -72,7 +85,14 @@ def capture_review(neck):
     angle=0
     shot("Warm0","Idle",0,True)
     shot("Warm1","Idle",0,True)
-    for j,angle in enumerate((0,38,-38)):
+    if bench:
+        # Old and baked inputs share light, transforms, controller and lens.
+        for j,angle in enumerate((0,38,-38)):
+            for prefix,clip,phase,blink in (("Open","Idle",0.,0.),("Half","Idle",0.,.5),("Closed","Idle",0.,1.),
+                      ("Up","NeckProbe",.25,0.),("Down","NeckProbe",.75,0.),("Arm","DodgeRight",.13/.28,0.)):
+                for channel,suffix in (("SCS_FINAL_COLOR_LDR","lit"),("SCS_BASE_COLOR","base"),("SCS_NORMAL","normal")):
+                    shot(f"{prefix}{j}_{suffix}",clip,phase,True,blink=blink,view="arm" if prefix=="Arm" else "front",channel=channel)
+    for j,angle in enumerate(() if bench else (0,38,-38)):
         if inspect:
             gaze(0,0)
             for state in (0,.5,1):

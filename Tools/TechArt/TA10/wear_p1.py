@@ -134,18 +134,25 @@ def scan():
 
 def hem04():
     from hashlib import sha256
-    import shutil
+    import os,shutil
     relief()
-    for file,digest in (("Assembly/Hem04/Front.npz","79d406875a452ee6d29691a57e65666f66b8f1d8ee8c981dc6f487b460513259"),
+    front = ("Assembly/Hem04/Front.npz","79d406875a452ee6d29691a57e65666f66b8f1d8ee8c981dc6f487b460513259")
+    if os.getenv("TA10_HEM05")=="1":
+        assert all(os.getenv(k)=="1" for k in ("TA10_INNER","TA10_SIDEFIT","TA10_PANTS"))
+        front = ("Assembly/Hem05/Front05.npz","cc6bda2c27486502d90c2ebf109faff2ebe771fa946188d058f9a2e81867107c")
+    for file,digest in (front,
                         ("hem_right.py","342293d56a66e534f6505c778274d91317ba9ec366c8d69c4ecf53323f900189")):
         copy = work/Path(file).name
         shutil.copyfile(state["source"]/file,copy)
         assert sha256(copy.read_bytes()).hexdigest()==digest
     mod = runpy.run_path(str(work/"hem_right.py"))
-    mod["replace_trial"](obj["QY_FrontFlap"],work/"Front.npz")
+    mod["replace_trial"](obj["QY_FrontFlap"],work/Path(front[0]).name)
     bpy.context.view_layer.update()
 
+revision = runpy.run_path(str(Path(__file__).with_name("wear_variant.py")))["revision"]
+
 def hem_release():
+    revision()
     hem04()
     # A local basis translation, identical in every key. No added driver.
     tail = obj["QY_Tail_L"]
@@ -163,6 +170,109 @@ def hem_release():
     import os
     if os.getenv("TA10_PANTS")=="1":
         pants_trial()
+        if os.getenv("TA10_SIDEFIT")=="1":
+            side_relief()
+            if os.getenv("TA10_INNER")=="1":
+                inner_relief()
+                if os.getenv("TA10_LINER")=="1":
+                    assert os.getenv("TA10_HEM05")=="1"
+                    liner_relief()
+
+def liner_relief():
+    # Keep the existing waistband. Constrain the lower lining inside the tucked thigh.
+    o=obj["QY_Lining_L"]
+    weight=r(.18,.58,(np.arange(520)//40)/12)
+    for k in o.data.shape_keys.key_blocks:
+        q=arr(k.data,"co",3).astype(float)*1000
+        x,y,z=q.T
+        x+=weight*(8+(100-x)*.5)
+        y+=weight*(19+(-27-y)*.5)
+        k.data.foreach_set("co",np.asarray(.001*q,np.float32).ravel())
+        if k.name=="Basis":
+            o.data.vertices.foreach_set("co",np.asarray(.001*q,np.float32).ravel())
+    o.data.update()
+    # Hem05 and TA redistribute only the opposite inner fold. No change to white side edge.
+    front=obj["QY_FrontFlap"]
+    x,y,z=arr(front.data.vertices,"co",3).astype(float).T*1000
+    fade=r(27,-12,x)*r(-120,-66,x)*r(906,840,z)
+    for name,dz in (("Spread_R",16),("HemDrop",9)):
+        block=front.data.shape_keys.key_blocks[name]
+        q=arr(block.data,"co",3).astype(float)*1000
+        q[:,2]+=dz*fade
+        block.data.foreach_set("co",np.asarray(.001*q,np.float32).ravel())
+    front.data.update()
+    bpy.context.view_layer.update()
+
+def inner_relief():
+    # Existing left-lift drop must not drive the opposite inner fold below the hem.
+    front=obj["QY_FrontFlap"]
+    x,y,z=arr(front.data.vertices,"co",3).astype(float).T*1000
+    block=front.data.shape_keys.key_blocks["HemDrop"]
+    q=arr(block.data,"co",3).astype(float)*1000
+    fade=r(20,-16,x)*r(-110,-65,x)*r(909,846,z)
+    q[:,2]+=np.maximum(0,z-q[:,2])*fade
+    block.data.foreach_set("co",np.asarray(.001*q,np.float32).ravel())
+    front.data.update()
+    # Medial left thigh return exposed once the loose lining follows the thigh.
+    o=obj["QY_Trouser_L"]
+    x,y,z=arr(o.data.vertices,"co",3).astype(float).T*1000
+    inner=r(110,38,x)*r(700,804,z)*r(938,870,z)
+    for k in o.data.shape_keys.key_blocks:
+        q=arr(k.data,"co",3).astype(float)*1000
+        q[:,0]+=(105-x)*.73*inner
+        q[:,1]-=25*inner*r(-39,25,y)
+        q[:,2]+=28*inner
+        k.data.foreach_set("co",np.asarray(.001*q,np.float32).ravel())
+        if k.name=="Basis":
+            o.data.vertices.foreach_set("co",np.asarray(.001*q,np.float32).ravel())
+    o.data.update()
+    bpy.context.view_layer.update()
+
+def side_relief():
+    # Keep all key names. Add only local deltas to existing abduction controls.
+    for label in ("Tail_L","Trouser_L","Trouser_R"):
+        o=obj["QY_"+label]
+        name="Spread_"+label[-1]
+        block=o.data.shape_keys.key_blocks.get(name) or o.shape_key_add(name=name,from_mix=False)
+        q=arr(block.data,"co",3).astype(float)*1000
+        x,y,z=arr(o.data.vertices,"co",3).astype(float).T*1000
+        if label=="Tail_L":
+            q[:,0]+=65*r(812,510,z)
+        elif label=="Trouser_R":
+            a=r(500,625,z)*r(927,780,z)
+            q[:,0]+=36*a*r(-58,-139,x)
+            q[:,1]+=27*a*r(10,-99,y)
+        else:
+            a=r(500,625,z)*r(932,795,z)
+            q[:,0]-=12*a*r(57,144,x)
+            q[:,1]+=12*a*r(15,-87,y)
+        block.data.foreach_set("co",np.asarray(.001*q,np.float32).ravel())
+        o.data.update()
+    # Let the lower lining follow the thigh rather than hang from the belt.
+    o=obj["QY_Lining_L"]
+    keys=o.data.shape_keys.key_blocks
+    rest=arr(o.data.vertices,"co",3).astype(float)*1000
+    assert len(rest)==520
+    t=(np.arange(len(rest))//40)/12
+    weight=r(.14,.85,t)
+    group=o.vertex_groups.get("thigh_l") or o.vertex_groups.new(name="thigh_l")
+    for j in range(13):
+        idx=list(range(40*j,40*j+40))
+        w=float(weight[j*40])
+        group.add(idx,w,"REPLACE")
+        o.vertex_groups["pelvis"].add(idx,1-w,"REPLACE")
+    end=r(.10,.69,t)
+    new=rest.copy()
+    new[:,0]+=end*(99-rest[:,0])*.71
+    new[:,1]+=end*(-27-rest[:,1])*.71
+    for k in keys:
+        q=arr(k.data,"co",3).astype(float)*1000
+        q=new+(q-rest)*(1-weight[:,None])
+        k.data.foreach_set("co",np.asarray(.001*q,np.float32).ravel())
+        if k.name=="Basis":
+            o.data.vertices.foreach_set("co",np.asarray(.001*q,np.float32).ravel())
+    o.data.update()
+    bpy.context.view_layer.update()
 
 def pants_trial():
     # Existing control, only the hidden right thigh. No changes to Hem04.

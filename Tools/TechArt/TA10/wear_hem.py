@@ -20,7 +20,7 @@ def hits():
             if a:result[k]=a
     return result
 out={}
-for angle in ("14","12"):
+for angle in (("12",) if os.getenv("TA10_SIDEFIT")=="1" else ("14","12")):
     d["readback"](json.loads((w/("Hem"+angle)/"c3poses.json").read_bytes()))
     report={}
     for i in range(157):
@@ -46,4 +46,4 @@ for angle in ("14","12"):
                 if a:report[f"{i}/{j}"]=a
         out[angle][k]=report
         print(angle,k,len(report),flush=True)
-        (w/("pantsue.json" if os.getenv("TA10_PANTS")=="1" else "hem04ue.json")).write_text(json.dumps(out,indent=1))
+        (w/("pantsue05.json" if os.getenv("TA10_HEM05")=="1" else "pantsue.json" if os.getenv("TA10_PANTS")=="1" else "hem04ue.json")).write_text(json.dumps(out,indent=1))

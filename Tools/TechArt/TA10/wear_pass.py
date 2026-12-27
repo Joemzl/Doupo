@@ -32,4 +32,4 @@ for side in "LR":
             out["min_knee_cm"]=min(out["min_knee_cm"],(study["bones"]["calf_l"].head-study["bones"]["calf_r"].head).length*100)
     result[side]=out
     print(side,out["samples"],len(out["boot"]),len(out["legs"]),out["min_knee_cm"],flush=True)
-(w/"passblend.json").write_text(json.dumps(result,indent=1))
+(w/("passblend05.json" if os.getenv("TA10_HEM05")=="1" else "passblend.json")).write_text(json.dumps(result,indent=1))

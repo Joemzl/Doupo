@@ -37,4 +37,4 @@ for n in [*range(72,82),*range(672,680),69]:
         t,dodge,axis=p["angles"](n)
         p["pose"](t,dodge)
     probe(str(n))
-(w/("probepants.json" if os.getenv("TA10_PANTS")=="1" else "probe04.json")).write_text(json.dumps(out,indent=1))
+(w/("probepants05.json" if os.getenv("TA10_HEM05")=="1" else "probepants.json" if os.getenv("TA10_PANTS")=="1" else "probe04.json")).write_text(json.dumps(out,indent=1))
