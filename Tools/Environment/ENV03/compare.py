@@ -15,14 +15,17 @@ def comparison(old,new):
         rgb=np.asarray(Image.open(file).convert('RGB'))
         assert rgb.shape==(1080,1920,3) and rgb.std()>12
         entry={'sha256':hashlib.sha256(file.read_bytes()).hexdigest()}
-        if name in ['A','B220','B170','Face','A_lock','B220_lock','B170_lock']:
+        if name in ['A','B220','B170','A_lock','B220_lock','B170_lock']:
             prev=np.asarray(Image.open(old/file.name).convert('RGB'))
             for label,r in [('soil',[870,970,580,1360]),('zenith_strip',[8,50,860,1130])]:
                 def avg(data):
                     m=data[r[0]:r[1],r[2]:r[3],:]
                     luma=(m@[.2126,.7152,.0722])
-                    return [round(float(luma.mean()),2),round(float(luma.std()),2)]
-                entry[label]=[avg(prev),avg(rgb)]
+                    t=m.astype(float)/255.
+                    y=np.where(t<=.04045,t/12.92,((t+.055)/1.055)**2.4)@[.2126,.7152,.0722]
+                    return [round(float(luma.mean()),2),round(float(luma.std()),2),round(float(y.mean()),6)]
+                a0,a1=avg(prev),avg(rgb)
+                entry[label]=dict(old=a0,new=a1,display_stops=round(float(np.log2(a1[2]/a0[2])),3))
         records[name]=entry
     assert len(set(v['sha256'] for v in records.values()))==len(b)
     return records
