@@ -48,6 +48,11 @@ private:
     UPROPERTY() TObjectPtr<USkeletalMeshComponent> Body;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Dummy;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Thread;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> PalmStroke;
+    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> StrokeMaterial;
+    double StrokeBorn = -1;
+    void StartStroke(const Doupo::Training::FCue& Event, FVector End);
+    void EndStroke(const TCHAR* Reason);
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Wave;
     UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> WaveMaterial;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> LeadHand;

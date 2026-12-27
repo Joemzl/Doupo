@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$CoverShots, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$PalmProof, [switch]$PalmTrial, [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$CoverShots, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -108,6 +108,19 @@ if ($JumpFollow) {
 if ($Wear) {
     if (!$FitB -or !$Study -or $Footwork) { throw 'Wear requires -FitB -Study and no -Footwork.' }
     $Tune += '-M1Wear'
+}
+if ($PalmProof) {
+    if (!$Wear -or $Mode -ne 'Court' -or $DodgeView) { throw 'PalmProof requires -Mode Court -Study -Wear' }
+    $Tune += '-M1PalmProof'
+}
+if ($PalmTrial) {
+    if (!$FitB -or $Mode -notin 'Court','Motion','Replay','Shots','Hits','MotionMovie') { throw 'PalmTrial requires an isolated FitB run.' }
+    $Sub = 'Content/Doupo/FX/VFX03'
+    if ((Get-FileHash -LiteralPath "$Root/Saved/CL12/B4/$Sub/M_BurstPalm.uasset").Hash -ne 'e7b75a9c32098cf00f5c955abe362e75773a876dec76422f2586d89a0f55e2be') { throw 'Unexpected trial stroke' }
+    foreach ($Package in Get-ChildItem -LiteralPath "$Root/$Sub" -Filter '*.uasset') {
+        if ((Get-FileHash -LiteralPath "$Root/Saved/CL12/B4/$Sub/$($Package.Name)").Hash -ne (Get-FileHash -LiteralPath $Package.FullName).Hash) { throw "Trial mirror mismatch $Package" }
+    }
+    $Tune += '-M1PalmTrial'
 }
 if ($Feedback) {
     if ($Mode -ne 'Court') { throw 'Feedback is only valid for Court' }
@@ -257,6 +270,13 @@ $CurrentLog = Get-Item -LiteralPath $Log
 if ($CurrentLog.LastWriteTime -lt $Start -or $CurrentLog.Length -eq 0) { throw "Missing current log: $Log" }
 if (($UE07 -or $UE08) -and (Select-String -LiteralPath $Log -Pattern 'Error opening file|Failed to compile Material|Failed to load package')) {
     throw "$Version package or material failed to load, see $Log"
+}
+if ($PalmTrial -and !$NoFX -and !(Select-String -LiteralPath $Log -SimpleMatch 'M1StrokeTrial ready=1')) {
+    throw 'Requested BurstPalm trial missing. Normal effects remain available.'
+}
+if ($PalmProof -and $PalmTrial -and !$NoFX) {
+    $Shown = @(Select-String -LiteralPath $Log -SimpleMatch 'M1Stroke frame=')
+    if (!$Shown.Count -or !($Shown.Line -like "*visible=0 reason=clear*")) { throw 'No active F5 stroke proof' }
 }
 if ($FitB -and !(Select-String -LiteralPath $Log -SimpleMatch 'M1Garment afterPose=1 driver=307af89')) {
     throw "Missing B garment driver, see $Log"

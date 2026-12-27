@@ -113,6 +113,14 @@ void ATrainingPawn::PrepareScene()
 #endif
     const bool Official=!Trial && !Fixture;
     const FString Effect = TEXT("/Game/Doupo/FX/VFX03");
+#if WITH_EDITOR
+    const bool PalmTrial=Trial && IsRunningGame() && FParse::Param(FCommandLine::Get(),TEXT("M1PalmTrial"));
+    if (PalmTrial && !NoFX)
+    {
+        const FString Alias=Effect+TEXT("/");
+        FPackageName::RegisterMountPoint(Alias,FPaths::ProjectSavedDir()/TEXT("CL12/B4/Content")/Alias.RightChop(6));
+    }
+#endif
     bool Loaded = false;
     if (FPackageName::DoesPackageExist(Court/TEXT("L_Moonlit")))
     {
@@ -377,6 +385,24 @@ void ATrainingPawn::PrepareScene()
             WaveMaterial = Wave->CreateDynamicMaterialInstance(0,Ground);
         }
     }
+#if WITH_EDITOR
+    if (PalmTrial && !NoFX && Wave->GetStaticMesh())
+    {
+        if (auto* Stroke=TrainingAsset<UMaterialInterface>(Effect,TEXT("M_BurstPalm")))
+        {
+            PalmStroke=NewObject<UStaticMeshComponent>(this,TEXT("BurstPalm"));
+            PalmStroke->SetMobility(EComponentMobility::Movable);
+            PalmStroke->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            PalmStroke->SetCanEverAffectNavigation(false);
+            PalmStroke->SetCastShadow(false);
+            PalmStroke->SetVisibility(false);
+            PalmStroke->SetStaticMesh(Wave->GetStaticMesh());
+            StrokeMaterial=PalmStroke->CreateDynamicMaterialInstance(0,Stroke);
+            PalmStroke->RegisterComponent();
+        }
+        UE_LOG(LogTemp,Display,TEXT("M1StrokeTrial ready=%d"),StrokeMaterial!=nullptr);
+    }
+#endif
     auto* Line = NoFX ? nullptr : TrainingAsset<UMaterialInterface>(Effect,TEXT("M_PullThread"));
     if (Line)
     {
