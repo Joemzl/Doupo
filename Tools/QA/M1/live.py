@@ -2,6 +2,7 @@
 
 python -X utf8 -B Tools/QA/M1/live.py <单批目录> --build <40 位候选提交> --receipt <Build-ID.json> --rig <TA冷读.json> --content <Content>
 独立验包只传 --rig <cold.json 或 Body04.json> --content <Content>，不签正式入口。
+正式只认 fb9c708 CL05Nape。独立验包加 --history 可查 4cb6215 原 CL05 两份清单与实物，不接构建回执。
 正式 --content 和 --rig 默认取参数文件所在工程的 Content 与 Rig/TA10/UE/Release.json。
 构建原件旁保留每场 Receipt-Editor-运行号.json。按日志原字节校验，不能重存或截取。
 正式双档核对 JSON、同场模块、实装来源与终点。旧样本需显式 --history，不能签当前候选。
@@ -171,15 +172,29 @@ def package_digest(package,name,*,surface=False):
     return hashlib.sha256(raw).hexdigest()
 
 
-def release_manifest(rig,data):
-    """CL05 4cb6215 的 LF 原件。先校准两份清单，再核 74 个未烹饪实物。"""
+CL05_ARCHIVE = (
+    ("58828ccb0bd3b3b10febd4565d0c817a","d833cc06027e38782f753f09868dc56ea4513eb688ed563fa569fcaea8fdc5b8"),
+    ("c09391f4b59e75464bbcec232398cd7e","17f3ef32838ab6b6d13f26b0b8ad08ea820faf35e19e94be11a9a49b667862bb"))
+CL05_NAPE = (
+    ("4f558856f65c73000e10dca91127689f","5853c827dc7e30c86894edc947b6ff288f54ff0b0a7011519393a8894e3d2a97"),
+    ("cf789825888d33094e35517771631bd1","9f9ef43ec41ad6a36c9fe824f52b22df9d6f357b35931ce1efff67c2b030d222"))
+PORTRAIT = "T_QY_05_Portrait_BaseColor"
+NAPE_SHA = "ba394ff338ab346abf4a0140ee6d6206dff2bd974d235de34acd6acf8b9b92f1"
+
+
+def release_manifest(rig,data,*,archive=False):
+    """核准 LF 原件必须成对。旧 CL05 只在显式独立查询时使用。"""
     manifest = rig.with_name("Release.sha256")
-    for file,md5,sha in (
-        (rig,"58828ccb0bd3b3b10febd4565d0c817a","d833cc06027e38782f753f09868dc56ea4513eb688ed563fa569fcaea8fdc5b8"),
-        (manifest,"c09391f4b59e75464bbcec232398cd7e","17f3ef32838ab6b6d13f26b0b8ad08ea820faf35e19e94be11a9a49b667862bb")):
+    pins = CL05_ARCHIVE if archive else CL05_NAPE
+    label = "历史 CL05" if archive else "正式 CL05Nape"
+    for file,(md5,sha) in zip((rig,manifest),pins,strict=True):
         buf = file.read_bytes()
         require(b"\r" not in buf and hashlib.md5(buf,usedforsecurity=False).hexdigest()==md5
-                and hashlib.sha256(buf).hexdigest()==sha,file.name+" 非核准 CL05 LF 发布原件")
+                and hashlib.sha256(buf).hexdigest()==sha,file.name+" 非核准 "+label+" LF 原件")
+    require(data["manifest"]==manifest.name and data["manifest_sha256"]==pins[1][1],"发布表摘要错配")
+    if not archive:
+        require(data["variant"]=="CL05Nape" and data["base_manifest_sha256"]==CL05_ARCHIVE[1][1]
+                and data["surface_packages"][PORTRAIT]==NAPE_SHA,"后颈定版或基准表不符")
     expected = {relative:(data["packages"] | data["surface_packages"])[name]
                 for name,relative in (PACKAGES | SURFACES).items()}
     found = qa.fields((name,digest) for digest,name in
@@ -187,11 +202,12 @@ def release_manifest(rig,data):
     require(found==expected and len(found)==74,"两份 CL05 清单不一致")
 
 
-def verify_assets(rig, content, path=None):
+def verify_assets(rig, content, path=None, *, archive=False):
     """无构建回执时仅验冷读实物，不能判为主工程发布。"""
     data = json.loads(rig.read_bytes(),object_pairs_hook=qa.fields)
     keys,samples = check_cold(data)
     stage = data.get("stage","cold")
+    require(not archive or (path is None and stage=="release"),"历史 CL05 仅限独立验包，禁止签入构建")
     current = path is not None or stage=="release" or any(k in data for k in ("surface_packages","surface_paths","all_package_count"))
     if path is not None:
         require(stage=="release",f"试装或未确认发布阶段 {stage}，正式复核须 TA10.1 release")
@@ -201,7 +217,7 @@ def verify_assets(rig, content, path=None):
     if current:
         surfaces(data)
     if stage=="release":
-        release_manifest(rig,data)
+        release_manifest(rig,data,archive=archive)
     package_paths = PACKAGES | (SURFACES if current else {})
     for name,relative in sorted(package_paths.items()):
         package = content/relative.removeprefix("Content/")
@@ -210,7 +226,8 @@ def verify_assets(rig, content, path=None):
         require(digest==data[group][name].lower(),name+" 实物与 TA 冷读摘要不符")
         if path is not None:
             require(digest==str(record["files"].get(relative,"")).lower(),name+" 主构建缺包或摘要不符")
-    print("青衣",stage,"22 骨、39 键、三槽、63 段",len(package_paths),"包",keys,"采样键",samples,"回读点",qa.hash_file(rig))
+    label = "历史 CL05" if archive else "CL05Nape" if stage=="release" else stage
+    print("青衣",label,"22 骨、39 键、三槽、63 段",len(package_paths),"包",keys,"采样键",samples,"回读点",qa.hash_file(rig))
     if path is not None:
         return Release(path,record["digest"],ROOT+SKELETON+"."+SKELETON,data["engine"])
 
@@ -1057,9 +1074,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         if args.root is None:
-            require(args.rig and args.content and not (args.build or args.history or args.receipt or args.params
-                    or args.hill_court),"独立验包仅传 --rig 和 --content，双档复核需批次路径及 --build")
-            verify_assets(args.rig,args.content)
+            require(args.rig and args.content and not (args.build or args.receipt or args.params
+                    or args.hill_court or args.capture_only or args.resource_proof),
+                    "独立验包仅传 --rig 和 --content，可加 --history 查旧 CL05")
+            verify_assets(args.rig,args.content,archive=args.history)
             print("仅核对冷读与包，未核正式入口、正式发布或实机效果")
             raise SystemExit(0)
         require(args.build,"双档复核需 --build")
