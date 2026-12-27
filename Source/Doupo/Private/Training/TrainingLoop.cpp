@@ -178,7 +178,7 @@ void FLoop::Start(EMove Next, FVector Direction)
             DodgeRoom=FVector::Dist2D(P,Prediction.P);
             // Static obstacles only. Never feed the study lens back into
             // steering, a collision sweep, body facing or the action clock.
-            Camera.LeadDodge=Camera.Framing.DodgeView && Camera.Locked &&
+            Camera.LeadDodge=(Camera.Framing.ConfiguredLens || Camera.Framing.DodgeView) && Camera.Locked &&
                 ((Front>.40 && Front<.90 && DodgeRoom<Rules.DodgeDistance-.001 &&
                   FMath::PointDistToSegment(T,P,Prediction.P)>170.) ||
                  (FMath::Abs(Front)<.1 && Distance()<=130. && DodgeRoom>Distance() &&

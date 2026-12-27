@@ -218,8 +218,9 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
     // Keep the approved side angle at 170 cm and beyond. Reserve room
     // for both boots before takeoff, so Ctrl itself never turns the lens.
     const double Clearance=(1.-FMath::SmoothStep(68.,130.,ToTarget.Size2D()))*LockBlend;
-    const double Trial=1.-FMath::SmoothStep(108.,170.,ToTarget.Size2D());
-    const double Extra=Framing.CloseTrial ? Trial*(25.+16.*LockBlend) : 24.*Clearance;
+    const double Trial=1.-FMath::SmoothStep(Framing.Full,Framing.FadeEnd,ToTarget.Size2D());
+    const double Extra=Framing.ConfiguredLens || Framing.CloseTrial ?
+        Trial*(FMath::Lerp(Framing.NearFree,Framing.NearLock,LockBlend)-Framing.CloseAngle) : 24.*Clearance;
     const double Goal = FMath::Lerp(Framing.FarAngle,Framing.CloseAngle+Extra,Close*Weight);
     SideAngle = FMath::Lerp(SideAngle,Goal,Smooth(4.,Dt));
     // Fixed study cameras only. Keep the steering yaw, sweep, shoulder,
@@ -237,7 +238,7 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
         const double Bearing=Dodging ? LeadYaw : ToTarget.Rotation().Yaw;
         const double GoalYaw=OpticalYaw+Lead*FMath::FindDeltaAngleDegrees(OpticalYaw,Bearing+Orbit-SideAngle);
         const double DeltaYaw=FMath::FindDeltaAngleDegrees(Angles.Yaw,GoalYaw);
-        const double Rate=FMath::Lerp(48.,255.,FMath::SmoothStep(0.,.09,LeadDuration));
+        const double Rate=FMath::Lerp(48.,Framing.Chase,FMath::SmoothStep(0.,.09,LeadDuration));
         const double Change=FMath::Clamp(DeltaYaw*(FMath::Lerp(1.,Smooth(11.,Dt),Lead)),-Rate*Dt,Rate*Dt);
         OpticalYaw=Angles.Yaw+Change;
         if (Lead<=0 && FMath::Abs(DeltaYaw-Change)<.001) LeadDodge=false;
@@ -256,7 +257,7 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
     // Probe the nominal eye rather than the corrected one to avoid toggling
     // the boom in and out while the character stands behind a low ledge.
     const FVector Hip=Player+FVector(0,0,82.);
-    const bool Cover=Framing.ProbeHips && SweepRocks(Hip,Anchor+Offset-R.Vector()*Desired-Hip,12.,nullptr,true)<1.;
+    const bool Cover=(Framing.ConfiguredLens || Framing.ProbeHips) && SweepRocks(Hip,Anchor+Offset-R.Vector()*Desired-Hip,12.,nullptr,true)<1.;
     const double Limit = Framing.Legacy ? Safe : FMath::Clamp(Safe,FMath::Min(265.,Desired),Cover ? FMath::Min(295.,Desired) : Desired);
     Arm = Framing.Legacy ? FMath::Min(Limit,FMath::Lerp(Arm,Desired,Smooth(6,Dt))) :
         (Dt<=0 ? Limit : FMath::Lerp(Arm,Limit,Smooth(6.,Dt)));

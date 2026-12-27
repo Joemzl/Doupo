@@ -22,7 +22,7 @@ using namespace Doupo::Training;
 // CalcCamera's input angle is not necessarily the horizontal projection angle.
 void ATrainingPawn::LogProjection() const
 {
-    if (!Trace || !TrialBody || Frame<=0) return;
+    if (!Trace || Frame<=0) return;
     auto* PC = Cast<APlayerController>(Controller);
     ULocalPlayer* Local = PC ? PC->GetLocalPlayer() : nullptr;
     auto* Client = GetWorld()->GetGameViewport();
@@ -86,6 +86,14 @@ void ATrainingPawn::LogSample(const FInput& Input)
     const FRotator R = View.Rotation;
     const bool Bones = Body->GetSkeletalMeshAsset() && Body->GetBoneIndex(TEXT("foot_l"))!=INDEX_NONE &&
         Body->GetBoneIndex(TEXT("foot_r"))!=INDEX_NONE && Body->GetBoneIndex(TEXT("pelvis"))!=INDEX_NONE;
+    if (Bones)
+    {
+        const auto& Cam=Loop.Camera;
+        const FVector Hip=Body->GetBoneLocation(TEXT("pelvis"));
+        UE_LOG(LogTemp,Display,TEXT("M1Sight frame=%d axis=%.3f optical=%.3f bearing=%.3f hipRay=%.5f rise=%.3f"),
+            Frame,Cam.Yaw,Cam.Angles.Yaw,(Loop.T-Loop.P).Rotation().Yaw,
+            Doupo::Training::SweepRocks(Hip,Cam.Eye-Hip,0,nullptr,true),Cam.Rise);
+    }
     UE_LOG(LogTemp,Display,TEXT("M1Sample frame=%d round=%d t=%.6f real=%.6f action=%s stage=%d id=%d lock=%d p=(%.4f,%.4f,%.4f) capsuleZ=%.4f vz=%.4f air=%d target=(%.4f,%.4f) face=(%.5f,%.5f) axis=(%.5f,%.5f) eye=(%.3f,%.3f,%.3f) yaw=%.3f pitch=%.3f arm=%.3f lag=%.3f bones=%d input=(%.2f,%.2f,%d,%d,%d,%d,%d,%d)"),
         Frame,Loop.Round,Loop.Clock,Loop.Real,Doupo::Training::Name(Loop.Move),int(Loop.Stage),Loop.Id,Loop.Camera.Locked,
         Loop.P.X,Loop.P.Y,Loop.Height,GetActorLocation().Z,Loop.VerticalSpeed,Loop.Airborne,Loop.T.X,Loop.T.Y,
@@ -560,14 +568,6 @@ void ATrainingPawn::CheckMotion(double Dt)
         Loop.Distance()>=65.999 && Loop.Height>=0 && Loop.Height<=90.001 &&
         FMath::IsNearlyEqual(GetActorLocation().Z,90.+Loop.Height,.001) &&
         !(Loop.Airborne && Loop.Invulnerable()) && !Loop.Camera.Eye.ContainsNaN();
-    if (Study && FParse::Param(FCommandLine::Get(),TEXT("M1CoverShots")))
-    {
-        const auto& Cam=Loop.Camera;
-        const FVector Hip=Body->GetBoneLocation(TEXT("pelvis"));
-        UE_LOG(LogTemp,Display,TEXT("M1Sight frame=%d axis=%.3f optical=%.3f bearing=%.3f hipRay=%.5f rise=%.3f"),
-            Frame,Cam.Yaw,Cam.Angles.Yaw,(Loop.T-Loop.P).Rotation().Yaw,
-            Doupo::Training::SweepRocks(Hip,Cam.Eye-Hip,0,nullptr,true),Cam.Rise);
-    }
     if (!Valid) ++AuditErrors;
     if (Frame%Span!=Span-1) return;
     if (Study)
