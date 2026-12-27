@@ -1,0 +1,79 @@
+<#
+QA-02 空工程，从本工作树执行。与客户端协调 UBT，Frames 另约 GPU。
+  ./Tools/QA/M1/SlatePlay.ps1 -Mode Build
+  ./Tools/QA/M1/SlatePlay.ps1 -Mode CPU
+  ./Tools/QA/M1/SlatePlay.ps1 -Mode Bare
+  ./Tools/QA/M1/SlatePlay.ps1 -Mode Frames
+
+交 CL，专用普通窗口，仅在另行安排的独占时段操作。以下为示例，不由脚本启动。
+先验空工程普通窗口。以下命令仅供已排期的 CL 在专用会话执行。
+  $Engine = 'D:/Softwares/Epic Game/UE_5.8/Engine'
+  $Project = (Resolve-Path ./Saved/QA02/Slate/ExternalHost/QA02Host.uproject).Path
+  $Plugin = (Resolve-Path ./Saved/QA02/Slate/Probe/Plugins/SlatePlay/SlatePlay.uplugin).Path
+  $Id = [guid]::NewGuid().ToString('N')
+  $Log = Join-Path (Split-Path $Project) "Saved/QA02-$Id.log"
+  & "$Engine/Binaries/Win64/UnrealEditor.exe" $Project /Engine/Maps/Templates/Template_Default "-Plugin=$Plugin" -EnablePlugins=SlatePlay -QA02Window "-QA02Slate=$Id" "-abslog=$Log"
+正式同版由 CL 另设已构建的 $Project，保持默认玩家地图，不改项目、设置、角色或 DLL。
+  $Id = [guid]::NewGuid().ToString('N')
+  $Log = Join-Path (Split-Path $Project) "Saved/QA02-$Id.log"
+  & "$Engine/Binaries/Win64/UnrealEditor.exe" $Project "-Plugin=$Plugin" -EnablePlugins=SlatePlay -QA02Window "-QA02Slate=$Id" "-abslog=$Log"
+不带 -M1、回放、Automation、-game、-RenderOffscreen、-unattended、-nullrhi 或固定帧。
+仅在活动窗口的当前 PIE 视口已有焦点时投递。用户输入、失焦或异常即停，不接管、不自动关闭窗口。
+成功后只结束本次 PIE。由 CL 正常关闭专用编辑器，保存完整日志、外置模块版本、两张原帧和构建回执。
+  $Frames = Join-Path (Split-Path $Project) "Saved/QA02/$Id"
+  python -X utf8 -B Tools/QA/M1/index.py --slate $Log --frames $Frames --build $Sha --receipt $BuildJson --params $Params --rig $ReleaseJson --content $Content
+单列“正常编辑器 Play，编辑器自动键鼠，非真人”。不签普通玩家操作、音画质量或手感。
+键盘走 Slate 事件，鼠标直达已聚焦 SViewport 的鼠标事件，不覆盖 OS 指针、桌面命中或其他 UI 拦截。
+不带插件参数重新打开即回到默认入口。普通入口另用 --pie，切勿沿用本场。
+#>
+param(
+    [ValidateSet('Build','CPU','Frames','Bare')][string]$Mode='CPU',
+    [string]$Engine='D:/Softwares/Epic Game/UE_5.8/Engine'
+)
+# Isolated blank host only. Never open the player project from this script.
+$ErrorActionPreference='Stop'
+$Root = (Resolve-Path "$PSScriptRoot/../../..").Path
+$Work = Join-Path $Root 'Saved/QA02/Slate'
+$HostDir = Join-Path $Work 'Probe'
+$Project = Join-Path $HostDir 'QA02Host.uproject'
+$Ext = Join-Path $HostDir 'Plugins/SlatePlay'
+$Plugin = Join-Path $Ext 'SlatePlay.uplugin'
+$Id = [guid]::NewGuid().ToString('N')
+New-Item -ItemType Directory -Force $HostDir,$Ext | Out-Null
+if ($Mode -eq 'Build') {
+    if (!(Test-Path $Project)) {
+        '{"FileVersion":3,"EngineAssociation":"5.8","Category":"Tests"}' | Set-Content -Encoding ascii -LiteralPath $Project
+    }
+    Copy-Item -LiteralPath "$PSScriptRoot/SlatePlay/SlatePlay.uplugin","$PSScriptRoot/SlatePlay/Source" -Destination $Ext -Recurse -Force
+    & "$Engine/Build/BatchFiles/Build.bat" UnrealEditor Win64 Development "-Project=$Project" "-Plugin=$Plugin" -NoUBA -NoHotReloadFromIDE -MaxParallelActions=3 "-Log=$Work/Build-$Id.log"
+    if ($LASTEXITCODE -or !(Test-Path "$Ext/Binaries/Win64/UnrealEditor-SlatePlay.dll")) { throw "Build failed $Id" }
+    return
+}
+$Clean = Join-Path $Work 'ExternalHost'
+New-Item -ItemType Directory -Force $Clean | Out-Null
+$Project = Join-Path $Clean 'QA02Host.uproject'
+if (!(Test-Path $Project)) { Copy-Item -LiteralPath "$HostDir/QA02Host.uproject" -Destination $Project }
+if ((Test-Path "$Clean/Plugins") -or (Get-Content -Raw $Project) -match 'Plugins') { throw 'Host must be clean' }
+if (!(Test-Path "$Ext/Binaries/Win64/UnrealEditor-SlatePlay.dll")) { throw 'Build first' }
+$Log = Join-Path $Work "$Mode-$Id.log"
+$Flags = @('-RenderOffscreen','-unattended','-nosound','-nosplash','-nop4','-NoLiveCoding','-NoRestoreOpenAssets','-windowed','-ResX=1280','-ResY=720','-NoScreenMessages','-NoAnalytics','-NoCrashDialog',"-abslog=$Log")
+if ($Mode -ne 'Bare') { $Flags += @("-Plugin=$Plugin",'-EnablePlugins=SlatePlay',"-QA02Slate=$Id",'-QA02OwnHost') }
+if ($Mode -ne 'Frames') { $Flags += @('-nullrhi','-seconds=10') }
+else { $Flags += '-seconds=50' }
+Write-Output "QA02 $Mode log=$Log"
+& "$Engine/Binaries/Win64/UnrealEditor-Cmd.exe" $Project /Engine/Maps/Templates/Template_Default @Flags
+if ($Mode -eq 'Bare') {
+    if ($LASTEXITCODE -or (Select-String -LiteralPath $Log -Pattern 'SlatePlay|QA02Origin|QA02Input|Creating play world package') -or
+        !(Select-String -LiteralPath $Log -SimpleMatch 'LogExit: Exiting.')) { throw "Bare regression $Log" }
+    return
+}
+if (!(Select-String -LiteralPath $Log -SimpleMatch 'Mounting External plugin SlatePlay') -or
+    !(Select-String -LiteralPath $Log -SimpleMatch 'LogExit: Exiting.') -or
+    !(Select-String -LiteralPath $Log -SimpleMatch "QA02Origin id=$Id mode=EditorSlate host=1")) {
+    throw "Missing isolated external module or clean exit $Log"
+}
+if (!$LASTEXITCODE -and $Mode -eq 'CPU' -and (Select-String -LiteralPath $Log -SimpleMatch "QA02Result id=$Id PIE_ONLY zero_size")) {
+    Write-Warning 'NullRHI PIE only. Zero-sized viewports cannot verify inputs or rendering.'
+    return
+}
+if ($LASTEXITCODE -or !(Select-String -LiteralPath $Log -SimpleMatch "QA02Result id=$Id PASS")) { throw "Slate verification failed $Log" }

@@ -2,6 +2,7 @@
 python -X utf8 -B Tools/QA/M1/index.py <批次目录> --build <候选完整提交> --receipt <Build-ID.json> --rig <TA冷读.json> --content <Content>
 同目录附实时与普通入口各自的 Receipt-Editor-运行号.json。自动化和固定步长仅核构建和日志。
 --player <独立 -game 日志> 或 --pie <普通编辑器单场日志> 另核完整教学，不能代签真人操作。
+--slate <专用窗口日志> --frames <Saved/QA02/场次号> 只核编辑器自动键鼠，不能签普通操作。
 可省略批次目录单核普通入口。旧 11 项及更早证据需显式 --history。
 可加 --recordings <同版实时双档目录>，沿用 live.py。不递归拼接其他版本。
 --params <本批 combat_params.json 原件> 强制整批核对集成版，禁止用重排 JSON 代替原字节。
@@ -139,6 +140,8 @@ def lesson(tags):
 
 def ordinary(raw, tags, *, pie=False):
     cmd = one(tags["engine"],"启动行")
+    require(not re.search(r"SlatePlay|\bQA02(?:Window|Slate|Origin|Viewport|Pointer|Input|Result)\b",raw,re.I),
+            "编辑器自动键鼠不能签普通操作")
     require(not re.search(r"-(?:usefixedtimestep|fixedfps|benchmark|renderoffscreen|nullrhi|unattended|nosound|"
                           r"execcmds|testexit|automation\w*|m1(?:replay|realtime|fixture|editor\w*|pie\w*))\b"
                           r"|automation\s+runtests",cmd)
@@ -154,10 +157,56 @@ def ordinary(raw, tags, *, pie=False):
     return cmd
 
 
-def player(raw, build, *, hill_court=False, params=None, pie=False, history=False, receipt=None):
-    """单场 -game 或普通 PIE，不能用测试视口注入替代。"""
+def slate_input(raw, tags, folder):
+    """核对外置 Slate 链。与普通 PIE 分证，不生成 unassisted 回执。"""
+    cmd = one(tags["engine"],"启动行")
+    token = one(re.findall(r"(?:^|\s)-qa02slate=([0-9a-f]{32})\b",cmd),"编辑器驱动标记")
+    flags = re.findall(r"(?:^|\s)-([^\s=]+)",cmd)
+    require(set(flags) <= {"plugin","enableplugins","qa02window","qa02slate","abslog","nop4",
+                           "nosplash","nolivecoding","norestoreopenassets","noanalytics"}
+            and len(flags)==len(set(flags)) and "-qa02window" in cmd.split()
+            and "-enableplugins=slateplay" in cmd.split()
+            and re.search(r'-plugin=[^"]*[/\\]slateplay\.uplugin(?:\s|$)',cmd)
+            and raw.count("Mounting External plugin SlatePlay")==1
+            and not re.search(r"Automation RunTests|LogAutomationController:.*Test Started|"
+                              r"\bM1(?:Entry|Mouse|World|PIE|Realtime|Case|Motion|Walk)\b",raw,re.I),
+            "专用窗口外置插件、普通渲染或输入来源不符")
+    rows = [(i,m[1]) for i,line in enumerate(raw.splitlines(),1)
+            if (m:=re.search(r"LogTemp: Display: QA02((?:Origin|Viewport|Input|Result)\b.*)",line))]
+    require(len(rows)==21 and rows[0][1]==f"Origin id={token} mode=EditorSlate host=0 null=0"
+            and rows[-1][1]==f"Result id={token} PASS step=20 walk=1","自动输入记录缺失、重复或跨场")
+    start = one(tags["Start"],"入口")
+    view = re.fullmatch(rf"Viewport id={token} map={re.escape(start['map'])} size=X=(\d+) Y=(\d+)",rows[1][1])
+    require(view and rows[0][0]<start["_line"]<rows[1][0] and folder.name==token,
+            "自动输入视口、地图或原帧场次不符")
+    keys = ["Tab","W"]+["LeftMouseButton"]*3
+    edges = [(key,edge) for key in keys for edge in (0,1)]
+    edges += [("S",0),("SpaceBar",0),("SpaceBar",1),("S",1),("One",0),("One",1),("Two",0),("Two",1)]
+    for i,(key,edge) in enumerate(edges,1):
+        require(rows[i+1][1]==f"Input id={token} step={i} key={key} edge={edge}",f"视口输入 {i} 错序或错键")
+    width,height = map(int,view.groups())
+    hashes = []
+    for n,lo,hi in [(0,1,2),(19,19,20)]:
+        trace = f'Tracing Screenshot "Frame{n}" taken with size: {width} x {height}'
+        at = one([i for i,line in enumerate(raw.splitlines(),1) if trace in line],"原帧记录")
+        path = folder/f"Frame{n}.png"
+        image = batch.cv2.imread(str(path)) if path.is_file() else None
+        require(rows[lo][0]<at<rows[hi][0] and image is not None and image.shape[:2]==(height,width)
+                and min(width,height)>=100 and image.std()>1,"原帧缺失、错序或视口尺寸不符")
+        hashes.append(qa.hash_file(path))
+    require(hashes[0]!=hashes[1],"两张原帧重复")
+    print("编辑器自动键鼠",token,"原帧",*hashes)
+    return cmd
+
+
+def player(raw, build, *, hill_court=False, params=None, pie=False, history=False, receipt=None, slate=None):
+    """单场 -game、普通 PIE 或显式外置 Slate，各自独立。"""
     tags = qa.read_log(raw)
-    cmd = ordinary(raw,tags,pie=pie)
+    if slate is not None:
+        require(pie and not history and params is not None,"自动键鼠仅核当前 PIE 及实读参数")
+        cmd = slate_input(raw,tags,slate)
+    else:
+        cmd = ordinary(raw,tags,pie=pie)
     run = one(tags["Run"], "单场运行")
     current = hill_court or params is not None or live.integrated(raw)
     flags = re.findall(r"(?:^|\s)-m1(\S+)", cmd)
@@ -187,10 +236,14 @@ def player(raw, build, *, hill_court=False, params=None, pie=False, history=Fals
                     "缺启动场次")
         framing = live.court_source(raw,tags,False,params,plain=plain)
         require(framing["current"]!=history,"历史 11 项仅可用 --history 复核，候选须 16 项")
-        if not history:
+        if slate is not None:
+            live.session(raw,tags,pie=True)
+            live.bind_build(raw,tags,live.build_record(receipt,build,framing),receipt)
+        elif not history:
             live.provenance(raw,tags,build,framing,receipt,pie=pie,realtime=False)
         number,frames = lesson(tags)
-        print("普通 PIE" if pie else "-game","标准教学",number,"五步完成帧",frames,"实际输入者未核")
+        label = "正常编辑器 Play，编辑器自动键鼠，非真人" if slate is not None else "普通 PIE" if pie else "-game"
+        print(label,"标准教学",number,"五步完成帧",frames,"实际输入者未核")
     else:
         require(history,"早期样本仅可用 --history 复核")
         close(start["shoulder"],45)
@@ -499,20 +552,24 @@ if __name__=="__main__":
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--player",type=Path,help="独立 -game 单场原始日志")
     source.add_argument("--pie",type=Path,help="普通编辑器 PIE 单场原始日志")
+    source.add_argument("--slate",type=Path,help="专用窗口自动键鼠，独立复核，非真人")
+    parser.add_argument("--frames",type=Path,help="自动输入同场原帧目录，目录名为 QA02Slate 运行号")
     parser.add_argument("--history",action="store_true",help="只复查旧版，不能签当前候选")
     parser.add_argument("--receipt",type=Path,help="干净构建回执")
     live.asset_options(parser)
     parser.add_argument("--params",type=Path,help="本批 combat_params.json 原件，强制后山集成版")
     args = parser.parse_args()
     try:
-        normal = args.player or args.pie
+        require(bool(args.slate)==bool(args.frames) and not (args.slate and (args.root or args.history)),
+                "--slate 与 --frames 仅可成对单独核验")
+        normal = args.player or args.pie or args.slate
         require(not args.history or not (args.receipt or args.pie),"历史复查不核现行回执或普通 PIE")
         evidence = live.release(args)
         if args.root is None:
             require(normal and not args.recordings and re.fullmatch("[a-f0-9]{40}",args.build),
                     "单独复核请传 --player 或 --pie 和 --build")
             run = player(normal.read_bytes().decode("utf-8"),args.build,hill_court=True,params=args.params,
-                         pie=bool(args.pie),history=args.history,receipt=evidence)
+                         pie=bool(args.pie or args.slate),history=args.history,receipt=evidence,slate=args.frames)
             print("入口日志",run,qa.hash_file(normal),"｜ 画面、实际输入者及手感待验")
             raise SystemExit(0)
         issues = review(args.root,args.build,args.recordings,normal,params=args.params,
