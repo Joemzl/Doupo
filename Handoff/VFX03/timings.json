@@ -1,0 +1,221 @@
+[
+  {
+    "after_2s_active": []
+  },
+  {
+    "run": 1,
+    "key": "Punch",
+    "enabled": false,
+    "samples": 200,
+    "mean_ms": 8.512,
+    "p95_ms": 9.431,
+    "active": [],
+    "visible": []
+  },
+  {
+    "run": 1,
+    "key": "Punch",
+    "enabled": true,
+    "samples": 200,
+    "mean_ms": 8.536,
+    "p95_ms": 9.488,
+    "active": [
+      "Punch"
+    ],
+    "visible": [
+      "Punch"
+    ]
+  },
+  {
+    "run": 1,
+    "key": "Pull",
+    "enabled": false,
+    "samples": 200,
+    "mean_ms": 8.543,
+    "p95_ms": 9.531,
+    "active": [],
+    "visible": []
+  },
+  {
+    "run": 1,
+    "key": "Pull",
+    "enabled": true,
+    "samples": 200,
+    "mean_ms": 8.563,
+    "p95_ms": 9.366,
+    "active": [
+      "Pull"
+    ],
+    "visible": [
+      "Pull"
+    ]
+  },
+  {
+    "run": 1,
+    "key": "Impact",
+    "enabled": false,
+    "samples": 200,
+    "mean_ms": 8.539,
+    "p95_ms": 9.286,
+    "active": [],
+    "visible": []
+  },
+  {
+    "run": 1,
+    "key": "Impact",
+    "enabled": true,
+    "samples": 200,
+    "mean_ms": 8.542,
+    "p95_ms": 9.381,
+    "active": [
+      "Impact"
+    ],
+    "visible": [
+      "Impact"
+    ]
+  },
+  {
+    "run": 2,
+    "key": "Punch",
+    "enabled": false,
+    "samples": 200,
+    "mean_ms": 8.554,
+    "p95_ms": 9.413,
+    "active": [],
+    "visible": []
+  },
+  {
+    "run": 2,
+    "key": "Punch",
+    "enabled": true,
+    "samples": 200,
+    "mean_ms": 8.562,
+    "p95_ms": 9.353,
+    "active": [
+      "Punch"
+    ],
+    "visible": [
+      "Punch"
+    ]
+  },
+  {
+    "run": 2,
+    "key": "Pull",
+    "enabled": false,
+    "samples": 200,
+    "mean_ms": 8.552,
+    "p95_ms": 9.38,
+    "active": [],
+    "visible": []
+  },
+  {
+    "run": 2,
+    "key": "Pull",
+    "enabled": true,
+    "samples": 200,
+    "mean_ms": 8.562,
+    "p95_ms": 9.414,
+    "active": [
+      "Pull"
+    ],
+    "visible": [
+      "Pull"
+    ]
+  },
+  {
+    "run": 2,
+    "key": "Impact",
+    "enabled": false,
+    "samples": 200,
+    "mean_ms": 8.556,
+    "p95_ms": 9.349,
+    "active": [],
+    "visible": []
+  },
+  {
+    "run": 2,
+    "key": "Impact",
+    "enabled": true,
+    "samples": 200,
+    "mean_ms": 8.545,
+    "p95_ms": 9.308,
+    "active": [
+      "Impact"
+    ],
+    "visible": [
+      "Impact"
+    ]
+  },
+  {
+    "run": 3,
+    "key": "Punch",
+    "enabled": false,
+    "samples": 200,
+    "mean_ms": 8.56,
+    "p95_ms": 9.344,
+    "active": [],
+    "visible": []
+  },
+  {
+    "run": 3,
+    "key": "Punch",
+    "enabled": true,
+    "samples": 200,
+    "mean_ms": 8.563,
+    "p95_ms": 9.302,
+    "active": [
+      "Punch"
+    ],
+    "visible": [
+      "Punch"
+    ]
+  },
+  {
+    "run": 3,
+    "key": "Pull",
+    "enabled": false,
+    "samples": 200,
+    "mean_ms": 8.541,
+    "p95_ms": 9.339,
+    "active": [],
+    "visible": []
+  },
+  {
+    "run": 3,
+    "key": "Pull",
+    "enabled": true,
+    "samples": 200,
+    "mean_ms": 8.581,
+    "p95_ms": 9.334,
+    "active": [
+      "Pull"
+    ],
+    "visible": [
+      "Pull"
+    ]
+  },
+  {
+    "run": 3,
+    "key": "Impact",
+    "enabled": false,
+    "samples": 200,
+    "mean_ms": 8.545,
+    "p95_ms": 9.398,
+    "active": [],
+    "visible": []
+  },
+  {
+    "run": 3,
+    "key": "Impact",
+    "enabled": true,
+    "samples": 200,
+    "mean_ms": 8.553,
+    "p95_ms": 9.399,
+    "active": [
+      "Impact"
+    ],
+    "visible": [
+      "Impact"
+    ]
+  }
+]
