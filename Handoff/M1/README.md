@@ -1,10 +1,10 @@
 # M1 · 萧家后山修炼
 
-**主关集成中，尚未完成同版验收。** 第一章第一关「乌坦城」1-3，`level/ch01-lv01-wutan`，启动基线 `eb4c084`。主美的[确认稿、试绑与空间对照](Art/README.md)和两条美术流程可先复核。正式青衣与后山已合入。下方各次试装分别标明适用范围，正式结论以完成回归的候选为准。
+**主关集成中，尚未完成同版验收。** 第一章第一关「乌坦城」1-3，`level/ch01-lv01-wutan`，启动基线 `eb4c084`。主美的[确认稿、试绑与空间对照](Art/README.md)和两条美术流程可先复核。青衣已通过定妆和后颈修色复核，后山 36 个环境包已合入。下方各次试装分别标明适用范围，正式结论以完成回归的候选为准。
 
 ## 主工程入口
 
-1. Windows 使用 UE 5.8.4。按[客户端说明](../../docs/engineering/README.md)完成编辑器构建，用 [Doupo.uproject](../../Doupo.uproject) 进入 [L_Training](../../Content/Doupo/Maps/L_Training.umap)。默认关卡路径为 `/Game/Doupo/Maps/L_Training`。
+1. Windows 使用 UE 5.8.4。按[客户端说明](../../docs/engineering/README.md)完成编辑器构建，打开 [Doupo.uproject](../../Doupo.uproject) 进入 [L_Training](../../Content/Doupo/Maps/L_Training.umap)。默认关卡路径为 `/Game/Doupo/Maps/L_Training`。
 2. 在当前视口点 Play，必要时点一下游戏画面使视口接收键鼠。第一次建议只看游戏内提示，完成或卡住后再看下面的操作表。
 3. 不需要打开试装工程、安装测试插件或输入控制台命令。不要在试装目录里启动普通试玩。
 
@@ -21,15 +21,19 @@
 | 跳跃 | Ctrl。空中可移动、普攻或用斗技，落地再闪避 |
 | 模式、复位 | H 切换教学和自由练习。F5 保留模式并重置本轮，教学返回第一步 |
 
-贴桩时先拉开到 2.2 米外，再在 8 米内正对木桩使用吸掌。近身吸掌即使打中，木桩没有被拉动，也不算这套连招。冷却未结束先等待，斗气不足可出拳回气。自由练习时可从出生位直接试两招，F5 后能再练。
+教学中三拳后先做一次闪避。若只走远就提前打出连招，按提示补闪，等两招冷却结束，再拉一次。贴桩时先拉开到 2.2 米外，再在 8 米内正对木桩使用吸掌。近身吸掌即使打中，木桩没有被拉动，也不算这套连招。冷却未结束先等待，斗气不足可出拳回气。自由练习时可从出生位直接试两招，F5 后能再练。
 
 </details>
 
 ## 采用版本
 
-- **角色、动作与材质**　[正式青衣网格](../../Content/Doupo/Characters/XiaoYan/Teen/QingYi/SK_XiaoYan_Teen_QingYi.uasset)由 TA 发布，见[交付回执](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.json)和 [74 包摘要](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.sha256)。`bbbf1f0` 原样采用 CL05，22 骨、39 个形态键、63 段动作、三份材质与六张纹理。`4cb6215` 固定两份回执换行。未采用[后腰及带尾试色](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/CL05P2.md)。
+- **角色、动作与材质**　[正式青衣网格](../../Content/Doupo/Characters/XiaoYan/Teen/QingYi/SK_XiaoYan_Teen_QingYi.uasset)由 TA 发布，见[交付回执](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.json)和 [74 包摘要](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.sha256)。首发 `bbbf1f0` 采用 CL05，`4cb6215` 固定两份回执换行。现行 `fb9c708` [修订](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/README.md)只换[头部底色](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Nape/README.md)，另 73 包不变。22 骨、39 个形态键、63 段动作、三份材质与六张纹理。可看[同光面部](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/Head_Front.png)、[全身](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/Body_Front.png)和[右肩后](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/OverShoulder_R.png)。未采用[后腰及带尾试色](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/CL05P2.md)。
 - **地图与木桩**　[月下独练现行 36 包](../ENV03/VeilD/Moonlit.sha256)含独立木桩遮挡材质。活动木桩只生成一份，位置和碰撞归客户端。独立环境工作图用于审美术，试玩进入 L_Training。
-- **参数和反馈**　[战斗配置](../../data/combat_params.json) · [玩法、时间与距离](../../docs/design/GD-06.md) · [Niagara 与气痕](../VFX03/B4/README.md)。
+- **参数、图标和反馈**　[战斗配置](../../data/combat_params.json) · [玩法、时间与距离](../../docs/design/GD-06.md) · [Niagara 与气痕](../VFX03/B4/README.md)。[技能图标](../../SourceArt/UI/Training/README.md)与[录音及拟音](../../SourceArt/Audio/HillCourt/README.md)沿用原型素材，已随主工程入库。
+
+## 同版复测
+
+按 [M1 验收单](../../docs/qa/M1_ACCEPTANCE.md)和 [GD-06](../../docs/design/GD-06.md#5验收用例与交接)组织。正常编辑器窗口启动 Play 的建场结果、独立编辑器里的自动键鼠、带专用输入的专项与真人体验分别记录。19 项按同一个正式构建逐条核对。
 
 ## 复查范围
 
@@ -65,6 +69,7 @@
 | 材质试验 | [脸颈与肩袖实烘](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Bake02/README.md)与 [UE 试导](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Bake02.md)用于排查缩小时的串色。旧试件出现形态数据为闭眼、图中仍睁开的错帧。[同步复拍](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Sync04.md)按眼窗像素及复开检查 42 组，眼睑判读使用复拍结果。另见[下颌法线](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Jaw03.md)、[颈根暗点](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Neck03.md)、[带尾暗金试验](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Bake03.md)。 |
 | 整身烘焙 | [UV05](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/UV05/README.md) → [TA 冷读](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/UV05.md) → [Bake05](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Bake05/README.md) `f553785`。[可编辑整身](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Bake05/Bake05.blend)含下颌修订，禁止叠加。[文件摘要](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Bake05/maps.sha256)列出逐角颜色和两个 2048² 图集。头部与衣装各用底色、切线法线和 ORM，细节槽读逐角颜色。两张独立 AO 只供核验。三槽分别 94,321、151,607 和 54,498 个三角。 |
 | 三槽试装 | [CL05](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/CL05.md) `066fb1e` 和[试装清单](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/CL05.sha256)包含网格、骨架、63 段动作、3 份材质与 6 张纹理。用于核验主关加载和未修订的色彩，禁止将 rehearsal 当作正式发布。 |
+| 后颈 | [单纹理差分](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Nape/README.md) `2f80596` 在 Bake05 后替换 Portrait 底色。保留[原版背面](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_Rear.png)和[修色后](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/Head_Rear.png)。不要叠加内存试色。 |
 
 ### 萧家后山 · 月下独练
 
