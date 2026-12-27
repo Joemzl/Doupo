@@ -15,7 +15,7 @@ struct FLookWeights
 // Trial stepping follows the resolved polar angle, without moving the root.
 struct FCircleStep
 {
-    double Phase=0., Blend=0., Radius=0., Left=0., Clock=0.;
+    double Phase=0., Blend=0., Radius=0., Left=0., Clock=0., Progress=0., Speed=0.;
     bool Rim=false, Active=false, Returning=false;
     void Advance(const FLoop& Loop,const FVector& Moved,double Dt,bool Running,bool Reset);
 };
