@@ -1,0 +1,3 @@
+# 发布回执按原始字节校验，Windows 检出也使用 LF。
+Release.json text eol=lf
+Release.sha256 text eol=lf
