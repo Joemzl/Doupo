@@ -11,6 +11,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "UObject/UObjectIterator.h"
 #include "Misc/Guid.h"
 #include "Misc/EngineVersion.h"
 #include "Misc/SecureHash.h"
@@ -224,6 +225,13 @@ void ATrainingPawn::LogSample(const FInput& Input)
 
 // A separate fixture: each two-second segment is reset and placed explicitly.
 // Only the start transform is seeded. Subsequent frames use normal inputs.
+namespace
+{
+// Relative to each ordinary input edge. The final four cuts repeat
+// on an independent fresh round, including the arrival hit stop.
+constexpr double ResetProofCuts[]={7.133333333,11.,12.766666667,14.7,16.8,19.};
+}
+
 FInput ATrainingPawn::MotionInput(double Dt)
 {
     static constexpr const TCHAR* Cases[] = {
@@ -238,7 +246,8 @@ FInput ATrainingPawn::MotionInput(double Dt)
         TEXT("B6-BackBurst"),TEXT("B2-RefuseCast"),TEXT("C4-Orbit"),TEXT("C5-InstantPull"),TEXT("B2-BurstCancel")
     };
     const int32 Hz = FMath::RoundToInt(1./Dt);
-    const int32 Span = 2*Hz, Slot = Frame/Span, Tick = Frame%Span;
+    const bool FistProof=!Study && FParse::Param(FCommandLine::Get(),TEXT("M1FistProof"));
+    const int32 Span = 2*Hz, Slot = Frame/Span+(FistProof ? 16 : 0), Tick = Frame%Span;
     FInput In;
     if (Shots && TrialBody && FParse::Param(FCommandLine::Get(),TEXT("M1Portrait")))
     {
@@ -256,6 +265,34 @@ FInput ATrainingPawn::MotionInput(double Dt)
         const bool Cover=FParse::Param(FCommandLine::Get(),TEXT("M1CoverShots"));
         const bool PalmProof=BodyReview && FParse::Param(FCommandLine::Get(),TEXT("M1PalmProof"));
         const bool Controls=Cover && FParse::Param(FCommandLine::Get(),TEXT("M1ControlProof"));
+        if (FParse::Param(FCommandLine::Get(),TEXT("M1ResetProof")))
+        {
+            MotionFrames=20*Hz;
+            const auto At=[=,this](double T){ return Frame==FMath::RoundToInt(Hz*T); };
+            if (At(0) || At(5.5) || At(14.5) || At(16.5) || At(18.5)) In.Attack=EMove::Pull;
+            if (At(18.7)) In.Attack=EMove::Burst;
+            if (Frame>=Hz && Frame<3*Hz/2) In.Forward=-1.;
+            In.Reset=At(6.5) || At(12.) || At(14.) || At(16.) || At(18.);
+            In.Dodge=At(7.);
+            In.Jump=At(12.5);
+            // Walk around the relocated post. At 30 Hz use two opposing
+            // diagonals to cover the final 30 cm exactly.
+            if (Frame>=8*Hz && Frame<8*Hz+3*Hz/10) In.Right=1.;
+            const int Walk=Frame-9*Hz;
+            if (Walk>=0 && Walk<55*Hz/60) In.Forward=1.;
+            if (Hz==30 && (Walk==26 || Walk==27))
+            {
+                In.Forward=.75;
+                In.Right=(Walk==26 ? 1. : -1.)*FMath::Sqrt(.4375);
+            }
+            if (Frame>=10*Hz && Frame<10*Hz+3*Hz/10) In.Right=-1.;
+            for (const double Cut : ResetProofCuts)
+            {
+                if (At(Cut)) In.Reset=true;
+                if (Frame==FMath::RoundToInt(Hz*Cut)+1) In.Attack=EMove::Pull;
+            }
+            return In;
+        }
         if (FParse::Param(FCommandLine::Get(),TEXT("M1OmitProof")))
         {
             MotionFrames=16*Hz;
@@ -656,7 +693,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
         return In;
     }
     if (Slot>=UE_ARRAY_COUNT(Cases)) return In;
-    MotionFrames = UE_ARRAY_COUNT(Cases)*Span;
+    MotionFrames = (FistProof ? 4 : UE_ARRAY_COUNT(Cases))*Span;
     auto At = [=](double Seconds) { return Tick==FMath::RoundToInt(Seconds*Hz); };
     if (Tick==0)
     {
@@ -765,13 +802,85 @@ FInput ATrainingPawn::MotionInput(double Dt)
 void ATrainingPawn::CheckMotion(double Dt)
 {
     const int Span = 2*FMath::RoundToInt(1./Dt);
-    const int Slot = Frame/Span;
+    const bool FistProof=!Study && FParse::Param(FCommandLine::Get(),TEXT("M1FistProof"));
+    const int Slot = Frame/Span+(FistProof ? 16 : 0);
     const bool Valid = Loop.P.Size2D()<=560.001 && Loop.T.Size2D()<=574.001 &&
         Loop.Distance()>=65.999 && Loop.Height>=0 && Loop.Height<=90.001 &&
         FMath::IsNearlyEqual(GetActorLocation().Z,90.+Loop.Height,.001) &&
         !(Loop.Airborne && Loop.Invulnerable()) && !Loop.Camera.Eye.ContainsNaN();
     if (!Valid) ++AuditErrors;
     if (Shots && TrialBody && FParse::Param(FCommandLine::Get(),TEXT("M1Portrait"))) return;
+    if (FistProof &&
+        Loop.Events.ContainsByPredicate([](const FCue& C){ return C.Kind=="Hit" || C.Kind=="Miss"; }))
+    {
+        // Signed axial separation of the fixed end pose from the first
+        // structural surface. Any digit counts for this measurement only.
+        // A sweep from the same clear origin makes the predicate monotonic.
+        if (!Loop.FistGeometry || Loop.Move!=EMove::Punch1 || Loop.Airborne) { ++AuditErrors; return; }
+        const FVector Axis=Loop.Facing;
+        const auto Touched=[&](double Offset)
+        {
+            const FTransform Feet(Axis.Rotation(),Loop.Feet()-Loop.T+Axis*Offset);
+            const auto Query=Loop.FistGeometry->Strike(1,Loop.PunchFit.Distance,-1.,Feet,Axis*(Offset+30.));
+            return (Query.AtEnd|Query.During)!=0;
+        };
+        double Lo=-30., Hi=55.;
+        if (Touched(Lo) || !Touched(Hi)) { ++AuditErrors; return; }
+        for (int Iteration=0; Iteration<18; ++Iteration)
+        {
+            const double Mid=(Lo+Hi)*.5;
+            if (Touched(Mid)) Hi=Mid;
+            else Lo=Mid;
+        }
+        if (Loop.Hits && Hi>.001) ++AuditErrors;
+        UE_LOG(LogTemp,Display,TEXT("M1FistGap run=%s frame=%d slot=%d start=%.3f end=%.3f reach=%.2f signedCm=%.4f parts=%u sector=%d hits=%d damage=%d side=%d noFX=%d"),
+            *RunIdentity,Frame,Slot,Loop.Distance()+Loop.FootTravel,Loop.Distance(),Loop.FistReach,
+            (Lo+Hi)*.5,unsigned(Loop.EndParts),Loop.SectorPass,Loop.Hits,Loop.Damage,Side,NoFX);
+    }
+    if (Study && FParse::Param(FCommandLine::Get(),TEXT("M1ResetProof")))
+    {
+        const int Hz=Span/2;
+        auto Sample=[&](int Case,int Offset,bool Pass)
+        {
+            int Posts=0;
+            for (TObjectIterator<UStaticMeshComponent> It; It; ++It)
+                if (It->GetWorld()==GetWorld() && It->IsRegistered() && It->GetStaticMesh()==Dummy->GetStaticMesh()) ++Posts;
+            if (!Pass || Posts!=1 || !Dummy->IsVisible() ||
+                FVector::Dist2D(Dummy->GetComponentLocation(),Loop.T)>.01) ++AuditErrors;
+            UE_LOG(LogTemp,Display,TEXT("M1ResetProof run=%s frame=%d case=%d offset=%d round=%d posts=%d p=(%.3f,%.3f) targetY=%.3f stage=%d z=%.3f stop=%.5f hits=%d id=%d errors=%d"),
+                *RunIdentity,Frame,Case,Offset,Loop.Round,Posts,Loop.P.X,Loop.P.Y,Loop.T.Y,int(Loop.Stage),
+                Loop.Height,Loop.Stop,Loop.Hits,Loop.Id,AuditErrors);
+        };
+        const auto AtY=[&](double Y){ return Loop.T.Equals(FVector(0,Y,0),.001); };
+        if (Frame==Hz-1) Sample(-1,0,AtY(130) && Loop.Hits==1 && Loop.P.Y==350.);
+        if (Frame==11*Hz/2) Sample(-1,1,AtY(130) && Loop.Hits==1 && Loop.Id==2 && Loop.Move==EMove::Pull);
+        if (Frame==6*Hz) Sample(-1,2,AtY(340) && Loop.Hits==2 && Loop.Damage==60);
+        for (int Case=0; Case<UE_ARRAY_COUNT(ResetProofCuts); ++Case)
+        {
+            const int Offset=Frame-FMath::RoundToInt(Hz*ResetProofCuts[Case]);
+            if (Offset==-1)
+            {
+                const bool ValidBefore[]={
+                    Loop.Stage==EStage::Dodge && Loop.Invulnerable(),
+                    AtY(130) && Loop.P.Equals(FVector(0,-200,0),.001),
+                    Loop.Airborne && Loop.Height>89.,
+                    Loop.Stage==EStage::Travel && Loop.T.Y>-200. && Loop.T.Y<130.,
+                    Loop.Stop>0. && Loop.Hits==1 && Loop.ChainUntil>Loop.Clock,
+                    Loop.Stage==EStage::Windup && Loop.Move==EMove::Burst && Loop.Following
+                };
+                static_assert(UE_ARRAY_COUNT(ValidBefore)==UE_ARRAY_COUNT(ResetProofCuts));
+                Sample(Case,Offset,ValidBefore[Case]);
+            }
+            if (!Offset) Sample(Case,Offset,Loop.P.Equals(FVector(0,350,0)) && AtY(-200) &&
+                Loop.Events.Num()==1 && Loop.Events[0].Kind=="Reset" && !Loop.Camera.Locked &&
+                Loop.Stage==EStage::Ready && Loop.Id==0 && !Loop.Airborne && Loop.Buffer==EMove::Idle &&
+                !Loop.Hits && Loop.Stop==0 && Loop.ChainUntil<0 && Loop.Qi==Loop.Rules.QiInitial &&
+                Loop.DodgeCD==0 && Loop.PullCD==0 && Loop.BurstCD==0 && Loop.Guide.Step==ELesson::Approach);
+            if (Offset==1) Sample(Case,Offset,Loop.Id==1 && Loop.Move==EMove::Pull && Loop.Stage==EStage::Windup);
+            if (Offset==Hz/2) Sample(Case,Offset,AtY(130) && Loop.Hits==1 && Loop.Damage==30 && Loop.Id==1);
+        }
+        return;
+    }
     if (Study && FParse::Param(FCommandLine::Get(),TEXT("M1OmitProof")))
     {
         const bool Denied=Loop.Events.ContainsByPredicate([](const FCue& C){ return C.Kind=="DodgeDenied"; });
