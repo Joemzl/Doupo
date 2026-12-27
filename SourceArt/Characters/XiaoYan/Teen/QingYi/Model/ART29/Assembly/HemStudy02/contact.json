@@ -1,0 +1,1698 @@
+{
+  "tail": {
+    "verts": 4067,
+    "tris": 7945,
+    "boundary": 195,
+    "inconsistent": 0,
+    "culling": true,
+    "wh": [
+      2048,
+      2048
+    ],
+    "uv_extents": [
+      [
+        0.020635562017560005,
+        0.0052893757820129395
+      ],
+      [
+        0.6522249579429626,
+        0.9914848208427429
+      ]
+    ],
+    "uv_zero": 390,
+    "root_front": {
+      "n": 473,
+      "median_linear": [
+        0.8431373238563538,
+        0.529411792755127,
+        0.027450982481241226
+      ],
+      "low_R": 3
+    },
+    "root_rear": {
+      "n": 544,
+      "median_linear": [
+        0.44705885648727417,
+        0.30392158031463623,
+        0.05882353335618973
+      ],
+      "low_R": 52
+    },
+    "free_front": {
+      "n": 3446,
+      "median_linear": [
+        0.9725490808486938,
+        0.6705882549285889,
+        0.0470588281750679
+      ],
+      "low_R": 26
+    },
+    "free_rear": {
+      "n": 3482,
+      "median_linear": [
+        0.960784375667572,
+        0.6705882549285889,
+        0.04313725605607033
+      ],
+      "low_R": 5
+    }
+  },
+  "tests": {
+    "Run600ms": {
+      "angle_deg_clamped": 93.83575470543978,
+      "before": {
+        "FrontFlap": {
+          "Trouser_L": 263,
+          "Trouser_R": 62,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 128,
+          "Trouser_R": 0,
+          "FrontFlap": 700,
+          "BackFlap": 28,
+          "Forearm_L": 12,
+          "Cuff_L": 109,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 136,
+          "Trouser_R": 212
+        },
+        "ray_A": {
+          "QY_Trouser_L": 26,
+          "QY_Tail_L": 452,
+          "reverse_hit": 3,
+          "QY_FrontFlap": 52,
+          "QY_Cuff_L": 34,
+          "QY_Forearm_L": 9,
+          "QY_BackFlap": 1
+        },
+        "ray_B": {
+          "QY_Tail_L": 447,
+          "QY_FrontFlap": 45,
+          "reverse_hit": 4,
+          "QY_Sleeve_L": 15,
+          "QY_Cuff_L": 54,
+          "QY_Forearm_L": 13
+        }
+      },
+      "after": {
+        "FrontFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0
+        },
+        "Facing_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 30,
+          "FrontFlap": 51,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "FacingRear_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 7,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Lining_L": {
+          "Trouser_L": 139,
+          "Trouser_R": 0,
+          "Tail_L": 28,
+          "FrontFlap": 91,
+          "BackFlap": 0
+        },
+        "ray_A": {
+          "QY_Tail_L": 569
+        },
+        "ray_B": {
+          "QY_Tail_L": 569
+        }
+      }
+    },
+    "DodgePull166ms": {
+      "angle_deg_clamped": 79.27114597116469,
+      "before": {
+        "FrontFlap": {
+          "Trouser_L": 555,
+          "Trouser_R": 137,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 26,
+          "Trouser_R": 0,
+          "FrontFlap": 503,
+          "BackFlap": 30,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 143,
+          "Trouser_R": 145
+        },
+        "ray_A": {
+          "QY_Tail_L": 516,
+          "QY_Trouser_L": 26,
+          "QY_FrontFlap": 32
+        },
+        "ray_B": {
+          "QY_Tail_L": 547,
+          "QY_FrontFlap": 27
+        }
+      },
+      "after": {
+        "FrontFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0
+        },
+        "Facing_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 29,
+          "FrontFlap": 51,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "FacingRear_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 8,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Lining_L": {
+          "Trouser_L": 220,
+          "Trouser_R": 0,
+          "Tail_L": 10,
+          "FrontFlap": 136,
+          "BackFlap": 0
+        },
+        "ray_A": {
+          "QY_Tail_L": 565,
+          "reverse_hit": 5,
+          "QY_Facing_L": 6
+        },
+        "ray_B": {
+          "QY_Tail_L": 571
+        }
+      }
+    },
+    "F100": {
+      "angle_deg_clamped": 75.82323408111381,
+      "before": {
+        "FrontFlap": {
+          "Trouser_L": 223,
+          "Trouser_R": 90,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 35,
+          "Trouser_R": 0,
+          "FrontFlap": 573,
+          "BackFlap": 27,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 124,
+          "Trouser_R": 127
+        },
+        "ray_A": {
+          "QY_Trouser_L": 152,
+          "QY_Tail_L": 422
+        },
+        "ray_B": {
+          "QY_Tail_L": 530,
+          "QY_FrontFlap": 44
+        }
+      },
+      "after": {
+        "FrontFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0
+        },
+        "Facing_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 29,
+          "FrontFlap": 51,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "FacingRear_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 12,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Lining_L": {
+          "Trouser_L": 170,
+          "Trouser_R": 0,
+          "Tail_L": 7,
+          "FrontFlap": 135,
+          "BackFlap": 0
+        },
+        "ray_A": {
+          "QY_FrontFlap": 7,
+          "QY_Facing_L": 14,
+          "QY_Tail_L": 551,
+          "reverse_hit": 5
+        },
+        "ray_B": {
+          "QY_Tail_L": 572
+        }
+      }
+    },
+    "F101": {
+      "angle_deg_clamped": 96.0,
+      "before": {
+        "FrontFlap": {
+          "Trouser_L": 224,
+          "Trouser_R": 205,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 166,
+          "Trouser_R": 0,
+          "FrontFlap": 784,
+          "BackFlap": 42,
+          "Forearm_L": 131,
+          "Cuff_L": 244,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 120,
+          "Trouser_R": 341
+        },
+        "ray_A": {
+          "QY_Trouser_L": 206,
+          "QY_Tail_L": 351,
+          "QY_Cuff_L": 11,
+          "QY_Forearm_L": 6
+        },
+        "ray_B": {
+          "QY_Tail_L": 395,
+          "QY_FrontFlap": 82,
+          "reverse_hit": 8,
+          "QY_Sleeve_L": 30,
+          "QY_Cuff_L": 55,
+          "QY_Forearm_L": 12
+        }
+      },
+      "after": {
+        "FrontFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0
+        },
+        "Facing_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 30,
+          "FrontFlap": 51,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "FacingRear_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 7,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Lining_L": {
+          "Trouser_L": 133,
+          "Trouser_R": 0,
+          "Tail_L": 38,
+          "FrontFlap": 94,
+          "BackFlap": 0
+        },
+        "ray_A": {
+          "QY_Trouser_L": 153,
+          "QY_Tail_L": 414
+        },
+        "ray_B": {
+          "QY_Tail_L": 567
+        }
+      }
+    },
+    "F102": {
+      "angle_deg_clamped": 83.52205201539827,
+      "before": {
+        "FrontFlap": {
+          "Trouser_L": 324,
+          "Trouser_R": 71,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 120,
+          "Trouser_R": 0,
+          "FrontFlap": 593,
+          "BackFlap": 60,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 126,
+          "Trouser_R": 149
+        },
+        "ray_A": {
+          "QY_Trouser_L": 115,
+          "Digit_Middle_L": 15,
+          "Digit_Ring_L": 44,
+          "Digit_Pinky_L": 14,
+          "QY_Palm_L": 48,
+          "QY_Tail_L": 338
+        },
+        "ray_B": {
+          "QY_Trouser_L": 1,
+          "QY_FrontFlap": 47,
+          "QY_Tail_L": 514,
+          "reverse_hit": 1,
+          "QY_Cuff_L": 12
+        }
+      },
+      "after": {
+        "FrontFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0
+        },
+        "Facing_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 29,
+          "FrontFlap": 236,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "FacingRear_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 7,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Lining_L": {
+          "Trouser_L": 221,
+          "Trouser_R": 0,
+          "Tail_L": 10,
+          "FrontFlap": 112,
+          "BackFlap": 0
+        },
+        "ray_A": {
+          "Digit_Middle_L": 1,
+          "Digit_Ring_L": 10,
+          "Digit_Pinky_L": 13,
+          "QY_Palm_L": 4,
+          "QY_Tail_L": 467,
+          "reverse_hit": 7,
+          "QY_Facing_L": 4,
+          "QY_Trouser_L": 72
+        },
+        "ray_B": {
+          "QY_Tail_L": 571
+        }
+      }
+    },
+    "F145": {
+      "angle_deg_clamped": 87.19835357271499,
+      "before": {
+        "FrontFlap": {
+          "Trouser_L": 368,
+          "Trouser_R": 43,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 58,
+          "Trouser_R": 0,
+          "FrontFlap": 625,
+          "BackFlap": 62,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 155,
+          "Trouser_R": 205
+        },
+        "ray_A": {
+          "QY_Trouser_L": 170,
+          "QY_Tail_L": 404
+        },
+        "ray_B": {
+          "QY_Tail_L": 551,
+          "QY_FrontFlap": 22,
+          "QY_Trouser_L": 1,
+          "reverse_hit": 3
+        }
+      },
+      "after": {
+        "FrontFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0
+        },
+        "Facing_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 30,
+          "FrontFlap": 51,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "FacingRear_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 7,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Lining_L": {
+          "Trouser_L": 285,
+          "Trouser_R": 0,
+          "Tail_L": 14,
+          "FrontFlap": 95,
+          "BackFlap": 0
+        },
+        "ray_A": {
+          "QY_FrontFlap": 1,
+          "QY_Tail_L": 443,
+          "QY_Facing_L": 7,
+          "reverse_hit": 24,
+          "QY_Trouser_L": 120
+        },
+        "ray_B": {
+          "QY_Tail_L": 571
+        }
+      }
+    },
+    "F146": {
+      "angle_deg_clamped": 88.32361953799033,
+      "before": {
+        "FrontFlap": {
+          "Trouser_L": 392,
+          "Trouser_R": 235,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 60,
+          "Trouser_R": 0,
+          "FrontFlap": 621,
+          "BackFlap": 58,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 143,
+          "Trouser_R": 334
+        },
+        "ray_A": {
+          "QY_Trouser_L": 176,
+          "QY_Tail_L": 398
+        },
+        "ray_B": {
+          "QY_Tail_L": 552,
+          "QY_FrontFlap": 22,
+          "reverse_hit": 4
+        }
+      },
+      "after": {
+        "FrontFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0
+        },
+        "Facing_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 30,
+          "FrontFlap": 51,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "FacingRear_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 7,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Lining_L": {
+          "Trouser_L": 266,
+          "Trouser_R": 0,
+          "Tail_L": 14,
+          "FrontFlap": 103,
+          "BackFlap": 0
+        },
+        "ray_A": {
+          "QY_FrontFlap": 1,
+          "QY_Tail_L": 420,
+          "QY_Facing_L": 6,
+          "reverse_hit": 23,
+          "QY_Trouser_L": 144
+        },
+        "ray_B": {
+          "QY_Tail_L": 571
+        }
+      }
+    },
+    "Rest": {
+      "angle_deg_clamped": 0.0,
+      "before": {
+        "FrontFlap": {
+          "Trouser_L": 38,
+          "Trouser_R": 55,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 219,
+          "BackFlap": 12,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 13,
+          "Trouser_R": 42
+        },
+        "ray_A": {
+          "QY_Tail_L": 574
+        },
+        "ray_B": {
+          "QY_Tail_L": 522,
+          "QY_FrontFlap": 31,
+          "QY_BackFlap": 21
+        }
+      },
+      "after": {
+        "FrontFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 10,
+          "BackFlap": 8,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0
+        },
+        "Facing_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 74,
+          "FrontFlap": 51,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "FacingRear_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 21,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Lining_L": {
+          "Trouser_L": 139,
+          "Trouser_R": 0,
+          "Tail_L": 0,
+          "FrontFlap": 64,
+          "BackFlap": 284
+        },
+        "ray_A": {
+          "QY_Tail_L": 574
+        },
+        "ray_B": {
+          "QY_Tail_L": 574,
+          "reverse_hit": 16
+        }
+      }
+    },
+    "Knee10": {
+      "angle_deg_clamped": 10.000057953243104,
+      "before": {
+        "FrontFlap": {
+          "Trouser_L": 207,
+          "Trouser_R": 29,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 551,
+          "BackFlap": 26,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 118,
+          "Trouser_R": 36
+        }
+      },
+      "after": {
+        "FrontFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 2,
+          "BackFlap": 20,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0
+        },
+        "Facing_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 51,
+          "FrontFlap": 51,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "FacingRear_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 15,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Lining_L": {
+          "Trouser_L": 169,
+          "Trouser_R": 0,
+          "Tail_L": 0,
+          "FrontFlap": 59,
+          "BackFlap": 72
+        }
+      }
+    },
+    "Knee20": {
+      "angle_deg_clamped": 20.000100284203082,
+      "before": {
+        "FrontFlap": {
+          "Trouser_L": 145,
+          "Trouser_R": 31,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 546,
+          "BackFlap": 27,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 123,
+          "Trouser_R": 36
+        }
+      },
+      "after": {
+        "FrontFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 0,
+          "BackFlap": 23,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0
+        },
+        "Facing_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 48,
+          "FrontFlap": 51,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "FacingRear_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 15,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Lining_L": {
+          "Trouser_L": 207,
+          "Trouser_R": 0,
+          "Tail_L": 0,
+          "FrontFlap": 29,
+          "BackFlap": 30
+        }
+      }
+    },
+    "Knee40": {
+      "angle_deg_clamped": 40.00016300529849,
+      "before": {
+        "FrontFlap": {
+          "Trouser_L": 146,
+          "Trouser_R": 20,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 553,
+          "BackFlap": 28,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 89,
+          "Trouser_R": 45
+        }
+      },
+      "after": {
+        "FrontFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 0,
+          "BackFlap": 11,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0
+        },
+        "Facing_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 41,
+          "FrontFlap": 51,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "FacingRear_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 16,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Lining_L": {
+          "Trouser_L": 234,
+          "Trouser_R": 0,
+          "Tail_L": 0,
+          "FrontFlap": 71,
+          "BackFlap": 0
+        }
+      }
+    },
+    "Knee55": {
+      "angle_deg_clamped": 55.00013633168421,
+      "before": {
+        "FrontFlap": {
+          "Trouser_L": 228,
+          "Trouser_R": 20,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 537,
+          "BackFlap": 29,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 56,
+          "Trouser_R": 77
+        }
+      },
+      "after": {
+        "FrontFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 0,
+          "BackFlap": 3,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0
+        },
+        "Facing_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 35,
+          "FrontFlap": 51,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "FacingRear_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 13,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Lining_L": {
+          "Trouser_L": 291,
+          "Trouser_R": 0,
+          "Tail_L": 0,
+          "FrontFlap": 135,
+          "BackFlap": 0
+        }
+      }
+    },
+    "Knee65": {
+      "angle_deg_clamped": 65.00011263892294,
+      "before": {
+        "FrontFlap": {
+          "Trouser_L": 288,
+          "Trouser_R": 20,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 484,
+          "BackFlap": 29,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 53,
+          "Trouser_R": 116
+        }
+      },
+      "after": {
+        "FrontFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0
+        },
+        "Facing_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 31,
+          "FrontFlap": 51,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "FacingRear_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 13,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Lining_L": {
+          "Trouser_L": 296,
+          "Trouser_R": 0,
+          "Tail_L": 0,
+          "FrontFlap": 174,
+          "BackFlap": 0
+        }
+      }
+    },
+    "Knee78": {
+      "angle_deg_clamped": 78.0000140006752,
+      "before": {
+        "FrontFlap": {
+          "Trouser_L": 363,
+          "Trouser_R": 20,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 45,
+          "Trouser_R": 0,
+          "FrontFlap": 473,
+          "BackFlap": 30,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 74,
+          "Trouser_R": 140
+        },
+        "ray_A": {
+          "QY_Trouser_L": 5,
+          "QY_FrontFlap": 14,
+          "QY_Tail_L": 555
+        },
+        "ray_B": {
+          "QY_Trouser_L": 116,
+          "QY_FrontFlap": 4,
+          "QY_Tail_L": 454
+        }
+      },
+      "after": {
+        "FrontFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Tail_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "BackFlap": {
+          "Trouser_L": 0,
+          "Trouser_R": 0
+        },
+        "Facing_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 29,
+          "FrontFlap": 51,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "FacingRear_L": {
+          "Trouser_L": 0,
+          "Trouser_R": 0,
+          "Tail_L": 8,
+          "FrontFlap": 0,
+          "BackFlap": 0,
+          "Forearm_L": 0,
+          "Cuff_L": 0,
+          "Palm_L": 0,
+          "Digit_Index_L": 0,
+          "Digit_Middle_L": 0,
+          "Digit_Ring_L": 0,
+          "Digit_Pinky_L": 0,
+          "Digit_Thumb_L": 0
+        },
+        "Lining_L": {
+          "Trouser_L": 295,
+          "Trouser_R": 0,
+          "Tail_L": 8,
+          "FrontFlap": 133,
+          "BackFlap": 0
+        },
+        "ray_A": {
+          "QY_Tail_L": 571
+        },
+        "ray_B": {
+          "QY_Facing_L": 49,
+          "QY_FrontFlap": 10,
+          "QY_Tail_L": 512,
+          "reverse_hit": 3
+        }
+      }
+    }
+  },
+  "sha256": "d41c17353a0323e33ddc226d7faf700cfef1f718b4642280cb1f7819b85edcfc"
+}
