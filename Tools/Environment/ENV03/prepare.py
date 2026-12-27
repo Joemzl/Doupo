@@ -1,6 +1,7 @@
 """A01 derivative. All input mesh positions are read from the approved portable."""
 from a01 import OUT, INPUT, np, json, raw, normals, glb, uv_plane
 from paint import paint
+from foreground import plant
 from crags import weather
 from mountains import basin
 from garden import garden, shoulder, village, branch
@@ -143,6 +144,7 @@ def finish():
     for key,items in parts.items():
         p,c,uv=(np.concatenate(x) for x in zip(*items))
         if key=='Verge':
+            plant(p,c)
             # Preserve low flowers at the outer limit of a +14 degree boom.
             radius=np.linalg.norm(p[:,:,:2],axis=2)
             # Tall clumps start at r=14.35. Only compress short infield foliage.
@@ -160,7 +162,10 @@ def finish():
             facing=np.maximum(norm@np.array([.55,-.42,.73]),0)[:,None,None]
             glint=np.maximum(norm@np.array([.77,.54,.34]),0)[:,None,None]
             c*=1.19
-            c+=facing**3*[.092,.173,.21]+glint**4*[.065,.11,.121]
+            c+=(.55 if key=='Crown' else 1)*facing**3*[.092,.173,.21]+(.43 if key=="Crown" else 1)*glint**4*[.065,.11,.121]
+            if key=='Crown':
+                c*=np.array([.91,.90,.82])
+                c+=np.array([.017,.033,.026])
             if key=='Ancient':
                 h=p[:,:,2:]
                 c+=np.maximum(1-h/1.23,0)*np.array([.025,.058,.023])

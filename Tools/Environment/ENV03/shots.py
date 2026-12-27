@@ -101,6 +101,14 @@ for rock,py in zip(rocks,[-105,-140,-38]):
 priority=['A','Short','Orbit090','Orbit180','Orbit270']
 frames.sort(key=lambda row:priority.index(row['name']) if row['name'] in priority else len(priority))
 assert len(frames)==106
+selection=['A','Short','Face','Orbit180','ProposedB170','ProposedB220','ProposedA','ProposedA_lock',
+           'ProposedB170_lock','ProposedB220_lock','B170','B220','A_lock','Side','Orbit090','Orbit270',
+           'Plan','JumpDown','JumpUp','RockL','RockC','RockR','Turn300','Turn315','Turn330','EdgeLow','Offset85_65']
+frames=sorted((r for r in frames if r['name'] in selection),key=lambda r:selection.index(r['name']))
+assert len(frames)==len(selection)
+view('Bark',-200,(-615,-419,183),6,-119)
+view('Stone',-200,(122,-258,92),-9,-144)
+view('Cord',130,(47,243,112),-4,-112.6)
 (out/'eyes.json').write_text(json.dumps(frames,indent=2)+'\n',encoding='utf8')
 counter=0
 index=0
