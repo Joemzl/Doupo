@@ -4,7 +4,12 @@ import runpy,os,json,math,bpy
 from mathutils import Matrix
 import numpy as np
 here=Path(__file__).resolve().parent
-study=runpy.run_path(str(here/"wear_p1.py"),run_name="trial")
+zone03=os.getenv("TA10_ZONE03")=="1"
+body04=os.getenv("TA10_BODY04")=="1"
+if body04:
+    study,_=runpy.run_path(str(here/"body04.py"))["verify"](chin=os.getenv("TA10_CHIN")=="1",save=False)
+else:
+    study=runpy.run_path(str(here/"wear_p1.py"),run_name="trial")
 
 state=study["state"]
 batch,env,folder,rig,dest,controls,locks=[state[k] for k in ("batch","env","folder","rig","dest","controls","locks")]
@@ -13,7 +18,7 @@ name=os.environ["TA10_SKIN"]
 assert name in ("SkinB","SkinD","FaceP1")
 assert (os.getenv("TA10_PANTS")=="1") == (name=="FaceP1")
 if name in ("SkinD","FaceP1"):
-    study["hem_release"]()
+    if not body04:study["hem_release"]()
     dest=dest.replace("FitB_v01","FitB_v02")
     asset="SK_QY_FitB02"
     if name=="FaceP1":
@@ -24,9 +29,21 @@ else:
     asset="SK_QY_"+name
 
 bake=os.getenv("TA10_BAKE")=="1"
-if bake:
+if body04:
+    assert (not bake or zone03) and asset=="SK_QY_FitB03f"
+    asset="SK_QY_ChinStudy" if os.getenv("TA10_CHIN")=="1" else "SK_QY_Body04Study"
+if zone03:
+    assert bake and asset in ("SK_QY_Body04Study","SK_QY_ChinStudy")
+    asset="SK_QY_Zone03Study"
+    if os.getenv("TA10_CHIN")=="1":asset="SK_QY_Zone03Jaw"
+elif bake:
     assert asset=="SK_QY_FitB03f"
     asset="SK_QY_Zone02Study"
+atlas=None
+if os.getenv("TA10_ATLAS")=="1":
+    assert asset=="SK_QY_Body04Study"
+    asset="SK_QY_Atlas05UV" if os.getenv("TA10_UV05")=="1" else "SK_QY_Atlas04UV"
+    atlas=runpy.run_path(str(here/"uv04_skin.py"))["prepare"](study)
 assert not (folder/"Content"/dest/(asset+".uasset")).exists()
 # Only change the study's color encoding and custom normals, never a texture on disk.
 def prep(o):
@@ -92,7 +109,8 @@ if name=="FaceP1":
             image.name="Unused_"+image.name
     print("FaceP1 images",[i.name for i in selected],flush=True)
     patch=runpy.run_path(str(lib))
-    prep=patch["prep"]
+    prep=(lambda o:None) if body04 else patch["prep"]
+    if body04:patch["color"]=study["zone_color"]
     def color(o,p,i,mat,attr):
         if o.name.startswith(("Digit_","QY_Palm_","QY_Forearm_")) and mat.name.lower().startswith("qy_skin"):
             attr.data[i].color_srgb=(1.,.651,.418,1.)
@@ -104,7 +122,13 @@ if __name__=="__main__":
     hooks=(prep,color)
     if bake:
         hooks=runpy.run_path(str(here/"wear_bake.py"))["prepare"](study,folder,color)
-    rig,mesh,info = fitmesh["assemble"](folder,wear=True,study=hooks)
+    rig,mesh,info = fitmesh["assemble"](folder,wear=True,study=hooks,body04=body04,atlas=atlas)
+    if body04:assert info["triangles"]==300426
+    if atlas is not None:
+        m=mesh.data
+        m.calc_loop_triangles()
+        assert len(m.uv_layers)==1
+        assert np.bincount([p.material_index for p in m.loop_triangles]).tolist()==[94321,151607,54498]
     if bake:hooks[3](mesh)
     info.update(destination=dest,source=batch["digest"](env["source"]),driver=list(controls),belt_before_mm=locks)
     assert set(controls).issubset(info["morphs"]) and not any(k.startswith("Test_") for k in info["morphs"])
@@ -120,7 +144,7 @@ if __name__=="__main__":
     bpy.context.view_layer.update()
     save = batch["save"]
     save.__globals__["OUT"] = folder
-    save(rig,asset,mesh,tangents=bake)
+    save(rig,asset,mesh,tangents=bake or atlas is not None)
     info["fbx"] = batch["digest"](folder/(asset+".fbx"))
     (folder/(asset+".json")).write_text(json.dumps(info,indent=2))
     print("WEAR FBX",info)

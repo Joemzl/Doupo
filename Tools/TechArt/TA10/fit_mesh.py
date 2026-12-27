@@ -10,7 +10,7 @@ SHA = "5460c55826e2fed8b8fc3a00e29da56f4bc3389e67e54d80884fb94ff922159d"
 DEST = "Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01"
 
 
-def assemble(stage,wear=False,study=None):
+def assemble(stage,wear=False,study=None,body04=False,atlas=None):
     if not wear:
         assert sha256(FILE.read_bytes()).hexdigest()==SHA
         bpy.ops.wm.open_mainfile(filepath=str(FILE),load_ui=False,use_scripts=False)
@@ -66,7 +66,10 @@ def assemble(stage,wear=False,study=None):
             slot = (0 if "5def688b" in mat.name else 1) if mat.name.startswith("tripo_") else 2
             if study and len(study)>2:
                 slot=study[2].get(o.name,{}).get(p.index,slot)
+            if atlas is not None:slot=int(atlas[o.name][p.index])
             index.append(slot)
+            if slot==4 and o.name=="QY_Tail_L":
+                for i in p.loop_indices:attr.data[i].color=(1.,0.,0.,1.)
             if slot==2:
                 for i in p.loop_indices:
                     attr.data[i].color = iris.data[i if iris.domain=="CORNER" else mesh.loops[i].vertex_index].color if iris else mat.diffuse_color
@@ -85,7 +88,7 @@ def assemble(stage,wear=False,study=None):
     bpy.ops.object.join()
     head.modifiers.new("QY_01","ARMATURE").object = rig
     head.name = "FitA"
-    assert len(head.data.materials)==len(slots) and len(head.data.vertices)==(156468 if wear else 155012)
+    assert len(head.data.materials)==len(slots) and len(head.data.vertices)==(155148 if body04 else 156468 if wear else 155012)
     data = head.data.shape_keys.key_blocks
     keys = [k.name for k in list(data)[1:]]
     assert wear or len(keys)==11

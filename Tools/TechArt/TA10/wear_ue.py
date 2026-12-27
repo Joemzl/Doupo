@@ -15,9 +15,23 @@ if variant=="FaceP1":
     assert rev!="a"
     name,variant="SK_QY_FitB03"+rev,"FaceP1"+rev
 bake=os.getenv("TA10_BAKE")=="1"
-if bake:
+zone03=os.getenv("TA10_ZONE03")=="1"
+if zone03:
+    assert bake and os.getenv("TA10_BODY04")=="1" and name=="SK_QY_FitB03f"
+    name,variant="SK_QY_Zone03Study","Zone03"
+    if os.getenv("TA10_CHIN")=="1":name,variant="SK_QY_Zone03Jaw","Zone03Jaw"
+elif bake:
     assert name=="SK_QY_FitB03f"
     name,variant="SK_QY_Zone02Study","Zone02"
+if not zone03 and os.getenv("TA10_BODY04")=="1":
+    assert name=="SK_QY_FitB03f"
+    name,variant="SK_QY_Body04Study","Body04"
+    if os.getenv("TA10_CHIN")=="1":name,variant="SK_QY_ChinStudy","ChinStudy"
+atlas=os.getenv("TA10_ATLAS")=="1"
+if atlas:
+    assert variant=="Body04"
+    name,variant="SK_QY_Atlas04UV","Atlas04"
+    if os.getenv("TA10_UV05")=="1":name,variant="SK_QY_Atlas05UV","Atlas05"
 ref = json.loads((root/((name if variant else "reference")+".json")).read_bytes())
 pins = json.loads((root/"pins.json").read_bytes())
 lib = u.EditorAssetLibrary
@@ -45,7 +59,7 @@ if not cold:
     data = ui.get_editor_property("skeletal_mesh_import_data")
     data.set_editor_property("import_morph_targets",True)
     data.set_editor_property("vertex_color_import_option",u.VertexColorImportOption.REPLACE)
-    data.set_editor_property("normal_import_method",u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS_AND_TANGENTS if bake else u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS)
+    data.set_editor_property("normal_import_method",u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS_AND_TANGENTS if bake or atlas else u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS)
     task.options = ui
     task.factory = u.FbxFactory()
     u.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
@@ -60,11 +74,14 @@ assert bones==json.loads((Path(__file__).resolve().parents[3]/"SourceArt/Charact
 mapping = {}
 zones={}
 if bake:
-    zones,audit=runpy.run_path(str(Path(__file__).with_name("wear_maps.py")))["setup"](root,dst,cold)
+    zones,audit=runpy.run_path(str(Path(__file__).with_name("wear_maps.py")))["setup"](root,dst,cold or variant=="Zone03Jaw")
 slots = list(mesh.materials)
 for slot in slots:
     label = str(slot.get_editor_property("material_slot_name"))
     part = label.removeprefix("Slot_")
+    if atlas:
+        mapping[label]=None
+        continue
     mat = zones.get(part) or lib.load_asset(old+"M_FitA_"+part)
     assert mat and (part in zones or part in ("Head","Cloth","Detail"))
     if cold:
@@ -86,6 +103,10 @@ for f,h in pins.items():
     assert sha256((root/"Content"/f).read_bytes()).hexdigest()==h,f
 info = dict(engine=u.SystemLibrary.get_engine_version(),bones=bones,morphs=names,materials=mapping,
             pins=len(pins),sha=sha256(file.read_bytes()).hexdigest(),fbx=ref["fbx"],skeleton=sk.get_path_name())
+if atlas:
+    ed=u.get_editor_subsystem(u.SkeletalMeshEditorSubsystem)
+    assert ed.get_num_sections(mesh,0)==3
+    info["sections"]=3
 if bake:info["maps"]=audit
 if cold:
     assert info==json.loads((root/(variant+"first.json")).read_bytes())
