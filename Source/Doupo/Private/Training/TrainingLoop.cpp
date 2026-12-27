@@ -416,6 +416,11 @@ void FLoop::Transition()
     }
 }
 
+bool FLoop::CanDodge() const
+{
+    return !Airborne && DodgeCD<=Eps && (Stage==EStage::Ready || Stage==EStage::Recovery);
+}
+
 void FLoop::Advance(const FInput& In, double Dt)
 {
     const double ViewDt = Dt;
@@ -437,7 +442,7 @@ void FLoop::Advance(const FInput& In, double Dt)
     const FVector Forward = Aim();
     const FVector Direction = (Forward*In.Forward+FVector(-Forward.Y,Forward.X,0)*In.Right).GetSafeNormal();
     Walking = false;
-    if (In.Dodge && !Airborne && DodgeCD<=Eps && (Stage==EStage::Ready || Stage==EStage::Recovery))
+    if (In.Dodge && CanDodge())
     {
         const FVector Right(-Forward.Y,Forward.X,0);
         const FVector Edge=Forward*In.DodgeForward+Right*In.DodgeRight;
@@ -638,6 +643,7 @@ void FLoop::Advance(const FInput& In, double Dt)
             if ((Kind=="Near" && Distance()>Rules.PullStop+Eps) ||
                 (Kind=="Far" && Distance()<=Rules.Pull.Range+Eps) ||
                 (Kind=="AirDodgeDenied" && !Airborne) ||
+                (Kind=="DodgeDenied" && CanDodge()) ||
                 ((Kind=="Obstructed" || Kind=="Blocked") && PullPath(Aim(),true)==EPullPath::Open))
                 Guide.Hint.Reset();
             if (Kind=="Interrupted" && Guide.Reason!=EChainBreak::Miss && Distance()>Rules.PullStop+Eps)

@@ -256,6 +256,32 @@ FInput ATrainingPawn::MotionInput(double Dt)
         const bool Cover=FParse::Param(FCommandLine::Get(),TEXT("M1CoverShots"));
         const bool PalmProof=BodyReview && FParse::Param(FCommandLine::Get(),TEXT("M1PalmProof"));
         const bool Controls=Cover && FParse::Param(FCommandLine::Get(),TEXT("M1ControlProof"));
+        if (FParse::Param(FCommandLine::Get(),TEXT("M1OmitProof")))
+        {
+            MotionFrames=16*Hz;
+            const auto At=[=,this](double T) { return Frame==FMath::RoundToInt(Hz*T); };
+            In.Lock=At(0);
+            if (Frame<Hz) In.Forward=1.;
+            if (At(1.1) || At(1.74) || At(2.42)) In.Attack=EMove::Punch1;
+            if (Frame>=FMath::RoundToInt(3.6*Hz) && Frame<FMath::RoundToInt(4.34*Hz)) In.Forward=-1.;
+            if (At(4.7) || At(13.)) In.Attack=EMove::Pull;
+            if (At(5.2) || At(13.55)) In.Attack=EMove::Burst;
+            // Try the last closed edge and the first open edge. Only a
+            // discarded simulation advances ahead of the displayed state.
+            if (Loop.Chains==1 && Loop.Move==EMove::Burst && !Loop.Guide.Dodged)
+            {
+                FLoop Probe=Loop;
+                Probe.Advance({},Dt);
+                if (Loop.CanDodge() || Probe.CanDodge())
+                {
+                    In.Dodge=true;
+                    In.Forward=-1.;
+                    UE_LOG(LogTemp,Display,TEXT("M1OmitEdge frame=%d displayed=%d canDodge=%d hits=%d damage=%d"),
+                        Frame,Frame-1,Loop.CanDodge(),Loop.Hits,Loop.Damage);
+                }
+            }
+            return In;
+        }
         if (FParse::Param(FCommandLine::Get(),TEXT("M1ResourceProof")))
         {
             // Spend the initial 50 through real inputs. Rejection and
@@ -746,6 +772,19 @@ void ATrainingPawn::CheckMotion(double Dt)
         !(Loop.Airborne && Loop.Invulnerable()) && !Loop.Camera.Eye.ContainsNaN();
     if (!Valid) ++AuditErrors;
     if (Shots && TrialBody && FParse::Param(FCommandLine::Get(),TEXT("M1Portrait"))) return;
+    if (Study && FParse::Param(FCommandLine::Get(),TEXT("M1OmitProof")))
+    {
+        const bool Denied=Loop.Events.ContainsByPredicate([](const FCue& C){ return C.Kind=="DodgeDenied"; });
+        const bool Started=Loop.Events.ContainsByPredicate([](const FCue& C){ return C.Kind=="Start" && C.Move==EMove::Dodge; });
+        if ((Denied || Started) && (Loop.Hits!=5 || Loop.Damage!=185 || Loop.Guide.Step!=ELesson::Retreat ||
+            (Denied && !Loop.CanDodge()) || (Started && Loop.Stage!=EStage::Dodge))) ++AuditErrors;
+        if (Frame+1==MotionFrames && (Loop.Guide.Step!=ELesson::Complete || Loop.Chains!=2 ||
+            Loop.Hits!=7 || Loop.Damage!=270)) ++AuditErrors;
+        if (Denied || Started || Frame+1==MotionFrames)
+            UE_LOG(LogTemp,Display,TEXT("M1OmitResult frame=%d denied=%d started=%d step=%d hits=%d damage=%d errors=%d"),
+                Frame,Denied,Started,int(Loop.Guide.Step),Loop.Hits,Loop.Damage,AuditErrors);
+        return;
+    }
     if (Study && FParse::Param(FCommandLine::Get(),TEXT("M1ResourceProof")))
     {
         const int Hz=Span/2;

@@ -143,6 +143,7 @@ struct FLoop
     TArray<FCue, TInlineAllocator<12>> Events;
     bool Initialize(FString& Error);
     void Reset();
+    bool CanDodge() const;
     void Advance(const FInput& In, double Dt);
     double Distance() const { return (T-P).Size2D(); }
     bool Invulnerable() const { return Stage==EStage::Dodge && Elapsed<Rules.Invulnerability; }

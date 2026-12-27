@@ -32,7 +32,7 @@ void FGuide::OnCue(const FCue& C)
     if (Event==TEXT("Exhausted")) Prompt(TEXT("斗气不足，出拳回气"),C.Real,Event);
     if (Event==TEXT("AirDodgeDenied")) Prompt(TEXT("落地后再按空格闪避"),C.Real,Event);
     if (Event==TEXT("JumpDenied")) Prompt(TEXT("落地并收招后再起跳"),C.Real);
-    if (Event==TEXT("DodgeDenied")) Prompt(TEXT("等收招或闪避恢复后再试"),C.Real);
+    if (Event==TEXT("DodgeDenied")) Prompt(TEXT("等收招或闪避恢复后再试"),C.Real,Event);
     if (Event==TEXT("Far")) Prompt(TEXT("靠近到 8 米内"),C.Real,Event);
     if (Event==TEXT("Near")) Prompt(TEXT("退到 2.2 米外，再用吸掌"),C.Real,Event);
     if (Event==TEXT("Obstructed") || Event==TEXT("Blocked")) Prompt(TEXT("绕开岩石，正对木桩"),C.Real,Event);
@@ -97,7 +97,7 @@ void FGuide::OnCue(const FCue& C)
     {
         if (Step==ELesson::Finish) Step = ELesson::Complete;
         if (Step==ELesson::Retreat && !Dodged)
-            Prompt(TEXT("本次连招命中，教学还缺后闪"),C.Real);
+            Prompt(TEXT("本次连招命中，教学还缺后闪"),C.Real,TEXT("MissedDodge"));
         else Prompt(TEXT("吸掌接八极崩  ·  连招成功"),C.Real);
     }
 }

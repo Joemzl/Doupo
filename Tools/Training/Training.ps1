@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$ClothP2, [switch]$Portrait, [switch]$CL05, [switch]$PalmProof, [switch]$PalmTrial, [switch]$ClothShots, [switch]$FitB03f, [switch]$FitB03, [switch]$Rim, [switch]$PassSide, [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$Veil, [switch]$ShiftStudy, [switch]$RetryProof, [switch]$ResourceProof, [switch]$HoldProof, [switch]$ControlProof, [switch]$CoverShots, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$ClothP2, [switch]$Portrait, [switch]$CL05, [switch]$PalmProof, [switch]$PalmTrial, [switch]$ClothShots, [switch]$FitB03f, [switch]$FitB03, [switch]$Rim, [switch]$PassSide, [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$Veil, [switch]$ShiftStudy, [switch]$RetryProof, [switch]$OmitProof, [switch]$ResourceProof, [switch]$HoldProof, [switch]$ControlProof, [switch]$CoverShots, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -156,10 +156,14 @@ if ($ShiftStudy) {
 # override the shipping camera, contact data or wardrobe for these takes.
 $ReleaseStudy = $Study -and !$FitA -and !$FitB -and !$Fixture
 if ($ReleaseStudy) {
-    $Selected = [int]$RetryProof.IsPresent + [int]$JumpFollow.IsPresent + [int]$ResourceProof.IsPresent + [int]$PalmProof.IsPresent
+    $Selected = [int]$OmitProof.IsPresent + [int]$RetryProof.IsPresent + [int]$JumpFollow.IsPresent + [int]$ResourceProof.IsPresent + [int]$PalmProof.IsPresent
     if ($Selected -ne 1 -or $ControlProof -or $HoldProof -or $ContactShots -or $NearTrial -or $DodgeView -or ($Wear -and !$PalmProof) -or $Footwork) {
         throw 'Select one isolated release study. No trial lens or body.'
     }
+}
+if ($OmitProof) {
+    if (!$ReleaseStudy -or $Mode -notin 'Motion','Court','MotionMovie') { throw 'Use a separate -Study -OmitProof session.' }
+    $Tune += '-M1OmitProof'
 }
 if ($ResourceProof) {
     if (!$Study -or $Mode -notin 'Motion','Court','MotionMovie' -or $RetryProof -or $Wear -or $ControlProof -or $Footwork -or $JumpFollow -or $HoldProof) {
@@ -447,12 +451,17 @@ if ($Mode -in 'Tests','PIE','Editor') {
 } elseif (!(Select-String -LiteralPath $Log -SimpleMatch 'M1Result PASS')) {
     throw "Replay failed, see $Log"
 }
+if ($OmitProof) {
+    $Edges=@(Select-String -LiteralPath $Log -Pattern 'Display: M1OmitResult frame=(\d+) denied=(\d) started=(\d) ')
+    if ($Edges.Count -ne 3 -or $Edges[0].Line -notmatch 'denied=1 started=0' -or $Edges[1].Line -notmatch 'denied=0 started=1' -or
+        [int]$Edges[0].Matches[0].Groups[1].Value+1 -ne [int]$Edges[1].Matches[0].Groups[1].Value) { throw 'Missing adjacent dodge edges' }
+}
 if ($Mode -in 'Court','Shots','Movie','MotionMovie','Audit','Rocks','Hits','Checks','Dodge') {
     $Dir = if ($Mode -in 'Movie','MotionMovie') { 'Frames' } elseif ($Mode -eq 'Dodge') { if ($Unlocked) { 'FreeDodge' } else { 'Dodge' } } elseif ($Mode -eq 'Checks') { 'Audit' } elseif ($Mode -in 'Audit','Rocks','Hits') { $Mode } else { 'Shots' }
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
     $Expected = if ($Mode -eq 'Court') { 6 } elseif ($Mode -eq 'MotionMovie') { 78*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
     if ($Study -and $Mode -eq 'MotionMovie') {
-        $Expected = if ($ResourceProof) { 46*$FPS } elseif ($RetryProof) { 26*$FPS } elseif ($JumpFollow) { 12*$FPS } elseif ($Wear) { 32*$FPS } elseif ($Footwork) { (8+4*[int]$Circle.IsPresent)*$FPS } elseif ($C3) { 54*$FPS } else { 30*$FPS }
+        $Expected = if ($OmitProof) { 16*$FPS } elseif ($ResourceProof) { 46*$FPS } elseif ($RetryProof) { 26*$FPS } elseif ($JumpFollow) { 12*$FPS } elseif ($Wear) { 32*$FPS } elseif ($Footwork) { (8+4*[int]$Circle.IsPresent)*$FPS } elseif ($C3) { 54*$FPS } else { 30*$FPS }
     }
     if ($Study -and $Mode -eq 'Court') {
         $Expected = @(Select-String -LiteralPath $Log -Pattern 'Display: M1Shot frame=').Count
