@@ -375,3 +375,7 @@ CL-12 `5002dc3` 的首轮无窗口联调日志 `Saved/W/CL-12/Saved/CL12/FirstTe
 **联调退回**　客户端 `Saved/W/CL-12/Saved/CL12/ContactB/`，S60 为 `0ab65e9 dirty=1`，S30 和 Side30、Side60、Angle66 为 `aaf6e32`。场景岗核 UE08 共 35 包。特效岗复查 S30 第 1048 帧、S60 第 2097 帧吸掌到位即断，牵引和崩的 F5 清理同样生效，连续两招另测。主美与制作人复核 S60 第 3176、3295 帧锁定二拳受挡，另在第 1575 帧和 S30 第 788 帧看见中岩内部。独立 QA 用 H 切出、绕到右岩、锁定后 H 返回，W 顶岩仍提示走近。主策复算右岩距靶 396.58 cm、左中岩缝 261.60 cm，客户端复现后修正。正常入口元数据同步交 QA 复核。
 
 **分区交接**　主美在 `2a986bd` 逐段核实眨眼、转视、发束与领口。TA 闭眼射线未击中眼白或虹膜。制作人据此放行头脸、发束及已通过姿势的独立小样，角色岗交脸颈、腋下和袖口的棋盘格与分通道复核，TA 补相同机位、转头与俯仰叠眨眼。主美复验着色。带尾穿裤、右手和侧衩继续退修。整身仍在第 3 步。
+
+**青衣第二版**　`7b10d8f` [B02 三件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Wear02.md)采用 `aad7aaf` 前摆、24 mm 腰口过渡、带尾外移 6 mm 和 [左臂 18°、右臂 12°](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/HEM04.md)。157 个起停与 657 个同相转向采样未检出双手、前臂和袖口碰衣。客户端 `Wear04/Run02.log` 关联 `bafad0d4f9ba4932978496cb875f45e0`，实机第 73–79 帧上翻改善。主美、角色和 TA 复核近绕右裤外侧穿前摆、右腿后伸时内侧面 20700、20902 翘尖，分区退回 TA。[面颈小样](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/FaceP1/README.md)九个角度闭眼未见眼白或虹膜，初排有面颈 748 对、肩袖 182 对三角面重叠超过 1 平方像素。主美、TA 同意整理 UV 和试样准备，重测后再烘焙。
+
+**实机与验收**　`Saved/W/CL-12/Saved/CL12/` 中 Wear3 双机位第 789、804、823 帧三拳可辨。第 869 帧崩后脚移 12.16 cm 时鞋底已离地 9 cm，[承重脚稳定](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/WEAR3.md)。近岩恢复 8 cm 近裁，试验锁定与自由侧偏仍按连续操作审查。`Startup/Suite.log` 模拟加载 31.072 秒后恢复，`LateEntry` 双档日志和自动输入原速片验证自由与锁定起跳后续走。主策复算两侧绕岩，`584de9e` 已修受阻提示。QA 复核新配置回放与旧夹具隔离，`f34cee1` 36 项离线测试通过。另查到 168 cm 旧初筛预期及 C3 专项未启用仍返回成功，按实触和执行明细继续复查。以上均属交付前联调。
