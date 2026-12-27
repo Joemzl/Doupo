@@ -1,0 +1,11 @@
+# CL-12 · C3 Hand02 活动靶实体表面 · ENV03.C3.UE03.1
+
+场景美术交客户端、TA、动作和制作人。客户端按隔离开关决定接入，仅交核验数据，不注册物理体，不改日常资产或结算规则。
+
+**读取 [SM_TrainingTarget.json](SM_TrainingTarget.json)**，UTF-8 无 BOM，文件 SHA-256 `3ff46ad0c082faab575310b06065824a33a0fde848523c3e816a3f9806f56f93`。顶层 vertices_cm 是 2,754 个局部 XYZ 三元组，triangles 是 5,364 个零基索引三元组。底心 (0,0,0)，UE cm，+Z 上，静态偏航 0，正面 +Y，红结偏 +X/+Y，四元数 xyzw 为 (0,0,0,1)。按靶底世界变换应用一次。没有 A01 预览位移，受击摆动只属于显示。
+
+- 需要一体表面时直接查顶层。也可按 parts 名称读取每件独立的 vertices_cm、triangles，各自从零编号。两套是同一批面，不可重复叠加。first_triangle 和 triangle_count 指顶层三角序号区间 [first, first+count)，各分件附局部包围盒和最大 XY 半径。保留 UE 绕序。多件互有嵌套，绳和木钉含开放端；不可假定全件为单个闭体。
+- structural=true 为柱、木座、衬芯及绳。建议作为实体受击主体。core 是半径 20、Z10–160 的柱。runner_l、runner_r、bridge 为双滑座与桥，Z0–10。underwrap 是半径 22、Z88–120 的衬芯。rope 为 4,280 面连续八圈绳，真实轮廓含内凹，最大半径 26，Z88.0005–119.9905。不得用整段 R26 圆柱代替实物间隙测量。
+- 红结 red_knot 与 red_tail_l、red_tail_r 共 328 面，另有 pin 100 面、foot_pegs 144 面。所有装饰**均未剔除**，visual_contact=true，可测实际拳面与可见装饰接触；structural=false 表示不建议单独触发伤害或扩大受击范围。红结主体包围盒 X12.469–17.587、Y16.313–20.855、Z101.2–107.8，两尾最低 Z91.309。区分真实可触表面与独立判定资格。当前 GD-06 仍按原有水平判定及 Z0–160 交集，未规定装饰单独判定；最终可击集合由 CL 与主策确认。
+- [来源与误差](readback.json) 对应冻结提交 5752e8773eb7a15c0559cf664a1dab7826e9e470，/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_TrainingTarget，SHA-256 `12f3bddf4727c7d170ff870f76679044f795698f89cfb65a5eae78956733299e`。相同哈希的 UE05 独立工程副本用 UE 5.8.4 NullRHI 的 ProceduralMeshLibrary.get_section_from_static_mesh 读取 LOD0 Section0 的 12,024 个渲染顶点。未生成碰撞网格。源 Moonlit/UE03/SM_TrainingTarget.glb SHA-256 `5c7ec6b2bff349bf2094826bec6e53b64f48984b1070ae9e11b045ffd8f5e385`。GLB 转 UE 为 (x,z,y)×100。按冻结 prepare.py 的 post(j,k) 分段和最后 4 个座钉排序，以质心最近邻匹配并遍历六种顶点对应，5,364 面一一映射，最大顶点差 0.000003973 cm。source_face_to_ue_face 对应源面序到 UE 原始面序。JSON 来自 UE 顶点，按精确同坐标去重，整表及各分件回读最大误差 0。
+- 复跑在 Saved/ENV03/Pass5/Stage.uproject 相同哈希副本，使用 UnrealEditor-Cmd 的 -NullRHI -NoShaderCompile -NoSound -unattended -nop4 -EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities,ProceduralMeshComponent -run=pythonscript -script=绝对路径/Tools/Environment/ENV03/target_readback.py，读到 Pass5/C3_target.json。系统 Python（NumPy、SciPy）运行 python -B Tools/Environment/ENV03/target_export.py Pass5，写本目录两份 JSON，禁止覆盖不同哈希版本。拳靶距离、受阻、命中矩阵和同帧显示由 CL 继续。
