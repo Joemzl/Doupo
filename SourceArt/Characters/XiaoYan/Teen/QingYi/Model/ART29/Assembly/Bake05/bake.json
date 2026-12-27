@@ -1,0 +1,1208 @@
+{
+ "Portrait": {
+  "labels": {
+   "Brow_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 288,
+    "core": 6957,
+    "sampled": 0
+   },
+   "Brow_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 288,
+    "core": 1156,
+    "sampled": 0
+   },
+   "Digit_Index_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 360,
+    "core": 8891,
+    "sampled": 0
+   },
+   "Digit_Index_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 360,
+    "core": 10213,
+    "sampled": 0
+   },
+   "Digit_Middle_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 360,
+    "core": 9362,
+    "sampled": 0
+   },
+   "Digit_Middle_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 360,
+    "core": 9365,
+    "sampled": 0
+   },
+   "Digit_Pinky_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 360,
+    "core": 10024,
+    "sampled": 0
+   },
+   "Digit_Pinky_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 360,
+    "core": 9993,
+    "sampled": 0
+   },
+   "Digit_Ring_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 360,
+    "core": 9966,
+    "sampled": 0
+   },
+   "Digit_Ring_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 360,
+    "core": 10125,
+    "sampled": 0
+   },
+   "Digit_Thumb_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 276,
+    "core": 12713,
+    "sampled": 0
+   },
+   "Digit_Thumb_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 276,
+    "core": 12707,
+    "sampled": 0
+   },
+   "Glint_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 1288,
+    "core": 15518,
+    "sampled": 0
+   },
+   "Glint_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 1288,
+    "core": 14264,
+    "sampled": 0
+   },
+   "Iris_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 1288,
+    "core": 15642,
+    "sampled": 0
+   },
+   "Iris_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 1288,
+    "core": 15634,
+    "sampled": 0
+   },
+   "LidLower_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 1872,
+    "core": 40539,
+    "sampled": 40539,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 0,
+     "max": 3.391,
+     "p99": 0.0
+    }
+   },
+   "LidLower_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 1872,
+    "core": 38571,
+    "sampled": 38571,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 19,
+     "max": 66.978,
+     "p99": 0.0
+    }
+   },
+   "LidUpper_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 1872,
+    "core": 33078,
+    "sampled": 33078,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 1,
+     "max": 56.085,
+     "p99": 0.0
+    }
+   },
+   "LidUpper_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 1872,
+    "core": 36298,
+    "sampled": 36298,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 25,
+     "max": 66.94,
+     "p99": 0.0
+    }
+   },
+   "Limbus_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 1288,
+    "core": 15721,
+    "sampled": 0
+   },
+   "Limbus_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 1288,
+    "core": 15712,
+    "sampled": 0
+   },
+   "LipLine": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 288,
+    "core": 1747,
+    "sampled": 0
+   },
+   "OrbitalWall_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 3600,
+    "core": 75629,
+    "sampled": 75629,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 7,
+     "max": 65.916,
+     "p99": 0.0
+    }
+   },
+   "OrbitalWall_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 3600,
+    "core": 71574,
+    "sampled": 71574,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 0,
+     "max": 5.995,
+     "p99": 0.0
+    }
+   },
+   "Pupil_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 1288,
+    "core": 10765,
+    "sampled": 0
+   },
+   "Pupil_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 1288,
+    "core": 10751,
+    "sampled": 0
+   },
+   "QY_Cord_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 332,
+    "core": 1868,
+    "sampled": 0
+   },
+   "QY_Cord_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 332,
+    "core": 1831,
+    "sampled": 0
+   },
+   "QY_Head_H35": {
+    "neck": {},
+    "wrist": [],
+    "hair": 982556,
+    "tri": 79770,
+    "core": 1502975,
+    "sampled": 1349601,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 4338,
+     "max": 205.476,
+     "p99": 0.0
+    }
+   },
+   "QY_Neck": {
+    "neck": {
+     "2301": {
+      "material": 2,
+      "slot": 0,
+      "texels": 6,
+      "srgb": [
+       254,
+       210,
+       173
+      ],
+      "ao": 0.9999213814735413,
+      "normal": [
+       127,
+       128,
+       255
+      ],
+      "corner_dot": [
+       -0.8751047253608704,
+       0.30014941096305847,
+       -0.2399655133485794
+      ],
+      "cross_seam": [
+       2261,
+       2302
+      ],
+      "worst_shared_normal_dot": 0.9999998807907104
+     },
+     "2304": {
+      "material": 2,
+      "slot": 0,
+      "texels": 6,
+      "srgb": [
+       254,
+       210,
+       173
+      ],
+      "ao": 0.999492347240448,
+      "normal": [
+       128,
+       128,
+       255
+      ],
+      "corner_dot": [
+       -0.8444720506668091,
+       -0.42670926451683044,
+       -0.6322779059410095
+      ],
+      "cross_seam": [
+       2333
+      ],
+      "worst_shared_normal_dot": 0.9999998807907104
+     },
+     "2170": {
+      "material": 2,
+      "slot": 0,
+      "texels": 32,
+      "srgb": [
+       254,
+       210,
+       173
+      ],
+      "ao": 1.0,
+      "normal": [
+       128,
+       128,
+       255
+      ],
+      "corner_dot": [
+       -0.29823625087738037,
+       -0.5480384826660156,
+       0.7616473436355591
+      ],
+      "cross_seam": [],
+      "worst_shared_normal_dot": 0.9999999403953552
+     },
+     "2139": {
+      "material": 2,
+      "slot": 0,
+      "texels": 39,
+      "srgb": [
+       254,
+       210,
+       173
+      ],
+      "ao": 1.0,
+      "normal": [
+       128,
+       128,
+       255
+      ],
+      "corner_dot": [
+       0.7811290621757507,
+       -0.27321428060531616,
+       0.7884467244148254
+      ],
+      "cross_seam": [],
+      "worst_shared_normal_dot": 1.0
+     },
+     "2413": {
+      "material": 2,
+      "slot": 0,
+      "texels": 44,
+      "srgb": [
+       244,
+       202,
+       166
+      ],
+      "ao": 0.9999673366546631,
+      "normal": [
+       128,
+       128,
+       255
+      ],
+      "corner_dot": [
+       0.7373765707015991,
+       0.7136838436126709,
+       0.7702857851982117
+      ],
+      "cross_seam": [],
+      "worst_shared_normal_dot": 0.9999999403953552
+     }
+    },
+    "wrist": [],
+    "hair": 0,
+    "tri": 3483,
+    "core": 142407,
+    "sampled": 142407,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 464,
+     "max": 114.822,
+     "p99": 1.551
+    }
+   },
+   "QY_Palm_L": {
+    "neck": {},
+    "wrist": [
+     [
+      245.0,
+      156.0,
+      103.0
+     ],
+     [
+      245.0,
+      155.99,
+      103.0
+     ],
+     [
+      245.0,
+      155.98,
+      103.0
+     ]
+    ],
+    "hair": 0,
+    "tri": 3058,
+    "core": 12243,
+    "sampled": 0
+   },
+   "QY_Palm_R": {
+    "neck": {},
+    "wrist": [
+     [
+      245.0,
+      156.0,
+      103.0
+     ],
+     [
+      245.0,
+      156.0,
+      103.0
+     ],
+     [
+      245.0,
+      156.0,
+      103.0
+     ]
+    ],
+    "hair": 0,
+    "tri": 2972,
+    "core": 17947,
+    "sampled": 0
+   },
+   "QY_Ring": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 3200,
+    "core": 12779,
+    "sampled": 0
+   },
+   "RimLower_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 288,
+    "core": 641,
+    "sampled": 0
+   },
+   "RimLower_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 288,
+    "core": 649,
+    "sampled": 0
+   },
+   "RimUpper_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 288,
+    "core": 1486,
+    "sampled": 0
+   },
+   "RimUpper_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 288,
+    "core": 1479,
+    "sampled": 0
+   },
+   "Sclera_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 4992,
+    "core": 26888,
+    "sampled": 0
+   },
+   "Sclera_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 4992,
+    "core": 26927,
+    "sampled": 0
+   },
+   "Spark_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 1288,
+    "core": 15458,
+    "sampled": 0
+   },
+   "Spark_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 1288,
+    "core": 16578,
+    "sampled": 0
+   }
+  },
+  "levels": {
+   "2048": {
+    "BaseColor": "32acb3763c080d5ffdfab1eb57c730cee1791953ef04b4c62de0e32d7f76b5b2",
+    "Normal": "7076ad6fa472e3f039877f4e56eb8ce448142318156bc0094b6b4303f3de4e28",
+    "ORM": "65ee4247b7b4e26ae247d5eea78d44de4b0e15555e16fae4690d2e217a55b2ea"
+   },
+   "1024": {
+    "BaseColor": "20a3a2a072e204ab8d15730bf0a90d74a6c2275d8a51698bba80f053e68b64b7",
+    "Normal": "890f85d02b10ed8ca64b029e2b920a74d34165c5c080246d515843b6add6ba08",
+    "ORM": "39d19ace6fc3ae63342df4bc02feeeef4646e369dd7903afb8281e282313c04e"
+   },
+   "512": {
+    "BaseColor": "8059ac49b3e08382b3f41affe2414fb8acf8d199d62ea41180b58e58813ac0c6",
+    "Normal": "694248ef667583c0c95eec48d93f500f93d58ad2e0c26eff0f550b34e9f6eb01",
+    "ORM": "890e8a2cdb249356cc91df4c05a8e26f66ad78414b9e47aa47f413dc0af50496"
+   },
+   "256": {
+    "BaseColor": "7d481a52fc2ce2f8aa3e2ab504d7210f9a04f42c4a3a924a8f14928c5d180506",
+    "Normal": "1d87c223c97853e1ac705c5b3162ae2bc726ecbc74b60732a7464ffcebc0d480",
+    "ORM": "13f0f6749b46c0732dfd498c884c6e4d6907aa2b13aefbe407daf78d26ac027c"
+   },
+   "128": {
+    "BaseColor": "782a0949b7ecebd58be305a30e526d64afbeff53a10ca67d24da6e5d9b5d7de1",
+    "Normal": "4e05a34267809d8ee4e6ad77e312e6078077355de873610f0d95be92b8d79d03",
+    "ORM": "56f416328593341ac4389168493422780fe93ed201976d7a7ac1a5e27fd3e289"
+   },
+   "64": {
+    "BaseColor": "0eb2cc4d7750725d996d233a5bcfbfac31d79d39ad68e56600981db45d4bcba5",
+    "Normal": "9d8bf322607a3b3413e2ac61ff405986e53222da0507afc41b995b6d5ce27023",
+    "ORM": "d41579a59717eb57d257052b6a3a5c1c6d2383b0fbbb9395c091b11a8b090b81"
+   },
+   "32": {
+    "BaseColor": "602011ff3706f1438e36d4b0cf28ba997405cf7a33f7e81ba413500702d78794",
+    "Normal": "2d79fe03a6bedf163e3a29ca1b4311a46f3700bc8b23af42affaf205bd3e3757",
+    "ORM": "c0b5403c218ff7021eeb67dac1e8f309a1c603238b9c805a39fd68faead58662"
+   },
+   "16": {
+    "BaseColor": "e88033d3cb1d349a753272a02302ef4ab98a521af24d50da4b10af8eea394936",
+    "Normal": "364a0113e84c813daac41ae9b4e297ab2f07aee20c54306f29bba5402dd1894d",
+    "ORM": "3ef8f4b77c173040631a62b0348a8ba0bc2fa04a6e71b408e7566a5fd9fc3c52"
+   },
+   "8": {
+    "BaseColor": "17f0628fec1e5488f9484ee321022e4fda118698299fbbf2ee3e530e03b25f75",
+    "Normal": "7f0694140812f1df655c0e38008103c42af623c5ad8477f4b8c3bcd313b05e1f",
+    "ORM": "9e90d58f860dba74258acc872727d103889020d30cbaf51520357671bf742a54"
+   },
+   "4": {
+    "BaseColor": "6ef2dcdc3d2bb3abe83fd7b1993fc557c1c41d7506f9b6fa3aaa4d3ae580203d",
+    "Normal": "76d7cf12957f7ba4eb32e1212dd74e612d6a299b5a926ff8a79a7aa31a6da79f",
+    "ORM": "2705b00d0f2a51c5241ee3ef69b8ad2b10a7516efc8d9d7de939c6660a11724b"
+   },
+   "2": {
+    "BaseColor": "bdcfb245cbab9501e166010fe6ec47add69653000f4920e2c7e3fa27c6e7fd92",
+    "Normal": "84ab88bd92a2b90742add197e511c81a992c63c7e1fcbf3e6448aaa7ece2fa66",
+    "ORM": "1d1875d6806e98cac0a243ec3706b23866e7e01999b3f6d0e8f0ad71574a9530"
+   },
+   "1": {
+    "BaseColor": "0ab7bd9edbb47de71f8d345327d8e9d7b2f1b1e87c32f161e37c36997681ca43",
+    "Normal": "4d7a440d0ad38a60a5a568cb636e6c3bedbc6353132682433694123b300f522e",
+    "ORM": "44ebaecf6fd8dc3f41a1fb7493f544b9fa3b395d70c3b7757f6f09877661d495"
+   }
+  },
+  "normal_max": 0.32020553946495056,
+  "normal_p99": 0.3189810514450073
+ },
+ "Arms": {
+  "labels": {
+   "QY_BackFlap": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 9792,
+    "core": 157347,
+    "sampled": 157347,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 69,
+     "max": 113.045,
+     "p99": 0.0
+    }
+   },
+   "QY_Belt": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 2983,
+    "core": 31005,
+    "sampled": 31005,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    }
+   },
+   "QY_Boot_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 9897,
+    "core": 77744,
+    "sampled": 77744,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 417,
+     "max": 120.76,
+     "p99": 1.916
+    }
+   },
+   "QY_Boot_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 9599,
+    "core": 78128,
+    "sampled": 78128,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 370,
+     "max": 126.95,
+     "p99": 0.0
+    }
+   },
+   "QY_BootCuff_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 4248,
+    "core": 34086,
+    "sampled": 34086,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 286,
+     "max": 158.028,
+     "p99": 6.836
+    }
+   },
+   "QY_BootCuff_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 4175,
+    "core": 34509,
+    "sampled": 34509,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 205,
+     "max": 107.07,
+     "p99": 0.0
+    }
+   },
+   "QY_Collar": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 6664,
+    "core": 79823,
+    "sampled": 79310,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    }
+   },
+   "QY_Cuff_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 5308,
+    "core": 46318,
+    "sampled": 46318,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    }
+   },
+   "QY_Cuff_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 5310,
+    "core": 45669,
+    "sampled": 45669,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    }
+   },
+   "QY_Facing_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 840,
+    "core": 13090,
+    "sampled": 0
+   },
+   "QY_FacingRear_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 840,
+    "core": 13090,
+    "sampled": 0
+   },
+   "QY_Forearm_L": {
+    "neck": {},
+    "wrist": [
+     [
+      245.0,
+      156.0,
+      103.0
+     ],
+     [
+      245.0,
+      156.0,
+      103.0
+     ],
+     [
+      245.0,
+      156.0,
+      103.0
+     ],
+     [
+      245.0,
+      156.0,
+      103.0
+     ]
+    ],
+    "hair": 0,
+    "tri": 3226,
+    "core": 36770,
+    "sampled": 36770,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 172,
+     "max": 32.351,
+     "p99": 0.0
+    }
+   },
+   "QY_Forearm_R": {
+    "neck": {},
+    "wrist": [
+     [
+      245.0,
+      156.0,
+      103.0
+     ],
+     [
+      245.0,
+      156.0,
+      103.0
+     ],
+     [
+      245.0,
+      156.0,
+      103.0
+     ]
+    ],
+    "hair": 0,
+    "tri": 3312,
+    "core": 40483,
+    "sampled": 40483,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 123,
+     "max": 48.37,
+     "p99": 0.0
+    }
+   },
+   "QY_FrontFlap": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 13766,
+    "core": 191699,
+    "sampled": 191699,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    }
+   },
+   "QY_Lining_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 960,
+    "core": 15088,
+    "sampled": 0
+   },
+   "QY_Sleeve_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 7890,
+    "core": 87974,
+    "sampled": 51958,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    }
+   },
+   "QY_Sleeve_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 8174,
+    "core": 94828,
+    "sampled": 55490,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    }
+   },
+   "QY_Tail_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 7945,
+    "core": 98642,
+    "sampled": 98642,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    }
+   },
+   "QY_Trouser_L": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 20024,
+    "core": 189620,
+    "sampled": 189620,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 838,
+     "max": 125.539,
+     "p99": 1.884
+    }
+   },
+   "QY_Trouser_R": {
+    "neck": {},
+    "wrist": [],
+    "hair": 0,
+    "tri": 20919,
+    "core": 198953,
+    "sampled": 198953,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 379,
+     "max": 190.431,
+     "p99": 0.0
+    }
+   },
+   "QY_Tunic": {
+    "neck": {
+     "12409": {
+      "material": 2,
+      "slot": 2,
+      "texels": 5,
+      "srgb": [
+       250,
+       207,
+       169
+      ],
+      "ao": 1.0,
+      "normal": [
+       128,
+       128,
+       255
+      ],
+      "corner_dot": [
+       0.3994359076023102,
+       0.0008086785674095154,
+       0.27615147829055786
+      ],
+      "cross_seam": [],
+      "worst_shared_normal_dot": 1.0
+     },
+     "12408": {
+      "material": 2,
+      "slot": 2,
+      "texels": 7,
+      "srgb": [
+       249,
+       206,
+       169
+      ],
+      "ao": 1.0,
+      "normal": [
+       128,
+       128,
+       255
+      ],
+      "corner_dot": [
+       0.31431904435157776,
+       0.03334415331482887,
+       0.423538476228714
+      ],
+      "cross_seam": [],
+      "worst_shared_normal_dot": 1.0
+     },
+     "12410": {
+      "material": 2,
+      "slot": 2,
+      "texels": 7,
+      "srgb": [
+       248,
+       205,
+       168
+      ],
+      "ao": 1.0,
+      "normal": [
+       128,
+       128,
+       255
+      ],
+      "corner_dot": [
+       -0.891573429107666,
+       -0.8243368864059448,
+       -0.8669655919075012
+      ],
+      "cross_seam": [],
+      "worst_shared_normal_dot": 1.0
+     },
+     "12477": {
+      "material": 2,
+      "slot": 2,
+      "texels": 11,
+      "srgb": [
+       248,
+       205,
+       168
+      ],
+      "ao": 1.0,
+      "normal": [
+       128,
+       128,
+       255
+      ],
+      "corner_dot": [
+       -0.6060521006584167,
+       -0.648801863193512,
+       -0.38918861746788025
+      ],
+      "cross_seam": [],
+      "worst_shared_normal_dot": 1.0
+     },
+     "12478": {
+      "material": 2,
+      "slot": 2,
+      "texels": 10,
+      "srgb": [
+       251,
+       207,
+       170
+      ],
+      "ao": 1.0,
+      "normal": [
+       128,
+       128,
+       255
+      ],
+      "corner_dot": [
+       0.7042559385299683,
+       0.18115770816802979,
+       0.2821110188961029
+      ],
+      "cross_seam": [],
+      "worst_shared_normal_dot": 1.0000001192092896
+     }
+    },
+    "wrist": [],
+    "hair": 0,
+    "tri": 18407,
+    "core": 259594,
+    "sampled": 224681,
+    "256": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    },
+    "128": {
+     "over8": 0,
+     "max": 0.0,
+     "p99": 0.0
+    }
+   }
+  },
+  "levels": {
+   "2048": {
+    "BaseColor": "f9f308ac19a9003f4f7e4cd73b8cd4f67a3016cd77fb67a1d15a3047b0998028",
+    "Normal": "5854679ccad5c53b34d33a2f905a4542df86ff3e4f0286dcd43bbd3d5c4c6606",
+    "ORM": "c7369ea273c42496c486c4adf255bf5889fd1d9ea26263c246b4069e47364fac"
+   },
+   "1024": {
+    "BaseColor": "5138a3c68943382a2f09899812af12415bac7bfd696dac30a3ad65b50390be74",
+    "Normal": "ff45ea53d68c1f19f174ae94d37ce604b7ba2f56e348570967142854723eb864",
+    "ORM": "b6c6193a4fb4eb06a790f7cfba2bffa2b1bb817236558f70ecae5615b091be24"
+   },
+   "512": {
+    "BaseColor": "91ffe64765d1876dfc0b73a564a3cd6ffa66c9134003d6c516506dd7a1e7f68a",
+    "Normal": "36d9dbebf803cd5ea07db2b801444983b4c6714b13b84085a71cf4c6af8dacc8",
+    "ORM": "f39bd637b1c3b2e0e1ba20bafd029c25cc25a90c8cd59fd8893c7aa916646d2f"
+   },
+   "256": {
+    "BaseColor": "a1135760eff60524dfba30cfa501299cdae64f9feebd015aff102d5cc621701c",
+    "Normal": "f7146dae7cd231eda229bd08bb44670a8f121a4fbc366ee77c641451905b7a03",
+    "ORM": "29883d5b72dab99cb9b21d0791fb78936b373923758c4960a1a4337e5d6ce8e3"
+   },
+   "128": {
+    "BaseColor": "802d6c7c8fe014254e7e1d9715c1cb4125fd35444a4a1f9bc682c99ef7e86032",
+    "Normal": "c14a48f08fead5ce6787a305f892f34044afd2d6f64a42ce51fcd2661bb72a1d",
+    "ORM": "79e466ab21ade03c1022faa777ff46387fc34f1532711f414f686c3eeaceeb37"
+   },
+   "64": {
+    "BaseColor": "005d53f5aed40312b55c1ca8743d360399d33d6321fe259856940b36fe3f52c1",
+    "Normal": "6d797f80c4b523e397203d81036738963b8edf22f539a4a86b79868a0b501718",
+    "ORM": "e9e190df97641f05a67069d80679ed3d5e79fabcf85adee225bdd3abf7f8b180"
+   },
+   "32": {
+    "BaseColor": "11bfac19fdca4503ab421ff01cf0826ee83987ebf369bb3f2d8947bb58f74dd3",
+    "Normal": "e46761d546144a34ef15e962b7376ad2c2c369f66b44ea331f695feeefb09032",
+    "ORM": "3059b98cf65fcd1c7f3c874eddfc0544664668e8131572dab7c0412f23b17064"
+   },
+   "16": {
+    "BaseColor": "353b704718fcafe7b40829a62e9378314cd4e47596aa891996ec3f34ee352eb7",
+    "Normal": "763a6909bc798496826c45fdbe42f1ba64f4b788900a50acf9aec865e745bfcf",
+    "ORM": "429894130bc87140a08f8ba426bc26bec73ecc70561893aabfb5a40dcab8db46"
+   },
+   "8": {
+    "BaseColor": "faf46d8aa3f4e3a703066a2fc9eb294da9a0dae6788be5cde0f1189a365d64f6",
+    "Normal": "7f0694140812f1df655c0e38008103c42af623c5ad8477f4b8c3bcd313b05e1f",
+    "ORM": "eff1fea23f3e4b7318530c11c13f897de830ff76f6bb4ffdb4954d2b99ff9f2f"
+   },
+   "4": {
+    "BaseColor": "f4bc8096d9245c203f40d5cd6beaf85f72eb6f5644e0f9140ba48355cf78898b",
+    "Normal": "76d7cf12957f7ba4eb32e1212dd74e612d6a299b5a926ff8a79a7aa31a6da79f",
+    "ORM": "a5bfd86fc407ee2a9b3f361e5ae206cab3f08b0cd3a2deb088cb133459de95b2"
+   },
+   "2": {
+    "BaseColor": "0d670722aade58dedb7bf29aa0f05eb9fbb4b1193d735ceedb744b239f5d9fbe",
+    "Normal": "84ab88bd92a2b90742add197e511c81a992c63c7e1fcbf3e6448aaa7ece2fa66",
+    "ORM": "b2904f62a8f22fc5f7f0e9b693db1c014c32ab97a23b509de621b83852801e87"
+   },
+   "1": {
+    "BaseColor": "2bf879cc3e8267dcb9d86e2da2a6c493ba056e58191e5f6b0854a1b84cdbd9c1",
+    "Normal": "4d7a440d0ad38a60a5a568cb636e6c3bedbc6353132682433694123b300f522e",
+    "ORM": "883025042dfc9c801057e177be066679447e7d01f216aea0133c66c38559ee26"
+   }
+  },
+  "normal_max": 0.32020553946495056,
+  "normal_p99": 0.318367063999176
+ }
+}
