@@ -1,0 +1,43 @@
+// UE08 frozen mesh. Exclude hidden layers before interpolating the fade.
+// Front half is defined by the local direction toward the lens, not winding.
+float3 rel = PosCm-CenterCm;
+float2 view=normalize(CamCm.xy-CenterCm.xy+float2(.00001,0));
+float z=rel.z+80.;
+float depth=dot(rel.xy,view);
+float side=abs(dot(rel.xy,float2(-view.y,view.x)));
+float wrap=smoothstep(80.,87.,z)*(1.-smoothstep(114.,121.,z));
+float rim=smoothstep(.68,1.,side/(20.+6.*wrap));
+float foot=1.-smoothstep(12.,34.,z);
+float cap=smoothstep(157.,159.9,z);
+float o=(.15+.58*rim)*lerp(1.,.85,wrap);
+o=lerp(o,.23+.52*rim,cap);
+o=lerp(o,.94,foot);
+float visible=1.;
+if(z>87.96 && z<120.04){
+    // The underwrap's flat endcaps lie inside the R20 shaft.
+    float r2=dot(rel.xy,rel.xy);
+    if((abs(z-120.)<.035 || abs(z-88.)<.035) && r2<19.95*19.95)
+        visible=0.;
+    bool hemp=ST.x>.5 && ST.y<.5;
+    if(hemp){
+        float recess=smoothstep(.83,.97,dot(normalize(rel.xy),float2(.626,.78)));
+        visible*=smoothstep(22.2-recess*2.6,22.6-recess*2.6,sqrt(r2));
+    }else if(r2<22.15*22.15 && r2>21.5*21.5){
+        // Liner walls must not be composited above the helix or the red tails.
+        visible*=1.-.55*smoothstep(.10,1.6,min(z-88.,120.-z));
+    }
+    visible*=smoothstep(-.25,1.,depth);
+}
+// Suppress shaft fragments whose ray exits through the sleeve; do not cut the tails.
+if(z>72. && z<136. && ST.x<.5 && ST.y<.5) {
+    float2 toward=normalize(CamCm.xy-PosCm.xy);
+    float front=dot(rel.xy,toward);
+    float exitCm=sqrt(max(0.,24.*24.-dot(rel.xy,rel.xy)+front*front))-front;
+    float lip=z+exitCm*(CamCm.z-PosCm.z)/max(1.,length(CamCm.xy-PosCm.xy));
+    visible*=1.-smoothstep(.25,1.7,min(lip-88.,120.-lip));
+}
+if(z<11. && CamCm.z>CenterCm.z-69.){
+    float2 base=rel.xy+(CamCm.xy-PosCm.xy)*max(0.,10.01-z)/max(.01,CamCm.z-PosCm.z);
+    visible*=lerp(smoothstep(19.6,20.,length(base)),1.,smoothstep(.2,1.,OcclusionFade));
+}
+return visible*lerp(1.,o,saturate(OcclusionFade));

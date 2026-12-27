@@ -1,0 +1,7 @@
+// UE08 Moon stays in the lit forward pass. Approximate two unshadowed fills
+// missing in that pass using their fixed world directions and linear RGB.
+float sky=saturate(dot(N,float3(-.46791,.74878,.46947)));
+float sleeve=saturate(dot(N,float3(-.08525,-.97443,.20791)));
+float3 fill=sky*float3(.456,.542,.663)+sleeve*float3(.301,.544,.837);
+fill*=1.08;
+return Wood*(.37+fill*(1.-.87*smoothstep(.08,1.,OcclusionFade)));
