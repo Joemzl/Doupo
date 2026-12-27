@@ -23,6 +23,43 @@ if yield66:
     names = {f"Yield{i}_066":(f"Arc{i}_066",.88 if i==3 else .62,53 if i==3 else 37) for i in (1,2,3)}
 
 
+
+arm = os.getenv("TA10_ARM","")
+if arm:
+    assert not yield66 and arm in ("16","18")
+    src = src.with_name("CloseArm.blend" if arm=="16" else "Swing.blend")
+    sha = ("03367a3d05ce61f60170ee7bc1787cec602b18faa885e4241d879ac985e90d73" if arm=="16" else
+           "fd530e1976ada4fac03fb51e0cf7e85d471cb54241f7a124a6256bfab1316a6a")
+    names = {n+("CloseArm" if arm=="16" else "Clear"):(n,d,i) for n,d,i in (("RunStart",.2,12),("Run",.6,36))}
+
+circle = os.getenv("TA10_CIRCLE")=="1"
+if circle:
+    assert not arm and not yield66
+    src = src.with_name("Circle.blend")
+    sha = "7a5ddd6247b23b5fd130b4b76d39752ef23529254265389b729e25360d2dff86"
+    names = {f"Circle{s}{r:03}":(f"Circle{s}{r:03}",d,n)
+             for s in "LR" for r,d,n in ((66,.5,30),(108,.4,24))}
+
+tilt = os.getenv("TA10_TILT")=="1"
+if tilt:
+    assert not arm and not yield66 and not circle
+    names = {"NeckProbe":("NeckProbe",1.6,96)}
+
+def neck_probe(rig):
+    # Unsaved calibration sweep on the approved armature. Not a gameplay clip.
+    from mathutils import Quaternion,Vector
+    p = rig.pose.bones["head"]
+    axis = p.bone.matrix_local.to_quaternion().inverted() @ Vector((1,0,0))
+    for i in range(97):
+        q = 16*math.sin(math.pi*i/48)
+        p.rotation_mode = "QUATERNION"
+        p.rotation_quaternion = Quaternion(axis,math.radians(-q))
+        p.keyframe_insert("rotation_quaternion",frame=i+1)
+    action = rig.animation_data.action
+    action.name = "A_QY_NeckProbe"
+    action["duration_s"] = 1.6
+    rig.animation_data_clear()
+
 def digest(f):
     return sha256(f.read_bytes()).hexdigest()
 
@@ -39,6 +76,8 @@ def stage():
     assert len(rig.data.bones)==22
     for p in rig.pose.bones:
         p.matrix_basis = Matrix.Identity(4)
+    if tilt:
+        neck_probe(rig)
     rig.data.transform(Matrix.Rotation(math.pi/2,4,'Z')@Matrix.Scale(100,4))
     bpy.context.view_layer.objects.active = rig
     rig.select_set(True)
@@ -128,7 +167,7 @@ def execute():
             counts[label] = int(re.search(r"Success - 0 error\(s\), (\d+) warning",log).group(1))
         report = json.loads((root/"reload.json").read_bytes())
         report["warnings"] = counts
-        out = work/("TrialB/Yield66" if yield66 else "TrialB/C3")
+        out = work/("BWear/Tilt" if tilt else "BWear/Circle" if circle else "BWear/Arm"+arm if arm else "TrialB/Yield66" if yield66 else "TrialB/C3")
         out.mkdir(parents=True,exist_ok=True)
         shutil.copytree(root/"Content"/dest,out/dest)
         shutil.copyfile(root/"c3poses.json",out/"c3poses.json")

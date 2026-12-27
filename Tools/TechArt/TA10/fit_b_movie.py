@@ -254,87 +254,89 @@ def init():
     return out
 
 
-sc.render.engine = 'CYCLES'
-sc.cycles.device = "CPU"
-sc.cycles.samples = 2
-sc.cycles.use_denoising = True
-sc.cycles.max_bounces = 2
-sc.render.use_persistent_data = True
-sc.render.image_settings.file_format = "PNG"
-sc.render.image_settings.color_mode = "RGB"
-sc.render.film_transparent = False
-sc.render.resolution_percentage = 100
-sc.render.resolution_x,sc.render.resolution_y = 448,448
-sc.world = bpy.data.worlds.new("Study")
-sc.world.color = (.15,.18,.22)
-cam = bpy.data.objects.new("TA",bpy.data.cameras.new("TA"))
-sc.collection.objects.link(cam)
-cam.data.type = 'ORTHO'
-sc.camera = cam
-for i,(loc,power) in enumerate([((-2,-3,4),270),((3,-2,2.3),130),((1,1,3),155)]):
-    o = bpy.data.objects.new(str(i),bpy.data.lights.new(str(i),'AREA'))
-    sc.collection.objects.link(o)
-    o.data.energy,o.data.size = power,2.2
-    o.location = loc
-    o.rotation_euler = (Vector((0,0,1.2))-o.location).to_track_quat('-Z','Y').to_euler()
-
-
-def draw(target,view,width,n):
-    cam.location = Vector(target)+Vector(view).normalized()*3
-    cam.rotation_euler = (Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
-    cam.data.ortho_scale = width
-    sc.render.filepath = str(folder/(str(n).zfill(4)+".png"))
-    bpy.ops.render.render(write_still=True)
-
-
-
-sample_tracks()
 pairs = {}
-if revised:
-    apply_surface()
-    c3_tracks()
-base = init()
-report = []
-poses = {}
-panels = {}
-export = "--pack" in sys.argv
-def capture(frame):
-    poses[str(frame)] = dict(bones={k:[*bones[k].rotation_quaternion,*bones[k].location] for k in bones.keys()},
-                             controls={k:float(rig[k]) for k in ("Fist_L","Fist_R","Blink","Collar_L")},
-                             sample=report[-1])
-    for k,(o,key,xyz,w) in base.items():
-        panels[str(frame)+"_QY_"+k] = arr(key.data,"co",3)
+if __name__=="__main__":
+    sc.render.engine = 'CYCLES'
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = 2
+    sc.cycles.use_denoising = True
+    sc.cycles.max_bounces = 2
+    sc.render.use_persistent_data = True
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGB"
+    sc.render.film_transparent = False
+    sc.render.resolution_percentage = 100
+    sc.render.resolution_x,sc.render.resolution_y = 448,448
+    sc.world = bpy.data.worlds.new("Study")
+    sc.world.color = (.15,.18,.22)
+    cam = bpy.data.objects.new("TA",bpy.data.cameras.new("TA"))
+    sc.collection.objects.link(cam)
+    cam.data.type = 'ORTHO'
+    sc.camera = cam
+    for i,(loc,power) in enumerate([((-2,-3,4),270),((3,-2,2.3),130),((1,1,3),155)]):
+        o = bpy.data.objects.new(str(i),bpy.data.lights.new(str(i),'AREA'))
+        sc.collection.objects.link(o)
+        o.data.energy,o.data.size = power,2.2
+        o.location = loc
+        o.rotation_euler = (Vector((0,0,1.2))-o.location).to_track_quat('-Z','Y').to_euler()
 
-checks = ["Run","RunBack","DodgeBack","DodgeBackSettle","Knee"]
-if revised:
-    checks.extend(["Jump","Land","DodgeRight"])
-for name,n in zip(checks,(32,32,7,5,37,14,4,7)):
-    for i in range(n):
-        t = (i/24 if name!="DodgeBackSettle" else (7+i)/24-.28)
-        if name=="Land":
-            t = (14+i)/24-.55
-        move(name,t)
-        params = update(float(sys.argv[-1]) if "--fold" in sys.argv else 0.)
-        m = b["metrics"]()
-        hits = {a+"/"+c:v for a,g in m.items() for c,v in g.items() if v and a!="QY_Lining_L"}
-        report.append(dict(clip=name,frame=i,t=t,hip=params,hits=hits,detail=assess() if revised else None))
-        if export and len(report)-1 in (4,5,13,14,15,16,17,18,19,20,27,28,29,30,31,58,59,60,68,94,115,134):
-            capture(len(report)-1)
-        if film:
-            center = bones["pelvis"].head.copy()
-            center.z -= .1
-            draw(center,(.72,-1,.14),1.23,len(report)-1)
-            if revised and len(report)-1 in (13,18,29,59,94,134):
-                draw(center,(.32,1,.19),1.23,1000+len(report)-1)
-            if revised and len(report)==135:
-                draw(bones["neck"].head,(-.6,-1,.08),.42,2200)
-                draw(bones["neck"].head,(-.6,1,.08),.42,2201)
-        print(name,i,params,hits,flush=True)
-(work/(("C3_" if revised else "")+("film.json" if film else "preview.json"))).write_text(json.dumps(report,indent=2))
 
-if export:
-    assert revised
-    np.savez_compressed(work/"panels.npz",**panels)
-    doc = dict(source=batch["digest"](source),panels=batch["digest"](work/"panels.npz"),
-               basis="QY_01 Blender 5.3 pose WXYZ, location m; shape key absolute pre-skin m",fps=24,poses=poses)
-    (work/"poses.json").write_text(json.dumps(doc,indent=1,allow_nan=False))
+    def draw(target,view,width,n):
+        cam.location = Vector(target)+Vector(view).normalized()*3
+        cam.rotation_euler = (Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
+        cam.data.ortho_scale = width
+        sc.render.filepath = str(folder/(str(n).zfill(4)+".png"))
+        bpy.ops.render.render(write_still=True)
+
+
+
+    sample_tracks()
+    pairs = {}
+    if revised:
+        apply_surface()
+        c3_tracks()
+    base = init()
+    report = []
+    poses = {}
+    panels = {}
+    export = "--pack" in sys.argv
+    def capture(frame):
+        poses[str(frame)] = dict(bones={k:[*bones[k].rotation_quaternion,*bones[k].location] for k in bones.keys()},
+                                 controls={k:float(rig[k]) for k in ("Fist_L","Fist_R","Blink","Collar_L")},
+                                 sample=report[-1])
+        for k,(o,key,xyz,w) in base.items():
+            panels[str(frame)+"_QY_"+k] = arr(key.data,"co",3)
+
+    checks = ["Run","RunBack","DodgeBack","DodgeBackSettle","Knee"]
+    if revised:
+        checks.extend(["Jump","Land","DodgeRight"])
+    for name,n in zip(checks,(32,32,7,5,37,14,4,7)):
+        for i in range(n):
+            t = (i/24 if name!="DodgeBackSettle" else (7+i)/24-.28)
+            if name=="Land":
+                t = (14+i)/24-.55
+            move(name,t)
+            params = update(float(sys.argv[-1]) if "--fold" in sys.argv else 0.)
+            m = b["metrics"]()
+            hits = {a+"/"+c:v for a,g in m.items() for c,v in g.items() if v and a!="QY_Lining_L"}
+            report.append(dict(clip=name,frame=i,t=t,hip=params,hits=hits,detail=assess() if revised else None))
+            if export and len(report)-1 in (4,5,13,14,15,16,17,18,19,20,27,28,29,30,31,58,59,60,68,94,115,134):
+                capture(len(report)-1)
+            if film:
+                center = bones["pelvis"].head.copy()
+                center.z -= .1
+                draw(center,(.72,-1,.14),1.23,len(report)-1)
+                if revised and len(report)-1 in (13,18,29,59,94,134):
+                    draw(center,(.32,1,.19),1.23,1000+len(report)-1)
+                if revised and len(report)==135:
+                    draw(bones["neck"].head,(-.6,-1,.08),.42,2200)
+                    draw(bones["neck"].head,(-.6,1,.08),.42,2201)
+            print(name,i,params,hits,flush=True)
+    (work/(("C3_" if revised else "")+("film.json" if film else "preview.json"))).write_text(json.dumps(report,indent=2))
+
+    if export:
+        assert revised
+        np.savez_compressed(work/"panels.npz",**panels)
+        doc = dict(source=batch["digest"](source),panels=batch["digest"](work/"panels.npz"),
+                   basis="QY_01 Blender 5.3 pose WXYZ, location m; shape key absolute pre-skin m",fps=24,poses=poses)
+        (work/"poses.json").write_text(json.dumps(doc,indent=1,allow_nan=False))

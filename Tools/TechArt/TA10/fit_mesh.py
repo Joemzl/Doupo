@@ -10,9 +10,10 @@ SHA = "5460c55826e2fed8b8fc3a00e29da56f4bc3389e67e54d80884fb94ff922159d"
 DEST = "Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01"
 
 
-def assemble(stage):
-    assert sha256(FILE.read_bytes()).hexdigest()==SHA
-    bpy.ops.wm.open_mainfile(filepath=str(FILE),load_ui=False,use_scripts=False)
+def assemble(stage,wear=False):
+    if not wear:
+        assert sha256(FILE.read_bytes()).hexdigest()==SHA
+        bpy.ops.wm.open_mainfile(filepath=str(FILE),load_ui=False,use_scripts=False)
     rig = bpy.data.objects["Armature"]
     bones = set(rig.data.bones.keys())
     head = bpy.data.objects["QY_Head_H35"]
@@ -76,12 +77,12 @@ def assemble(stage):
     bpy.ops.object.join()
     head.modifiers.new("QY_01","ARMATURE").object = rig
     head.name = "FitA"
-    assert len(head.data.materials)==3 and len(head.data.vertices)==155012
+    assert len(head.data.materials)==3 and len(head.data.vertices)==(156468 if wear else 155012)
     data = head.data.shape_keys.key_blocks
     keys = [k.name for k in list(data)[1:]]
-    assert len(keys)==11
+    assert wear or len(keys)==11
     for k in keys:
         data[k].value = 0
-    info = dict(vertices=len(head.data.vertices),triangles=len(head.data.polygons),height=174.,
+    info = dict(vertices=len(head.data.vertices),triangles=len(head.data.loops)-2*len(head.data.polygons),height=174.,
                 morphs=keys,textures=images,destination=DEST)
     return rig,head,info
