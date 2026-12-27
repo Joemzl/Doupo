@@ -1,7 +1,8 @@
 """QA-02 只读核对 CL-12 Realtime 游戏窗口自动回放（167e22f 起）。
 
-python -X utf8 -B Tools/QA/M1/live.py <单批目录> --build <40 位候选提交>
-后山集成版追加 --hill-court，强制核对 JSON、生效参数、实装来源与终点。旧样本仅复核时钟及回放。
+python -X utf8 -B Tools/QA/M1/live.py <单批目录> --build <40 位候选提交> --receipt <Build-ID.json>
+构建原件旁保留每场 Receipt-Editor-运行号.json。按日志原字节校验，不能重存或截取。
+正式双档核对 JSON、同场模块、实装来源与终点。旧样本需显式 --history，不能签当前候选。
 --params 指定拍摄时原样归档的 combat_params.json，默认用本工作树文件。换行和 BOM 均计入摘要。
 每档各一套 Realtime-档位-32位场次号.log/.csv/.json/.mp4。忽略轮转日志。
 依赖 ffprobe、OpenCV、NumPy。只用日志、影片和既有规则复算，不运行客户端。
@@ -10,6 +11,7 @@ python -X utf8 -B Tools/QA/M1/live.py <单批目录> --build <40 位候选提交
 """
 import argparse
 import csv
+from datetime import datetime
 import hashlib
 import json
 import math
@@ -99,35 +101,158 @@ def contacts(raw, tags):
 COURT = dict(lock_orbit_deg_per_sec=180, free_arm_m=4.30, lock_arm_m=4.85, pivot_height_m=1.40,
              shoulder_right_m=.85, close_yaw_deg=25, pitch_deg=-14, fov_4_3_deg=68,
              punch_reach_m=1.10, post_stop_m=.66, lesson_distance_m=1.40)
+NEAR = dict(near_lock_yaw_deg=66,near_free_yaw_deg=50,near_full_m=1.08,near_end_m=1.70,
+            dodge_follow_deg_per_sec=255)
 PARAMS = Path(__file__).resolve().parents[3]/"data/combat_params.json"
-CONFIG_FLAG = r"config(?:sha256=[0-9a-f]{64}|bytes=[0-9a-f]{32})"
+CONFIG_FLAG = r"(?:config(?:sha256=[0-9a-f]{64}|bytes=[0-9a-f]{32})|receipt=[0-9a-f]{32})"
 
 
 def integrated(raw):
     return bool(re.search(r"Display: M1(?:HillCourt|SourcePolicy|Arc)\b|\s-m1config",raw,re.I))
 
 
-def configuration(raw, tags, params=None, *, automation=False):
+def session(raw,tags,*,pie=False,realtime=False):
+    """只接收单场原件。不在同一份多场编辑器日志里拼接配置、模块、地图或教学。"""
+    run = one(tags["Run"],"M1Run")
+    token = run["run"].lower()
+    require(re.fullmatch("[0-9a-f]{32}",token) and tags["closed"],"运行号或退出记录缺失")
+    start = one(tags["Start"],"M1Start")
+    world = start["map"]
+    cmd = one(tags["engine"],"启动行")
+    require(("-game" in cmd.split())==bool(not pie) and ("-m1realtime" in cmd.split())==realtime
+            and ("-m1replay" in cmd.split())==realtime and not (pie and realtime),
+            "入口命令行与回放类型不匹配")
+    require(re.fullmatch(r"UEDPIE_\d+_L_Training" if pie else "L_Training",world),"场景与入口类型不符")
+    origin = one(rows(raw,"Origin"),"M1Origin")
+    role = "Realtime" if realtime else "PIE" if pie else "Game"
+    expected = dict(role=role,pie=int(pie),game=int(not pie),auto=0,assisted=0,replay=int(realtime),
+                    offscreen=int("-renderoffscreen" in cmd.split()),map="/Game/Doupo/Maps/"+world)
+    require(all(origin[k]==str(v) for k,v in expected.items()) and start["replay"]==origin["replay"],
+            "M1Origin 与入口、辅助、地图或输入类型不符")
+    lines = raw.splitlines()
+    expected_order = ["Origin","Binary","Run","HillCourt","Sources","SourcePolicy","Start","Ready"]
+    events = [(i,m[1],m[2]) for i,line in enumerate(lines,1) if (m:=re.search(
+        r"LogTemp: Display: M1(Origin|Binary|Run|HillCourt|Sources|SourcePolicy|Start|Ready) (.*)",line))]
+    require([kind for _,kind,_ in events]==expected_order,"同场建场记录缺失、重复或顺序错误")
+    for i,kind,body in events:
+        require(re.findall(r"\brun=(\S+)",body.lower())==[token],f"L{i} {kind} 运行号缺失或跨场")
+    worlds = [(i,m[1]) for i,line in enumerate(lines,1) if (m:=re.search(
+        r"LogWorld: Bringing World (\S+) up for play",line))]
+    require(worlds and worlds[-1][1]==f"/Game/Doupo/Maps/{world}.L_Training"
+            and worlds[-1][0]<events[0][0],"同场后山地图缺失或运行过程中切换地图")
+    binary = one(tags["Binary"],"同场 M1Binary")
+    one(tags["HillCourt"],"同场 M1HillCourt")
+    require(re.fullmatch(r"[\da-fA-F]{32}",binary["md5"]) and int(binary["bytes"])>0
+            and binary["module"] in ("UnrealEditor-Doupo.dll","Doupo.exe"),"模块信息错误")
+    for i,line in enumerate(lines,1):
+        if re.search(r"LogTemp: Display: M1(?:Asset|Assets|Sources|SourcePolicy|Ready|Lesson|Event|ArcEvent|Walk)\b",line):
+            # UI 和音效在建场后、LogRun 前加载，实装清单与事件须在运行开始后。
+            first = worlds[-1][0] if "M1Asset " in line else run["_line"]
+            # 初次建场在 Start 之前发出 f0 Reset，随后才发布 Ready 和首帧输入。
+            if re.search(r"M1(?:Lesson|Event|ArcEvent|Walk) ",line) and " event=Reset " not in line:
+                first = events[-1][0]
+            require(i>first,f"L{i} 证据出现在场次外")
+            link = re.search(r"\brun=(\S+)",line)
+            require(not link or link[1].lower()==token,f"L{i} 证据跨场")
+    return binary
+
+
+def build_record(path, build, framing):
+    require(path is not None,"缺客户端 Build-ID.json 干净构建回执")
+    record = json.loads(path.read_bytes(),object_pairs_hook=qa.fields)
+    require(record["build"]==build and record["changes"]==[]
+            and re.fullmatch("[0-9a-f]{32}",record["id"]),"非干净构建或版本不符")
+    files = record["files"]
+    packed = json.dumps(files,ensure_ascii=False,separators=(",",":")).encode()
+    require(hashlib.sha256(packed).hexdigest()==str(record["digest"]).lower()
+            and all(re.fullmatch("[a-fA-F0-9]{64}",x) for x in [record["sha256"],*files.values()]),
+            "构建输入清单摘要不符")
+    require(files["data/combat_params.json"].lower()==str(record["paramsSHA256"]).lower()==framing["sha256"]
+            and str(record["paramsMD5"]).lower()==framing["md5"],"实读配置与构建不符")
+    required = {"Doupo.uproject","Source/Doupo/Private/Training/TrainingTelemetry.cpp",
+                "Content/Doupo/Maps/L_Training.umap",
+                "Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit.umap",
+                *(f"Config/Training/C3/{key}.bin" for key in ("arc","hands","target","yield"))}
+    require(required<=files.keys() and not any("/trials/" in key.lower() for key in files),
+            "构建缺场景、实触输入或包含试装")
+    return record
+
+
+def bind_build(raw, tags, record):
+    """固定步长和自动化也需核对每个场次。测试入口不作为普通入口。"""
+    cmd = one(tags["engine"],"启动行")
+    ids = re.findall(r"(?:^|\s)-m1receipt=(\S+)",cmd)
+    manual = not re.search(r"(?:^|\s)-m1",cmd)
+    require(ids==([] if manual else [record["id"]]),"启动回执缺失、重复或错号")
+    for asset in rows(raw,"Asset"):
+        for value in asset.values():
+            if value.startswith("/Game/Doupo/"):
+                path = "Content/"+value[6:].split(".",1)[0]+".uasset"
+                require(path in record["files"],"构建未收录实装资产 "+path)
+    runs = tags["Run"]
+    origins = rows(raw,"Origin")
+    require(runs and len(runs)==len(origins)==len(tags["Binary"]),"场次与来源或模块数量不符")
+    built = datetime.fromisoformat(record["builtUtc"])
+    for run,origin,binary in zip(runs,origins,tags["Binary"],strict=True):
+        require(run["run"]==origin["run"]==binary["run"] and run["dirty"]=="0"
+                and run["build"]==("unversioned" if manual else record["build"])
+                and origin["receipt"]==("manual" if manual else record["id"]),"场次或构建回执不一致")
+        when = datetime.fromisoformat(origin["utc"])
+        require(built.tzinfo and when.tzinfo and built<=when,"运行早于构建或无时区")
+        require(binary["module"]==record["module"]=="UnrealEditor-Doupo.dll" and record["target"]=="Editor"
+                and binary["md5"].lower()==str(record["md5"]).lower()
+                and re.fullmatch("[0-9a-fA-F]{32}",binary["md5"]) and int(binary["bytes"])>0,
+                "运行模块与构建回执不符")
+
+
+def provenance(raw,tags,build,framing,path,*,pie=False,realtime=True):
+    binary = session(raw,tags,pie=pie,realtime=realtime)
+    record = build_record(path,build,framing)
+    bind_build(raw,tags,record)
+    token = binary["run"]
+    cert = json.loads(path.with_name(f"Receipt-Editor-{token}.json").read_bytes(),object_pairs_hook=qa.fields)
+    origin = one(rows(raw,"Origin"),"来源")
+    require(str(cert["run"]).lower()==token.lower() and cert["receipt"]==record["id"] and cert["role"]==origin["role"]
+            and cert["unassisted"] is (not realtime)
+            and all(cert[k]==record[k] for k in ("build","module","md5","sha256","paramsSHA256","files")),
+            "场次回执与入口、模块或构建清单不一致")
+    require(str(cert["logSHA256"]).lower()==hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+            "场次回执与日志原件摘要不一致")
+    for key,name in (("origin","Origin"),("sources","Sources")):
+        require(cert[key]==one([line for line in raw.splitlines() if "LogTemp: Display: M1"+name+" " in line],name),
+                "场次回执原始行不符 "+name)
+    print("  构建",record["id"],origin["role"],token,"DLL SHA256",record["sha256"])
+    return record["id"],record["sha256"],binary["md5"].lower(),int(binary["bytes"]),record["digest"]
+
+
+def configuration(raw, tags, params=None, *, automation=False, plain=False):
     """55524d7 的 ConfigBytes 是 MD5，不是字节计数。只测原件长度，不捏造引擎长度记录。"""
     cmd = one(tags["engine"],"启动行")
     data = params if isinstance(params,bytes) else (params or PARAMS).read_bytes()
     sha = hashlib.sha256(data).hexdigest()
     md5 = hashlib.md5(data,usedforsecurity=False).hexdigest()
     for name,digest in (("sha256",sha),("bytes",md5)):
-        require(re.findall(r"(?:^|\s)-m1config"+name+r"=(\S*)",cmd)==[digest],
+        require(re.findall(r"(?:^|\s)-m1config"+name+r"=(\S*)",cmd)==([] if plain else [digest]),
                 f"M1Config{name} 缺失、重复或与配置原件不符（{len(data)} 字节）")
     config = json.loads(data,object_pairs_hook=qa.fields)["training_hill_court"]
-    for k,v in COURT.items():
+    require(isinstance(config,dict) and set(config) in (set(COURT),set(COURT)|set(NEAR)),
+            "后山配置缺项或混入未知字段")
+    current = len(config)>len(COURT)
+    require(current or not re.search(r"\s-m1receipt=",cmd),"历史版不能混入新构建回执")
+    baseline = COURT|NEAR if current else COURT
+    for k,v in baseline.items():
         require(type(config.get(k)) in (int,float) and config[k]==v, f"后山配置偏离候选 {k}")
     loads,ready = rows(raw,"HillCourt"),rows(raw,"Ready")
     # 自动化一次 HillCourtConfig、三次建场、五次就绪（含重置）。
     require((len(loads),len(ready))==((4,5) if automation else (1,1)), "后山配置或就绪记录数量错误")
     for row in loads:
-        require(row["source"]=="json" and row["sha256"].lower()==sha and row["bytesMatch"]=="1"
-                and ("md5" not in row or row["md5"].lower()==md5),
+        require(row["source"]=="json" and row["sha256"].lower()==("unmeasured" if plain else sha)
+                and row["bytesMatch"]==("0" if plain else "1")
+                and (not (current or plain or "md5" in row) or row.get("md5","").lower()==md5),
                 "M1HillCourt 非 JSON、摘要或原始字节核对失败")
+        require(set(NEAR).intersection(row)==(set(NEAR) if current else set()),"新旧近桩字段混用")
         close(row["lesson"],100*config["lesson_distance_m"],1e-5)
-        for k in COURT:
+        for k in baseline:
             close(row[k],config[k],1e-5)
     values = {key: config[name]*(100 if name.endswith("_m") else 1) for key,name in
               dict(reach="punch_reach_m",stop="post_stop_m",shoulder="shoulder_right_m",
@@ -136,8 +261,9 @@ def configuration(raw, tags, params=None, *, automation=False):
     for row in ready:
         for k,v in values.items():
             close(row[k],v,1e-5)
-    print("  后山配置原件",len(data),"字节 SHA256",sha,"ConfigBytes",md5,"实读",len(loads),"就绪",len(ready))
-    return dict(values,sha256=sha,size=len(data))
+    print("  后山 16 项候选" if current else "  历史 11 项，仅原版复查",
+          len(data),"字节 SHA256",sha,"MD5",md5,"实读",len(loads),"就绪",len(ready))
+    return dict(values,sha256=sha,md5=md5,size=len(data),current=current)
 
 
 def official(raw, count=1):
@@ -147,7 +273,7 @@ def official(raw, count=1):
             "缺正式实装来源或混入试件")
 
 
-def court_source(raw, tags, replay, params=None, *, motion=False):
+def court_source(raw, tags, replay, params=None, *, motion=False, plain=False):
     cmd = one(tags["engine"],"启动行")
     allowed = {"trace"}
     if replay:
@@ -164,7 +290,7 @@ def court_source(raw, tags, replay, params=None, *, motion=False):
             and not re.search(r"(?:^|\s)-(?:fit[ab]|c3)\b",cmd)
             and not re.search(r"Display: M1(?:Trial\b|(?:Arc|Asset|Sources) .*(?:fit[ab]|[/\\]saved[/\\]))",raw,re.I),
             "混入试装、辅助开关或参数覆盖")
-    framing = configuration(raw,tags,params)
+    framing = configuration(raw,tags,params,plain=plain)
     official(raw)
     start,ready = one(tags["Start"],"地图"),one(rows(raw,"Ready"),"就绪")
     shading = "NullRHI" if replay and "-nullrhi" in cmd.split() else "ready"
@@ -206,7 +332,28 @@ def realtime(tags, hz):
     require(one(re.findall(r"t\.maxfps\s+(\d+)\b", cmd), "t.MaxFPS") == str(hz), "帧率上限不符")
 
 
-def inputs(at):
+def walk_end(tags):
+    """实时主回放延长 50 ms。固定步长和历史证据始终保留原窗。"""
+    current = any(set(NEAR).intersection(r) for r in tags.get("HillCourt",()))
+    markers = tags.get("Walk",[])
+    if not current:
+        require(not markers,"历史回放混入新走近时钟")
+        return 2.10
+    cmd = one(tags["engine"],"启动行")
+    run = one(tags["Run"],"回放")
+    realtime = "-m1realtime" in cmd.split()
+    require(run["fixed"]==str(int(not realtime)) and "-m1replay" in cmd.split(),"走近时钟或回放入口错误")
+    walk = one(markers,"M1Walk")
+    if "_line" in walk:
+        require(run["_line"]<walk["_line"]<tags["Sample"][0]["_line"],"M1Walk 不在同场首帧输入之前")
+    require(walk["run"].lower()==run["run"].lower() and walk["realtime"]==str(int(realtime)),
+            "M1Walk 场次或模式不符")
+    close(walk["begin"],1.4,1e-6)
+    close(walk["end"],2.15 if realtime else 2.10,1e-6)
+    return 2.15 if realtime else 2.10
+
+
+def inputs(at, *, end=2.10):
     # 客户端用上帧 delta 判跨点。在这里直接使用相邻两次起始时间。
     prev = -1
     for t in at:
@@ -216,7 +363,7 @@ def inputs(at):
             return any(prev < sec <= now for sec in times)
 
         back = press(4.6)
-        forward = -1 if back else int(1.4 <= now < 2.1)
+        forward = -1 if back else int(1.4 <= now < end)
         attack = (3 if press(2.65, 3.22, 3.8) else 6 if press(5.5, 8.9, 11.1, 13.3)
                   else 7 if press(5.86, 9.24, 11.44, 13.64) else 0)
         yield (forward, 0, 0, back, attack, press(2.25), press(8), press(7.6, 8.5, 10.7, 12.9))
@@ -236,7 +383,8 @@ def verify_inputs(tags, sim, *, side=False):
     rounds = 1
     elapsed = 0.
     events = tags["Event"]
-    for f, (s, row, keys) in enumerate(zip(tags["Sample"], sim, inputs(float(v["at"]) for v in sim), strict=True)):
+    schedule = inputs((float(v["at"]) for v in sim),end=walk_end(tags))
+    for f, (s, row, keys) in enumerate(zip(tags["Sample"], sim, schedule, strict=True)):
         start, dt = float(row["at"]), float(row["delta"])
         require(tuple(s["keys"]) == keys, f"f{f} 输入或时刻错，预期 {keys}")
         if keys[-1]:
@@ -394,8 +542,8 @@ def report(tags, rec, table):
               f" 战斗/真实 {e['t']}/{e['real']}s 局末 {s['t']}/{s['real']}s")
 
 
-def examine(base, hz, token, build, errors, *, hill_court=False, params=None):
-    raw = base.with_suffix(".log").read_text(encoding="utf-8-sig")
+def examine(base, hz, token, build, errors, *, hill_court=False, params=None, history=False, proof=None):
+    raw = base.with_suffix(".log").read_bytes().decode("utf-8")
     tags = qa.read_log(raw)
     sim, views = rows(raw, "Realtime"), rows(raw, "Video")
 
@@ -409,8 +557,12 @@ def examine(base, hz, token, build, errors, *, hill_court=False, params=None):
     check("版本", identity, tags, hz, token, build)
     check("采集方式", realtime, tags, hz)
     cmd = one(tags["engine"], "启动行")
-    if hill_court or params is not None or integrated(raw) or re.search(r"Display: M1(?:Trial|Sources)\b| -m1fit[ab]\b",raw,re.I):
+    if not history or hill_court or params is not None or integrated(raw) or re.search(r"Display: M1(?:Trial|Sources)\b| -m1fit[ab]\b",raw,re.I):
         framing = check("后山实装来源与拳面", court_source, raw, tags, True, params)
+        if framing:
+            require(framing["current"]!=history,"证据代际错误，旧 11 项仅供 --history")
+            if not history:
+                framing["binary"] = check("同场构建",provenance,raw,tags,build,framing,proof)
     else:
         print("  历史回放未核后山独立配置和实触链")
         framing = qa.fields(re.findall(r"-m1(reach|stop|shoulder|arm|lockarm|height|pitch|far|close)=(\S+)", cmd))
@@ -458,8 +610,9 @@ def discover(paths, errors):
             yield hz, token, paths
 
 
-def audit(root, build, *, hill_court=False, params=None):
+def audit(root, build, *, hill_court=False, params=None, history=False, proof=None):
     require(re.fullmatch("[a-f0-9]{40}", build), "需完整 40 位候选提交")
+    require(not history or not proof,"历史复查不能传当前构建回执")
     errors, configs, hashes = [], [], set()
     for hz, token, paths in discover(root.iterdir(), errors):
         print(f"{hz} {token} 候选 {build}")
@@ -471,11 +624,11 @@ def audit(root, build, *, hill_court=False, params=None):
                     errors.append(f"{hz} 跨档重复文件 {kind}")
                 hashes.add(sha)
             configs.append(examine(paths["log"].with_suffix(""), hz, token, build, errors,
-                                   hill_court=hill_court, params=params))
+                                   hill_court=hill_court, params=params, history=history, proof=proof))
         except (ValueError, KeyError, IndexError, TypeError, ArithmeticError, OSError) as ex:
             errors.append(f"{hz} 套件不完整或格式错误 {ex}")
     if len(configs) == 2 and configs[0] != configs[1]:
-        errors.append("双档分支、引擎、画幅、镜头或资产开关不一致")
+        errors.append("双档 DLL、配置、资产、分支、引擎、画幅或镜头不一致")
     return errors
 
 
@@ -484,10 +637,13 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--build", required=True)
     parser.add_argument("--hill-court", action="store_true")
+    parser.add_argument("--receipt", type=Path, help="同版干净构建回执")
+    parser.add_argument("--history", action="store_true", help="仅复核历史样本")
     parser.add_argument("--params", type=Path, help="本批 combat_params.json 原件，强制后山集成版")
     args = parser.parse_args()
     try:
-        issues = audit(args.root, args.build, hill_court=args.hill_court, params=args.params)
+        issues = audit(args.root, args.build, hill_court=args.hill_court, params=args.params,
+                       history=args.history,proof=args.receipt)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     for issue in issues:
