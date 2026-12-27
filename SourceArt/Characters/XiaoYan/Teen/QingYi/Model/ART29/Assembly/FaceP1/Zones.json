@@ -1,0 +1,114 @@
+{
+  "QY_Head_H35": {
+    "sheet": "Portrait",
+    "faces": 20377,
+    "min_area_px": 0.008298173546791077,
+    "zero": 0,
+    "reverse": 0,
+    "tiny": 11
+  },
+  "QY_Neck": {
+    "sheet": "Portrait",
+    "faces": 3483,
+    "min_area_px": 0.4176445007324219,
+    "zero": 0,
+    "reverse": 0,
+    "tiny": 0
+  },
+  "LidUpper_L": {
+    "sheet": "Portrait",
+    "faces": 1872,
+    "min_area_px": 8.79112720489502,
+    "zero": 0,
+    "reverse": 0,
+    "tiny": 0
+  },
+  "LidUpper_R": {
+    "sheet": "Portrait",
+    "faces": 1872,
+    "min_area_px": 9.246715545654297,
+    "zero": 0,
+    "reverse": 0,
+    "tiny": 0
+  },
+  "LidLower_L": {
+    "sheet": "Portrait",
+    "faces": 1872,
+    "min_area_px": 8.034062385559082,
+    "zero": 0,
+    "reverse": 0,
+    "tiny": 0
+  },
+  "LidLower_R": {
+    "sheet": "Portrait",
+    "faces": 1872,
+    "min_area_px": 6.781520843505859,
+    "zero": 0,
+    "reverse": 0,
+    "tiny": 0
+  },
+  "OrbitalWall_L": {
+    "sheet": "Portrait",
+    "faces": 3600,
+    "min_area_px": 3.7058773040771484,
+    "zero": 0,
+    "reverse": 0,
+    "tiny": 0
+  },
+  "OrbitalWall_R": {
+    "sheet": "Portrait",
+    "faces": 3600,
+    "min_area_px": 2.2879743576049805,
+    "zero": 0,
+    "reverse": 0,
+    "tiny": 0
+  },
+  "QY_Sleeve_L": {
+    "sheet": "Arms",
+    "faces": 7890,
+    "min_area_px": 0.4821326732635498,
+    "zero": 0,
+    "reverse": 0,
+    "tiny": 0
+  },
+  "QY_Sleeve_R": {
+    "sheet": "Arms",
+    "faces": 8174,
+    "min_area_px": 0.5590112209320068,
+    "zero": 0,
+    "reverse": 0,
+    "tiny": 0
+  },
+  "QY_Cuff_L": {
+    "sheet": "Arms",
+    "faces": 5308,
+    "min_area_px": 0.7757468223571777,
+    "zero": 0,
+    "reverse": 0,
+    "tiny": 0
+  },
+  "QY_Cuff_R": {
+    "sheet": "Arms",
+    "faces": 5310,
+    "min_area_px": 0.7587728500366211,
+    "zero": 0,
+    "reverse": 0,
+    "tiny": 0
+  },
+  "QY_Tunic": {
+    "sheet": "Arms",
+    "faces": 15063,
+    "min_area_px": 0.30181628465652466,
+    "zero": 0,
+    "reverse": 0,
+    "tiny": 0
+  },
+  "QY_Collar": {
+    "sheet": "Arms",
+    "faces": 6664,
+    "min_area_px": 0.00800064206123352,
+    "zero": 0,
+    "reverse": 0,
+    "tiny": 14
+  }
+}
