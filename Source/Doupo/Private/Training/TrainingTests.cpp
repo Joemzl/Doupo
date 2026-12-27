@@ -499,6 +499,49 @@ bool FTrainingTests::RunTest(const FString& Parameters)
         TestTrue(TEXT("unlocked lesson"),S.Guide.Step==ELesson::Complete && S.Damage==185 && !S.Camera.Locked);
         AddInfo(FString::Printf(TEXT("Free camera %d Hz hits=%d damage=%d"),FPS,S.Hits,S.Damage));
     }
+    // Production standoff plus S already held before Space. Record every frame,
+    // splitting the first load and final remainder at the authored boundaries.
+    for (int Hz : {30,60,120})
+    for (bool Lock : {false,true})
+    {
+        FLoop Trial;
+        FString InitError;
+        if (!Trial.Initialize(InitError)) { AddError(InitError); return false; }
+        Trial.P.Y = Trial.T.Y+66;
+        Trial.Camera.Locked = Lock;
+        Trial.Camera.Follow = Trial.P;
+        FInput Back;
+        Back.Forward = -1;
+        Trial.Advance(Back,1./Hz);
+        const FVector Origin = Trial.P;
+        TestTrue(TEXT("C5 preheld S"),Trial.Distance()>66 && Trial.Facing.Y<-.999 &&
+            Trial.StopDistance==66 && Trial.Rules.Combo[0].Range==110);
+        Back.Dodge = true;
+        const double Load = .28/17;
+        int Plants = 0;
+        double Age = 0;
+        for (int I=0; Age<.28-1.e-8; ++I)
+        {
+            const double Next = FMath::Min(.28,Age<Load-1.e-8 ? FMath::Min(Load,(FMath::FloorToDouble(Age*Hz+1.e-6)+1)/Hz) :
+                (FMath::FloorToDouble(Age*Hz+1.e-6)+1)/Hz);
+            Trial.Advance(Back,Next-Age);
+            Back.Dodge = false;
+            Age = Next;
+            const double Travelled = Trial.P.Y-Origin.Y;
+            TestTrue(TEXT("C5 continuous chest"),Trial.Facing.Y<-.999 && Trial.DodgeDir==EDodgeDir::Back &&
+                Trial.DodgeAxis.Y>.999 && (Age>Load || FMath::Abs(Travelled)<.001));
+            for (const FCue& C : Trial.Events)
+                if (C.Kind=="DodgePlant")
+                {
+                    ++Plants;
+                    Near(TEXT("C5 plant clock"),C.Clock-Trial.Started,14*Load);
+                    TestTrue(TEXT("C5 remaining brake"),FMath::Abs(450-(C.Player.Y-Origin.Y)-23.124)<.001);
+                }
+            AddInfo(FString::Printf(TEXT("M1Retreat hz=%d lock=%d frame=%d t=%.6f travel=%.4f faceY=%.4f plants=%d"),
+                Hz,Lock,I,Age,Travelled,Trial.Facing.Y,Plants));
+        }
+        TestTrue(TEXT("C5 complete back"),Plants==1 && FMath::Abs(Trial.P.Y-Origin.Y-450)<.001 && Trial.Stage==EStage::Ready);
+    }
 #if WITH_EDITOR
     // Sample the real animation proxy on a transient component. Straight runs
     // isolate pose error. Nonzero radii also include turning and court slides.
@@ -703,49 +746,6 @@ bool FTrainingTests::RunTest(const FString& Parameters)
     }
     Probe->DestroyComponent();
 #endif
-    // Production standoff plus S already held before Space. Record every frame,
-    // splitting the first load and final remainder at the authored boundaries.
-    for (int Hz : {30,60,120})
-    for (bool Lock : {false,true})
-    {
-        FLoop Trial;
-        FString InitError;
-        if (!Trial.Initialize(InitError)) { AddError(InitError); return false; }
-        Trial.P.Y = Trial.T.Y+66;
-        Trial.Camera.Locked = Lock;
-        Trial.Camera.Follow = Trial.P;
-        FInput Back;
-        Back.Forward = -1;
-        Trial.Advance(Back,1./Hz);
-        const FVector Origin = Trial.P;
-        TestTrue(TEXT("C5 preheld S"),Trial.Distance()>66 && Trial.Facing.Y<-.999 &&
-            Trial.StopDistance==66 && Trial.Rules.Combo[0].Range==110);
-        Back.Dodge = true;
-        const double Load = .28/17;
-        int Plants = 0;
-        double Age = 0;
-        for (int I=0; Age<.28-1.e-8; ++I)
-        {
-            const double Next = FMath::Min(.28,Age<Load-1.e-8 ? FMath::Min(Load,(FMath::FloorToDouble(Age*Hz+1.e-6)+1)/Hz) :
-                (FMath::FloorToDouble(Age*Hz+1.e-6)+1)/Hz);
-            Trial.Advance(Back,Next-Age);
-            Back.Dodge = false;
-            Age = Next;
-            const double Travelled = Trial.P.Y-Origin.Y;
-            TestTrue(TEXT("C5 continuous chest"),Trial.Facing.Y<-.999 && Trial.DodgeDir==EDodgeDir::Back &&
-                Trial.DodgeAxis.Y>.999 && (Age>Load || FMath::Abs(Travelled)<.001));
-            for (const FCue& C : Trial.Events)
-                if (C.Kind=="DodgePlant")
-                {
-                    ++Plants;
-                    Near(TEXT("C5 plant clock"),C.Clock-Trial.Started,14*Load);
-                    Near(TEXT("C5 remaining brake"),450-(C.Player.Y-Origin.Y),23.124);
-                }
-            AddInfo(FString::Printf(TEXT("M1Retreat hz=%d lock=%d frame=%d t=%.6f travel=%.4f faceY=%.4f plants=%d"),
-                Hz,Lock,I,Age,Travelled,Trial.Facing.Y,Plants));
-        }
-        TestTrue(TEXT("C5 complete back"),Plants==1 && FMath::Abs(Trial.P.Y-Origin.Y-450)<.001 && Trial.Stage==EStage::Ready);
-    }
     return true;
 }
 #endif
