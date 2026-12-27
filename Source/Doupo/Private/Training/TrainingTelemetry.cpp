@@ -110,12 +110,14 @@ void ATrainingPawn::LogSample(const FInput& Input)
             Frame,Cam.Yaw,Cam.Angles.Yaw,(Loop.T-Loop.P).Rotation().Yaw,
             Doupo::Training::SweepRocks(Hip,Cam.Eye-Hip,0,nullptr,true),Cam.Rise);
     }
-    UE_LOG(LogTemp,Display,TEXT("M1Sample frame=%d round=%d t=%.6f real=%.6f action=%s stage=%d id=%d lock=%d p=(%.4f,%.4f,%.4f) capsuleZ=%.4f vz=%.4f air=%d target=(%.4f,%.4f) face=(%.5f,%.5f) axis=(%.5f,%.5f) eye=(%.3f,%.3f,%.3f) yaw=%.3f pitch=%.3f arm=%.3f lag=%.3f bones=%d input=(%.2f,%.2f,%d,%d,%d,%d,%d,%d)"),
+    UE_LOG(LogTemp,Display,TEXT("M1Sample frame=%d round=%d t=%.6f real=%.6f action=%s stage=%d id=%d lock=%d p=(%.4f,%.4f,%.4f) capsuleZ=%.4f vz=%.4f air=%d target=(%.4f,%.4f) face=(%.5f,%.5f) axis=(%.5f,%.5f) eye=(%.3f,%.3f,%.3f) yaw=%.3f pitch=%.3f arm=%.3f lag=%.3f bones=%d input=(%.2f,%.2f,%d,%d,%d,%d,%d,%d) mode=%s qi=%.6f pullCD=%.6f burstCD=%.6f dodgeCD=%.6f hits=%d damage=%d chain=%d buffer=%s lesson=%d run=%s"),
         Frame,Loop.Round,Loop.Clock,Loop.Real,Doupo::Training::Name(Loop.Move),int(Loop.Stage),Loop.Id,Loop.Camera.Locked,
         Loop.P.X,Loop.P.Y,Loop.Height,GetActorLocation().Z,Loop.VerticalSpeed,Loop.Airborne,Loop.T.X,Loop.T.Y,
         Loop.Facing.X,Loop.Facing.Y,Loop.DodgeAxis.X,Loop.DodgeAxis.Y,Eye.X,Eye.Y,Eye.Z,R.Yaw,R.Pitch,
         Loop.Camera.Arm,(Loop.Camera.Follow-Loop.P).Size2D(),Bones,Input.Forward,Input.Right,
-        Input.Jump,Input.Dodge,int(Input.Attack),Input.Lock,Input.Mode,Input.Reset);
+        Input.Jump,Input.Dodge,int(Input.Attack),Input.Lock,Input.Mode,Input.Reset,
+        Loop.Guide.Step==ELesson::Free ? TEXT("Free") : TEXT("Tutorial"),Loop.Qi,Loop.PullCD,Loop.BurstCD,Loop.DodgeCD,
+        Loop.Hits,Loop.Damage,Loop.Chains,Doupo::Training::Name(Loop.Buffer),int(Loop.Guide.Step),*RunIdentity);
     if (Motion && Frame%FMath::Max(1,FMath::RoundToInt(.5/FApp::GetDeltaTime()))==0)
         UE_LOG(LogTemp,Display,TEXT("M1Lens frame=%d fov=%.2f near=%.2f shoulder=%.1f side=%d"),
             Frame,View.FOV,View.PerspectiveNearClipPlane,Loop.Shoulder,Side);

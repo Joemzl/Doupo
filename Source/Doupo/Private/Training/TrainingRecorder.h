@@ -32,6 +32,7 @@ private:
     EPixelFormat Format = PF_Unknown;
     UE::Tasks::FPipe Writer{TEXT("M1 video")};
     TAtomic<int32> Queued{0};
+    FString Token, RawPath;
     TUniquePtr<FArchive> File;
 
     void Present(SWindow& Window, ISlateViewportProvider& Provider);

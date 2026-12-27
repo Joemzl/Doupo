@@ -5,16 +5,54 @@
 #include "RHICommandList.h"
 #include "RenderingThread.h"
 #include "Widgets/SWindow.h"
+#if PLATFORM_WINDOWS
+#include "Windows/WindowsHWrapper.h"
+#include "Windows/AllowWindowsPlatformTypes.h"
+#include <bcrypt.h>
+#include "Windows/HideWindowsPlatformTypes.h"
+#endif
+
+namespace
+{
+// After the last measured present, bind the closed capture to its session.
+// Keep memory bounded even for multi-GB recordings.
+FString ViewportDigest(const FString& Path, int64 Expected)
+{
+#if PLATFORM_WINDOWS
+    TUniquePtr<FArchive> Reader(IFileManager::Get().CreateFileReader(*Path));
+    if (!Reader || Expected<=0 || Reader->TotalSize()!=Expected) return {};
+    BCRYPT_ALG_HANDLE Provider=nullptr;
+    BCRYPT_HASH_HANDLE Hash=nullptr;
+    if (!BCRYPT_SUCCESS(BCryptOpenAlgorithmProvider(&Provider,BCRYPT_SHA256_ALGORITHM,nullptr,0))) return {};
+    bool Ok=BCRYPT_SUCCESS(BCryptCreateHash(Provider,&Hash,nullptr,0,nullptr,0,0));
+    TArray<uint8> Block;
+    Block.SetNumUninitialized(4*1024*1024);
+    while (Ok && Expected>0)
+    {
+        const int32 Count=int32(FMath::Min<int64>(Block.Num(),Expected));
+        Reader->Serialize(Block.GetData(),Count);
+        Ok=!Reader->IsError() && BCRYPT_SUCCESS(BCryptHashData(Hash,Block.GetData(),Count,0));
+        Expected-=Count;
+    }
+    uint8 Digest[32]={};
+    Ok=Ok && BCRYPT_SUCCESS(BCryptFinishHash(Hash,Digest,sizeof(Digest),0));
+    if (Hash) BCryptDestroyHash(Hash);
+    BCryptCloseAlgorithmProvider(Provider,0);
+    if (Ok) return BytesToHex(Digest,UE_ARRAY_COUNT(Digest));
+#endif
+    return {};
+}
+}
 
 bool FTrainingRecorder::Open(TSharedPtr<SWindow> Window)
 {
     UE_LOG(LogTemp,Display,TEXT("M1Recorder window=%d slate=%d null=%d"),Window.IsValid(),FSlateApplication::IsInitialized(),GUsingNullRHI);
     if (!Window || GUsingNullRHI || !FSlateApplication::IsInitialized()) return false;
-    FString Token;
     FGuid Id;
     if (!FParse::Value(FCommandLine::Get(),TEXT("M1RunId="),Token) ||
         !FGuid::ParseExact(Token,EGuidFormats::Digits,Id)) return false;
     const FString Path = FPaths::ProjectSavedDir()/TEXT("M1")/(Token+TEXT(".raw"));
+    RawPath=Path;
     UE_LOG(LogTemp,Display,TEXT("M1Recorder new file=%s"),*Path);
     if (IFileManager::Get().FileExists(*Path)) return false;
     File.Reset(IFileManager::Get().CreateFileWriter(*Path));
@@ -114,7 +152,11 @@ void FTrainingRecorder::Finish()
     });
     FlushRenderingCommands();
     Writer.WaitUntilEmpty();
-    const bool Saved = File->Close() && !File->IsError();
+    const bool Closed = File->Close() && !File->IsError();
+    const int64 Bytes=int64(Size.X)*Size.Y*4*Written;
+    const FString Digest=Closed ? ViewportDigest(RawPath,Bytes) : FString();
+    const bool Saved=Digest.Len()==64;
+    UE_LOG(LogTemp,Display,TEXT("M1Raw run=%s frames=%d bytes=%lld sha256=%s"),*Token,Written,Bytes,*Digest);
     UE_LOG(LogTemp,Display,TEXT("M1Recorder written=%d rejected=%d pending=%d saved=%d"),
         Written,Rejected,Pending,Saved);
     File.Reset();
