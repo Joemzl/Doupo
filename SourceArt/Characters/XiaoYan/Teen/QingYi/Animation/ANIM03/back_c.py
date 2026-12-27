@@ -28,4 +28,4 @@ def defense(t):
         aim('lowerarm'+side,v)
         aim('hand'+side,hand)
     return b.blend(source,p,w,{n for n in p if n.startswith(('spine','neck','head','clavicle','upperarm','lowerarm','hand'))})
-back_b.save(defense,'Back_C.blend')
+if __name__=='__main__':back_b.save(defense,'Back_C.blend')

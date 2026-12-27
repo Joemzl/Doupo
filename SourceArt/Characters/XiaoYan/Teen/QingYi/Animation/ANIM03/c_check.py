@@ -34,7 +34,7 @@ def guard_pose(p,t,version):
     key.value+=(.12-key.value)*w
     bpy.context.view_layer.update()
     return mesh.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.vertices
-def worldcheck():
+def worldcheck(output='C.json'):
     results={'B':sha(srcB),'C':sha(srcC)}
     faceidx=ids('Face','Collar','Neck')
     from mathutils.kdtree import KDTree
@@ -94,8 +94,9 @@ def worldcheck():
             if name=='release':row.update(minHandGap=gap,maxLowerDelta=worst)
             results[(tag or 'C')+name]=row
             print(tag,name,row,flush=True)
-    (here/'C.json').write_text(json.dumps(results,indent=2)+'\n')
-if '--shoot' not in sys.argv:worldcheck()
+    (here/output).write_text(json.dumps(results,indent=2)+'\n')
+if __name__!='__main__':pass
+elif '--shoot' not in sys.argv:worldcheck()
 else:
     exec((here/'film.py').read_text('utf8'))
     for o in markers:o.hide_render=True
