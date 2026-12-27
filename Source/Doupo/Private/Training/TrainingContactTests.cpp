@@ -44,8 +44,10 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
     for (int I=0; I<3; ++I)
     {
         const FString Key=FString::Printf(TEXT("A_QY_Punch%d"),I+1);
-        const auto* Clip=LoadObject<UAnimSequence>(nullptr,*(Mount+Key+TEXT(".")+Key));
+        auto* Clip=LoadObject<UAnimSequence>(nullptr,*(Mount+Key+TEXT(".")+Key));
         if (!TestNotNull(TEXT("FitA reference punch"),Clip)) return false;
+        Clip->WaitOnExistingCompression();
+        if (!TestTrue(TEXT("Base compression ready"),Clip->IsCompressedDataValid())) return false;
         const auto& Ref=Clip->GetSkeleton()->GetReferenceSkeleton();
         const bool Right=I==1;
         const int Bone=Ref.FindBoneIndex(Right ? TEXT("hand_r") : TEXT("hand_l"));
@@ -80,7 +82,8 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
     if (!FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectSavedDir()/TEXT("CL12/C3/checks.bin"))) ||
         Bytes.Num()!=1512 || FCrc::MemCrc32(Bytes.GetData(),Bytes.Num())!=0x8c3e8a8a) return false;
     FMemoryReader Checks(Bytes);
-    double Peak=0;
+    double Peak=0, CompressedPeak=0;
+    int CompressedCases=0;
     while (!Checks.AtEnd())
     {
         int Punch, Air;
@@ -89,9 +92,63 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
         const auto Result=Geometry.Strike(Punch,X,Air ? X+Time[Punch-1] : -1.,
             FTransform(FVector(0,500,0)),FVector::ZeroVector);
         Peak=FMath::Max(Peak,FMath::Abs(Result.Front-Expected));
+        if (!Air && FParse::Param(FCommandLine::Get(),TEXT("M1Arc")))
+        {
+            double Weight;
+            const int Low=Geometry.ArcBand(X,Weight);
+            auto Load=[&](int Slot)
+            {
+                const FString Key=Slot<0 ? FString::Printf(TEXT("A_QY_Punch%d"),Punch) :
+                    FString::Printf(TEXT("A_QY_Arc%d_%03d"),Punch,Geometry.Bands[Slot]);
+                auto* Seq=LoadObject<UAnimSequence>(nullptr,*(Mount+Key+TEXT(".")+Key));
+                if (Seq) Seq->WaitOnExistingCompression();
+                return Seq && Seq->IsCompressedDataValid() ? Seq : nullptr;
+            };
+            const auto* Base=Load(-1);
+            const auto* A=Load(Low);
+            const auto* B=Load(Low+1);
+            if (!Base || !A || !B) return false;
+            const auto& Ref=Base->GetSkeleton()->GetReferenceSkeleton();
+            const int Finger=Ref.FindBoneIndex(Punch==2 ? TEXT("hand_r") : TEXT("hand_l"));
+            const int Spine=Ref.FindBoneIndex(TEXT("spine_01"));
+            if (Spine<0 || Finger<0) return false;
+            FTransform Wrist=FTransform::Identity, Arm=FTransform::Identity;
+            bool Upper=true;
+            for (int Bone=Finger; Bone>=0; Bone=Ref.GetParentIndex(Bone))
+            {
+                auto Sample=[&](const UAnimSequence* Clip)
+                {
+                    FTransform Local=Ref.GetRefBonePose()[Bone];
+                    FAnimExtractContext Context(Time[Punch-1]*Clip->GetPlayLength()/(Punch==3 ? .88 : .62));
+                    Context.bEnforceCompressedDataSampling=true;
+                    Clip->GetBoneTransform(Local,FSkeletonPoseBoneIndex(Bone),Context,false);
+                    return Local;
+                };
+                FTransform Joint=Sample(Base);
+                if (Upper)
+                    Joint.SetRotation(FQuat::Slerp(Sample(A).GetRotation(),Sample(B).GetRotation(),Weight));
+                Wrist*=Joint;
+                if (Bone!=Finger) Arm*=Joint;
+                if (Bone==Spine) Upper=false;
+            }
+            const FTransform Root(FRotator(0,-90,0),FVector(0,X,0));
+            const auto UE=Geometry.Query(Punch==2,Wrist,Arm,Root);
+            const auto Clock=Geometry.Strike(Punch,X,-1,Root,FVector::ZeroVector);
+            const double Residual=FMath::Abs(UE.Front-Clock.Front);
+            CompressedPeak=FMath::Max(CompressedPeak,Residual);
+            ++CompressedCases;
+            UE_LOG(LogTemp,Display,TEXT("M1C3Clip punch=%d d=%.3f w=%.5f ue=%.5f rule=%.5f residual=%.6f mask=%u ruleMask=%u"),
+                Punch,X,Weight,UE.Front,Clock.Front,Residual,UE.AtEnd,Clock.AtEnd);
+            TestEqual(TEXT("Compressed pose agrees on actual hit"),UE.PalmOrPair(),Clock.PalmOrPair());
+        }
     }
     UE_LOG(LogTemp,Display,TEXT("M1C3Chain cases=63 peak=%.7f"),Peak);
     TestTrue(TEXT("Arc stock, interpolated, airborne and across landing"),Peak<.001);
+    if (FParse::Param(FCommandLine::Get(),TEXT("M1Arc")))
+    {
+        UE_LOG(LogTemp,Display,TEXT("M1C3Compressed count=%d peak=%.6f"),CompressedCases,CompressedPeak);
+        TestTrue(TEXT("All 45 Arc contact poses read back"),CompressedCases==45 && CompressedPeak<.01);
+    }
     FLoop S;
     FString Error;
     S.FistGeometry=Data;

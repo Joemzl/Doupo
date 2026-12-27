@@ -1,6 +1,7 @@
 #include "Training/TrainingPawn.h"
 #include "TrainingAudio.h"
 #include "TrainingCourt.h"
+#include "TrainingContact.h"
 #include "Animation/AnimSequence.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -194,7 +195,31 @@ void ATrainingPawn::PrepareScene()
                 Specials[10] ? Specials[10]->GetNumberOfSampledKeys() : 0);
             Specials[0] = Specials[10] = nullptr;
         }
-        if (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1CloseStudy")))
+        if (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1Arc")))
+        {
+            int Found=0;
+            for (int I=0; I<27; ++I)
+            {
+                const FString Key=FString::Printf(TEXT("A_QY_Arc%d_%03d"),1+I/9,FContactGeometry::Bands[I%9]);
+                auto* Seq=TrainingAsset<UAnimSequence>(Character,Key);
+                if (!Conforms(Seq,I<18 ? .62 : .88,I<18 ? 38 : 54)) continue;
+#if WITH_EDITOR
+                Seq->WaitOnExistingCompression();
+                if (!Seq->IsCompressedDataValid()) continue;
+#endif
+                ArcClips[I]=Seq;
+                ++Found;
+            }
+            auto Geometry=MakeShared<FContactGeometry>();
+            if (Found!=27 || !Geometry->Load(FPaths::ProjectSavedDir()/TEXT("CL12/C3")))
+            {
+                FailEntry(ETrainingEntry::Character);
+                return;
+            }
+            Loop.FistGeometry=Geometry;
+            UE_LOG(LogTemp,Display,TEXT("M1Arc clips=%d body=FitA_v01 query=Hand02 post=UE03 pose=6698822"),Found);
+        }
+        else if (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1CloseStudy")))
         {
             FParse::Value(FCommandLine::Get(),TEXT("M1ShortBias="),Loop.FitBias);
             Loop.FitBias = FMath::Clamp(Loop.FitBias,0.,1.);

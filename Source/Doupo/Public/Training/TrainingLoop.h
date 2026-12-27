@@ -66,7 +66,7 @@ struct FPunchFit
     static constexpr int Distances[] = {66,82,95,108,112};
     FVector End = FVector::ZeroVector;
     double Distance = 0, Weight = 0;
-    int Low = INDEX_NONE;
+    int Low = INDEX_NONE, ArcLow = 0;
     bool Eligible() const { return Low!=INDEX_NONE; }
 };
 
