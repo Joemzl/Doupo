@@ -1,0 +1,10 @@
+/Saved/
+/Intermediate/
+/DerivedDataCache/
+/Config/
+/Content/*
+!/Content/Doupo/
+/Content/Doupo/*
+!/Content/Doupo/VFX/
+/Binaries/
+/.vs/

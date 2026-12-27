@@ -1,0 +1,146 @@
+[
+  {
+    "file": "XiaoYan_Teen_QingYi_ANIM02_v03.blend",
+    "sha256": "99a0b22791eb6f7edb7bdd5c8e560eeb97d376d3f6482e2559336c2458c7db36",
+    "actions": {
+      "A_QY_Burst": {
+        "seconds": 0.9,
+        "samples": 55,
+        "endpoint_matrix_delta": 0.0,
+        "pose_matrix_delta": 0.0,
+        "root_matrix_delta": 0.0,
+        "scale_delta": 0.0,
+        "min_ankle_cm": [
+          8.7999,
+          8.8
+        ]
+      },
+      "A_QY_Dodge": {
+        "seconds": 0.28,
+        "samples": 18,
+        "endpoint_matrix_delta": 0.0,
+        "pose_matrix_delta": 0.0,
+        "root_matrix_delta": 0.0,
+        "scale_delta": 0.0,
+        "min_ankle_cm": [
+          8.8,
+          8.8
+        ]
+      },
+      "A_QY_Idle": {
+        "seconds": 3.6,
+        "samples": 217,
+        "endpoint_matrix_delta": 0.0,
+        "pose_matrix_delta": 0.0,
+        "root_matrix_delta": 0.0,
+        "scale_delta": 0.0,
+        "min_ankle_cm": [
+          8.8,
+          8.8
+        ]
+      },
+      "A_QY_Pull": {
+        "seconds": 0.733125,
+        "samples": 45,
+        "endpoint_matrix_delta": 0.0,
+        "pose_matrix_delta": 0.0,
+        "root_matrix_delta": 0.0,
+        "scale_delta": 0.0,
+        "min_ankle_cm": [
+          8.7998,
+          8.7994
+        ]
+      },
+      "A_QY_Punch1": {
+        "seconds": 0.62,
+        "samples": 38,
+        "endpoint_matrix_delta": 0.0,
+        "pose_matrix_delta": 0.0,
+        "root_matrix_delta": 0.0,
+        "scale_delta": 0.0,
+        "min_ankle_cm": [
+          8.7955,
+          8.7977
+        ]
+      },
+      "A_QY_Punch2": {
+        "seconds": 0.62,
+        "samples": 38,
+        "endpoint_matrix_delta": 0.0,
+        "pose_matrix_delta": 0.0,
+        "root_matrix_delta": 0.0,
+        "scale_delta": 0.0,
+        "min_ankle_cm": [
+          8.7968,
+          8.7947
+        ]
+      },
+      "A_QY_Punch3": {
+        "seconds": 0.88,
+        "samples": 54,
+        "endpoint_matrix_delta": 0.0,
+        "pose_matrix_delta": 0.0,
+        "root_matrix_delta": 0.0,
+        "scale_delta": 0.0,
+        "min_ankle_cm": [
+          8.794,
+          8.7969
+        ]
+      },
+      "A_QY_Run": {
+        "seconds": 0.6,
+        "samples": 37,
+        "endpoint_matrix_delta": 0.0,
+        "pose_matrix_delta": 0.0,
+        "root_matrix_delta": 0.0,
+        "scale_delta": 0.0,
+        "min_ankle_cm": [
+          8.8,
+          8.8
+        ]
+      }
+    }
+  },
+  {
+    "file": "XiaoYan_Teen_QingYi_Travel.blend",
+    "sha256": "7389695f59ed79c9fc357307a2bbf99ff2d22467730f3bfbaefd285325518b60",
+    "actions": {
+      "A_QY_RunBack": {
+        "seconds": 0.6,
+        "samples": 37,
+        "endpoint_matrix_delta": 0.0,
+        "pose_matrix_delta": 0.0,
+        "root_matrix_delta": 0.0,
+        "scale_delta": 0.0,
+        "min_ankle_cm": [
+          8.8,
+          8.8
+        ]
+      },
+      "A_QY_RunLeft": {
+        "seconds": 0.6,
+        "samples": 37,
+        "endpoint_matrix_delta": 0.0,
+        "pose_matrix_delta": 0.0,
+        "root_matrix_delta": 0.0,
+        "scale_delta": 0.0,
+        "min_ankle_cm": [
+          8.7999,
+          8.7999
+        ]
+      },
+      "A_QY_RunRight": {
+        "seconds": 0.6,
+        "samples": 37,
+        "endpoint_matrix_delta": 0.0,
+        "pose_matrix_delta": 0.0,
+        "root_matrix_delta": 0.0,
+        "scale_delta": 0.0,
+        "min_ankle_cm": [
+          8.8,
+          8.7999
+        ]
+      }
+    }
+  }
+]

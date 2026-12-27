@@ -1,0 +1,38 @@
+{
+  "source": "ANIM-03 3ba88dd, proposed curve only",
+  "table_rows": {
+    "30": 18,
+    "60": 34,
+    "120": 67
+  },
+  "back_remaining_cm": [
+    23.124327,
+    7.601052
+  ],
+  "target_surface_cm": [
+    69,
+    82,
+    110,
+    111
+  ],
+  "jump_punch_thresholds": [
+    {
+      "start_s": 0.055,
+      "event_s": 0.275,
+      "foot_z_cm": 90.0,
+      "max_lower_edge_cm": 70.0
+    },
+    {
+      "start_s": 0.28,
+      "event_s": 0.5,
+      "foot_z_cm": 29.752066,
+      "max_lower_edge_cm": 130.247934
+    },
+    {
+      "start_s": 0.35,
+      "event_s": 0.57,
+      "foot_z_cm": 0.0,
+      "max_lower_edge_cm": 160.0
+    }
+  ]
+}

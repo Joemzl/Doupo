@@ -6,11 +6,11 @@
 
 [ART-15 人物画风与造型稿](ART-15.md) · 萧炎按用户决定采用漫画后期画风。萧宁、云山等可取前期画风。衣装按剧情时期分别核对。
 
-[青衣萧炎制作方案](ART-17.md) 待制作人通知启动。[白衣版](CHARACTERS/XIAOYAN.md)已废弃，仅供复盘。近景优先看五官和头发，越肩战斗视角优先看剪影、掌心、目标和动作辨识度。
+[青衣萧炎制作方案](ART-17.md)已启动，当前阶段查[任务清单](../project/TASKS.md)。[白衣版](CHARACTERS/XIAOYAN.md)已废弃，仅供复盘。近景优先看五官和头发，越肩战斗视角优先看剪影、掌心、目标和动作辨识度。
 
 | 对象 | 当前资料或设计需求 | 关联任务 |
 | --- | --- | --- |
-| 萧炎 · 少年期 · 青衣 | 第一章第 1 关后山修炼。[概念稿 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 整体造型已确认，四视图与三维待验 | ART-15、ART-17 |
+| 萧炎 · 少年期 · 青衣 | 第一章第 1 关后山修炼。[概念稿 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 已确认。[全身与头部正交四图](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/README.md)已交角色美术，三维另验 | ART-15、ART-17、ART-27 |
 | 萧炎 · 少年期 · 青衣配件 | [黑色古戒试件](ART-22.md)用于验证自动化，需简化并修正拓扑，未正式接入 | ART-22 |
 | 萧家后山 · 修炼场 · 月夜 | [C「月下独练」v01 已确认](ENVIRONMENTS/XIAO_FAMILY_HILL.md)。出生与近身机位、实机表现待验 | ART-15、ART-10、ENV-01、ART-24 |
 | 负尺少年 | 评估头部、内搭、腰饰和靴子的复用。历练装、背带、玄重尺需兼顾越肩视野 | ART-03、TA-03 |
