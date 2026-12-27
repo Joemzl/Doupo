@@ -244,6 +244,27 @@ FInput ATrainingPawn::MotionInput(double Dt)
         const bool Cover=FParse::Param(FCommandLine::Get(),TEXT("M1CoverShots"));
         const bool PalmProof=BodyReview && FParse::Param(FCommandLine::Get(),TEXT("M1PalmProof"));
         const bool Controls=Cover && FParse::Param(FCommandLine::Get(),TEXT("M1ControlProof"));
+        if (FParse::Param(FCommandLine::Get(),TEXT("M1RetryProof")))
+        {
+            MotionFrames=26*Hz;
+            const auto At=[=,this](double T) { return Frame==FMath::RoundToInt(Hz*T); };
+            const double T=Frame*Dt;
+            In.Lock=At(0) || At(21.4);
+            In.Reset=At(18.5) || At(22.6);
+            In.Mode=At(18.6);
+            if (T<1.) In.Forward=1.;
+            if (At(1.1) || At(1.74) || At(2.42)) In.Attack=EMove::Punch1;
+            if (At(3.55)) { In.Forward=-1; In.Dodge=true; }
+            if (At(4.) || At(10.1) || At(16.5)) In.Attack=EMove::Pull;
+            if (T>=11.2 && T<11.4) In.Forward=-1;
+            if (At(17.05)) In.Attack=EMove::Burst;
+            if (At(19.)) { In.Pitch=-50; In.Yaw=-5; }
+            if (At(19.7)) In.Yaw=5;
+            if (At(20.3)) In.Yaw=95;
+            if (At(20.9)) In.Yaw=85;
+            if (At(23.)) In.Pitch=40;
+            return In;
+        }
         // Six seconds per case. Keep the original 60 Hz steering sequence
         // through frame 4784 (case-local frame 104), then release all keys.
         if (Controls && FParse::Param(FCommandLine::Get(),TEXT("M1HoldProof")))
@@ -678,6 +699,20 @@ void ATrainingPawn::CheckMotion(double Dt)
     if (Frame%Span!=Span-1) return;
     if (Study)
     {
+        if (FParse::Param(FCommandLine::Get(),TEXT("M1RetryProof")))
+        {
+            if (Slot==4 && (Loop.Guide.Step!=ELesson::Pull || Loop.ChainUntil>=0 || Loop.PullCD>0 ||
+                FMath::Abs(Loop.Distance()-Loop.Rules.PullStop)>.001)) ++AuditErrors;
+            if (Slot==5 && (Loop.Guide.Step!=ELesson::Pull || Loop.Hits!=5 || Loop.ChainUntil>=0 ||
+                Loop.PullCD<=0 || Loop.Distance()<=Loop.Rules.PullStop)) ++AuditErrors;
+            if (Slot==8 && (Loop.Guide.Step!=ELesson::Complete || Loop.Chains!=1)) ++AuditErrors;
+            if (Slot==9 && (Loop.Guide.Step!=ELesson::Free || Loop.Camera.Locked)) ++AuditErrors;
+            if (Slot==10 && !Loop.Camera.Locked) ++AuditErrors;
+            if (Slot>=11 && (Loop.Camera.Locked || Loop.Guide.Step!=ELesson::Approach)) ++AuditErrors;
+            UE_LOG(LogTemp,Display,TEXT("M1RetryEnd slot=%d step=%d hits=%d d=%.3f errors=%d"),
+                Slot,int(Loop.Guide.Step),Loop.Hits,Loop.Distance(),AuditErrors);
+            return;
+        }
         if (FParse::Param(FCommandLine::Get(),TEXT("M1HoldProof")))
         {
             const int Case=Slot/3;

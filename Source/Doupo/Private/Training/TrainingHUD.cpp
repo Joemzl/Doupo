@@ -67,6 +67,34 @@ bool NeedsSideStep(const Doupo::Training::FLoop& S)
         (S.Guide.RetreatBlocked || (S.P+Away*Retreat).Size2D()>=600-S.Rules.Radius);
 }
 
+using namespace Doupo::Training;
+
+enum class EPullHint { Ready, Wait, Near, Far, Aim, Obstacle, Cooldown, Qi, Busy };
+
+EPullHint PullHint(const FLoop& S)
+{
+    const bool Started=S.Move==EMove::Pull && (S.Stage==EStage::Windup || S.Stage==EStage::Travel);
+    const auto Path=S.PullPath(Started ? S.Facing : S.Aim(),true);
+    if (Path==EPullPath::Near) return EPullHint::Near;
+    if (Path==EPullPath::Far) return EPullHint::Far;
+    if (Path==EPullPath::OffAxis) return EPullHint::Aim;
+    if (Path!=EPullPath::Open) return EPullHint::Obstacle;
+    if (S.BurstCD>1.e-6 || (!Started && S.PullCD>1.e-6)) return EPullHint::Cooldown;
+    if (S.Qi+1.e-6<S.Rules.BurstCost+(Started ? 0. : S.Rules.PullCost)) return EPullHint::Qi;
+    if (Started) return S.Stage==EStage::Travel ? EPullHint::Wait : EPullHint::Busy;
+    return S.Stage==EStage::Ready ? EPullHint::Ready : EPullHint::Busy;
+}
+
+bool RecommendPull(const FLoop& S)
+{
+    return S.Guide.Step==ELesson::Pull && PullHint(S)==EPullHint::Ready;
+}
+
+bool RecommendBurst(const FLoop& S)
+{
+    return S.ChainUntil>=0 && S.BurstCD<=1.e-6 && S.Qi+1.e-6>=S.Rules.BurstCost && S.InReach(S.Rules.Burst);
+}
+
 const TCHAR* FollowUp(const Doupo::Training::FLoop& S)
 {
     if (S.BurstCD>.000001) return TEXT("八极崩冷却中");
@@ -86,6 +114,17 @@ Doupo::Training::ELesson DisplayLesson(const Doupo::Training::FLoop& S)
         S.Move==EMove::Punch3 && S.Stage==EStage::Active)
         return ELesson::Punch;
     return S.Guide.Step;
+}
+
+// The view rectangle excludes the bottom action strip. A target behind
+// the camera has no forward projection. Only that case needs a turn hint.
+FVector2D EdgeDirection(bool InFront,FVector2D Point,double W,double H,bool Right)
+{
+    if (!InFront) return {Right ? 1. : -1.,0.};
+    const double X=(Point.X-W*.5)/(W*.5-42.);
+    const double Y=(Point.Y-(H-130.)*.5)/((H-130.)*.5);
+    return FMath::Abs(Y)>=FMath::Abs(X) ? FVector2D(0.,Y<0 ? -1. : 1.) :
+        FVector2D(X<0 ? -1. : 1.,0.);
 }
 
 FString Objective(const Doupo::Training::FLoop& S)
@@ -127,7 +166,8 @@ FString Objective(const Doupo::Training::FLoop& S)
         return TEXT("三拳命中，准备向后闪避");
     if (G.Step==ELesson::Retreat || G.Step==ELesson::Pull)
     {
-        if (S.Move==EMove::Pull && (S.Stage==EStage::Travel || S.Stage==EStage::Windup))
+        const auto Advice=PullHint(S);
+        if (Advice==EPullHint::Wait)
             return TEXT("等木桩到位，立刻按 2");
         // S follows the control axis. The lens and chest can both lag it.
         if (!S.Camera.Locked && (S.Aim() | (S.T-S.P).GetSafeNormal2D())<.77)
@@ -139,10 +179,13 @@ FString Objective(const Doupo::Training::FLoop& S)
         if (NeedsSideStep(S))
             return S.Camera.Locked ? TEXT("贴边了，按 A 或 D 绕到侧面再后退") :
                 TEXT("按 Tab 锁定，用 A 或 D 绕到侧面");
-        if (Distance<=S.Rules.PullStop+.000001) return TEXT("按 S 退到 2.2 米外，再用吸掌");
-        if (Distance>S.Rules.Pull.Range+.000001) return TEXT("靠近到 8 米内，再用吸掌");
-        if (S.PullCD>.0001 || S.BurstCD>.0001) return TEXT("等两招冷却结束，再按 1 牵引");
-        if (S.Qi+.0001<S.Rules.PullCost+S.Rules.BurstCost)
+        if (Advice==EPullHint::Near) return TEXT("按 S 退到 2.2 米外，再用吸掌");
+        if (Advice==EPullHint::Far) return TEXT("靠近到 8 米内，再用吸掌");
+        if (Advice==EPullHint::Aim) return TEXT("转向木桩，或按 Tab 锁定");
+        if (Advice==EPullHint::Obstacle) return TEXT("牵引路径受阻，侧移绕开岩石");
+        if (Advice==EPullHint::Busy) return S.Move==EMove::Pull && S.Stage==EStage::Windup ? TEXT("吸掌起手，保持朝向") : TEXT("等收招后再用吸掌");
+        if (Advice==EPullHint::Cooldown) return TEXT("等待两招冷却结束");
+        if (Advice==EPullHint::Qi)
             return FString::Printf(TEXT("等斗气回复到 %d，再连用两招"),int(S.Rules.PullCost+S.Rules.BurstCost));
         if (!S.Camera.Locked) return TEXT("按 Tab 对准木桩，按 1 牵引再接 2");
         return TEXT("按 1 拉近木桩，到位后立刻按 2");
@@ -150,9 +193,7 @@ FString Objective(const Doupo::Training::FLoop& S)
     if (G.Step==ELesson::Finish)
     {
         if (S.Following) return TEXT("保持朝向，等待八极崩命中");
-        if (!S.InReach(S.Rules.Burst)) return FollowUp(S);
-        if (S.BurstCD>.000001 || S.Qi+.000001<S.Rules.BurstCost)
-            return TEXT("等斗技和斗气恢复，再拉开重试");
+        if (!RecommendBurst(S)) return FollowUp(S);
         return TEXT("趁木桩被牵引到身前，接上八极崩");
     }
     return TEXT("可继续练习，按 F5 重新教学");
@@ -324,7 +365,7 @@ void ATrainingHUD::DrawHUD()
         Text(TEXT("重来"),W-64*L,46,18,Ivory);
     }
 
-    FVector2D Screen;
+    FVector2D Screen=FVector2D::ZeroVector;
     const bool Projected = PlayerOwner->ProjectWorldLocationToScreen(S.T+FVector(0,0,175),Screen,true);
     const bool InView = Projected && Screen.X>42*Scale && Screen.X<(W-42)*Scale &&
         Screen.Y>0 && Screen.Y<(H-130)*Scale;
@@ -366,14 +407,27 @@ void ATrainingHUD::DrawHUD()
     }
     else
     {
-        // Keep the target discoverable when a free turn takes it out of view.
-        const bool ToRight = FMath::FindDeltaAngleDegrees(S.Camera.Angles.Yaw,(S.T-S.P).Rotation().Yaw)>0;
-        const float Sign = ToRight ? 1 : -1, X = ToRight ? W-26 : 26, Y = H*.47f;
-        if (ToRight) Wash(X-136,Y-23,W,Y+23,0,.83f);
-        else Wash(0,Y-23,X+136,Y+23,.83f,0);
-        Line(X,Y,X-10*Sign,Y+11,Gold,2);
-        Line(X,Y,X-10*Sign,Y-11,Gold,2);
-        Text(TEXT("木桩"),X-46*Sign,Y-12,19,Ivory,true);
+        const bool Right=FMath::FindDeltaAngleDegrees(S.Camera.Angles.Yaw,(S.T-S.P).Rotation().Yaw)>0;
+        const auto Arrow=EdgeDirection(Projected,Screen/Scale,W,H,Right);
+        const bool Vertical=Arrow.Y!=0.;
+        const float X=Vertical ? FMath::Clamp(float(Screen.X/Scale),92.f,W-92.f) : Arrow.X>0 ? W-26 : 26;
+        const float Y=Vertical ? (Arrow.Y>0 ? H-(Compact ? 226 : 171) : Compact ? 204 : 158) : H*.47f;
+        if (Vertical)
+        {
+            Wash(X-76,Y-24,X,Y+24,0,.83f);
+            Wash(X,Y-24,X+76,Y+24,.83f,0);
+            Line(X-42,Y+7*Arrow.Y,X-52,Y-4*Arrow.Y,Gold,2);
+            Line(X-42,Y+7*Arrow.Y,X-32,Y-4*Arrow.Y,Gold,2);
+            Text(TEXT("木桩"),X+9,Y-12,19,Ivory,true);
+        }
+        else
+        {
+            if (Arrow.X>0) Wash(X-136,Y-23,W,Y+23,0,.83f);
+            else Wash(0,Y-23,X+136,Y+23,.83f,0);
+            Line(X,Y,X-10*Arrow.X,Y+11,Gold,2);
+            Line(X,Y,X-10*Arrow.X,Y-11,Gold,2);
+            Text(TEXT("木桩"),X-46*Arrow.X,Y-12,19,Ivory,true);
+        }
     }
     const double Age = S.Real-Pawn->LastImpact;
     if (Age>=0 && Age<.68 && PlayerOwner->ProjectWorldLocationToScreen(Pawn->ImpactPoint,Screen,true))
@@ -417,7 +471,7 @@ void ATrainingHUD::DrawHUD()
     {
         const float Window = S.Rules.Pull.Active+S.Rules.Pull.Recovery+.55;
         const float Remaining = FMath::Clamp((S.ChainUntil-S.Clock)/Window,0.,1.);
-        const bool Reachable = S.InReach(S.Rules.Burst);
+        const bool Reachable = RecommendBurst(S);
         Text(FollowUp(S),Center,HintY-15,Reachable ? 24 : 20,Reachable ? Gold : Ivory,true);
         Box(Center-116,HintY+23,232,3,Faint);
         Box(Center-116,HintY+23,232*Remaining,3,Reachable ? Gold : Dim);
@@ -443,7 +497,7 @@ void ATrainingHUD::DrawHUD()
     auto Ability = [&](int Index,float X,const TCHAR* Title,double CD,double Total,double Cost)
     {
         const bool Ready = CD<=1.e-6 && S.Qi+1.e-6>=Cost;
-        const bool Emphasize = Ready && (Index==1 ? Chain && S.InReach(S.Rules.Burst) : G.Step==ELesson::Pull);
+        const bool Emphasize = Ready && (Index==1 ? RecommendBurst(S) : RecommendPull(S));
         const float R = (Emphasize ? 53+Pulse*2 : 50)*(Compact ? .65f : 1.f);
         const auto Tone = Index==0 ? Jade : Gold;
         if (Abilities)
@@ -517,6 +571,14 @@ bool FTrainingPrompts::RunTest(const FString& Parameters)
     TestTrue(TEXT("Tiny editor panes use a dedicated header and skill layout"),
         FTrainingLayout(320,220).Compact && FTrainingLayout(401,260).Compact && !FTrainingLayout(480,270).Compact);
     TestEqual(TEXT("Reference layout is unchanged"),FTrainingLayout(1440,810).Scale,1.f);
+    for (double W : {789.,1280.})
+    {
+        TestTrue(TEXT("Above remains up across yaw zero"),EdgeDirection(true,{W*.5-37,-10},W,550,true).Y==-1 &&
+            EdgeDirection(true,{W*.5+37,-10},W,550,false).Y==-1);
+        TestTrue(TEXT("Below usable frame"),EdgeDirection(true,{W*.5,450},W,550,false).Y==1);
+        TestTrue(TEXT("Front side and rear turn"),EdgeDirection(true,{W+5,110},W,550,false).X==1 &&
+            EdgeDirection(false,{},W,550,false).X==-1);
+    }
     FLoop S;
     FString Error;
     if (!S.Initialize(Error)) { AddError(Error); return false; }
@@ -540,6 +602,66 @@ bool FTrainingPrompts::RunTest(const FString& Parameters)
         Back.Forward = Dodge.Forward = -1;
         Dodge.Dodge = Approach.Lock = true;
         Approach.Forward = Orbit.Right = 1;
+        // Repeat the real tutorial without F5. A ready skill can still be
+        // the wrong recommendation. Near pays the cost but never arrives.
+        S.Reset();
+        Play(1.,Approach);
+        Play(.64,Punch); Play(.68,Punch); Play(1.1,Punch);
+        Play(Dt,Dodge); Play(.4);
+        TestTrue(TEXT("B8 valid retreat recommends pull"),RecommendPull(S));
+        Play(.10,Pull);
+        TestTrue(TEXT("B8 valid windup"),PullHint(S)==EPullHint::Busy && !Objective(S).Contains(TEXT("到位")));
+        Play(6.);
+        TestTrue(TEXT("B8 expired near post"),S.Guide.Step==ELesson::Pull && S.PullCD==0 &&
+            !RecommendPull(S) && Objective(S).Contains(TEXT("按 S")));
+        const auto Expired=S;
+        FInput Toggle; Toggle.Mode=true;
+        Play(Dt,Toggle); Play(Dt,Pull);
+        TestTrue(TEXT("H keeps near pull available"),S.Guide.Step==ELesson::Free && S.Move==EMove::Pull && S.PullCD>0);
+        S=Expired;
+        const int Hits=S.Hits;
+        Play(.1,Pull);
+        TestTrue(TEXT("B8 near windup no promise"),!Objective(S).Contains(TEXT("到位")) && !RecommendPull(S));
+        Play(.7);
+        TestTrue(TEXT("B8 near is paid hit without arrival"),S.PullCD>0 && S.Hits==Hits+1 &&
+            S.ChainUntil<0 && S.Guide.Step==ELesson::Pull);
+        Play(.2,Back);
+        TestFalse(TEXT("B8 wait cooldown"),RecommendPull(S));
+        Play(5.2);
+        TestTrue(TEXT("B8 reopen"),RecommendPull(S));
+        const auto Good=S;
+        S.Qi=S.Rules.PullCost;
+        TestFalse(TEXT("B8 reserve burst cost"),RecommendPull(S));
+        S=Good; S.Camera.Locked=false; S.Camera.Yaw=90.;
+        TestFalse(TEXT("B8 off axis"),RecommendPull(S));
+        S=Good; S.T={75,-530,0}; S.P={75,20,0};
+        TestTrue(TEXT("B8 rope path grazes rock"),PullHint(S)==EPullHint::Obstacle && !RecommendPull(S));
+        S=Good; S.T={-50,-530,0}; S.P={-50,20,0};
+        TestFalse(TEXT("B8 blocked sight"),RecommendPull(S));
+        S=Good; S.P={0,400,0};
+        for (int D : {220,221,800,801})
+        {
+            S.T={0,400.-D,0};
+            if (D>=800) { S.P.X=360; S.T.X=360; }
+            TestEqual(TEXT("B8 distance highlight"),RecommendPull(S),D==221 || D==800);
+        }
+        S=Good; Play(.6,Pull);
+        TestTrue(TEXT("B8 arrived"),RecommendBurst(S));
+        const auto Arrived=S;
+        S.Qi=0; TestFalse(TEXT("B8 no gold without qi"),RecommendBurst(S));
+        S=Arrived; S.BurstCD=.01; TestFalse(TEXT("B8 no gold on cooldown"),RecommendBurst(S));
+        Play(.05);
+        TestTrue(TEXT("B8 cooldown ends within chain"),RecommendBurst(S));
+        S=Arrived; S.Qi=29;
+        TestFalse(TEXT("B8 29 is short"),RecommendBurst(S));
+        S.Qi=30;
+        TestTrue(TEXT("B8 30 is enough"),RecommendBurst(S));
+        S=Arrived; S.BurstCD=1.1; Play(1.25);
+        TestFalse(TEXT("B8 no highlight outside window"),RecommendBurst(S));
+        S=Arrived; Play(.85,Burst);
+        TestTrue(TEXT("B8 retry complete"),S.Guide.Step==ELesson::Complete && S.Chains==1);
+        UE_LOG(LogTemp,Display,TEXT("M1RetryNear hz=%d expired=%.3f nearHits=%d retry=%.3f chains=%d"),
+            Hz,Expired.Distance(),Hits+1,Good.Distance(),S.Chains);
         for (const bool Trap : {false,true})
         {
             S.Reset();

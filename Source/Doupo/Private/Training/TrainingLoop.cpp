@@ -295,6 +295,21 @@ void FLoop::Miss(FName Reason)
     CancelChain(EChainBreak::Miss);
 }
 
+EPullPath FLoop::PullPath(FVector Axis,bool CheckTravel) const
+{
+    const double D=Distance();
+    if (D>Rules.Pull.Range+Eps) return EPullPath::Far;
+    if ((Axis | (T-P).GetSafeNormal())+Eps<FMath::Cos(FMath::DegreesToRadians(.5*Rules.Pull.Arc)))
+        return EPullPath::OffAxis;
+    if (SweepRocks(P,T-P,0)<1) return EPullPath::Obstructed;
+    if (D<=Rules.PullStop+Eps) return EPullPath::Near;
+    // HUD looks ahead only. Resolve must still move the post to the first
+    // actual contact and report Blocked at that time.
+    if (CheckTravel && SweepRocks(T,(P-T).GetSafeNormal()*(D-Rules.PullStop),26)<1)
+        return EPullPath::Blocked;
+    return EPullPath::Open;
+}
+
 void FLoop::Resolve()
 {
     Stage = EStage::Active;
@@ -333,10 +348,10 @@ void FLoop::Resolve()
         else Hit();
         return;
     }
-    if (Distance()>S.Range+Eps) Miss(TEXT("Far"));
-    else if ((Facing | (T-P).GetSafeNormal())+Eps<FMath::Cos(FMath::DegreesToRadians(.5*S.Arc))
-        || SweepRocks(P,T-P,0)<1) Miss(TEXT("Obstructed"));
-    else if (Distance()<=Rules.PullStop+Eps)
+    const auto Path=PullPath(Facing,false);
+    if (Path==EPullPath::Far) Miss(TEXT("Far"));
+    else if (Path==EPullPath::OffAxis || Path==EPullPath::Obstructed) Miss(TEXT("Obstructed"));
+    else if (Path==EPullPath::Near)
     {
         Emit(TEXT("Near"));
         Hit();

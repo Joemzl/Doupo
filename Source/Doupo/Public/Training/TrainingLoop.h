@@ -8,6 +8,7 @@ using Combat::FRules;
 using Combat::FStrike;
 
 enum class EMove : uint8 { Idle, Run, Dodge, Punch1, Punch2, Punch3, Pull, Burst, Count };
+enum class EPullPath : uint8 { Open, Near, Far, OffAxis, Obstructed, Blocked };
 enum class EStage : uint8 { Ready, Windup, Travel, Active, Recovery, Dodge };
 enum class ELesson : uint8 { Free, Approach, Punch, Retreat, Pull, Finish, Complete };
 
@@ -145,6 +146,7 @@ struct FLoop
     int32 PunchIndex() const;
     FVector Aim() const;
     FPunchFit PredictPunch() const;
+    EPullPath PullPath(FVector Axis,bool CheckTravel) const;
     bool InReach(const FStrike& Action) const;
 private:
     void Emit(FName Kind, EChainBreak Cause = EChainBreak::None);

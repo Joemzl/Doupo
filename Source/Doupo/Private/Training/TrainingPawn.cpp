@@ -830,6 +830,12 @@ void ATrainingPawn::Capture(double Delta)
                 (Case==2 && Age>=4. && Age<4.50) || (Case==3 && Age>=.3 && Age<2.10);
         }
     }
+    if (Study && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1RetryProof")))
+    {
+        const double T=2.*Frame/MotionSpan;
+        Snap=Frame%(MotionSpan/4)==0 || (T>=10. && T<10.5) || (T>=16.45 && T<17.55) ||
+            (T>=19. && T<=23.5 && Frame%3==0);
+    }
     if (Shots && BodyReview && FParse::Param(FCommandLine::Get(),TEXT("M1PalmProof")))
     {
         const int Slot=Frame/MotionSpan;
