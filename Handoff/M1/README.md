@@ -1,0 +1,32 @@
+# M1 · 萧家后山修炼
+
+**当前处于试装联调，未达交付标准。** 第一章第一关「乌坦城」1-3，`level/ch01-lv01-wutan`，启动基线 `eb4c084`。正式青衣、月夜和同版回归仍在制作。这里先收录已核实的流程和返修依据。试玩入口和 19 项实测将在同一页交接。
+
+## 复查范围
+
+- 制作人按 [producer.toml](../../.codex/agents/producer.toml) 协调八个原专业对话，各岗按 [AGENTS.md](../../AGENTS.md) 的岗位配置接手。主策划兼 QA，独立审片和异常路径复核另记。按[任务清单](../../docs/project/TASKS.md)查每项基线、产物、交接与复验范围。
+- [GD-06 教学与实测用例](../../docs/design/GD-06.md)以本次[配置](../../data/combat_params.json)为准。动作岗按程序独占位移交付 [C2 成对后撤与回架](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/BACK_C2.md)。[离线双视角](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/FitA/FitA.mp4) · [片段时间](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/FitA/cuts.csv) · [穿插与接触](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/FitA/README.md)。这些是首绑证据，缺少实机瞄准、碰撞和着色，不能据此验收最终动作。
+- [客户端](../../docs/engineering/CL-12.md)先行验证教学、复练和首轮角色试穿。[特效](../../Tools/VFX/VFX03/CFE/README.md)核对激活与消退。角色和环境使用隔离副本的取样、固定步长采集、实时复练、人工操作应分别判读。
+
+## 两条美术流程的复查入口
+
+按[本轮验收单](../../docs/qa/M1_ACCEPTANCE.md)和[交接规范](../../docs/art/ART_PIPELINE.md)核对。确认稿由用户审核，制作人组织深化、样件与实机复核。人员、技能、返修版本和授权见[进度记录](../../docs/project/PROGRESS_LOG.md)及[决策记录](../../docs/project/DECISIONS.md)。定义、原始交付、下游读回分别保留，复查时使用已有副本。
+
+### 萧炎 · 少年期 · 青衣
+
+[青衣 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) → 主美 [ART-27 正背左右视图](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/README.md) `65a8a89` → 角色美术 MagicLomix H3.5 头部与整身分开执行。两次均为个人积分，用户批准的头部和全身额度各 1 次，均已用完。回执均含 `reused=true`、`history_reused=false`、`observed_original_request=true` 和 `job_link=verified`。两次作业均有原始提交记录，复用标记保留。实际扣分与结算状态未知。复查无须再次提交。
+
+| 任务与工坊节点耗时 | 运行 ID、四端口与回执 | 取回、复核和采用 |
+| --- | --- | --- |
+| ART-28 头部 198.091 秒 | [`0d77dbe5-62aa-43fe-86aa-4bb214702950`](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/Received/manifest.json) | [原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/Received/original.glb) · [Blender 读回](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/Review/mesh.json)。79,770 三角。主美审形，修刘海与眼眶，采用 [`fbd4881` 修形头](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/Edit02/README.md)，[TA 复查眼睑与转视](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/Head_Edit02.md) |
+| ART-29 整身 91.886 秒 | [`efcdb205-19a2-43a9-a772-8130ca0a1fc5`](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Full_v01/Received/manifest.json) | [原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Full_v01/Received/original.glb) · [Blender 读回](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Full_v01/Review/mesh.json)。239,460 三角。取衣装、体型、腰带与裤靴，原头仅对位。[头身分件与双姿](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/README.md) · [22 骨首绑](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/FitA.md) |
+
+[首版隔离试用包](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/README.md)在源文件目录内，仅供复查 30 段动作及 15 段短打试段。曾检出低头碰领、拇指夹穿和前摆随抬膝翻起，保留[高领前后对照](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/CollarStudy/Sheet.png)。
+
+### 萧家后山 · 月下独练
+
+[月下独练 C 稿](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/HillCourt_C_v01.png) → 主美 [出生、近身、俯视与木靶设计](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md) → 场景美术 [AGE Genesis 独立工作流](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.workflow.json) `doupo-env03-moonlit-hill-a01` 修订 1。[输入布局](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.request.json) 已含三岩向 +Y 移 40 cm 的调整，不再平移。
+
+个人订阅 OAuth，Genesis 员工身份用于本机工具。[运行 `5fbcc0d6bb597104e613d3e38a4eb02dbd29d9aa68ff2c6deb7df6e3a9f94682`](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.receipt.json) 耗时 667.957 秒。回执记录输入 81,652、缓存读取 1,312,466、缓存创建 0、输出 21,016。仅据回执列用量，未见团队扣费提示。
+
+[原生场景与版本](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.md) · [构建检查](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/build.json) · [独立重开](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/Reopen.png) · [完整导出](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Portable/scenes/scene.gltf) · [Blender 读回](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/readback.json)。TA 和客户端独立复核 44 个网格、149,325 三角和 51 材质。采用场地、三岩、林木、远山云带、院落和木靶实物，派生资产保留独立活动靶。[首次空间验证](../../Handoff/ENV03/UE01/README.md) · [全周接缝问题定位](../../Handoff/ENV03/UE03/PM28.md)。
