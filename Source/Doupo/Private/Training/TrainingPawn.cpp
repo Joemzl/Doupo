@@ -529,12 +529,16 @@ void ATrainingPawn::Capture(double Delta)
         // Deliberately keep the six framing shots. Add the live palm and
         // blocking transitions, then every step of the same-round retry.
         const int Slot = Frame/MotionSpan;
+        // Capture actual landing frames, including the airborne attacks
+        // where hit-stop moves the landing away from the nominal .85 s.
+        for (const auto& C : Loop.Events) Snap |= C.Kind=="Land";
         if (Slot>=30)
         {
             const int Hz = MotionSpan/2, Tick = Frame%MotionSpan;
-            constexpr double Sample[] = {.50,.70,.76667,.46667,.68,.60,.65,.48};
+            constexpr double Sample[] = {.50,.70,.76667,.46667,.68,.60,.65,.48,.90};
             const int Center = FMath::RoundToInt(Sample[Slot-30]*Hz);
             Snap |= FMath::Abs(Tick-Center)<=1 || Tick==MotionSpan-2;
+            if (Slot==38) Snap |= Tick==FMath::RoundToInt(.73333*Hz);
             if (Slot==36) Snap |= Tick==Hz || Tick==FMath::RoundToInt(1.6*Hz);
         }
         if (Slot>=24)

@@ -37,7 +37,7 @@ if ($Render) {
     Invoke-TrainingCheck Shots 30 Small @{Trace=$true; Width=960; Height=540; AudioProbe=$true}
     Invoke-TrainingCheck Shots 60 NoFX @{Trace=$true; NoFX=$true}
     foreach ($X in 45,90) {
-        Invoke-TrainingCheck Court 30 "Court-$X" @{Shoulder=$X; Width=1920; Height=1080; AudioProbe=$true}
+        Invoke-TrainingCheck Court 30 "Court-$X" @{Feedback=$true; Shoulder=$X; Width=1920; Height=1080; AudioProbe=$true}
     }
     Invoke-TrainingCheck Profile 60 Profile @{Trace=$true; Width=1920; Height=1080}
 }

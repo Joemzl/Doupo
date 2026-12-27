@@ -126,11 +126,19 @@ if ($Mode -in 'Tests','PIE','Editor') {
 if ($Mode -in 'Court','Shots','Movie','MotionMovie','Audit','Rocks','Hits','Checks','Dodge') {
     $Dir = if ($Mode -in 'Movie','MotionMovie') { 'Frames' } elseif ($Mode -eq 'Dodge') { if ($Unlocked) { 'FreeDodge' } else { 'Dodge' } } elseif ($Mode -eq 'Checks') { 'Audit' } elseif ($Mode -in 'Audit','Rocks','Hits') { $Mode } else { 'Shots' }
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
-    $Expected = if ($Mode -eq 'Court') { 6 } elseif ($Mode -eq 'MotionMovie') { 76*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
+    $Expected = if ($Mode -eq 'Court') { 6 } elseif ($Mode -eq 'MotionMovie') { 78*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
     if ($Feedback) {
         $Events = @(Select-String -LiteralPath $Log -Pattern 'Display: M1Shot frame=')
         $Expected = $Events.Count
         if ($Expected -lt 20) { throw "Incomplete feedback checks: $Expected" }
+        $Land = @(Select-String -LiteralPath $Log -Pattern 'Display: M1Event .* event=Land .* frame=(\d+)')
+        if (!$Land.Count) { throw 'No landing events to inspect' }
+        $RequiredFrames = @($Land | ForEach-Object { [int]$_.Matches[0].Groups[1].Value })
+        $Cancel = [int](76.9*$FPS)
+        $RequiredFrames += @(($Cancel-1),$Cancel,($Cancel+1))
+        foreach ($Index in $RequiredFrames) {
+            if (('M1_{0:D5}.png' -f $Index) -notin $Frames.Name) { throw "Missing feedback frame $Index" }
+        }
     }
     if ($Frames.Count -ne $Expected) { throw "Expected $Expected captures, got $($Frames.Count). See $Log" }
     foreach ($Frame in $Frames) {
