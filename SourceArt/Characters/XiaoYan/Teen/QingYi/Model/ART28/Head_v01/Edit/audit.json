@@ -1,0 +1,183 @@
+{
+  "vertices": 46521,
+  "faces": 79770,
+  "triangles": 79770,
+  "islands": 204,
+  "largest_islands": [
+    1370,
+    1327,
+    1054,
+    1025,
+    986,
+    944,
+    937,
+    909,
+    789,
+    778
+  ],
+  "nonmanifold_edges": 12864,
+  "boundary_edges": 12864,
+  "degenerate_faces": 0,
+  "inconsistent_winding": 0,
+  "bounds": [
+    [
+      -0.47372013330459595,
+      -0.49008119106292725,
+      -0.48167121410369873
+    ],
+    [
+      0.4740123450756073,
+      0.4906211495399475,
+      0.4817715585231781
+    ]
+  ],
+  "uv_layers": 1,
+  "materials": 1,
+  "uv_bounds": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      1.0,
+      1.0
+    ]
+  ],
+  "images": {
+    "Color_5def688b-c438-4f7b-8279-b86f51f708a6": [
+      2048,
+      2048,
+      "sRGB",
+      true
+    ],
+    "ORM_5def688b-c438-4f7b-8279-b86f51f708a6": [
+      2048,
+      2048,
+      "Non-Color",
+      true
+    ],
+    "NormalGL_5def688b-c438-4f7b-8279-b86f51f708a6": [
+      2048,
+      2048,
+      "Non-Color",
+      true
+    ]
+  },
+  "run_id": "0d77dbe5-62aa-43fe-86aa-4bb214702950",
+  "normalized": {
+    "chin_raw": -0.43198883533477783,
+    "crown_raw": 0.4817715585231781,
+    "neck_center_raw": 0.031268153339624405,
+    "uniform_scale": 0.29767104983329773,
+    "matrix": [
+      [
+        -1.3011614896640822e-08,
+        0.29767104983329773,
+        0.0,
+        -0.0010418486781418324
+      ],
+      [
+        -0.29767104983329773,
+        -1.3011614896640822e-08,
+        0.0,
+        0.009307623840868473
+      ],
+      [
+        0.0,
+        0.0,
+        0.29767104983329773,
+        1.596590518951416
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "ground": 0,
+    "crown": 1.74,
+    "chin": 1.468,
+    "eye_target": 1.559,
+    "collar": 1.482,
+    "neck_bottom": 1.4532109498977661
+  },
+  "nape_test_mm": [
+    1460.1099853515625,
+    1488.645263671875
+  ],
+  "retouched_texels_with_padding": 205916,
+  "groups": {
+    "QY_Fringe": 581,
+    "QY_Nape": 2498,
+    "QY_Orbit_L": 931,
+    "QY_Orbit_R": 977,
+    "QY_Lip": 538,
+    "QY_Nose": 396
+  },
+  "normals_over_90deg": 339,
+  "self_overlap": 0,
+  "edited_base": {
+    "vertices": 39883,
+    "faces": 79770,
+    "triangles": 79770,
+    "islands": 1,
+    "largest_islands": [
+      39883
+    ],
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0,
+    "degenerate_faces": 0,
+    "inconsistent_winding": 0,
+    "bounds": [
+      [
+        -0.14692482352256775,
+        -0.13179214298725128,
+        1.4532158374786377
+      ],
+      [
+        0.14500188827514648,
+        0.1503203809261322,
+        1.7400001287460327
+      ]
+    ],
+    "uv_layers": 1,
+    "materials": 1,
+    "uv_bounds": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ]
+    ],
+    "images": {
+      "Color_5def688b-c438-4f7b-8279-b86f51f708a6": [
+        2048,
+        2048,
+        "sRGB",
+        true
+      ],
+      "ORM_5def688b-c438-4f7b-8279-b86f51f708a6": [
+        2048,
+        2048,
+        "Non-Color",
+        true
+      ],
+      "NormalGL_5def688b-c438-4f7b-8279-b86f51f708a6": [
+        2048,
+        2048,
+        "Non-Color",
+        true
+      ]
+    }
+  },
+  "closed_visible_eye_pixels": {
+    "04_Shut": 0,
+    "05_ShutR": 0,
+    "06_ShutL": 0
+  },
+  "reopen_same_pixels": true
+}

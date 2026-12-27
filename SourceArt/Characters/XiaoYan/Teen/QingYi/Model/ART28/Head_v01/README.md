@@ -1,6 +1,6 @@
 # ART-28 · 萧炎 · 少年期 · 青衣 · 含发头部首件
 
-第一章第一关 1-3 后山，交主美审形、TA-10 评估试绑。仅供项目内部审核。四端口来源为 ART-27 `65a8a89` 的 H01–04。[原始 GLB](Received/original.glb) · [脱敏回执与端口](Received/manifest.json) · [同光六向](Review.png) · [网格读回](Review/mesh.json)
+[精修头与转视闭眼验证](Edit/README.md)。第一章第一关 1-3 后山，交主美审形、TA-10 评估试绑。仅供项目内部审核。四端口来源为 ART-27 `65a8a89` 的 H01–04。[原始 GLB](Received/original.glb) · [脱敏回执与端口](Received/manifest.json) · [同光六向](Review.png) · [网格读回](Review/mesh.json)
 
 ![六机位同光，基础色与灰模交错](Review.png)
 
