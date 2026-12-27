@@ -37,10 +37,11 @@ def main():
     variants.add_argument("--back-c2",action="store_true",help="d0610ba paired take.json")
     variants.add_argument("--back-c",action="store_true",help="30 clips, ground and JumpB, C guard + B settle")
     variants.add_argument("--back-b",action="store_true",help="3793d10 lower body + independent settle")
+    variants.add_argument("--arc",action="store_true",help="27 fixed Arc clips, preserve all 52 FitA packages")
     args = parser.parse_args()
     if args.film and not args.head:
         parser.error("--film needs --head")
-    args.short = args.short or args.verify_fit
+    args.short = args.short or args.verify_fit or args.arc
     args.fit_a = args.fit_a or args.short
     take = "C2" if args.back_c2 or args.fit_a else "C" if args.back_c else "B" if args.back_b else "A"
     if not args.blender.is_file() or not args.ue.is_file() or args.ue.name.lower()!="unrealeditor-cmd.exe":
@@ -50,7 +51,7 @@ def main():
     WORK.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(dir=WORK,prefix="job_") as temp:
         stage = Path(temp)/"QYTest"
-        env = dict(os.environ,TA10_TAKE=take,TA10_FIT=str(int(args.fit_a)),TA10_SHORT=str(int(args.short)),TA10_STAGE=str(stage),TEMP=temp,TMP=temp,
+        env = dict(os.environ,TA10_TAKE=take,TA10_ARC=str(int(args.arc)),TA10_FIT=str(int(args.fit_a)),TA10_SHORT=str(int(args.short)),TA10_STAGE=str(stage),TEMP=temp,TMP=temp,
                    BLENDER_USER_RESOURCES=str(Path(temp)/"bluser"),PYTHONDONTWRITEBYTECODE="1")
         blender = [args.blender.resolve(),"--background","--factory-startup","--offline-mode",
                    "--disable-autoexec","--python-exit-code","1","--threads","4","-P"]
@@ -67,7 +68,7 @@ def main():
             run(env,"head_prep",[*blender,HERE/"head_trial.py","--","prepare"],"HEAD PREP PASS")
             run(env,"head_stage",[*blender,HERE/"head_trial.py","--","export"],"TA10 HEAD FBX PASS")
         else:
-            run(env,"stage",[*blender,HERE/"batch.py"],"TA10 BATCH PASS "+dict(A="23",B="24",C="30",C2="45" if args.short else "30")[take])
+            run(env,"stage",[*blender,HERE/"batch.py"],"TA10 BATCH PASS "+dict(A="23",B="24",C="30",C2="72" if args.arc else "45" if args.short else "30")[take])
         ue = [args.ue.resolve(),stage/"QYTest.uproject","-run=pythonscript",
               "-script="+str(HERE/"ue_read.py"),"-nullrhi","-NoShaderCompile","-unattended",
               "-nosplash","-nosound","-NoAudio","-nop4","-NoLiveCoding","-NoCrashDialog",
@@ -139,6 +140,18 @@ def main():
                 shutil.copyfile(stage/filename,out.parent/filename)
             report = dict(scene=scene,character=report["packages"],ue03=report["ue03"],engine=report["engine"],
                           readback=json.loads((stage/"compat.json").read_text()),commandlet=phases)
+        elif args.arc:
+            import shutil
+            out = WORK/"TrialB/ue_arc.json"
+            out.parent.mkdir(exist_ok=True)
+            target = out.parent/"Arc"/report["destination"]
+            target.mkdir(parents=True)
+            src = stage/"Content"/report["destination"]
+            for p in src.glob("A_QY_Arc*.uasset"):
+                shutil.copyfile(p,target/p.name)
+            assert len(list(target.glob("*.uasset")))==27
+            for name in ("raw","compressed","reload"):
+                shutil.copyfile(stage/(name+".json"),out.parent/(name+".json"))
         elif args.fit_a:
             import shutil
             out = WORK/("FitA/ue_short.json" if args.short else "FitA/ue_fit.json")

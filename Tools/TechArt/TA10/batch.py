@@ -69,6 +69,25 @@ if SHORT:
         plan["clips"][name] = dict(file="ShortStudy.blend",duration_s=v["duration_s"],samples=v["samples"],
                                     last_frame=1+v["duration_s"]*FPS,contact_s=v["hit_s"])
     plan["sha256"]["ShortStudy.blend"] = spec["sha256"]
+ARC = os.environ.get("TA10_ARC")=="1"
+if ARC:
+    assert SHORT
+    manifest = ANI/"Arc/fixed.json"
+    fixed = json.loads(manifest.read_bytes())
+    assert fixed["rig"]==plan["rig"] and fixed["nodes_cm"]==[66,79,82,92,95,105,106,107,108]
+    names = [f"Arc{i}_{d:03}" for i in range(1,4) for d in fixed["nodes_cm"]]
+    assert set(fixed["clips"])=={"A_QY_"+k for k in names}
+    assert fixed["sha256"]["Fixed.blend"]=="b0ac6e67a6028cbd3194d93e6b4fd0aec5456462c39e49e212d3929776bdfe1a"
+    sources.append((manifest.parent/"Fixed.blend",fixed["sha256"]["Fixed.blend"]," ".join(names)))
+    EXPECTED = 72
+    for k,s in fixed["clips"].items():
+        i = s["punch"]
+        assert k==f"A_QY_Arc{i}_{s['node_cm']:03}" and i in (1,2,3)
+        assert s["duration_s"]==(.62,.62,.88)[i-1] and s["samples"]==(38,38,54)[i-1]
+        assert s["contact_s"]==(.22,.20,.32)[i-1]
+        assert abs(s["ue_hit_s"]-s["contact_s"]/s["duration_s"]*(s["samples"]-1)/FPS)<1e-7
+        plan["clips"][k] = dict(s,last_frame=1+s["duration_s"]*FPS)
+    plan["sha256"].update(fixed["sha256"])
 model = PROTO/"Model/V04/XiaoYan_Teen_QingYi_v04.blend"
 exporter = PROTO/"Rig/export.py"
 hands = PROTO/"Animation/hands.py"
@@ -191,7 +210,7 @@ def main():
                 v = plan["clips"][a.name]
                 assert abs(a["duration_s"]-v["duration_s"])<1.e-6 and len(clips[a.name]["poses"])==v["samples"]
                 assert abs(1+a["duration_s"]*FPS-v["last_frame"])<.001
-                if a.name.startswith("A_QY_Close") and clips[a.name]["contact"]<0:
+                if a.name.startswith(("A_QY_Close","A_QY_Arc")) and clips[a.name]["contact"]<0:
                     clips[a.name]["contact"] = v["contact_s"]
                 assert abs(clips[a.name]["contact"]-v["contact_s"])<1.e-6
     assert len(clips)==EXPECTED and set(clips)==set(owners)
@@ -200,8 +219,8 @@ def main():
     if SHORT:
         import shutil
         src = fit["FILE"].parent/"UE"
-        info["existing"] = json.loads((src/"ue_fit.json").read_text("utf8"))["packages"]
-        assert len(info["existing"])==37
+        info["existing"] = json.loads((src/("ue_short.json" if ARC else "ue_fit.json")).read_text("utf8"))["packages"]
+        assert len(info["existing"])==(52 if ARC else 37)
         target = OUT/"Content"/fit["DEST"]
         target.mkdir(parents=True)
         for k,h in info["existing"].items():

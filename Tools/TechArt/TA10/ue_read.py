@@ -133,7 +133,7 @@ def main():
     assets = {SK,SK+"_Skeleton",*names}
     assert ref["take"] in ("A","B","C","C2")
     assert ("A_QY_DodgeBackSettle" in names)==(ref["take"]!="A")
-    assert set(names)==set(ref["owners"]) and len(names)=={"A":23,"B":24,"C":30,"C2":45 if old else 30}[ref["take"]] and set(ref["fbx"])==assets-{SK+"_Skeleton"}
+    assert set(names)==set(ref["owners"]) and len(names)=={"A":23,"B":24,"C":30,"C2":72 if len(old)==52 else 45 if old else 30}[ref["take"]] and set(ref["fbx"])==assets-{SK+"_Skeleton"}
     assert all(n.startswith("A_QY_") and n[5:].replace("_","").isalnum() for n in names)
     for name,h in ref["fbx"].items():
         assert file_hash(ROOT/(name+".fbx"))==h,name
