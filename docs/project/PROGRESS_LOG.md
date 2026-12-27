@@ -443,3 +443,13 @@ CL-12 `5002dc3` 的首轮无窗口联调日志 `Saved/W/CL-12/Saved/CL12/FirstTe
 **后颈**　TA `ad0e11c` 的[正背](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_Rear.png)与[越肩](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/OverShoulder_R.png)见棕块。主美 `300cb12` 复查 25 张，主关出生棕色核心约 4×5 像素。角色美术与 TA 独立定位头部 38287 面，原图即有色差。内存临时材质试色改善，仅准重开 ART-29 后颈底色。由角色美术接源件、TA 验单包、客户端复拍、主美复审。保留原版，其他 73 包冻结。试色不算发布。
 
 **主工程**　QA-02 `7779848` 外置验证及 `248b92e` 离线复核已交，62 项自测和试装录像复算通过。专用实例退出保护已编译，待正常工程验证。客户端预计构建、普通入口、实时双档和专项录制共 30–50 分钟，另留复核与返工时间。运行版有变须另起候选。
+
+## 2026-12-28 · PM-28 后颈定版与教学门槛
+
+**青衣**　主美、角色、TA、客户端与制作人复核。来自 [Bake05](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Bake05/README.md) 的原图保留。[后颈](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Nape/README.md) `2f80596` 对应 4,754 个采样点和 3,091 个扩边点。TA 单包 `ba394ff3` 相对原 CL05 只替换 Portrait 底色，`fb9c708` [74 包](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.sha256) 69,548,774 字节。角色岗 `fe59051` 说明重建方法。`58483ec` [新旧同光复拍](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/README.md)和 [CL05 原清单](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/History/CL05/Release.json)保留。冷读 63 段动作和 3,087 采样点。后撤回架缩放最大误差两次分别约 0.00000632 和 0.00000739，该段动画包未变。
+
+**主关试装**　`Saved/W/CL-12/Saved/CL12/Neck05/` 的 `93ac846b`、`4d7eb922`、`35a26576` 与 Bake05B 共 133 对，`pairs.json` 重点 22 对姿态和实际流送匹配。出生棕块 15 像素核心消退，原斑区亮度中位数 69.7 → 132.0。15 对头部 256²，1 对 512²，6 对 1024²。保留强制 128² 发梢混色、领口暗点与侧视戒绳间距。实机动态另验。
+
+**提前接招和漏闪**　独立 QA 复核原 `EdgesFinal/View.log`，第 11 轮第 820 至 838 帧仍在八极崩判定期，HUD 已催后闪。客户端 `662415c` 共用可闪判定，未改无敌、冷却或动作。试装 `Gate01/O30` 第 169、170、171 帧及 `O60` 第 340、341、342 帧分别为收招提示、亮键、实际后闪。套件 13 项通过，覆盖 30/60/120 Hz。正式同版仍须确认 TravelStep、全部按键边沿及错误恢复。
+
+**审核工具**　发现零输入窗口被要求出拳。QA `d15f408` 只在已核实的 PlayOnly 场次要求单次出生复位和无输入。普通教学仍查实触。`8a810a5` 绑定 CL05Nape 两份 LF 清单，旧包及交叉清单被拒收。63 项离线复核通过。
