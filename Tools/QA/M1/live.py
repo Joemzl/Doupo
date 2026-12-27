@@ -2,6 +2,7 @@
 
 python -X utf8 -B Tools/QA/M1/live.py <单批目录> --build <40 位候选提交>
 后山集成版追加 --hill-court，强制核对 JSON、生效参数、实装来源与终点。旧样本仅复核时钟及回放。
+--params 指定拍摄时原样归档的 combat_params.json，默认用本工作树文件。换行和 BOM 均计入摘要。
 每档各一套 Realtime-档位-32位场次号.log/.csv/.json/.mp4。忽略轮转日志。
 依赖 ffprobe、OpenCV、NumPy。只用日志、影片和既有规则复算，不运行客户端。
 退出 0 仅说明双档数据自洽。打印的 SHA256 用于后续比对，不能证明二进制来源。
@@ -9,6 +10,7 @@ python -X utf8 -B Tools/QA/M1/live.py <单批目录> --build <40 位候选提交
 """
 import argparse
 import csv
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -94,27 +96,82 @@ def contacts(raw, tags):
         require(hit==(e["event"]=="Hit"), f"f{e['frame']} 徒手终点与命中不符")
 
 
-def court_source(raw, tags, replay):
+COURT = dict(lock_orbit_deg_per_sec=180, free_arm_m=4.30, lock_arm_m=4.85, pivot_height_m=1.40,
+             shoulder_right_m=.85, close_yaw_deg=25, pitch_deg=-14, fov_4_3_deg=68,
+             punch_reach_m=1.10, post_stop_m=.66, lesson_distance_m=1.40)
+PARAMS = Path(__file__).resolve().parents[3]/"data/combat_params.json"
+CONFIG_FLAG = r"config(?:sha256=[0-9a-f]{64}|bytes=[0-9a-f]{32})"
+
+
+def integrated(raw):
+    return bool(re.search(r"Display: M1(?:HillCourt|SourcePolicy|Arc)\b|\s-m1config",raw,re.I))
+
+
+def configuration(raw, tags, params=None, *, automation=False):
+    """55524d7 的 ConfigBytes 是 MD5，不是字节计数。只测原件长度，不捏造引擎长度记录。"""
+    cmd = one(tags["engine"],"启动行")
+    data = params if isinstance(params,bytes) else (params or PARAMS).read_bytes()
+    sha = hashlib.sha256(data).hexdigest()
+    md5 = hashlib.md5(data,usedforsecurity=False).hexdigest()
+    for name,digest in (("sha256",sha),("bytes",md5)):
+        require(re.findall(r"(?:^|\s)-m1config"+name+r"=(\S*)",cmd)==[digest],
+                f"M1Config{name} 缺失、重复或与配置原件不符（{len(data)} 字节）")
+    config = json.loads(data,object_pairs_hook=qa.fields)["training_hill_court"]
+    for k,v in COURT.items():
+        require(type(config.get(k)) in (int,float) and config[k]==v, f"后山配置偏离候选 {k}")
+    loads,ready = rows(raw,"HillCourt"),rows(raw,"Ready")
+    # 自动化一次 HillCourtConfig、三次建场、五次就绪（含重置）。
+    require((len(loads),len(ready))==((4,5) if automation else (1,1)), "后山配置或就绪记录数量错误")
+    for row in loads:
+        require(row["source"]=="json" and row["sha256"].lower()==sha and row["bytesMatch"]=="1"
+                and ("md5" not in row or row["md5"].lower()==md5),
+                "M1HillCourt 非 JSON、摘要或原始字节核对失败")
+        close(row["lesson"],100*config["lesson_distance_m"],1e-5)
+        for k in COURT:
+            close(row[k],config[k],1e-5)
+    values = {key: config[name]*(100 if name.endswith("_m") else 1) for key,name in
+              dict(reach="punch_reach_m",stop="post_stop_m",shoulder="shoulder_right_m",
+                   free="free_arm_m",lock="lock_arm_m",height="pivot_height_m",close="close_yaw_deg",
+                   orbit="lock_orbit_deg_per_sec",inputFov="fov_4_3_deg").items()}
+    for row in ready:
+        for k,v in values.items():
+            close(row[k],v,1e-5)
+    print("  后山配置原件",len(data),"字节 SHA256",sha,"ConfigBytes",md5,"实读",len(loads),"就绪",len(ready))
+    return dict(values,sha256=sha,size=len(data))
+
+
+def official(raw, count=1):
+    policy = rows(raw,"SourcePolicy")
+    require(len(policy)==count and all(r["official"]==r["c3"]==r["arc"]==r["garment"]=="1"
+            and r["root"]=="/Game/Doupo/Characters/XiaoYan/Teen/QingYi" for r in policy),
+            "缺正式实装来源或混入试件")
+
+
+def court_source(raw, tags, replay, params=None, *, motion=False):
     cmd = one(tags["engine"],"启动行")
     allowed = {"trace"}
     if replay:
         allowed.update(("replay","realtime","profile","volume=0"))
-    require(all(v in allowed or re.fullmatch(r"(build|runid|branch)=\S+",v)
-                for v in re.findall(r"(?:^|\s)-m1(\S+)",cmd))
+    if motion:
+        allowed.add("motion")
+    flags = re.findall(r"(?:^|\s)-m1(\S+)",cmd)
+    # Realtime 自带 Trace，启动器另传 -Trace 时会再加一次同名布尔开关。
+    if replay and "realtime" in flags and flags.count("trace")==2:
+        flags.remove("trace")
+    require(len(flags)==len({v.split("=")[0] for v in flags})
+            and all(v in allowed or re.fullmatch(r"build=[0-9a-f]{40}|runid=[0-9a-f]{32}|branch=\S+|"+CONFIG_FLAG,v)
+                    for v in flags)
             and not re.search(r"(?:^|\s)-(?:fit[ab]|c3)\b",cmd)
             and not re.search(r"Display: M1(?:Trial\b|(?:Arc|Asset|Sources) .*(?:fit[ab]|[/\\]saved[/\\]))",raw,re.I),
             "混入试装、辅助开关或参数覆盖")
-    cfg = one(rows(raw,"HillCourt"),"后山独立配置")
-    require(cfg["source"]=="json","未读后山 JSON")
-    close(cfg["lesson"],140)
+    framing = configuration(raw,tags,params)
+    official(raw)
     start,ready = one(tags["Start"],"地图"),one(rows(raw,"Ready"),"就绪")
-    require(start["replay"]==ready["replay"]==str(int(replay)) and ready["shading"]=="ready",
+    shading = "NullRHI" if replay and "-nullrhi" in cmd.split() else "ready"
+    require(start["replay"]==ready["replay"]==str(int(replay)) and ready["shading"]==shading,
             "回放来源或流送状态错误")
     qa.check_setup(tags)
-    close(start["shoulder"],85)
-    for k,v in dict(reach=110,stop=66,shoulder=85,free=430,lock=485,height=140,
-                    close=25,orbit=180,inputFov=68).items():
-        close(ready[k],v)
+    close(start["shoulder"],framing["shoulder"])
     source(raw,False,court=True)
     motion = one(rows(raw,"MotionC3"),"后撤与跳跃动作")
     require(all(motion[k]==v for k,v in dict(back="18",settle="13",jump="34",land="13",static="1").items()),
@@ -122,6 +179,7 @@ def court_source(raw, tags, replay):
     arc = one(rows(raw,"Arc"),"实触动作链")
     require(arc["clips"]=="27" and arc["yield66"]=="1","实触链或贴身三段缺失")
     contacts(raw,tags)
+    return framing
 
 
 def identity(tags, hz, token, build):
@@ -336,7 +394,7 @@ def report(tags, rec, table):
               f" 战斗/真实 {e['t']}/{e['real']}s 局末 {s['t']}/{s['real']}s")
 
 
-def examine(base, hz, token, build, errors, *, hill_court=False):
+def examine(base, hz, token, build, errors, *, hill_court=False, params=None):
     raw = base.with_suffix(".log").read_text(encoding="utf-8-sig")
     tags = qa.read_log(raw)
     sim, views = rows(raw, "Realtime"), rows(raw, "Video")
@@ -350,10 +408,15 @@ def examine(base, hz, token, build, errors, *, hill_court=False):
 
     check("版本", identity, tags, hz, token, build)
     check("采集方式", realtime, tags, hz)
-    if hill_court or re.search(r"Display: M1(?:HillCourt|Trial|Arc|Sources)\b| -m1fit[ab]\b",raw,re.I):
-        check("后山实装来源与拳面", court_source, raw, tags, True)
+    cmd = one(tags["engine"], "启动行")
+    if hill_court or params is not None or integrated(raw) or re.search(r"Display: M1(?:Trial|Sources)\b| -m1fit[ab]\b",raw,re.I):
+        framing = check("后山实装来源与拳面", court_source, raw, tags, True, params)
     else:
         print("  历史回放未核后山独立配置和实触链")
+        framing = qa.fields(re.findall(r"-m1(reach|stop|shoulder|arm|lockarm|height|pitch|far|close)=(\S+)", cmd))
+        close(framing["reach"], 110)
+        close(framing["stop"], 66)
+        close(framing["shoulder"], float(tags["Start"][0]["shoulder"]))
     check("帧序与墙钟", validate_clocks, tags, sim, views, hz)
     check("输入与四局", gameplay, tags, sim, hz)
     if "M1Audio " in raw:
@@ -369,11 +432,6 @@ def examine(base, hz, token, build, errors, *, hill_court=False):
     report(tags, rec, table)
     assets = {k: v for k, v in one(tags["Assets"], "M1Assets").items() if k != "_line"}
     print("  资产", assets)
-    cmd = one(tags["engine"], "启动行")
-    framing = qa.fields(re.findall(r"-m1(reach|stop|shoulder|arm|lockarm|height|pitch|far|close)=(\S+)", cmd))
-    close(framing["reach"], 110)
-    close(framing["stop"], 66)
-    close(framing["shoulder"], float(tags["Start"][0]["shoulder"]))
     for dim, key in [("x", "width"), ("y", "height")]:
         require(one(re.findall(r"-res"+dim+r"=(\d+)", cmd), key) == rec["surface"][key], f"{key} 与启动行不符")
     return rec["run"]["branch"], rec["run"]["engine"], rec["surface"], assets, framing
@@ -400,7 +458,7 @@ def discover(paths, errors):
             yield hz, token, paths
 
 
-def audit(root, build, *, hill_court=False):
+def audit(root, build, *, hill_court=False, params=None):
     require(re.fullmatch("[a-f0-9]{40}", build), "需完整 40 位候选提交")
     errors, configs, hashes = [], [], set()
     for hz, token, paths in discover(root.iterdir(), errors):
@@ -412,7 +470,8 @@ def audit(root, build, *, hill_court=False):
                 if sha in hashes:
                     errors.append(f"{hz} 跨档重复文件 {kind}")
                 hashes.add(sha)
-            configs.append(examine(paths["log"].with_suffix(""), hz, token, build, errors, hill_court=hill_court))
+            configs.append(examine(paths["log"].with_suffix(""), hz, token, build, errors,
+                                   hill_court=hill_court, params=params))
         except (ValueError, KeyError, IndexError, TypeError, ArithmeticError, OSError) as ex:
             errors.append(f"{hz} 套件不完整或格式错误 {ex}")
     if len(configs) == 2 and configs[0] != configs[1]:
@@ -425,9 +484,10 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--build", required=True)
     parser.add_argument("--hill-court", action="store_true")
+    parser.add_argument("--params", type=Path, help="本批 combat_params.json 原件，强制后山集成版")
     args = parser.parse_args()
     try:
-        issues = audit(args.root, args.build, hill_court=args.hill_court)
+        issues = audit(args.root, args.build, hill_court=args.hill_court, params=args.params)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     for issue in issues:

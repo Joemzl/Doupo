@@ -3,6 +3,7 @@ python -X utf8 -B Tools/QA/M1/index.py <批次目录> --build <候选完整提�
 可加 --player <普通入口单场日志> 查启动来源，不代签真人操作。
 省略批次目录，仅 --player <普通入口单场日志> --build <完整提交> 强制核对后山集成版及一次完整教学。
 可加 --recordings <同版实时双档目录>，沿用 live.py。不递归拼接其他版本。
+--params <本批 combat_params.json 原件> 强制整批核对集成版，禁止用重排 JSON 代替原字节。
 退出 0 仅表示已列原始规则与固定步长记录自洽，缺证单独列出，不出验收签字。
 """
 import argparse
@@ -130,14 +131,18 @@ def lesson(tags):
     raise ValueError("未定位同轮五步 5 击 185 标准教学，失误补练另看")
 
 
-def player(raw, build, *, hill_court=False):
+def player(raw, build, *, hill_court=False, params=None):
     """旧入口仅筛来源。后山集成版另核标准教学，PIE 启动行与内部运行号可能不同。"""
     tags = qa.read_log(raw)
     cmd = one(tags["engine"], "启动行")
     run = one(tags["Run"], "单场运行")
+    require(run["build"]!="unversioned" and run["branch"]!="local",
+            "普通 Play 未记录版本，须另核同版构建、配置原件和场次关联，不能直接签入候选")
+    current = hill_court or params is not None or live.integrated(raw)
     flags = re.findall(r"(?:^|\s)-m1(\S+)", cmd)
     require(len(flags)==len({v.split("=")[0] for v in flags})
-            and all(v in DEFAULTS or re.fullmatch(r"(?:build|runid|branch)=\S+|trace", v) for v in flags)
+            and all(re.fullmatch(r"build=[0-9a-f]{40}|runid=[0-9a-f]{32}|branch=\S+|trace", v)
+                    or (re.fullmatch(live.CONFIG_FLAG,v) if current else v in DEFAULTS) for v in flags)
             and not re.search(r"-(?:usefixedtimestep|fixedfps|benchmark|renderoffscreen|nullrhi|unattended|nosound)\b|automation runtests",cmd),
             "普通入口混入辅助、离屏或参数覆盖")
     require(run["build"]==build and run["dirty"]==run["nullrhi"]==run["fixed"]=="0"
@@ -152,8 +157,10 @@ def player(raw, build, *, hill_court=False):
     require(start["replay"]=="0" and one(live.rows(raw,"Ready"),"就绪")["replay"]=="0"
             and not tags["Motion"] and not tags["Case"],"来源混入回放")
     assets = one(tags["Assets"],"资产")
-    if hill_court or "M1HillCourt " in raw:
-        live.court_source(raw,tags,False)
+    if current:
+        require("-game" in cmd.split() and re.fullmatch(r"[a-f0-9]{32}",one(
+                re.findall(r"-m1runid=(\S+)",cmd),"启动场次")), "缺独立普通游戏入口或启动场次")
+        live.court_source(raw,tags,False,params)
         number,frames = lesson(tags)
         print("普通入口标准教学",number,"五步完成帧",frames)
     else:
@@ -169,16 +176,22 @@ def player(raw, build, *, hill_court=False):
     return run["run"].lower()
 
 
-def entry(raw, build, english):
+def entry(raw, build, english, *, params=None):
     tags = qa.read_log(raw)
     cmd = one(tags["engine"], "启动参数")
     # 仅允许本批常规元数据与默认值。未知辅助也要显式复核。
     options = re.findall(r'(?<!\S)-m1(\S+)', cmd)
-    permitted = DEFAULTS.copy()
+    current = params is not None or live.integrated(raw)
+    if current:
+        framing = live.configuration(raw,tags,params,automation=True)
+        live.official(raw,3)
+        permitted = {"trace","volume=0"} | {v for v in options if re.fullmatch(live.CONFIG_FLAG,v)}
+    else:
+        framing = dict(reach=110,shoulder=45,stop=66)
+        permitted = DEFAULTS | {"fixture"}  # 仅旧规则夹具，普通入口始终拒绝。
     branch = one(re.findall(r"-m1branch=(\S+)", cmd), "分支")
     token = one(re.findall(r"-m1runid=([a-f0-9]{32})\b", cmd), "自动化场次")
     permitted.update(("build="+build, "branch="+branch, "runid="+token))
-    permitted.add("fixture")  # 只用于规则取证，player 必须拒绝。
     require(set(options) <= permitted and len(set(options)) == len(options)
             and not re.search(r"-(usefixedtimestep|benchmark|fixedfps)\b", cmd),
             "PIE 启动混入测试辅助、非基线参数或重复开关")
@@ -186,10 +199,13 @@ def entry(raw, build, english):
     for r,s,c in zip(tags["Run"], tags["Start"], tags["Contact"], strict=True):
         require(r["fixed"] == s["replay"] == "0" and r["branch"].lower() == branch
                 and re.fullmatch(r"UEDPIE_\d+_L_Training", s["map"]), "PIE 不是正常训练输入")
-        for value, ref in [(s["reach"],110), (s["shoulder"],45), (c["reach"],110), (c["stop"],66)]:
-            close(value, ref)
+        for row,key in ((s,"reach"),(s,"shoulder"),(c,"reach"),(c,"stop")):
+            close(row[key],framing[key])
     ready = live.rows(raw, "Ready")
     require(len(ready)==5 and all(s["replay"]=="0" for s in ready), "流送或输入来源不符")
+    if current:
+        shading = "NullRHI" if "-nullrhi" in cmd.split() else "ready"
+        require(all(s["shading"]==shading for s in ready),"自动化就绪状态与渲染入口不一致")
     for i,(e,r) in enumerate(zip(qa.telemetry(raw,"M1Entry"), (2,3,5), strict=True)):
         require((int(e["trial"]),int(e["round"]),e["viewport"]) == (i,r,"1")
                 and int(e["hidden"]) >= 6, "首帧或长按跨模式记录不符")
@@ -203,7 +219,7 @@ def entry(raw, build, english):
             and mouse["render"] == str(int("-nullrhi" not in cmd))
             and mouse["offscreen"] == str(int("-renderoffscreen" in cmd)), "视口来源异常")
     with redirect_stdout(StringIO()):
-        ids = batch.rules(raw, build, english, retry=True, entry=True)
+        ids = batch.rules(raw, build, english, retry=True, entry=True, hill_court=current)
     if "M1Proof" in raw:
         proof.proofs(raw)
         print("  B3/B5 逐例事件与双钟已核，不能替代对应画面")
@@ -307,9 +323,10 @@ def replay(tags, hz):
                     for e in ev if e["event"]=="Chain")
 
 
-def review(root, build, recordings=None, normal=None):
+def review(root, build, recordings=None, normal=None, *, params=None):
     require(re.fullmatch("[a-f0-9]{40}", build), "候选必须为完整提交")
     ids, versions, assets = [], set(), set()
+    formats = set()
     lines, refs, errors = [], {k:[] for k in CASES}, []
     print("QA-02", root, build, "｜ 规则及固定步长预演，无真人与画面结论")
     for name in ("Automation","EnglishCI","Replay-30","Replay-60","Motion-30","Motion-60"):
@@ -317,13 +334,15 @@ def review(root, build, recordings=None, normal=None):
             path = root/(name+".log")
             raw = path.read_text(encoding="utf-8-sig")
             tags = qa.read_log(raw)
+            formats.add(live.integrated(raw))
+            require(len(formats)==1,"历史与后山集成版混批")
             print(path.name, qa.hash_file(path))
             if "-" not in name:
                 if "Display: M1Approach" in raw:
                     print("  B8 (Hz,侧) 受阻/脱困行号",approach(raw),"｜解除时点与 HUD 另验")
                 else:
                     print("  B8 缺双侧走近原始记录")
-                ids.extend(entry(raw, build, name=="EnglishCI"))
+                ids.extend(entry(raw, build, name=="EnglishCI",params=params))
                 print("  自动化视口", qa.telemetry(raw,"M1Mouse")[0], "仅模拟按键，夹具", "-m1fixture" in tags["engine"][0])
                 if name=="Automation":
                     lines = raw.splitlines()
@@ -338,6 +357,8 @@ def review(root, build, recordings=None, normal=None):
                         and run["dirty"]=="0" and int(run["fps"])==hz and run["source"]=="FPlatformTime",
                         "固定步长、模式、档位或来源错误")
                 ids.append(run["run"].lower())
+                if params is not None or live.integrated(raw):
+                    live.court_source(raw,tags,True,params,motion=kind=="Motion")
                 if kind=="Replay":
                     print("  ", replay(tags,hz))
                 else:
@@ -374,14 +395,16 @@ def review(root, build, recordings=None, normal=None):
     print("C5/C6 试装待验｜C3 后撤与回架、Jump C3 加原 Land。450 cm/280 ms、200 ms 可取消回架、"
           "105 ms 转掌、滞空 550 ms。场边、三岩、桩预判只改落脚，不延迟输入。"
           "复看 Review60 突停 f274–277 和低帧抽脚，另查 F5 中止。")
+    if True in formats and params is None:
+        params = live.PARAMS
     if normal:
-        token = player(normal.read_text(encoding="utf-8-sig"), build)
+        token = player(normal.read_text(encoding="utf-8-sig"), build,params=params)
         require(token not in ids, "普通入口复用了自动化场次")
         print("普通入口日志", token, qa.hash_file(normal), "须另看完整教学与正常操作")
     else:
         print("缺独立普通入口单场日志，模拟 PIE 不能替代")
     if recordings is not None or any(root.glob("Realtime-*-*.*")):
-        errors.extend(live.audit(recordings or root,build))
+        errors.extend(live.audit(recordings or root,build,params=params))
     else:
         print("C2 缺同版实时套件。无渲染分辨率、实测间隔和影片。")
     return errors
@@ -393,15 +416,16 @@ if __name__=="__main__":
     parser.add_argument("--build",required=True)
     parser.add_argument("--recordings",type=Path)
     parser.add_argument("--player",type=Path)
+    parser.add_argument("--params",type=Path,help="本批 combat_params.json 原件，强制后山集成版")
     args = parser.parse_args()
     try:
         if args.root is None:
             require(args.player and not args.recordings and re.fullmatch("[a-f0-9]{40}",args.build),
                     "单独复核请传 --player 和 --build")
-            run = player(args.player.read_text(encoding="utf-8-sig"),args.build,hill_court=True)
+            run = player(args.player.read_text(encoding="utf-8-sig"),args.build,hill_court=True,params=args.params)
             print("入口日志",run,qa.hash_file(args.player),"｜ 画面、实际输入者及手感待验")
             raise SystemExit(0)
-        issues = review(args.root,args.build,args.recordings,args.player)
+        issues = review(args.root,args.build,args.recordings,args.player,params=args.params)
     except (OSError,ValueError,KeyError,IndexError) as ex:
         parser.error(str(ex))
     for problem in issues:
