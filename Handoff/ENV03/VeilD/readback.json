@@ -1,0 +1,25 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "packages": 36,
+  "bytes_total": 45390623,
+  "asset": "/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_TrainingTarget_Veil",
+  "bytes": 22727,
+  "sha256": "c91c3ae45d3615a058f7c0463458d4ef4b66fac0f0da6ef5b6b2c8f4db8f9433",
+  "hard_and_soft_package_dependencies": [
+    "/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/T_Cedar"
+  ],
+  "base_color_texture": "/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/T_Cedar.T_Cedar",
+  "controls_in_opacity_and_emissive": {
+    "OcclusionFade": 1.0
+  },
+  "matching_sources": [
+    "opacity.ush",
+    "fill.ush"
+  ],
+  "blend": "BLEND_TRANSLUCENT",
+  "lighting": "TLM_SURFACE_PER_PIXEL_LIGHTING",
+  "pass_name": "MTP_BEFORE_DOF",
+  "two_sided": false,
+  "target": "/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_TrainingTarget.SM_TrainingTarget",
+  "slot0": "/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_TrainingTarget.M_TrainingTarget"
+}
