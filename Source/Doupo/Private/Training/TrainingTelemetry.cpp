@@ -34,6 +34,9 @@ void ATrainingPawn::LogSample(const FInput& Input)
         Loop.Facing.X,Loop.Facing.Y,Loop.DodgeAxis.X,Loop.DodgeAxis.Y,Eye.X,Eye.Y,Eye.Z,R.Yaw,R.Pitch,
         Loop.Camera.Arm,(Loop.Camera.Follow-Loop.P).Size2D(),Bones,Input.Forward,Input.Right,
         Input.Jump,Input.Dodge,int(Input.Attack),Input.Lock,Input.Mode,Input.Reset);
+    if (Motion && Frame%FMath::Max(1,FMath::RoundToInt(.5/FApp::GetDeltaTime()))==0)
+        UE_LOG(LogTemp,Display,TEXT("M1Lens frame=%d fov=%.2f near=%.2f shoulder=%.1f side=%d"),
+            Frame,View.FOV,View.PerspectiveNearClipPlane,Loop.Shoulder,Side);
     if (Bones)
     {
         auto At = [this](FName Bone)

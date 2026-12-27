@@ -137,6 +137,7 @@ void FLoop::Start(EMove Next, FVector Direction)
     Qi = FMath::Max(0.,Qi-Cost);
     if (Pull) PullCD = Rules.PullCooldown;
     if (Next==EMove::Burst) BurstCD = Rules.BurstCooldown;
+    SettleAt = -1;
     AirAttack = Airborne;
     Move = Next;
     ++Id;
@@ -270,6 +271,7 @@ void FLoop::Transition()
         Move = EMove::Idle;
         break;
     case EStage::Dodge:
+        if (DodgeDir==EDodgeDir::Back) SettleAt = Clock;
         Emit(TEXT("DodgeEnd"));
         Stage = EStage::Ready;
         Move = EMove::Idle;
@@ -309,6 +311,7 @@ void FLoop::Advance(const FInput& In, double Dt)
                 if (LastPunch) Emit(TEXT("Break"));
                 LastPunch = 0;
                 PunchUntil = -1;
+                SettleAt = -1;
                 Airborne = true;
                 AirTime = Height = 0;
                 VerticalSpeed = 4.*Rules.JumpHeight/Rules.JumpTime;
@@ -393,6 +396,7 @@ void FLoop::Advance(const FInput& In, double Dt)
             const bool Orbited = Camera.Locked && In.Forward==0 && OrbitTarget(FMath::Sign(In.Right)*Step);
             Walking |= Orbited || Slide(Direction*Step,true,In.Right==0 && In.Forward>0);
         }
+        if (Walking) SettleAt = -1;
         const double Seconds = Slice/Rate;
         Elapsed += Slice;
         Real += Seconds;

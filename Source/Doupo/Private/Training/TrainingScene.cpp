@@ -153,8 +153,19 @@ void ATrainingPawn::PrepareScene()
         for (int I=0; I<int(EMove::Count); ++I)
         {
             UAnimSequence* Sequence = TrainingAsset<UAnimSequence>(Character,FString(TEXT("A_QY_"))+Doupo::Training::Name(EMove(I)));
+            if (Sequence && Sequence->GetSkeleton()!=Skin->GetSkeleton()) Sequence = nullptr;
             Clips.Add(Sequence);
             if (Sequence) ++AnimCount;
+        }
+        const TCHAR* Extras[] = {TEXT("DodgeBack"),TEXT("DodgeLeft"),TEXT("DodgeRight"),
+            TEXT("Jump"),TEXT("Land"),TEXT("AirPunch1"),TEXT("AirPunch2"),TEXT("AirPunch3"),
+            TEXT("AirPull"),TEXT("AirBurst"),TEXT("DodgeBackSettle")};
+        static_assert(UE_ARRAY_COUNT(Extras)==UE_ARRAY_COUNT(Specials));
+        for (int I=0; I<UE_ARRAY_COUNT(Extras); ++I)
+        {
+            auto* Clip = TrainingAsset<UAnimSequence>(Character,FString(TEXT("A_QY_"))+Extras[I]);
+            if (Clip && Clip->GetSkeleton()==Skin->GetSkeleton() && Clip->GetPlayLength()>0)
+                Specials[I] = Clip;
         }
         if (!FParse::Param(FCommandLine::Get(),TEXT("M1NoTravel")))
         {
@@ -219,6 +230,12 @@ void ATrainingPawn::PrepareScene()
         FX.Add(Part);
     }
     Technical = !Loaded || !Target || !Skin || AnimCount!=int(EMove::Count) || Count!=6 || !Line || !WaveMaterial;
+    int ExtraCount = 0;
+    for (const auto& Clip : Specials) if (Clip) ++ExtraCount;
+    Technical |= ExtraCount!=UE_ARRAY_COUNT(Specials) || !TravelClips[0] || !TravelClips[1] || !TravelClips[2];
+    UE_LOG(LogTemp,Display,TEXT("M1MotionAssets extra=%d back=%d left=%d right=%d jump=%d land=%d settle=%d palm=%d"),
+        ExtraCount,Specials[0]!=nullptr,Specials[1]!=nullptr,Specials[2]!=nullptr,Specials[3]!=nullptr,
+        Specials[4]!=nullptr,Specials[10]!=nullptr,Skin && Body->DoesSocketExist(TEXT("Palm_R")));
     UE_LOG(LogTemp,Display,TEXT("CL12Entry technical=%d band=provisional"),Technical);
     UE_LOG(LogTemp,Display,TEXT("M1Assets environment=%d target=%d skin=%d animations=%d effects=%d line=%d wave=%d"),
         Loaded,Target!=nullptr,Skin!=nullptr,AnimCount,Count,Line!=nullptr,WaveMaterial!=nullptr);

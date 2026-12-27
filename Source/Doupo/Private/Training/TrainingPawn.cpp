@@ -335,12 +335,38 @@ void ATrainingPawn::SyncPresentation(double Delta)
     {
         if (auto* Instance = Cast<UTrainingPose>(Body->GetAnimInstance()))
         {
-            const EMove Current = Instance->Travel.Update(Loop,Displacement,Delta,LastClip<0);
-            const int Clip = Clips[int(Current)] ? int(Current) : 0;
-            if (auto* Animation = Clips[Clip].Get())
+            EMove Current = Instance->Travel.Update(Loop,Displacement,Delta,LastClip<0);
+            UAnimSequence* Upper = nullptr;
+            if (Loop.AirAttack && Loop.Move>=EMove::Punch1)
+                Upper = Specials[5+int(Loop.Move)-int(EMove::Punch1)].Get();
+            if (Upper) Current = Loop.Walking ? EMove::Run : EMove::Idle;
+            else if (Loop.Move>=EMove::Punch1) Current = Loop.Move;
+            double Phase = -1;
+            UAnimSequence* Clip = Clips[int(Current)].Get();
+            auto Base = [&](int I, double U)
             {
-                Instance->Sample(Animation,EMove(Clip),Loop,LastClip<0,TravelClips);
-                LastClip = Clip;
+                if (!Specials[I]) return;
+                Current = EMove::Idle;
+                Clip = Specials[I].Get();
+                Phase = FMath::Clamp(U,0.,1.);
+            };
+            if (Current==EMove::Dodge && Loop.DodgeDir!=EDodgeDir::Forward)
+            {
+                if (auto* Direction = Specials[int(Loop.DodgeDir)-1].Get()) Clip = Direction;
+            }
+            if (Current<=EMove::Run)
+            {
+                if (Loop.Airborne) Base(3,Loop.AirTime/Loop.Rules.JumpTime);
+                else if (Current==EMove::Idle && Loop.LandedAt>=0 && Loop.Clock-Loop.LandedAt<.20)
+                    Base(4,(Loop.Clock-Loop.LandedAt)/.20);
+                else if (Current==EMove::Idle && Loop.SettleAt>=0 && Loop.Clock-Loop.SettleAt<.20)
+                    Base(10,(Loop.Clock-Loop.SettleAt)/.20);
+            }
+            if (!Clip) { Current = EMove::Idle; Clip = Clips[0].Get(); }
+            if (Clip)
+            {
+                Instance->Sample(Clip,Current,Loop,LastClip<0,TravelClips,Phase,Upper);
+                LastClip = int(Current);
                 Body->TickAnimation(0.f,false);
                 Body->RefreshBoneTransforms();
             }
@@ -385,7 +411,7 @@ void ATrainingPawn::SyncPresentation(double Delta)
     const float Rate = Delta>0 ? float(FMath::Clamp((Loop.Clock-LastCombat)/Delta,.05,1.)) : 1;
     for (const auto& Part : FX)
         if (Part && Part->IsActive()) Part->SetCustomTimeDilation(Rate);
-    if (Trace && !NoFX)
+    if (Trace && !NoFX && Delta>0)
         UE_LOG(LogTemp,Display,TEXT("M1FXState frame=%d mask=%u line=%d wave=%d"),
             Frame,FXRouter.Active(),Thread->IsVisible(),Wave->IsVisible());
     LastCombat = Loop.Clock;
@@ -505,7 +531,7 @@ void ATrainingPawn::Capture(double Delta)
         for (double Value : FrameTimes) Total += Value;
         const int32 Num = FrameTimes.Num();
         UE_LOG(LogTemp,Display,TEXT("M1Timing timer=FPlatformTime frames=%d intervals=%d wallFps=%.3f rendered=%d capture=%d"),
-            Frame+1,Num,Total>0 ? 1000.*Num/Total : 0.,!GUsingNullRHI,Movie);
+            Frame+1,Num,Total>0 ? 1000.*Num/Total : 0.,!GUsingNullRHI,Movie || Shots || FParse::Param(FCommandLine::Get(),TEXT("M1Hits")) || FParse::Param(FCommandLine::Get(),TEXT("M1Dodge")));
         const bool Pass = Motion ? MotionFrames>0 && !AuditErrors : Touring ? Completed && Passes==1 && Loop.Chains==1 && Loop.Round==2 :
             Completed && Passes==3 && Loop.Chains==1 && Loop.Round==5;
         UE_LOG(LogTemp,Display,TEXT("M1Result %s tutorial=%d free=%d rounds=%d frames=%d wallAvgMs=%.3f wallP95Ms=%.3f"),

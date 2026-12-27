@@ -544,6 +544,37 @@ bool FTrainingTests::RunTest(const FString& Parameters)
         TestTrue(TEXT("unlocked lesson"),S.Guide.Step==ELesson::Complete && S.Damage==185 && !S.Camera.Locked);
         AddInfo(FString::Printf(TEXT("Free camera %d Hz hits=%d damage=%d"),FPS,S.Hits,S.Damage));
     }
+    // Presentation must not introduce an extra recovery gate.
+    {
+        FLoop Backstep;
+        FString Why;
+        if (!Backstep.Initialize(Why)) { AddError(Why); return false; }
+        Backstep.P.Y = Backstep.T.Y+66;
+        FInput Edge;
+        Edge.Forward = -1;
+        Edge.Dodge = true;
+        Backstep.Advance(Edge,.28);
+        Near(TEXT("C5 settle begins on release"),Backstep.SettleAt,.28);
+        Edge = {};
+        Edge.Attack = EMove::Pull;
+        Backstep.Advance(Edge,.001);
+        TestTrue(TEXT("C5 immediate pull interrupts settle"),Backstep.SettleAt<0 &&
+            Backstep.Move==EMove::Pull && FMath::Abs(Backstep.Started-.28)<1.e-6);
+        Backstep.Reset();
+        Backstep.P.Y = 560;
+        Edge = {};
+        Edge.Forward = -1;
+        Edge.Dodge = true;
+        Backstep.Advance(Edge,.04);
+        TestTrue(TEXT("C5 no push on rim"),!Backstep.DodgePushed && Backstep.DodgeBlockedAt>0 &&
+            Backstep.P.Y==560 && Backstep.Invulnerable());
+        Backstep.Advance({},.08);
+        TestTrue(TEXT("C5 brake only on presentation clock"),SourceTime(EMove::Dodge,Backstep,0)>.25 &&
+            Backstep.Perfect() && Backstep.Clock<.13 && Backstep.P.Y==560);
+        Backstep.Reset();
+        TestTrue(TEXT("C5 reset brake"),Backstep.SettleAt<0 && Backstep.DodgeBlockedAt<0 && !Backstep.DodgePushed);
+    }
+
     // Production standoff plus S already held before Space. Record every frame,
     // splitting the first load and final remainder at the authored boundaries.
     for (int Hz : {30,60,120})

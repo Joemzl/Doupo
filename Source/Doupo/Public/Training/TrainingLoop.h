@@ -80,7 +80,7 @@ struct FLoop
     FGuide Guide;
     FVector P = FVector(0,350,0), T = FVector(0,-200,0), Facing = FVector(0,-1,0);
     EDodgeDir DodgeDir = EDodgeDir::Forward;
-    double DodgeBlockedAt = -1;
+    double DodgeBlockedAt = -1, SettleAt = -1;
     bool DodgePlanted = false, DodgePushed = false;
     FVector DodgeOrigin = FVector::ZeroVector;
     FVector DodgeAxis = FVector::ZeroVector;

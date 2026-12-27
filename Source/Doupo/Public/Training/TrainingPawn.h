@@ -44,6 +44,8 @@ private:
     UPROPERTY() TObjectPtr<ULevelStreamingDynamic> Environment;
     UPROPERTY() TArray<TObjectPtr<UAnimSequence>> Clips;
     UPROPERTY() TObjectPtr<UAnimSequence> TravelClips[3];
+    // ANIM-03: back, left, right, jump, land, five upper actions, back settle.
+    UPROPERTY() TObjectPtr<UAnimSequence> Specials[11];
     UPROPERTY() TArray<TObjectPtr<UNiagaraComponent>> FX;
     UPROPERTY() TArray<TObjectPtr<USceneComponent>> DevCourt;
     bool Ready = false, Replay = false, Shots = false, Movie = false, Completed = false;
