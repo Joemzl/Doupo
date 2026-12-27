@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -43,6 +43,18 @@ $ParamsBytes = (Get-FileHash -LiteralPath $ParamsPath -Algorithm MD5).Hash
 $Tune += @("-M1ConfigSHA256=$ParamsSHA","-M1ConfigBytes=$ParamsBytes")
 Write-Output "M1Inputs build=$BuildId run=$RunId dirty=$([int]($Changes.Count -gt 0)) sha256=$ParamsSHA"
 
+if ($FitB02) {
+    $FitB = $true
+    $Cards = Get-Content -LiteralPath "$Root/Saved/FitA/ue_wear02.json" -Raw | ConvertFrom-Json
+    $Sub = 'Content/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v02'
+    if (Test-Path "$Root/$Sub") { throw 'FitB02 mount conflict' }
+    foreach ($Name in 'SK_QY_FitB02','A_QY_Run','A_QY_RunStop') {
+        if ((Get-FileHash -LiteralPath "$Root/Saved/FitA/$Sub/$Name.uasset").Hash -ne $Cards.take.packages.$Name) {
+            throw "Wear02 package mismatch $Name"
+        }
+    }
+    $Tune += '-M1FitB02'
+}
 if ($FitB) {
     $FitA = $Arc = $C3 = $Yield66 = $true
     $Cards = Get-Content -LiteralPath "$Root/Saved/FitA/ue_wear.json" -Raw | ConvertFrom-Json
