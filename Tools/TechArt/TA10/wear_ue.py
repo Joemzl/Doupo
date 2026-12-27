@@ -9,7 +9,11 @@ import os
 variant = os.getenv("TA10_SKIN","")
 assert variant in ("","SkinB","SkinD","FaceP1")
 name = "SK_QY_FitB03b" if variant=="FaceP1" else "SK_QY_FitB02" if variant=="SkinD" else "SK_QY_"+(variant or "FitB")
-if variant=="FaceP1":variant="FaceP1b"
+if variant=="FaceP1":
+    import runpy
+    rev=runpy.run_path(str(Path(__file__).with_name("wear_variant.py")))["revision"]()
+    assert rev!="a"
+    name,variant="SK_QY_FitB03"+rev,"FaceP1"+rev
 ref = json.loads((root/((name if variant else "reference")+".json")).read_bytes())
 pins = json.loads((root/"pins.json").read_bytes())
 lib = u.EditorAssetLibrary

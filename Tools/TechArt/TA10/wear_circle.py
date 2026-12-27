@@ -18,6 +18,8 @@ for k in poses:
     tracks[k[5:]] = (.5 if k.endswith("066") else .4,None)
 d["readback"](poses)
 results = {}
+check = updated and os.getenv('TA10_LINER')=='1'
+hand_hits = {}
 for sign,prefix in ((1,"CircleR"),(-1,"CircleL")):
     for r in (66,82,95,108):
         f = (r-66)/42
@@ -41,6 +43,13 @@ for sign,prefix in ((1,"CircleR"),(-1,"CircleL")):
             pants = [tree("Trouser_"+s) for s in "LR"]
             skirts = [tree(k) for k in ("FrontFlap","BackFlap","Facing_L","FacingRear_L","Tail_L")]
             hits = {s+"/"+k:count for s,a in zip("LR",pants) for k,b in zip(("front","rear","edge","backEdge","tail"),skirts) if (count:=len(a.overlap(b)))}
+            if check:
+                for side in "LR":
+                    for label in ("QY_Palm_","QY_Forearm_","QY_Cuff_","Digit_Thumb_","Digit_Index_","Digit_Middle_","Digit_Ring_","Digit_Pinky_"):
+                        arm=BVHTree.FromObject(obj[label+side],dep)
+                        for cloth,part in zip(skirts,("front","back","facing","rear_facing","tail")):
+                            if (count:=len(arm.overlap(cloth))):
+                                hand_hits.setdefault(prefix+str(r),[]).append((j,label+side,part,count))
             yaw = sign*u*seconds*math.pi
             stride = Vector((r-r*math.cos(yaw),r*math.sin(yaw),0))
             leg = "r" if u<.5 else "l"
@@ -58,4 +67,6 @@ for sign,prefix in ((1,"CircleR"),(-1,"CircleL")):
                     outer={a["i"]:a["panels"] for a in checks if a["panels"]})
         results[prefix+str(r)] = info
         print(prefix,r,info,flush=True)
-(w/("steppants.json" if updated and os.getenv("TA10_PANTS")=="1" else "step04.json" if updated else "step.json")).write_text(json.dumps(results,indent=1))
+if check:
+    (w/"circle_hands05.json").write_text(json.dumps(hand_hits,indent=1))
+(w/("steppants05.json" if os.getenv("TA10_HEM05")=="1" else "steppants.json" if updated and os.getenv("TA10_PANTS")=="1" else "step04.json" if updated else "step.json")).write_text(json.dumps(results,indent=1))

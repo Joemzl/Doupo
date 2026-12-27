@@ -9,12 +9,12 @@ def capture_review():
     import runpy
     finish=runpy.run_path(str(Path(__file__).with_name("wear_png.py")))["finish"]
     third=os.getenv("TA10_PANTS")=="1"
-    inspect = "Review03b" if third else "Review02"
     root = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
     assert root==Path(__file__).resolve().parents[3]/"Saved/TA10/BWear/Wear/QYTest"
     C = "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v02/"
     V=C.replace("FitB_v02","FitB_v03")
-    folder = root.parent/inspect
+    rev=runpy.run_path(str(Path(__file__).with_name("wear_variant.py")))["revision"]()
+    folder = root.parent/("Review03"+rev if third else "Review02")
     folder.mkdir(exist_ok=True)
     A = "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/"
     B = A.replace("FitA_v01","FitB_v01")
@@ -26,7 +26,7 @@ def capture_review():
     actor = actors.spawn_actor_from_class(u.SkeletalMeshActor,v(0,350,0),u.Rotator(yaw=-90),transient=True)
     comp = actor.get_component_by_class(u.SkeletalMeshComponent)
     comp.set_mobility(u.ComponentMobility.MOVABLE)
-    comp.set_skeletal_mesh_asset(load(V+"SK_QY_FitB03b" if third else C+"SK_QY_FitB02"))
+    comp.set_skeletal_mesh_asset(load(V+"SK_QY_FitB03"+rev if third else C+"SK_QY_FitB02"))
     cam = actors.spawn_actor_from_class(u.SceneCapture2D,v(85,815.742,286.123),u.Rotator(yaw=-90,pitch=-14),transient=True)
     cap = cam.get_component_by_class(u.SceneCaptureComponent2D)
     cap.set_editor_property("capture_every_frame",False)

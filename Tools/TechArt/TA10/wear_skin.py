@@ -17,7 +17,7 @@ if name in ("SkinD","FaceP1"):
     dest=dest.replace("FitB_v01","FitB_v02")
     asset="SK_QY_FitB02"
     if name=="FaceP1":
-        asset="SK_QY_FitB03b"
+        asset="SK_QY_FitB03"+study["revision"]()
         dest=dest.replace("FitB_v02","FitB_v03")
 else:
     study["hem04"]()

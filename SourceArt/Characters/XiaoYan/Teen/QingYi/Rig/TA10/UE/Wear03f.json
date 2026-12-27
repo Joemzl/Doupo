@@ -1,0 +1,565 @@
+{
+  "mesh": {
+    "engine": "5.8.4-58902052+++UE5+Release-5.8",
+    "bones": [
+      "root",
+      "pelvis",
+      "spine_01",
+      "spine_02",
+      "neck",
+      "head",
+      "clavicle_l",
+      "upperarm_l",
+      "lowerarm_l",
+      "hand_l",
+      "clavicle_r",
+      "upperarm_r",
+      "lowerarm_r",
+      "hand_r",
+      "thigh_l",
+      "calf_l",
+      "foot_l",
+      "ball_l",
+      "thigh_r",
+      "calf_r",
+      "foot_r",
+      "ball_r"
+    ],
+    "morphs": [
+      "Arc25_L",
+      "Arc25_R",
+      "Arc50_L",
+      "Arc50_R",
+      "Arc75_L",
+      "Arc75_R",
+      "Back25_L",
+      "Back25_R",
+      "Back50_L",
+      "Back50_R",
+      "Blink",
+      "CollarFront",
+      "CollarRear",
+      "Collar_L",
+      "Fist_L",
+      "Fist_R",
+      "HemDrop",
+      "HemFold",
+      "Lift100_L",
+      "Lift100_R",
+      "Lift20_L",
+      "Lift20_R",
+      "Lift40_L",
+      "Lift40_R",
+      "Lift60_L",
+      "Lift60_R",
+      "Lift80_L",
+      "Lift80_R",
+      "Look00",
+      "Look01",
+      "Look02",
+      "Look10",
+      "Look11",
+      "Look12",
+      "Look21",
+      "Look22",
+      "Pass_L",
+      "Spread_L",
+      "Spread_R"
+    ],
+    "materials": {
+      "Slot_Head": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/M_FitA_Head.M_FitA_Head",
+      "Slot_Cloth": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/M_FitA_Cloth.M_FitA_Cloth",
+      "Slot_Detail": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/M_FitA_Detail.M_FitA_Detail"
+    },
+    "pins": 116,
+    "sha": "da75e2a8a6d93e3f8207974ca68aaa592a270b99af65d999cd4d9b2da661aa05",
+    "fbx": "859ec1b54c7d95f71f21855c5362415566520353ff0b8e65873f8eef6eab3c69",
+    "skeleton": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/SK_QY_FitA_Skeleton.SK_QY_FitA_Skeleton"
+  },
+  "hem05": "cc6bda2c27486502d90c2ebf109faff2ebe771fa946188d058f9a2e81867107c",
+  "arms": {
+    "straight": {},
+    "RunLeft": {},
+    "RunRight": {},
+    "RunBack": {}
+  },
+  "circleHands": {},
+  "circle": {
+    "CircleR66": {
+      "samples": 61,
+      "feet": {
+        "r": 0.02576,
+        "l": 0.03797
+      },
+      "sole": -0.05619,
+      "boot": 0,
+      "outer": {}
+    },
+    "CircleR82": {
+      "samples": 55,
+      "feet": {
+        "r": 0.88179,
+        "l": 1.09504
+      },
+      "sole": -0.22319,
+      "boot": 0,
+      "outer": {}
+    },
+    "CircleR95": {
+      "samples": 49,
+      "feet": {
+        "r": 0.79565,
+        "l": 0.99024
+      },
+      "sole": -0.21252,
+      "boot": 0,
+      "outer": {}
+    },
+    "CircleR108": {
+      "samples": 49,
+      "feet": {
+        "r": 0.05125,
+        "l": 0.05742
+      },
+      "sole": -0.15399,
+      "boot": 0,
+      "outer": {}
+    },
+    "CircleL66": {
+      "samples": 61,
+      "feet": {
+        "r": 0.03786,
+        "l": 0.02888
+      },
+      "sole": -0.05964,
+      "boot": 0,
+      "outer": {}
+    },
+    "CircleL82": {
+      "samples": 55,
+      "feet": {
+        "r": 1.09132,
+        "l": 0.88075
+      },
+      "sole": -0.2219,
+      "boot": 0,
+      "outer": {}
+    },
+    "CircleL95": {
+      "samples": 49,
+      "feet": {
+        "r": 0.98918,
+        "l": 0.79466
+      },
+      "sole": -0.21006,
+      "boot": 0,
+      "outer": {}
+    },
+    "CircleL108": {
+      "samples": 49,
+      "feet": {
+        "r": 0.05594,
+        "l": 0.04672
+      },
+      "sole": -0.1483,
+      "boot": 0,
+      "outer": {}
+    }
+  },
+  "passSide": {
+    "PassSideL": {
+      "sole": -0.3269165987148881,
+      "drift": 0.06554689025210929,
+      "boots": 0,
+      "trousers": 0,
+      "front": 0,
+      "tail": 0,
+      "local_translation_seam_cm": 0.0
+    },
+    "PassSideR": {
+      "sole": -0.3263057442381978,
+      "drift": 0.06757496391604186,
+      "boots": 0,
+      "trousers": 0,
+      "front": 0,
+      "tail": 0,
+      "local_translation_seam_cm": 0.0
+    }
+  },
+  "blend": {
+    "L": {
+      "samples": 528,
+      "boot": [],
+      "legs": [],
+      "min_knee_cm": 34.92781372586052
+    },
+    "R": {
+      "samples": 528,
+      "boot": [],
+      "legs": [],
+      "min_knee_cm": 34.92777251400755
+    }
+  },
+  "adjacent": {
+    "Run": {
+      "QY_FrontFlap/QY_Trouser_R": {
+        "samples": 5,
+        "peak": 124,
+        "player": 0
+      },
+      "QY_FrontFlap/QY_BackFlap": {
+        "samples": 65,
+        "peak": 177,
+        "player": 2
+      },
+      "QY_Lining_L/QY_BackFlap": {
+        "samples": 54,
+        "peak": 70,
+        "player": 39
+      },
+      "QY_FrontFlap/QY_Facing_L": {
+        "samples": 13,
+        "peak": 9,
+        "player": 0
+      },
+      "QY_FrontFlap/QY_FacingRear_L": {
+        "samples": 14,
+        "peak": 38,
+        "player": 14
+      },
+      "QY_FrontFlap/QY_Trouser_L": {
+        "samples": 1,
+        "peak": 6,
+        "player": 0
+      }
+    },
+    "PassSideL": {
+      "QY_FrontFlap/QY_BackFlap": {
+        "samples": 48,
+        "peak": 38,
+        "player": 0
+      },
+      "QY_Lining_L/QY_FrontFlap": {
+        "samples": 21,
+        "peak": 140,
+        "player": 0
+      },
+      "QY_Lining_L/QY_Tail_L": {
+        "samples": 5,
+        "peak": 10,
+        "player": 0
+      }
+    },
+    "PassSideR": {
+      "QY_FrontFlap/QY_BackFlap": {
+        "samples": 48,
+        "peak": 16,
+        "player": 0
+      },
+      "QY_Lining_L/QY_BackFlap": {
+        "samples": 48,
+        "peak": 54,
+        "player": 4
+      }
+    }
+  },
+  "passB": {
+    "PassSideL": {
+      "QY_Tail_L/QY_Trouser_L": {
+        "samples": 8,
+        "peak": 122,
+        "player": 8
+      },
+      "QY_FrontFlap/QY_Trouser_R": {
+        "samples": 9,
+        "peak": 55,
+        "player": 0
+      }
+    },
+    "PassSideR": {
+      "QY_Tail_L/QY_Trouser_L": {
+        "samples": 9,
+        "peak": 376,
+        "player": 8
+      },
+      "QY_FrontFlap/QY_Trouser_L": {
+        "samples": 4,
+        "peak": 19,
+        "player": 0
+      },
+      "QY_FrontFlap/QY_Trouser_R": {
+        "samples": 8,
+        "peak": 188,
+        "player": 0
+      }
+    }
+  },
+  "passF": {
+    "PassSideL": {
+      "QY_Tail_L/QY_FrontFlap": {
+        "samples": 48,
+        "peak": 27,
+        "player": 0
+      },
+      "QY_Lining_L/QY_Tail_L": {
+        "samples": 5,
+        "peak": 10,
+        "player": 0
+      }
+    },
+    "PassSideR": {
+      "QY_Tail_L/QY_FrontFlap": {
+        "samples": 48,
+        "peak": 27,
+        "player": 0
+      }
+    }
+  },
+  "run39375": {
+    "QY_FrontFlap/QY_Facing_L": {
+      "segments": 9,
+      "box_mm": [
+        [
+          160.5,
+          -58.42,
+          764.93
+        ],
+        [
+          161.53,
+          -56.08,
+          766.46
+        ]
+      ],
+      "front": 9,
+      "left": 0,
+      "quarter": 0,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    },
+    "QY_FrontFlap/QY_FacingRear_L": {
+      "segments": 38,
+      "box_mm": [
+        [
+          163.82,
+          14.49,
+          738.78
+        ],
+        [
+          168.58,
+          24.81,
+          752.58
+        ]
+      ],
+      "front": 0,
+      "left": 0,
+      "quarter": 0,
+      "right": 0,
+      "player": 35,
+      "rear": 27
+    },
+    "QY_FrontFlap/QY_Trouser_L": {
+      "segments": 6,
+      "box_mm": [
+        [
+          119.74,
+          -100.22,
+          722.87
+        ],
+        [
+          121.71,
+          -98.59,
+          723.71
+        ]
+      ],
+      "front": 3,
+      "left": 0,
+      "quarter": 3,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    },
+    "QY_FrontFlap/QY_BackFlap": {
+      "segments": 177,
+      "box_mm": [
+        [
+          -92.0,
+          -32.91,
+          723.94
+        ],
+        [
+          167.51,
+          23.19,
+          913.81
+        ]
+      ],
+      "front": 0,
+      "left": 0,
+      "quarter": 0,
+      "right": 4,
+      "player": 28,
+      "rear": 29
+    },
+    "QY_Lining_L/QY_BackFlap": {
+      "segments": 64,
+      "box_mm": [
+        [
+          77.9,
+          -19.07,
+          916.62
+        ],
+        [
+          108.75,
+          11.96,
+          919.23
+        ]
+      ],
+      "front": 0,
+      "left": 23,
+      "quarter": 0,
+      "right": 0,
+      "player": 26,
+      "rear": 25
+    }
+  },
+  "run400": {
+    "QY_FrontFlap/QY_Facing_L": {
+      "segments": 9,
+      "box_mm": [
+        [
+          158.56,
+          -66.96,
+          769.83
+        ],
+        [
+          159.45,
+          -65.13,
+          770.9
+        ]
+      ],
+      "front": 9,
+      "left": 0,
+      "quarter": 0,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    },
+    "QY_FrontFlap/QY_BackFlap": {
+      "segments": 69,
+      "box_mm": [
+        [
+          -93.9,
+          -32.16,
+          739.92
+        ],
+        [
+          166.19,
+          14.66,
+          918.89
+        ]
+      ],
+      "front": 0,
+      "left": 0,
+      "quarter": 0,
+      "right": 4,
+      "player": 0,
+      "rear": 0
+    },
+    "QY_Lining_L/QY_BackFlap": {
+      "segments": 63,
+      "box_mm": [
+        [
+          76.33,
+          -19.78,
+          921.56
+        ],
+        [
+          106.98,
+          11.57,
+          924.21
+        ]
+      ],
+      "front": 0,
+      "left": 22,
+      "quarter": 0,
+      "right": 0,
+      "player": 28,
+      "rear": 25
+    }
+  },
+  "back208": {
+    "weights": {
+      "Lift60_L": 0.66536,
+      "Lift80_L": 0.33464,
+      "Spread_L": 0.08808,
+      "HemDrop": 0.50577,
+      "Lift20_R": 0.31568,
+      "Spread_R": 0.76259,
+      "CollarFront": 0.31829,
+      "CollarRear": 0.9135
+    },
+    "contacts": {
+      "QY_FrontFlap/QY_BackFlap": {
+        "segments": 37,
+        "box_mm": [
+          [
+            -138.45,
+            41.75,
+            817.66
+          ],
+          [
+            -122.0,
+            46.7,
+            840.33
+          ]
+        ],
+        "front": 4,
+        "left": 0,
+        "quarter": 0,
+        "right": 5,
+        "player": 0,
+        "rear": 0
+      }
+    }
+  },
+  "movies": {
+    "H": {
+      "frames": 240,
+      "pixels_sha256": "b1d638b62bf0d22824a456e09b9ce2a3073c1db6b80e819c72c3ed408c840137",
+      "mp4_sha256": "6054b08641ac032e871b3f3cbf27c03252b88eebbfa8bea2ecbb1bf09ca95505"
+    },
+    "R": {
+      "frames": 156,
+      "pixels_sha256": "3469ed8e0445d296c70c93c4c12fcb42482e4b5125bb8aef9953ba3f1e5988bd",
+      "mp4_sha256": "17d93ba1ba37b7b5594d069a213506f9eb6755a3b9c1a280db943a19a38abcb4"
+    },
+    "B": {
+      "frames": 45,
+      "pixels_sha256": "cdd1afde8bb744abb1e513d0e953686234006e6cec3508a15d2d7a751d8e4014",
+      "mp4_sha256": "4c95ee6dfe626a87f760b0606890e48854390775f85bcee6e891f374138113de"
+    },
+    "D": {
+      "frames": 27,
+      "pixels_sha256": "f17aefc4f1f88e644930af00ebb03edcfe368a8dbf9a627ada2a3cd721d9b71a",
+      "mp4_sha256": "2d91e3492b50e4cf733fba9ac698b3f2344cbd118b6e4835b4b52dc7dc4c99da"
+    },
+    "S": {
+      "frames": 45,
+      "pixels_sha256": "a3adc5677e362ff1d28a17ae44b1da4c5518b580648eb8eee03ffa38d67056ae",
+      "mp4_sha256": "352ca4ffb06bb23a98c75f2c7fc8eb16cba2d2321949850cf63c3b88685340b0"
+    },
+    "P": {
+      "frames": 96,
+      "pixels_sha256": "478fb9ea13564a9aef85a5f4d9f20834f859379f44dfed30d01fd2ad67714b90",
+      "mp4_sha256": "c251100bf5119bc79e8633ecf335bd13446eb3e8ba27b28cc7bc866bce0ee28b"
+    }
+  },
+  "focus": {
+    "count": 80,
+    "pixels_sha256": "9b309faff83f2152ea5d50e4f5c5861d58cc7c324500f7eef382b75a11cd09ad"
+  },
+  "bench": {
+    "count": 54,
+    "pixels_sha256": "962a648c36a1677c4807bf338ce6aea0d6600d5654b4db5d11a339c4b4d718aa"
+  }
+}

@@ -6,7 +6,8 @@ root=Path(__file__).resolve().parents[3]/"Saved/TA10/BWear/Wear/Review02"
 report={}
 counts=dict(H=240,R=156,B=45,D=27,S=45)
 if os.getenv("TA10_PANTS")=="1":
-    root=root.with_name("Review03b")
+    import runpy
+    root=root.with_name("Review03"+runpy.run_path(str(Path(__file__).with_name("wear_variant.py")))["revision"]())
     counts["P"]=96
 for k,n in counts.items():
     assert sorted(root.glob(k+"[0-9][0-9][0-9].png"))==[root/f"{k}{i:03}.png" for i in range(n)]

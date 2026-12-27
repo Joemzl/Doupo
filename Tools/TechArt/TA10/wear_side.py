@@ -38,4 +38,4 @@ for k,sign in (("FreeSideL",-1),("FreeSideR",1)):
     out["local_translation_seam_cm"]=max((d["at"](k,0)[n][1]-d["at"](k,.4)[n][1]).length for n in p["bones"].keys())*100
     report[k]=out
     print(k,out,flush=True)
-(w/("pass03.json" if second else "side03.json" if os.getenv("TA10_PANTS")=="1" else "side02.json")).write_text(json.dumps(report,indent=2))
+(w/("pass0305.json" if os.getenv("TA10_HEM05")=="1" else "pass03.json" if second else "side03.json" if os.getenv("TA10_PANTS")=="1" else "side02.json")).write_text(json.dumps(report,indent=2))
