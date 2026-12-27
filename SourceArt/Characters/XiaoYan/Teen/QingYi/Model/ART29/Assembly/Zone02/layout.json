@@ -1,0 +1,36 @@
+{
+ "Portrait": {
+  "faces": 38548,
+  "overlap_before": 1095,
+  "over_one_before": 748,
+  "no_center_before": 42,
+  "before_min": 0.008298173546791077,
+  "below_one_before": 40,
+  "charts": 692,
+  "common_scale": 1,
+  "coverage": 0.39043262109944354,
+  "min_area": 1.0499725341796875,
+  "overlap_after": 0,
+  "below_one_after": 0,
+  "no_center_after": 0,
+  "border_each_side": 5,
+  "chart_boxes_collide": 0
+ },
+ "Arms": {
+  "faces": 48409,
+  "overlap_before": 406,
+  "over_one_before": 182,
+  "no_center_before": 185,
+  "before_min": 0.008000627160072327,
+  "below_one_before": 175,
+  "charts": 2808,
+  "common_scale": 0.9,
+  "coverage": 0.36132895908011303,
+  "min_area": 1.0498726665973663,
+  "overlap_after": 0,
+  "below_one_after": 0,
+  "no_center_after": 0,
+  "border_each_side": 5,
+  "chart_boxes_collide": 0
+ }
+}
