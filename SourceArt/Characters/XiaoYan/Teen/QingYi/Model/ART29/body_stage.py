@@ -24,6 +24,7 @@ for name in ('hem_preview_color.py','hem_b03.py','hem_right.py','Assembly/Hem03/
     copy(Path('ART-29')/qy/'Model/ART29'/name)
 copy(Path('TA-10')/qy/'Rig/TA10/QY_01_FitB_Study.blend')
 for name in ('rig.py','QY_01_FitA_TA10_v01.blend','QY_01_FitA_Hand02.blend'):copy(Path('TA-10')/qy/'Rig/TA10'/name)
-for name in ('BWear/Circle/c3poses.json','TrialB/compressed.json','BWear/Arm18/c3poses.json'):
+for name in ('BWear/Pass/c3poses.json','BWear/Hem12/c3poses.json','BWear/Circle/c3poses.json','TrialB/compressed.json','BWear/Arm18/c3poses.json'):
     copy(Path('TA-10/Saved/TA10')/name)
 print('staged',w)
+shutil.copyfile(home.parent/'CL-12/Saved/CL12/Wear05/Step30.log',w/'Step30.log')

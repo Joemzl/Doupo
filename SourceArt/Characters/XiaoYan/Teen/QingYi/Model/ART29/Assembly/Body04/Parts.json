@@ -1,0 +1,1203 @@
+{
+ "parts": {
+  "Brow_L": {
+   "vertices": 219,
+   "polygons": 288,
+   "triangles": 288,
+   "keys": [],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "f90d097371014dc6a6fa00b0e44a8155f46181e97e0e6910737b8cc02de5e47e",
+   "loop_sha256": "53559e84138e0cf3bc9766bd44149d421d93a971f7a4b68f9d07ada1a0ba753b"
+  },
+  "Brow_R": {
+   "vertices": 219,
+   "polygons": 288,
+   "triangles": 288,
+   "keys": [],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "11fd2365b0abf17d9aa823b6cc8b1238a4fe149470aa97b554fe020d3b02441d",
+   "loop_sha256": "51460422f0e18c9b0b983cfa5a2f6dbbfecfaf7d874afddf9dabeb69c3a0f9a4"
+  },
+  "Digit_Index_L": {
+   "vertices": 182,
+   "polygons": 360,
+   "triangles": 360,
+   "keys": [
+    "Fist_L",
+    "Arc25_L",
+    "Arc50_L",
+    "Arc75_L"
+   ],
+   "groups": [
+    "Index_1_L",
+    "Index_2_L",
+    "Index_3_L",
+    "hand_l"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "e4f7a726e1612051f19cef464a027020225555323e509f131de323b0f33ef10d",
+   "loop_sha256": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c"
+  },
+  "Digit_Index_R": {
+   "vertices": 182,
+   "polygons": 360,
+   "triangles": 360,
+   "keys": [
+    "Fist_R",
+    "Arc25_R",
+    "Arc50_R",
+    "Arc75_R"
+   ],
+   "groups": [
+    "Index_1_R",
+    "Index_2_R",
+    "Index_3_R",
+    "hand_r"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "138ee032ac7831897245dc611f72bc9602ce96ddcea2f0056625a0ab97e7d762",
+   "loop_sha256": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c"
+  },
+  "Digit_Middle_L": {
+   "vertices": 182,
+   "polygons": 360,
+   "triangles": 360,
+   "keys": [
+    "Fist_L",
+    "Arc25_L",
+    "Arc50_L",
+    "Arc75_L"
+   ],
+   "groups": [
+    "Middle_1_L",
+    "Middle_2_L",
+    "Middle_3_L",
+    "hand_l"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "acdb7ec0dcf5e19c407ec3e9ecf0ac49c12657fe5d4d57c65655df3e8825b549",
+   "loop_sha256": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c"
+  },
+  "Digit_Middle_R": {
+   "vertices": 182,
+   "polygons": 360,
+   "triangles": 360,
+   "keys": [
+    "Fist_R",
+    "Arc25_R",
+    "Arc50_R",
+    "Arc75_R"
+   ],
+   "groups": [
+    "Middle_1_R",
+    "Middle_2_R",
+    "Middle_3_R",
+    "hand_r"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "f69735169ce6973d18b1a17c14f5a0b5228c1ff9fbd75cc6f7a9fd1e4d1699d1",
+   "loop_sha256": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c"
+  },
+  "Digit_Pinky_L": {
+   "vertices": 182,
+   "polygons": 360,
+   "triangles": 360,
+   "keys": [
+    "Fist_L",
+    "Arc25_L",
+    "Arc50_L",
+    "Arc75_L"
+   ],
+   "groups": [
+    "Pinky_1_L",
+    "Pinky_2_L",
+    "Pinky_3_L",
+    "hand_l"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "ba87f5365a60d2d4c0b43b1afcdb01d18b690a350db53a0903848f71e5e0ec49",
+   "loop_sha256": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c"
+  },
+  "Digit_Pinky_R": {
+   "vertices": 182,
+   "polygons": 360,
+   "triangles": 360,
+   "keys": [
+    "Fist_R",
+    "Arc25_R",
+    "Arc50_R",
+    "Arc75_R"
+   ],
+   "groups": [
+    "Pinky_1_R",
+    "Pinky_2_R",
+    "Pinky_3_R",
+    "hand_r"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "bb372e6080f6ab209f0b624e093f233ca0b39781add2440877651f342c74bca5",
+   "loop_sha256": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c"
+  },
+  "Digit_Ring_L": {
+   "vertices": 182,
+   "polygons": 360,
+   "triangles": 360,
+   "keys": [
+    "Fist_L",
+    "Arc25_L",
+    "Arc50_L",
+    "Arc75_L"
+   ],
+   "groups": [
+    "Ring_1_L",
+    "Ring_2_L",
+    "Ring_3_L",
+    "hand_l"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "6a326d780efd276f09e8caa226069a868c45c7d0a1bb33328fb6b36cfebf5789",
+   "loop_sha256": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c"
+  },
+  "Digit_Ring_R": {
+   "vertices": 182,
+   "polygons": 360,
+   "triangles": 360,
+   "keys": [
+    "Fist_R",
+    "Arc25_R",
+    "Arc50_R",
+    "Arc75_R"
+   ],
+   "groups": [
+    "Ring_1_R",
+    "Ring_2_R",
+    "Ring_3_R",
+    "hand_r"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "a46fc5bfb435ef7b8ba996623577e49f025156653cf0847e0d200cc2f7b42153",
+   "loop_sha256": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c"
+  },
+  "Digit_Thumb_L": {
+   "vertices": 140,
+   "polygons": 276,
+   "triangles": 276,
+   "keys": [
+    "Fist_L",
+    "Arc25_L",
+    "Arc50_L",
+    "Arc75_L"
+   ],
+   "groups": [
+    "Thumb_1_L",
+    "Thumb_2_L",
+    "Thumb_3_L",
+    "hand_l"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "2baf4fc240c8eb6df02bfc600fe39b56ac03f128a727e129c60ff4452d758c59",
+   "loop_sha256": "90ed05ad657df563941a47170c0255cf45acb9568558eaf6d61c06a8a56c0238"
+  },
+  "Digit_Thumb_R": {
+   "vertices": 140,
+   "polygons": 276,
+   "triangles": 276,
+   "keys": [
+    "Fist_R",
+    "Arc25_R",
+    "Arc50_R",
+    "Arc75_R"
+   ],
+   "groups": [
+    "Thumb_1_R",
+    "Thumb_2_R",
+    "Thumb_3_R",
+    "hand_r"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "4410fb4c07b6d1747e9e3956c27a82ecd9e243210e5b6d05f912e0da8ef50010",
+   "loop_sha256": "90ed05ad657df563941a47170c0255cf45acb9568558eaf6d61c06a8a56c0238"
+  },
+  "Glint_L": {
+   "vertices": 673,
+   "polygons": 1288,
+   "triangles": 1288,
+   "keys": [
+    "Look00",
+    "Look01",
+    "Look02",
+    "Look10",
+    "Look11",
+    "Look12",
+    "Look21",
+    "Look22"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "4da4cc425fe38df9eaaddf1eee8ca8a7aa70a5ec7ee0811d339bbab05bec7ad8",
+   "loop_sha256": "dc909b001603ce37e8893bca6025ab492095e9dace4b35b7504ee41e3f0ed127"
+  },
+  "Glint_R": {
+   "vertices": 673,
+   "polygons": 1288,
+   "triangles": 1288,
+   "keys": [
+    "Look00",
+    "Look01",
+    "Look02",
+    "Look10",
+    "Look11",
+    "Look12",
+    "Look21",
+    "Look22"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "c463a63219a47525b5a3f42b1b26c93d16a7ea7d9711b3e256d1a50091ec1979",
+   "loop_sha256": "dc909b001603ce37e8893bca6025ab492095e9dace4b35b7504ee41e3f0ed127"
+  },
+  "Iris_L": {
+   "vertices": 673,
+   "polygons": 1288,
+   "triangles": 1288,
+   "keys": [
+    "Look00",
+    "Look01",
+    "Look02",
+    "Look10",
+    "Look11",
+    "Look12",
+    "Look21",
+    "Look22"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "973d9cd626e20affce62f37f53d6cde15622a3dc9c65155b878ee7a3027ea79c",
+   "loop_sha256": "dc909b001603ce37e8893bca6025ab492095e9dace4b35b7504ee41e3f0ed127"
+  },
+  "Iris_R": {
+   "vertices": 673,
+   "polygons": 1288,
+   "triangles": 1288,
+   "keys": [
+    "Look00",
+    "Look01",
+    "Look02",
+    "Look10",
+    "Look11",
+    "Look12",
+    "Look21",
+    "Look22"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "4a8d96f043fc428d21b81446e6a08cf150b2fdc74a90166340892e46a70f3e38",
+   "loop_sha256": "dc909b001603ce37e8893bca6025ab492095e9dace4b35b7504ee41e3f0ed127"
+  },
+  "LidLower_L": {
+   "vertices": 1022,
+   "polygons": 1872,
+   "triangles": 1872,
+   "keys": [
+    "Blink"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "1b8601f6f667d61868a9bdd83daea5736915005e78b8ea872f82abe3af323f77",
+   "loop_sha256": "a64b445cdea2614ac1c99d01e29526f1c94609f41fd6b58e38a22e042c05bbf8"
+  },
+  "LidLower_R": {
+   "vertices": 1022,
+   "polygons": 1872,
+   "triangles": 1872,
+   "keys": [
+    "Blink"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "d8b5154e0f889e4f53bdbf93b4bd42ce6c55c700ab86b76c34ee3cad87be00af",
+   "loop_sha256": "e46817e73253b4e4d76d4feb42caeb938aca2adf152ae1b9b9854bf21649626b"
+  },
+  "LidUpper_L": {
+   "vertices": 1022,
+   "polygons": 1872,
+   "triangles": 1872,
+   "keys": [
+    "Blink"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "254130ed7f6e69869e65b45ef1bc37a936c6074249d2c745e4743d97a11fe325",
+   "loop_sha256": "e46817e73253b4e4d76d4feb42caeb938aca2adf152ae1b9b9854bf21649626b"
+  },
+  "LidUpper_R": {
+   "vertices": 1022,
+   "polygons": 1872,
+   "triangles": 1872,
+   "keys": [
+    "Blink"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "2635350fd2b4b2768b8fc335be5b9c72510553ca4461131e5d9a8e45fef6730d",
+   "loop_sha256": "a64b445cdea2614ac1c99d01e29526f1c94609f41fd6b58e38a22e042c05bbf8"
+  },
+  "Limbus_L": {
+   "vertices": 673,
+   "polygons": 1288,
+   "triangles": 1288,
+   "keys": [
+    "Look00",
+    "Look01",
+    "Look02",
+    "Look10",
+    "Look11",
+    "Look12",
+    "Look21",
+    "Look22"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "1b791a33c48e246d608ac7e9f6e5a2ac54bd4031b3fda938f509f01b23c78858",
+   "loop_sha256": "dc909b001603ce37e8893bca6025ab492095e9dace4b35b7504ee41e3f0ed127"
+  },
+  "Limbus_R": {
+   "vertices": 673,
+   "polygons": 1288,
+   "triangles": 1288,
+   "keys": [
+    "Look00",
+    "Look01",
+    "Look02",
+    "Look10",
+    "Look11",
+    "Look12",
+    "Look21",
+    "Look22"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "dd05084b1dce2d210b57826748be1fbf09e979ead8e6ada5aa658109447e01fc",
+   "loop_sha256": "dc909b001603ce37e8893bca6025ab492095e9dace4b35b7504ee41e3f0ed127"
+  },
+  "LipLine": {
+   "vertices": 219,
+   "polygons": 288,
+   "triangles": 288,
+   "keys": [],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "85cd0359861b6a87d2617dec9003de7b8f0fbc71584f407849d861c991356ad3",
+   "loop_sha256": "53559e84138e0cf3bc9766bd44149d421d93a971f7a4b68f9d07ada1a0ba753b"
+  },
+  "OrbitalWall_L": {
+   "vertices": 1841,
+   "polygons": 3600,
+   "triangles": 3600,
+   "keys": [],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "b373fc2a253e5acbc8b0d8c52fa3e7fb527ed6fc12c1f4367e6b363c6ec7e57c",
+   "loop_sha256": "ac0f5f921122092fc76b380cd8977cce9cfe33ba80280fe482b7b5f32df8b9c5"
+  },
+  "OrbitalWall_R": {
+   "vertices": 1841,
+   "polygons": 3600,
+   "triangles": 3600,
+   "keys": [],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "da06fe0b2ea904c1f6fbd1d278675432f8d45dcfd36edfe789c376e1e93833e2",
+   "loop_sha256": "13bb32b1c46ee4778d18d9ad672ea5ca69277eca921f996ea504c02668f1666c"
+  },
+  "Pupil_L": {
+   "vertices": 673,
+   "polygons": 1288,
+   "triangles": 1288,
+   "keys": [
+    "Look00",
+    "Look01",
+    "Look02",
+    "Look10",
+    "Look11",
+    "Look12",
+    "Look21",
+    "Look22"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "a7fc064c5ef6152e05f7db02d217bf1708e333073b65f72a9afd2f13ee7955f8",
+   "loop_sha256": "dc909b001603ce37e8893bca6025ab492095e9dace4b35b7504ee41e3f0ed127"
+  },
+  "Pupil_R": {
+   "vertices": 673,
+   "polygons": 1288,
+   "triangles": 1288,
+   "keys": [
+    "Look00",
+    "Look01",
+    "Look02",
+    "Look10",
+    "Look11",
+    "Look12",
+    "Look21",
+    "Look22"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "d85e1456bfcaa062666224f33619769df7aada0207275ad371208458e8883cf5",
+   "loop_sha256": "dc909b001603ce37e8893bca6025ab492095e9dace4b35b7504ee41e3f0ed127"
+  },
+  "QY_BackFlap": {
+   "vertices": 5128,
+   "polygons": 9792,
+   "triangles": 9792,
+   "keys": [
+    "Spread_L",
+    "Spread_R",
+    "Lift20_L",
+    "Lift40_L",
+    "Lift60_L",
+    "Lift80_L",
+    "Lift100_L",
+    "Back25_L",
+    "Back50_L",
+    "Back25_R",
+    "Back50_R"
+   ],
+   "groups": [
+    "pelvis"
+   ],
+   "sharp": 466,
+   "id_map": "identity",
+   "point_sha256": "33563acf2c044748542c9bd5a28171b1f4d28872b4251a90074158fcc50a47cb",
+   "loop_sha256": "1f9d39ceda19576e3e5c7b1cd5da2e30e1394160e5356fd129dbe6e879321081"
+  },
+  "QY_Belt": {
+   "vertices": 1701,
+   "polygons": 2983,
+   "triangles": 2983,
+   "keys": [],
+   "groups": [
+    "pelvis"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "8081fcece029cb68271f174afaf7f614ebf7c3ef7228b2a2449db66bd75aa17a",
+   "loop_sha256": "6bd941986644e489f7c9627b13a5492f9cded295178543d5da6f253738260d15"
+  },
+  "QY_Boot_L": {
+   "vertices": 4997,
+   "polygons": 9897,
+   "triangles": 9897,
+   "keys": [],
+   "groups": [
+    "calf_l",
+    "foot_l",
+    "ball_l"
+   ],
+   "sharp": 0,
+   "id_map": "BootMap.npz",
+   "point_sha256": "55787648d6004a62d92095e7b76fbb0c5722dc4a9c74a2ce86295f461ea7ca06",
+   "loop_sha256": "7e9f2306c998ee0917440aad86f86ddb309ad9937fdcc18c391143c0de4fa4f0"
+  },
+  "QY_Boot_R": {
+   "vertices": 4845,
+   "polygons": 9599,
+   "triangles": 9599,
+   "keys": [],
+   "groups": [
+    "foot_r",
+    "ball_r",
+    "calf_r"
+   ],
+   "sharp": 0,
+   "id_map": "BootMap.npz",
+   "point_sha256": "148d688d5f62bdea8f5c028e1e56ae438a8c24ca3132433bc8a0b16a8f0fb59f",
+   "loop_sha256": "41bd838714d3d8715a52be484e82eb0799789fa1b5085681c846ba6add47ae6f"
+  },
+  "QY_BootCuff_L": {
+   "vertices": 2306,
+   "polygons": 4248,
+   "triangles": 4248,
+   "keys": [],
+   "groups": [
+    "calf_l"
+   ],
+   "sharp": 0,
+   "id_map": "BootMap.npz",
+   "point_sha256": "46ff28cb18c00b713cc72bf8cd6e223d4542fb3e537ebe2be5342afa0a7dc042",
+   "loop_sha256": "144a536e848009fb0e2363c22fc227cf4f08d6036da9faeeb5054dd07fb4d924"
+  },
+  "QY_BootCuff_R": {
+   "vertices": 2283,
+   "polygons": 4175,
+   "triangles": 4175,
+   "keys": [],
+   "groups": [
+    "calf_r"
+   ],
+   "sharp": 0,
+   "id_map": "BootMap.npz",
+   "point_sha256": "894d66df9a4c50ab3a6f20b399524f680129773eac44aa01dfdf06b359120946",
+   "loop_sha256": "81986a5494f613b1dbdc57139197f9b797a454482305fac6be625b6853b79b1d"
+  },
+  "QY_Collar": {
+   "vertices": 3552,
+   "polygons": 6664,
+   "triangles": 6664,
+   "keys": [
+    "Collar_L",
+    "CollarFront",
+    "CollarRear"
+   ],
+   "groups": [
+    "spine_02",
+    "clavicle_l",
+    "clavicle_r",
+    "upperarm_r",
+    "upperarm_l"
+   ],
+   "sharp": 456,
+   "id_map": "identity",
+   "point_sha256": "bdd6478e717fdb98ff5147727615b05e36ef3ca74a2b2235a3d2878f7d0d0334",
+   "loop_sha256": "27231916d860a6c1e42f3749ac97967bc292be88afa2b3ad852005a8b02548ba"
+  },
+  "QY_Cord_L": {
+   "vertices": 168,
+   "polygons": 332,
+   "triangles": 332,
+   "keys": [],
+   "groups": [
+    "spine_02"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "939ffd8f6fed25894f036240f1eeb3eb14fc708125b573cfa26bcbb8ad5e7010",
+   "loop_sha256": "95944a63aa459cfa565b7476eddff65df47c98a053f5506f64411fbda95a6908"
+  },
+  "QY_Cord_R": {
+   "vertices": 168,
+   "polygons": 332,
+   "triangles": 332,
+   "keys": [],
+   "groups": [
+    "spine_02"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "19be93e136ecd402ed4679ff32a4c0865e74cb39c83ec0f896f80a442fc3e718",
+   "loop_sha256": "95944a63aa459cfa565b7476eddff65df47c98a053f5506f64411fbda95a6908"
+  },
+  "QY_Cuff_L": {
+   "vertices": 2790,
+   "polygons": 5308,
+   "triangles": 5308,
+   "keys": [],
+   "groups": [
+    "lowerarm_l",
+    "upperarm_l"
+   ],
+   "sharp": 272,
+   "id_map": "identity",
+   "point_sha256": "88ec310552e927965e68e00423cacaa7fe81fc42994f293167b7464ce047f4ff",
+   "loop_sha256": "8d887382986ecfe4abbcf4c513074bff14d55a8cd52ffb4309d4927e90c8075e"
+  },
+  "QY_Cuff_R": {
+   "vertices": 2791,
+   "polygons": 5310,
+   "triangles": 5310,
+   "keys": [],
+   "groups": [
+    "upperarm_r",
+    "lowerarm_r"
+   ],
+   "sharp": 272,
+   "id_map": "identity",
+   "point_sha256": "feee78daa56ac2e7004f165714a3d619118722c7230c0b8888684ba10ae867d1",
+   "loop_sha256": "eece44e41b09c5ce8df91f9ff10c815b9bf6d00ef2cac243f4782050197c73b5"
+  },
+  "QY_Facing_L": {
+   "vertices": 468,
+   "polygons": 420,
+   "triangles": 840,
+   "keys": [
+    "Spread_L",
+    "Pass_L",
+    "Lift20_L",
+    "Lift40_L",
+    "Lift60_L",
+    "Lift80_L",
+    "Lift100_L"
+   ],
+   "groups": [
+    "pelvis"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "94771a8572e7211344b71ce411f248a473717f35b0a7572775c0ca1ed0839c99",
+   "loop_sha256": "9998337e25e14e7806967c8282783ec13b7fb389ceccb74832602b714fe15b2c"
+  },
+  "QY_FacingRear_L": {
+   "vertices": 468,
+   "polygons": 420,
+   "triangles": 840,
+   "keys": [
+    "Spread_L",
+    "Lift20_L",
+    "Lift40_L",
+    "Lift60_L",
+    "Lift80_L",
+    "Lift100_L",
+    "Back25_L",
+    "Back50_L"
+   ],
+   "groups": [
+    "pelvis"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "7978d5198183340eb5b87daf469bc824dfd8fee9b106e16cb533be818e5073cd",
+   "loop_sha256": "9998337e25e14e7806967c8282783ec13b7fb389ceccb74832602b714fe15b2c"
+  },
+  "QY_Forearm_L": {
+   "vertices": 1725,
+   "polygons": 3226,
+   "triangles": 3226,
+   "keys": [],
+   "groups": [
+    "lowerarm_l",
+    "hand_l"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "7528056312ecea9b3e9312a8b34dde778a69b958ac970b5d43671f1fb824bdbb",
+   "loop_sha256": "fde6b20f162a26a71990b8672548d42f9977ddb641e2a411e91d2c0498b9bb1e"
+  },
+  "QY_Forearm_R": {
+   "vertices": 1765,
+   "polygons": 3312,
+   "triangles": 3312,
+   "keys": [],
+   "groups": [
+    "lowerarm_r",
+    "hand_r"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "e4c092eb15b106037dc02da9df2852cf2cd2618725dc8165b556d8e81d10759f",
+   "loop_sha256": "baab9b6e22baee68a60865318fa1058a51b7934f0c017597652850343a57aea8"
+  },
+  "QY_FrontFlap": {
+   "vertices": 7205,
+   "polygons": 13766,
+   "triangles": 13766,
+   "keys": [
+    "Spread_L",
+    "Spread_R",
+    "Pass_L",
+    "Lift20_L",
+    "Lift40_L",
+    "Lift60_L",
+    "Lift80_L",
+    "Lift100_L",
+    "Lift20_R",
+    "Lift40_R",
+    "Lift60_R",
+    "Lift80_R",
+    "Lift100_R",
+    "HemDrop"
+   ],
+   "groups": [
+    "pelvis"
+   ],
+   "sharp": 648,
+   "id_map": "identity",
+   "point_sha256": "c227cde67869b0c3f9fe1f75607a225664b430c418a54c8d7bcfd22583b9918b",
+   "loop_sha256": "23d8e53bae95b2b93adf7bbf41f9421b036af398527e849825071920282bbecd"
+  },
+  "QY_Head_H35": {
+   "vertices": 39883,
+   "polygons": 79770,
+   "triangles": 79770,
+   "keys": [],
+   "groups": [
+    "QY_Fringe",
+    "QY_Nape",
+    "QY_Orbit_L",
+    "QY_Orbit_R",
+    "QY_Lip",
+    "QY_Nose",
+    "head",
+    "neck",
+    "spine_02"
+   ],
+   "sharp": 125,
+   "id_map": "identity",
+   "point_sha256": "3e9266fafaa1a498ce1b734febb35af7f60420f3701a32ac486f4040bc5f8a77",
+   "loop_sha256": "6ed96e26a8e95286e33c599ae2102e127753b9e50a48836a8f7ebc46f36fc5fc"
+  },
+  "QY_Lining_L": {
+   "vertices": 520,
+   "polygons": 480,
+   "triangles": 960,
+   "keys": [
+    "Pass_L",
+    "Lift20_L",
+    "Lift40_L",
+    "Lift60_L",
+    "Lift80_L",
+    "Lift100_L",
+    "HemFold"
+   ],
+   "groups": [
+    "pelvis",
+    "thigh_l"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "28b47690f7a2bd159b9f235d3da465abd644c866124fa1d8cadb4966ee97e063",
+   "loop_sha256": "eac41d420d9d7967522060246a81c8e2e7e8149a0117125fb8d4bcdd7b4d7bb0"
+  },
+  "QY_Neck": {
+   "vertices": 1894,
+   "polygons": 3483,
+   "triangles": 3483,
+   "keys": [],
+   "groups": [
+    "neck",
+    "spine_02"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "d58dfbc3b00f9efd1b2d4cd3a50b77bd7725f15952f15c3040a646df46bda4f8",
+   "loop_sha256": "2b2150cf7c9044d7acfcefc41892b4deee50fe6a64236bc73994c46c367106c5"
+  },
+  "QY_Palm_L": {
+   "vertices": 1563,
+   "polygons": 3058,
+   "triangles": 3058,
+   "keys": [],
+   "groups": [
+    "hand_l",
+    "lowerarm_l"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "0f17a7827478ab193602b45baa703e19e8613fc84b040e292cd29a462f458be6",
+   "loop_sha256": "98b28660188917c3f0bcd4520b04b1140c795a190568e5ddc2baa7e1bae2aed9"
+  },
+  "QY_Palm_R": {
+   "vertices": 1522,
+   "polygons": 2972,
+   "triangles": 2972,
+   "keys": [],
+   "groups": [
+    "lowerarm_r",
+    "hand_r"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "235b4400c434d38524a8e4c6a93ee54e5696fbd16a0a6a51967f367dc28bce31",
+   "loop_sha256": "03528da9b00a0c54f3c468bb41514cbaec04d98e00478252a4a1e34bc40e1411"
+  },
+  "QY_Ring": {
+   "vertices": 1600,
+   "polygons": 3200,
+   "triangles": 3200,
+   "keys": [],
+   "groups": [
+    "spine_02"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "ee680fae2eb493ffa8428d1cb8a5bb5f810391009de08862ee0fefd285041316",
+   "loop_sha256": "c3f5d2d7e38b7af079efd9221d11bafc3e407bb5487e05246a48130569d810ff"
+  },
+  "QY_Sleeve_L": {
+   "vertices": 4083,
+   "polygons": 7890,
+   "triangles": 7890,
+   "keys": [],
+   "groups": [
+    "Axilla_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "spine_02",
+    "clavicle_l",
+    "spine_01"
+   ],
+   "sharp": 276,
+   "id_map": "identity",
+   "point_sha256": "fe70bcab544e4a4efafd3f4dc3e1e0f636cc2b6850712c46b76b1fe291a2ae4e",
+   "loop_sha256": "0a20ec5cb9c97b06e41a7aa4c0328d3189a43d651e85a7af57075b65d25acc38"
+  },
+  "QY_Sleeve_R": {
+   "vertices": 4227,
+   "polygons": 8174,
+   "triangles": 8174,
+   "keys": [],
+   "groups": [
+    "Axilla_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "spine_02",
+    "clavicle_r",
+    "spine_01"
+   ],
+   "sharp": 280,
+   "id_map": "identity",
+   "point_sha256": "0f25047fb10a129a6c7825b96e079f8cf6a37b8c9068b29055b48d4facc225a6",
+   "loop_sha256": "c79759d3abfc48f4f111a9bc428638410bb439e5c9938ae341275582797d4dd2"
+  },
+  "QY_Tail_L": {
+   "vertices": 4067,
+   "polygons": 7945,
+   "triangles": 7945,
+   "keys": [
+    "Spread_L",
+    "Lift20_L",
+    "Lift40_L",
+    "Lift60_L",
+    "Lift80_L",
+    "Lift100_L"
+   ],
+   "groups": [
+    "pelvis"
+   ],
+   "sharp": 195,
+   "id_map": "identity",
+   "point_sha256": "77da9fb14276c53b2b11e3d83e9a701d1efd90ac869126be5d055cbdae6e9fa2",
+   "loop_sha256": "60a54bb1dc3835f7f532b6ae18c010693c84405fcbe65b0e7918dc6e4ca3a77d"
+  },
+  "QY_Trouser_L": {
+   "vertices": 10279,
+   "polygons": 20024,
+   "triangles": 20024,
+   "keys": [
+    "Lift40_L",
+    "Lift60_L",
+    "Lift80_L",
+    "Lift100_L",
+    "Spread_L"
+   ],
+   "groups": [
+    "calf_l",
+    "thigh_l",
+    "pelvis"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "7918684ac7eb5cb5712f8083a740cb0eb0fc6cd580ce48e1c0839568aabcaa67",
+   "loop_sha256": "da82efeccb3f0953b021fa29bc070fb3004f3d3acfebfc048627f6e2f4b87dc1"
+  },
+  "QY_Trouser_R": {
+   "vertices": 10816,
+   "polygons": 20919,
+   "triangles": 20919,
+   "keys": [
+    "Lift40_R",
+    "Lift60_R",
+    "Lift80_R",
+    "Lift100_R",
+    "Spread_R",
+    "Lift20_R"
+   ],
+   "groups": [
+    "calf_r",
+    "thigh_r",
+    "pelvis"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "2b1f74a4f8803089b6c287e39072f888de6261cc1bd354b55dd47a40863a76a3",
+   "loop_sha256": "6a288b578eb80c8d329b8753e12b6c1c207579a7b302e0c93b2bc7f60b3b74a4"
+  },
+  "QY_Tunic": {
+   "vertices": 9569,
+   "polygons": 18407,
+   "triangles": 18407,
+   "keys": [],
+   "groups": [
+    "Axilla",
+    "spine_01",
+    "spine_02",
+    "clavicle_l",
+    "upperarm_l",
+    "upperarm_r",
+    "clavicle_r",
+    "pelvis"
+   ],
+   "sharp": 111,
+   "id_map": "identity",
+   "point_sha256": "e286eeacdfc0054d6ff98121d4a28d4eae737da1ec328c9a703dd4f9c061c206",
+   "loop_sha256": "7b48eb67df3ea81a7fc4a92ba9acb8bda98df4d4e814c91abf9fa9ea9e400e0e"
+  },
+  "RimLower_L": {
+   "vertices": 219,
+   "polygons": 288,
+   "triangles": 288,
+   "keys": [
+    "Blink"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "d72a815583e7cb8c6841c5c1b34e0d65b6a9918cc35f1da60b68ef448ba67b2b",
+   "loop_sha256": "51460422f0e18c9b0b983cfa5a2f6dbbfecfaf7d874afddf9dabeb69c3a0f9a4"
+  },
+  "RimLower_R": {
+   "vertices": 219,
+   "polygons": 288,
+   "triangles": 288,
+   "keys": [
+    "Blink"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "f56053f44b58de6da93a97353de1531265c35a477e58de44b67eadddeabf758a",
+   "loop_sha256": "53559e84138e0cf3bc9766bd44149d421d93a971f7a4b68f9d07ada1a0ba753b"
+  },
+  "RimUpper_L": {
+   "vertices": 219,
+   "polygons": 288,
+   "triangles": 288,
+   "keys": [
+    "Blink"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "20d209e99bc727ff97717ec5f845e116196abbe1549627b5071d944b4ec44898",
+   "loop_sha256": "53559e84138e0cf3bc9766bd44149d421d93a971f7a4b68f9d07ada1a0ba753b"
+  },
+  "RimUpper_R": {
+   "vertices": 219,
+   "polygons": 288,
+   "triangles": 288,
+   "keys": [
+    "Blink"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "e94fc2c6a6ba92bfa7e565e794255d411ac21567837b5d7fd4ec2a46647a5c1d",
+   "loop_sha256": "51460422f0e18c9b0b983cfa5a2f6dbbfecfaf7d874afddf9dabeb69c3a0f9a4"
+  },
+  "Sclera_L": {
+   "vertices": 2498,
+   "polygons": 4992,
+   "triangles": 4992,
+   "keys": [
+    "Look00",
+    "Look01",
+    "Look02",
+    "Look10",
+    "Look11",
+    "Look12",
+    "Look21",
+    "Look22"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "4efc3ae20095ed9c7e8933910a03572da8be323152eab659f6e01cd49dda9b54",
+   "loop_sha256": "af9e6c09d308324f0ccaba663a8134b276f26afe1da4935c51f2954060729f7d"
+  },
+  "Sclera_R": {
+   "vertices": 2498,
+   "polygons": 4992,
+   "triangles": 4992,
+   "keys": [
+    "Look00",
+    "Look01",
+    "Look02",
+    "Look10",
+    "Look11",
+    "Look12",
+    "Look21",
+    "Look22"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "39e0d2a0ca448b44625f1e63c1ef89c41940c1413aacc3182735b8c19fa58051",
+   "loop_sha256": "7ea20f8fcca93a63296aca98850fb3e1df9d63075ba2230826b8e5ee4b36dfce"
+  },
+  "Spark_L": {
+   "vertices": 673,
+   "polygons": 1288,
+   "triangles": 1288,
+   "keys": [
+    "Look00",
+    "Look01",
+    "Look02",
+    "Look10",
+    "Look11",
+    "Look12",
+    "Look21",
+    "Look22"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "4a2ce55285403fd09e24390906c99a71d0e3127fd29b9c1388d526e129d7187f",
+   "loop_sha256": "dc909b001603ce37e8893bca6025ab492095e9dace4b35b7504ee41e3f0ed127"
+  },
+  "Spark_R": {
+   "vertices": 673,
+   "polygons": 1288,
+   "triangles": 1288,
+   "keys": [
+    "Look00",
+    "Look01",
+    "Look02",
+    "Look10",
+    "Look11",
+    "Look12",
+    "Look21",
+    "Look22"
+   ],
+   "groups": [
+    "head"
+   ],
+   "sharp": 0,
+   "id_map": "identity",
+   "point_sha256": "ec79b5191f97aa3445e01acf511bd914622b03e74503a0d8c9418ce62b027eaf",
+   "loop_sha256": "dc909b001603ce37e8893bca6025ab492095e9dace4b35b7504ee41e3f0ed127"
+  }
+ },
+ "keys": [
+  "Arc25_L",
+  "Arc25_R",
+  "Arc50_L",
+  "Arc50_R",
+  "Arc75_L",
+  "Arc75_R",
+  "Back25_L",
+  "Back25_R",
+  "Back50_L",
+  "Back50_R",
+  "Blink",
+  "CollarFront",
+  "CollarRear",
+  "Collar_L",
+  "Fist_L",
+  "Fist_R",
+  "HemDrop",
+  "HemFold",
+  "Lift100_L",
+  "Lift100_R",
+  "Lift20_L",
+  "Lift20_R",
+  "Lift40_L",
+  "Lift40_R",
+  "Lift60_L",
+  "Lift60_R",
+  "Lift80_L",
+  "Lift80_R",
+  "Look00",
+  "Look01",
+  "Look02",
+  "Look10",
+  "Look11",
+  "Look12",
+  "Look21",
+  "Look22",
+  "Pass_L",
+  "Spread_L",
+  "Spread_R"
+ ],
+ "seam_min_dot": {
+  "Basis": 0.8376376559897474,
+  "Spread_L": 0.8376376559897474,
+  "Spread_R": 0.8132069500307834,
+  "Lift20_L": 0.8376376559897474,
+  "Lift40_L": 0.8376376559897474,
+  "Lift60_L": 0.8376376559897474,
+  "Lift80_L": 0.8376376559897474,
+  "Lift100_L": 0.8376376559897474,
+  "Back25_L": 0.8376376559897474,
+  "Back50_L": 0.8376376559897474,
+  "Back25_R": 0.8360676877483542,
+  "Back50_R": 0.7739500282251006
+ }
+}
