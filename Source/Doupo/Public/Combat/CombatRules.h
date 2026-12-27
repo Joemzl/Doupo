@@ -15,6 +15,10 @@ struct DOUPO_API FRules
     float Radius, HalfHeight, Speed, Attack, ChainRatio;
     float DodgeDistance, DodgeDuration, Invulnerability, Cooldown, Perfect;
     FStrike Combo[3];
+    float JumpHeight, JumpTime;
+    float QiMax, QiInitial, Regen, Gain[3];
+    float PullSpeed, PullStop, PullCost, PullCooldown, BurstCost, BurstCooldown;
+    FStrike Pull, Burst;
     bool Read(FString& Error);
 };
 

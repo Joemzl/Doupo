@@ -1,0 +1,121 @@
+param(
+    [ValidateSet('Play','Tests','Replay','Shots','Movie','Profile','PIE','Audit','Rocks','Hits','Editor','Checks','Dodge')][string]$Mode = 'Play',
+    [string]$Engine = 'D:\Softwares\Epic Game\UE_5.8\Engine',
+    [ValidateSet(30,60)][int]$FPS = 30,
+    [int]$Width = 1280,
+    [int]$Height = 720,
+    [ValidateRange(10,200)][double]$Reach = 110,
+    [ValidateRange(66,108)][double]$StopCm = 66,
+    [ValidateRange(-140,140)][int]$Shoulder = 45,
+    [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
+    [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
+    [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake,
+    [ValidateRange(1,20)][int]$PIECycles = 1
+)
+$ErrorActionPreference = 'Stop'
+if ($PIECycles -gt 1 -and ($Mode -ne 'Editor' -or $NoFX)) { throw 'Repeated PIE requires Editor mode with effects' }
+$Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$Project = Join-Path $Root 'Doupo.uproject'
+$Out = Join-Path $Root 'Saved/M1'
+$Log = Join-Path $Out "$Mode-$FPS.log"
+$Editor = Join-Path $Engine 'Binaries/Win64/UnrealEditor-Cmd.exe'
+New-Item -ItemType Directory -Force -Path $Out | Out-Null
+if ($Build) {
+    & (Join-Path $Engine 'Build/BatchFiles/Build.bat') DoupoEditor Win64 Development "-Project=$Project" -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=4 "-Log=$Out/UBT.log"
+    if ($LASTEXITCODE -ne 0) { throw 'DoupoEditor build failed' }
+}
+$Tune = @("-M1Reach=$Reach","-M1Stop=$StopCm")
+if ($Legacy) { $Tune += '-M1Legacy' }
+else {
+    $Tune += @("-M1Shoulder=$Shoulder","-M1Arm=$Arm","-M1LockArm=$LockArm","-M1Height=$HeightCm","-M1Pitch=$Pitch","-M1Far=$FarAngle","-M1Close=$CloseAngle")
+}
+if ($Unlocked) { $Tune += '-M1Unlocked' }
+if ($NoFX) { $Tune += '-M1NoFX' }
+if ($Clean) { $Tune += '-M1Clean' }
+if ($Side) { $Tune += '-M1Side' }
+if ($NoShake) { $Tune += '-M1NoShake' }
+$View = @('-windowed',"-ResX=$Width","-ResY=$Height",'-NoScreenMessages')
+if ($Mode -eq 'Play') {
+    & (Join-Path $Engine 'Binaries/Win64/UnrealEditor.exe') $Project -game -nosplash @Tune @View
+    return
+}
+$Flags = @('-ForceRes','-unattended','-NoSplash','-NoLiveCoding','-nosound','-nop4','-stdout','-NoRestoreOpenAssets',"-abslog=$Log")
+if ($Mode -in 'Tests','PIE','Editor') {
+    $Flags += '-RenderOffscreen'
+    if ($Mode -eq 'Editor') {
+        # RenderOffscreen has no desktop metrics on a fresh checkout. Give
+        # the host window explicit bounds; the docked viewport will be smaller.
+        $Flags += @('-windowed',"-ResX=$Width","-ResY=$Height",'-M1EditorShot','-M1PIEShots',"-M1PIECycles=$PIECycles")
+    }
+    else { $Flags = @('/Game/Doupo/Maps/L_Training','-nullrhi') + $Flags }
+    $Filter = if ($Mode -eq 'Editor') { 'Doupo.M1.Editor+Doupo.M1.PIE' } elseif ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else { 'Doupo.' }
+    $Flags += @("-ExecCmds=Automation RunTests $Filter",'-TestExit=Automation Test Queue Empty')
+} else {
+    $Flags += @('-game','-M1Replay','-usefixedtimestep',"-fps=$FPS",'-NoVSync','-ExecCmds=r.VSync 0,t.MaxFPS 0')
+    if ($Mode -eq 'Replay') { $Flags += '-nullrhi' }
+    else {
+        $Flags += @('-RenderOffscreen') + $View
+        if ($Mode -eq 'Dodge') { $Flags += '-M1Dodge' }
+        if ($Mode -eq 'Checks') { $Flags += @('-M1Audit','-M1Checks') }
+        if ($Mode -eq 'Rocks') { $Flags += @('-M1Audit','-M1Rocks') }
+        if ($Mode -eq 'Audit') { $Flags += '-M1Audit' }
+        if ($Mode -eq 'Hits') { $Flags += '-M1Hits' }
+        if ($Mode -eq 'Shots') { $Flags += '-M1Shots' }
+        if ($Mode -eq 'Profile') { $Flags += '-M1Profile' }
+        if ($Mode -eq 'Movie') { $Flags += '-M1Movie' }
+    }
+}
+$Start = Get-Date
+& $Editor $Project @Flags @Tune | Select-String 'M1Assets|M1Start|M1Lesson|M1Result|Test Completed|Fatal error'
+$EngineResult = $LASTEXITCODE
+Write-Output "M1EngineExit mode=$Mode code=$EngineResult"
+if ($EngineResult -ne 0) { throw "Engine failed, see $Log" }
+$CurrentLog = Get-Item -LiteralPath $Log
+if ($CurrentLog.LastWriteTime -lt $Start -or $CurrentLog.Length -eq 0) { throw "Missing current log: $Log" }
+if ($Mode -in 'Tests','PIE','Editor') {
+    $Results = @(Select-String -LiteralPath $Log -SimpleMatch 'Test Completed. Result=')
+    $Required = if ($Mode -eq 'Editor') { 'Doupo.M1.Editor','Doupo.M1.PIE' } elseif ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else {
+        'Doupo.Core.CombatRules','Doupo.M1.Boundaries','Doupo.M1.Flight','Doupo.M1.Editor','Doupo.M1.PIE','Doupo.M1.Practice','Doupo.M1.Prompts','Doupo.M1.Recovery','Doupo.M1.Training'
+    }
+    foreach ($Test in $Required) {
+        if (!($Results.Line -like "*Result={Success}*Path={$Test}*")) { throw "$Test missing or failed, see $Log" }
+    }
+    if ($Results.Line -notmatch 'Result=\{Success\}') { throw "Failed tests, see $Log" }
+    if ($Mode -eq 'Editor') {
+        if ($PIECycles -gt 1) {
+            $Done = @(Select-String -LiteralPath $Log -Pattern 'M1Cycle session=\d+ index=\d+ round=\d+ resets=\d+')
+            if ($Done.Count -ne 2 * $PIECycles) { throw "Incomplete PIE cycles, see $Log" }
+        }
+        foreach ($File in 'Editor.bmp','PIE/PIE_1_Spawn.png','PIE/PIE_1_Complete.png','PIE/PIE_2_Spawn.png','PIE/PIE_2_Complete.png') {
+            $Image = Get-Item -LiteralPath (Join-Path $Out $File)
+            if ($Image.LastWriteTime -lt $Start -or $Image.Length -le 54) { throw "Missing editor capture: $File" }
+        }
+    }
+} elseif (!(Select-String -LiteralPath $Log -SimpleMatch 'M1Result PASS')) {
+    throw "Replay failed, see $Log"
+}
+if ($Mode -in 'Shots','Movie','Audit','Rocks','Hits','Checks','Dodge') {
+    $Dir = if ($Mode -eq 'Movie') { 'Frames' } elseif ($Mode -eq 'Dodge') { if ($Unlocked) { 'FreeDodge' } else { 'Dodge' } } elseif ($Mode -eq 'Checks') { 'Audit' } elseif ($Mode -in 'Audit','Rocks','Hits') { $Mode } else { 'Shots' }
+    $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
+    $Expected = if ($Mode -eq 'Movie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
+    if ($Frames.Count -ne $Expected) { throw "Expected $Expected captures, got $($Frames.Count). See $Log" }
+    foreach ($Frame in $Frames) {
+        $Reader = [System.IO.File]::OpenRead($Frame.FullName)
+        try {
+            $Header = New-Object byte[] 24
+            if ($Reader.Read($Header,0,24) -ne 24) { throw 'Invalid PNG' }
+            [array]::Reverse($Header,16,4)
+            [array]::Reverse($Header,20,4)
+            if ([BitConverter]::ToInt32($Header,16) -ne $Width -or [BitConverter]::ToInt32($Header,20) -ne $Height) {
+                throw "Wrong screenshot resolution, expected ${Width}x${Height}"
+            }
+        } finally { $Reader.Dispose() }
+    }
+    if ($Mode -eq 'Movie') {
+        $Video = Join-Path $Out "Training-$FPS.mp4"
+        & ffmpeg -v error -y -framerate $FPS -i "$Out/Frames/M1_%05d.png" -frames:v $Expected -c:v libx264 -threads 4 -preset fast -crf 18 -pix_fmt yuv420p -movflags +faststart $Video
+        if ($LASTEXITCODE -ne 0) { throw 'ffmpeg failed. Frames retained.' }
+        Write-Output $Video
+    }
+}
+Write-Output $Log

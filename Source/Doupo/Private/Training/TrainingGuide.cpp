@@ -1,0 +1,85 @@
+#include "Training/TrainingLoop.h"
+
+namespace Doupo::Training
+{
+void FGuide::Prompt(const TCHAR* Text, double Now)
+{
+    Hint = Text;
+    Until = Now+1.8;
+}
+
+void FGuide::Observe(double Distance, bool Walk, bool Turn, double Now)
+{
+    if (Now>=Until) Hint.Reset();
+    if (Step==ELesson::Approach)
+    {
+        Walked |= Walk;
+        Turned |= Turn;
+        if (Walked && Turned && Distance<=140.0001) Step = ELesson::Punch;
+    }
+    if (Step==ELesson::Retreat && Dodged && Distance>220 && Distance<=800)
+    {
+        Step = ELesson::Pull;
+        Hint.Reset();
+    }
+}
+
+void FGuide::OnCue(const FCue& C)
+{
+    const FName Event = C.Kind;
+    if (Event==TEXT("Cooldown")) Prompt(TEXT("斗技冷却中，请稍候"),C.Real);
+    if (Event==TEXT("Exhausted")) Prompt(TEXT("斗气不足，出拳回气"),C.Real);
+    if (Event==TEXT("AirDodgeDenied")) Prompt(TEXT("落地后再按空格闪避"),C.Real);
+    if (Event==TEXT("JumpDenied")) Prompt(TEXT("落地并收招后再起跳"),C.Real);
+    if (Event==TEXT("DodgeDenied")) Prompt(TEXT("等收招或闪避恢复后再试"),C.Real);
+    if (Event==TEXT("Far")) Prompt(TEXT("靠近到 8 米内"),C.Real);
+    if (Event==TEXT("Near")) Prompt(TEXT("退到 2.2 米外，再用吸掌"),C.Real);
+    if (Event==TEXT("Obstructed") || Event==TEXT("Blocked")) Prompt(TEXT("绕开岩石，正对木桩"),C.Real);
+    if (Event==TEXT("Start")) Hint.Reset();
+    if (Event==TEXT("Miss") && C.Move!=EMove::Pull) Prompt(TEXT("挥空了，靠近并面向木桩"),C.Real);
+    if (Event==TEXT("Interrupted"))
+    {
+        if (Step==ELesson::Finish) Step = ELesson::Pull;
+        Prompt(TEXT("连招中断，退开再用吸掌"),C.Real);
+    }
+    if (Step==ELesson::Punch)
+    {
+        const int Index = int(C.Move)-int(EMove::Punch1)+1;
+        if (Event==TEXT("Hit") && Index==Punches+1 && Index<=3)
+        {
+            if (++Punches==3) Step = ELesson::Retreat;
+        }
+        else if (Event==TEXT("Miss") && Index>=1 && Index<=3)
+        {
+            // The miss prompt above already explains how to regain contact.
+            Punches = 0;
+        }
+        else if (Punches>0 && (Event==TEXT("Break") ||
+                 (Event==TEXT("Start") && Index!=Punches+1)))
+        {
+            Punches = 0;
+            Prompt(TEXT("连拳中断，重新打出三拳"),C.Real);
+        }
+        else if (Event==TEXT("Start") && Punches==0 && (Index==2 || Index==3))
+        {
+            Prompt(TEXT("等收招后停一拍，再打三拳"),C.Real);
+        }
+    }
+    if (Step==ELesson::Retreat && Event==TEXT("DodgeEnd"))
+    {
+        Dodged = true;
+        Prompt(TEXT("朝空地闪，再转回来看木桩"),C.Real);
+        Observe(C.Range,false,false,C.Real);
+    }
+    if (Event==TEXT("Arrive"))
+    {
+        Hint.Reset();
+        if (Step==ELesson::Pull) Step = ELesson::Finish;
+    }
+    if (Event==TEXT("Chain"))
+    {
+        if (Step==ELesson::Finish) Step = ELesson::Complete;
+        Prompt(TEXT("吸掌接八极崩  ·  连招成功"),C.Real);
+    }
+}
+}
