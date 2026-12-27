@@ -1,0 +1,226 @@
+{
+  "task": "ART-27",
+  "scope": "M1 1-3 XiaoFamily HillCourt Moonlit",
+  "status": "proposed_design_not_runtime",
+  "baseline": "8c173812c6db3c315e112c7604c91af62734a751",
+  "interfaces": {
+    "GD08": "47ebe78",
+    "CL12": "f0c07ae",
+    "TA10": "8fa5003"
+  },
+  "source": {
+    "C": {
+      "path": "SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/HillCourt_C_v01.png",
+      "sha256": "89a5054bc03a53a442365554b069e70d22c2f70902efe420845bc74c05187ce2"
+    },
+    "QingYi": {
+      "path": "SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png",
+      "sha256": "2aec6de5092a2b4343c94ad3215059fe8fd26278f70167c8d8522b902c1a0338"
+    }
+  },
+  "tool": "OpenAI ImageGen built-in",
+  "usage": "Doupo concept review; release not assessed",
+  "images": {
+    "A": {
+      "file": "HillCourt_Moonlit_ART27_A_v01.png",
+      "inputs": [
+        "C",
+        "QingYi"
+      ],
+      "sha256": "9b30abc329c543ada6bad07f2b62793949036d8c3223a7afac0f8b37f7100e97",
+      "size_px": [1672, 941]
+    },
+    "B220": {
+      "file": "HillCourt_Moonlit_ART27_B220_v01.png",
+      "inputs": [
+        "A",
+        "C"
+      ],
+      "sha256": "cc7ed166938a6c222df282ff39bfd0299d0fbf2c3d747a7b931ac63c51563a6f",
+      "size_px": [1671, 941]
+    },
+    "B170": {
+      "file": "HillCourt_Moonlit_ART27_B170_v01.png",
+      "inputs": [
+        "B220"
+      ],
+      "sha256": "8e6bdd6d425719a8de79c392738bf36aaa1c546efe16d910dfd1d86b45408df2",
+      "size_px": [1672, 941]
+    },
+    "Plan": {
+      "file": "HillCourt_Moonlit_ART27_Plan_v01.png",
+      "inputs": [
+        "C"
+      ],
+      "sha256": "f5ad8a4aa70f770f436b7d0e908fbcff769f84f1545c50ac0c8343d7b9c3020b",
+      "size_px": [1254, 1254]
+    },
+    "Post": {
+      "file": "HillCourt_Moonlit_ART27_Post_v01.png",
+      "inputs": [
+        "B220",
+        "C"
+      ],
+      "sha256": "e6ad2b6a38c223c2f108ed9262520bd8deade63445071ca6d56bf9f527b744ef",
+      "size_px": [1672, 941]
+    }
+  },
+  "units": "UE cm; plan up -Y, right +X; Z up",
+  "court": {
+    "origin": [0, 0, 0],
+    "radius": 600,
+    "thickness": 24,
+    "player_radius": 40,
+    "player_half_height": 90,
+    "player_center_max": 560,
+    "target_center_max": 574,
+    "min_center_gap": 66,
+    "empty_min": [-150, -250, 0],
+    "empty_max": [150, 450, 270],
+    "back_view_y_max": 1000,
+    "camera_review_radius": 1182,
+    "jump_height": 90,
+    "dodge_sweep": 450
+  },
+  "rock_proposals": [
+    {
+      "id": "L",
+      "center_xy": [-280, -355],
+      "height": 112,
+      "outline_xy": [
+        [-370, -365],
+        [-322, -410],
+        [-235, -403],
+        [-190, -345],
+        [-235, -300],
+        [-345, -311]
+      ]
+    },
+    {
+      "id": "C",
+      "center_xy": [-50, -430],
+      "height": 164,
+      "outline_xy": [
+        [-160, -440],
+        [-109, -515],
+        [10, -488],
+        [60, -395],
+        [-33, -345],
+        [-135, -364]
+      ]
+    },
+    {
+      "id": "R",
+      "center_xy": [260, -365],
+      "height": 88,
+      "outline_xy": [
+        [170, -377],
+        [238, -430],
+        [309, -418],
+        [350, -345],
+        [308, -300],
+        [199, -309]
+      ]
+    }
+  ],
+  "target": {
+    "id": "SM_TrainingTarget",
+    "count": 1,
+    "pivot": [0, 0, 0],
+    "front": "+Y",
+    "radius": 26,
+    "height": 160,
+    "lock_z": 100,
+    "marker_z": 175,
+    "visual_proposal": {
+      "wood_radius": 20,
+      "wood_z": [10, 160],
+      "rope_z": [88, 120],
+      "rope_outer_radius": 26,
+      "rope_turns": 8,
+      "knot_side": "+X,+Y",
+      "runners_center_x": [-15, 15],
+      "runner_size": [8, 34, 10],
+      "bridge_size": [30, 14, 8],
+      "bridge_center": [0, 0, 6]
+    }
+  },
+  "camera": {
+    "authored_size": [1920, 1080],
+    "horizontal_fov_design": 68,
+    "yaw": -90,
+    "pitch": -14,
+    "pitch_limits": [-62, 14],
+    "shoulder": 45,
+    "pivot_z": 170,
+    "free_arm": 480,
+    "lock_arm": 580,
+    "near": 8,
+    "probe": 25,
+    "margin": 15,
+    "lock_samples": "capture in engine",
+    "comparison_only_shoulder": 90
+  },
+  "shots": [
+    {
+      "id": "A",
+      "d": 550,
+      "P": [0, 350, 0],
+      "T": [0, -200, 0],
+      "eye_free": [45, 815.742, 286.123],
+      "projection_px": {
+        "foot": [837.1, 990.5],
+        "hair": [826.3, 528.47],
+        "post_bottom": [899.28, 583.03],
+        "post_top": [896.97, 367.21],
+        "rope_center": [897.8, 444.6],
+        "lock_marker_anchor": [896.74, 346.13]
+      },
+      "art_estimate_px": {
+        "post_center_x": 807,
+        "post_top_y": 342,
+        "post_base_y": 514
+      }
+    },
+    {
+      "id": "B220",
+      "d": 220,
+      "P": [0, 350, 0],
+      "T": [0, 130, 0],
+      "eye_free": [45, 815.742, 286.123],
+      "projection_px": {
+        "foot": [837.1, 990.5],
+        "hair": [826.3, 528.47],
+        "post_bottom": [872.81, 756.47],
+        "post_top": [867.96, 450.99],
+        "rope_center": [869.72, 561.7],
+        "lock_marker_anchor": [867.48, 420.6]
+      },
+      "art_estimate_px": {
+        "post_center_x": 754,
+        "post_top_y": 366,
+        "post_base_y": 704
+      }
+    },
+    {
+      "id": "B170",
+      "d": 170,
+      "P": [0, 300, 0],
+      "T": [0, 130, 0],
+      "eye_free": [45, 765.742, 286.123],
+      "projection_px": {
+        "foot": [837.1, 990.5],
+        "hair": [826.3, 528.47],
+        "post_bottom": [866.65, 796.87],
+        "post_top": [861.07, 470.91],
+        "rope_center": [863.09, 589.34],
+        "lock_marker_anchor": [860.51, 438.35]
+      },
+      "art_estimate_px": {
+        "post_center_x": 754,
+        "post_top_y": 366,
+        "post_base_y": 704
+      }
+    }
+  ]
+}
