@@ -1,0 +1,60 @@
+{
+  "asset": "萧炎 · 少年期 · 青衣 · 含发头部",
+  "stage": "ART-28 workshop output for review",
+  "version": "v01",
+  "source": {
+    "task": "ART-27",
+    "revision": "65a8a896d30f4ef3125e0b10f4e268c3a0adf058",
+    "group": "Head",
+    "tool": "OpenAI ImageGen built-in",
+    "concept_sha256": "2aec6de5092a2b4343c94ad3215059fe8fd26278f70167c8d8522b902c1a0338",
+    "master_sha256": "c023044457bb06e75972bbeba2fc2d8611809200e8eead607d3b3944be9e5bee"
+  },
+  "license": "Project internal review; no external release",
+  "approved_for_release": false,
+  "flow": "Doupo_ART28_XiaoYan_Teen_QingYi_Head_H35_v01",
+  "node": "m_head",
+  "model": "tripo-3d-3.5",
+  "views": {
+    "main_view": {
+      "file": "Views/main_view.png",
+      "asset": "imported/025a9c06-df33-42da-9c65-b0eabefaf673/main_view.png",
+      "sha256": "dc3627dc28bca4e764e10c0f378bdcd3043aa485a320af9f074aef9edc13653d"
+    },
+    "back_view": {
+      "file": "Views/back_view.png",
+      "asset": "imported/1b9aa475-6605-4662-b2ea-7fbf0e6f5227/back_view.png",
+      "sha256": "8e33abf4b0f908af9f00da167108a9bf98f966c21688ae9ddfed656937ee271d"
+    },
+    "left_view": {
+      "file": "Views/left_view.png",
+      "asset": "imported/46c2021f-fcd8-4aa9-a3cb-35abf0d618e5/left_view.png",
+      "sha256": "35eb354b606dfc95d6924f67420f2da51387cfaad889e32619f71ac6abd863a7"
+    },
+    "right_view": {
+      "file": "Views/right_view.png",
+      "asset": "imported/8aea20a4-8e8b-468c-bd67-d7b6f53ff5ec/right_view.png",
+      "sha256": "2c0d99f0ab4329aa6a3d4c41bf808762efa407a5cc4078ff2dcef1c55c1b59d9"
+    }
+  },
+  "recipe_sha256": "5bb2840921ded6a83fc46f6b6d91ae3edeef37600b962389d02f73992b8f732f",
+  "output": {
+    "run_id": "0d77dbe5-62aa-43fe-86aa-4bb214702950",
+    "receipt_sha256": "659083f9ed83de773d5b8a2ecdd503a4fc47c3435374b3d30bf972477e6d4bb8",
+    "job_link": "verified",
+    "reused": true,
+    "settlement": "unknown",
+    "observed_original_request": true,
+    "file": "original.glb",
+    "sha256": "5d6b25463af93828fc2fefe2e3af64d5722064eaa321debd6b197f66c25e8516",
+    "workshop_file": "ai-generated/33fa1a9081be93609ee9e6eba667d0f35721b8d0af0f0c4d79c7f76e0e79954d/original.glb",
+    "cloud": "succeeded",
+    "request_id": "flow-cloud-3ceb7a1b0f0198ef4b67bd1f94122d36424bb71dfee9df04e571b0220f4c3116",
+    "estimated_points": "unknown",
+    "channel": "personal points",
+    "local": "succeeded",
+    "history_reused": false,
+    "actual_points": "unknown",
+    "job_id": "job-fe5cc4b4-d810-4f58-8bb2-ff6299aedc61"
+  }
+}
