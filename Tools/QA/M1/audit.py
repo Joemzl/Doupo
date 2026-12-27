@@ -200,6 +200,25 @@ def reset_state(e):
     require(point(e["p"]) == (0, 350) and point(e["target"]) == (0, -200), "复位坐标不符")
 
 
+def reset_sample(e, s, *, run=None, mode=None):
+    """只核主动 F5。开场和专项的布置 Reset 允许在同帧设置不同场地。"""
+    reset_state(e)
+    require(e["event"]=="Reset" and e["source"]=="F5" and e["frame"]==s["frame"]
+            and e["round"]==int(s["round"]) and vector(s["input"],8)[7]==1
+            and vector(s["p"],3)==(*point(e["p"]),0) and point(s["target"])==point(e["target"])
+            and s["action"]=="Idle" and s["stage"]==s["id"]==s["air"]==s["lock"]=="0"
+            and float(s["t"])==float(s["real"])==float(s["vz"])==0 and float(s["capsuleZ"])==90
+            and point(s["face"])==(0,-1) and point(s["axis"])==(0,0)
+            and float(e["regen"])==0, f"{locate(e)} F5 同帧人靶、动作或出生状态不符")
+    if run is not None:
+        require(mode in ("Tutorial","Free") and s.get("run")==run and s.get("mode")==mode
+                and s.get("lesson")==("0" if mode=="Free" else "1")
+                and s.get("buffer")=="Idle" and s.get("qi") is not None and float(s["qi"])==e["qi"]
+                and all(k in s and float(s[k])==0 for k in
+                        ("pullCD","burstCD","dodgeCD","hits","damage","chain")),
+                f"{locate(e)} F5 同帧模式、资源、冷却、计数、缓存或场次不符")
+
+
 def point(raw):
     x, y = raw.strip("()").split(",")
     return float(x), float(y)
@@ -701,7 +720,13 @@ def verify_run(tags, build, fps):
 
 
 def verify_trace(tags, run, fps):
-    """仅查帧与事件。实时冒烟可单查，身份和版本仍须独立验证。"""
+    n = trace_frames(tags,run,fps)
+    verify_starts(tags)
+    return measure(tags,n)
+
+
+def trace_frames(tags, run, fps):
+    """公共逐帧核验。标准回放要求每次攻击起招，B7 专项单独核逐次拒绝。"""
     n = int(tags["Result"][0]["frames"])
     timing = one(tags["Timing"], "M1Timing")
     require(int(timing["frames"]) == n and int(timing["intervals"]) == n-1
@@ -710,6 +735,7 @@ def verify_trace(tags, run, fps):
             and run["fixed"] in ("0","1"), "时钟或渲染来源不符")
     sm = tags["Sample"]
     require(len(sm) == n, "缺逐帧 -Trace")
+    state = any("near_lock_yaw_deg" in row for row in tags["HillCourt"]) or any("pullCD" in s for s in sm)
     for f, s in enumerate(sm):
         s["keys"] = vector(s["input"], 8)
         x, y, z = vector(s["p"], 3)
@@ -737,6 +763,10 @@ def verify_trace(tags, run, fps):
         if run["fixed"] == "1":
             require(-.00001 <= float(s["real"])-e["real"] <= 1/fps+.00001, "事件时刻与帧号不符")
         e.update(z=float(detail["z"]), source=detail["source"])
+        if e["event"]=="Reset" and e["source"]=="F5":
+            reset_sample(e,s,run=run["run"] if state else None,mode=sm[f-1].get("mode") if f else None)
+            require(e["z"]==0 and point(detail["facing"])==point(s["face"]),
+                    f"{locate(e)} F5 高度或朝向错位")
         if "from" in detail:
             e["from"] = detail["from"]
     for key, kind, index in (("H","Mode",6), ("F5","Reset",7)):
@@ -744,6 +774,11 @@ def verify_trace(tags, run, fps):
                 [e["frame"] for e in tags["Event"] if e["event"] == kind and
                  (key == "H" or e["source"] == "F5")], f"{key} 输入与事件不符")
     require(tags["Event"][0]["source"] == "entry", "非开场记录")
+    return n
+
+
+def verify_starts(tags):
+    sm = tags["Sample"]
     if not tags["Case"] or tags["Motion"]:
         inputs = [s for s in sm if s["keys"][4]]
         starts = [e for e in tags["Event"] if e["event"]=="Start" and e["action"] in DAMAGE]
@@ -753,8 +788,6 @@ def verify_trace(tags, run, fps):
             require(press["keys"][4] == code and f <= start["frame"] and
                     int(press["round"]) == start["round"] and f > 0 and
                     -.00001 <= start["real"]-float(sm[f-1]["real"]) <= .40001, "攻击错键或过期")
-    return measure(tags, n)
-
 
 SLOTS = ("C6-Free C6-LockMove B9-PullBurst B9-Burst B9-High B9-LandFist "
          "C5-FreeBack C5-LockBack C5-Left C5-Right C5-Neutral C5-Blocked A4-AirReset "

@@ -111,6 +111,7 @@ Log file closed,"""
         lines = ["LogInit: Command Line: -Plugin=D:/Probe/SlatePlay.uplugin "
                  f"-EnablePlugins=SlatePlay -QA02Slate={token} -QA02Window",
                  "LogPluginManager: Mounting External plugin SlatePlay",
+                 f"LogTemp: Display: QA02Main id={token} wait=2.003 process=1 native=1 slate=1 active=1 top=1 passive=0",
                  f"LogTemp: Display: QA02Origin id={token} mode=EditorSlate host=0 null=0",
                  "LogTemp: Display: M1Start map=UEDPIE_0_L_Training",
                  f"LogTemp: Display: QA02Viewport id={token} map=UEDPIE_0_L_Training size=X=128 Y=100",
@@ -136,11 +137,25 @@ Log file closed,"""
                 frame[30:60+i]=255
                 self.assertTrue(ix.batch.cv2.imwrite(str(folder/f"Frame{i}.png"),frame))
             check(raw)
+            owned = raw.replace("-QA02Window","-QA02Window -QA02ExitOwned")
+            with self.assertRaises(ValueError):
+                check(owned)
+            check(owned.replace("LogExit:",f"LogTemp: Display: QA02Close id={token} owned=1\nLogExit:"))
+            isolated = "\n".join(line for line in lines if "QA02Main" not in line).replace(
+                "-QA02Window","-QA02Isolated -RenderOffscreen -unattended")
+            ix.slate_input(isolated,ix.qa.read_log(isolated),folder,"SlateOffscreen")
+            for txt,bad_role in [(raw,"SlateOffscreen"),(raw,"PlayOnly"),(isolated,"Slate"),
+                                 (isolated,"PlayOnly"),(isolated.replace("-unattended",""),"SlateOffscreen"),
+                                 (isolated.replace("-QA02Isolated","-QA02OwnHost"),"SlateOffscreen")]:
+                with self.assertRaises(ValueError):
+                    ix.slate_input(txt,ix.qa.read_log(txt),folder,bad_role)
             for old,bad in [("step=8","step=9"),("key=W","key=S"),("walk=1","walk=0"),
                             ("host=0","host=1"),("QA02Window","QA02Window -M1Trace"),
                             ("QA02Window","QA02Window -RenderOffscreen"),("External","Project"),
                             ("Frame19","Frame0"),("size=X=128","size=X=129"),
                             ("end=1","end=0"),("QA02EndPIE","MissingEnd"),
+                            ("native=1","native=0"),("top=1","top=0"),("passive=0","passive=1"),
+                            ("QA02Window","QA02Window -QA02ObserveOnly"),("QA02Main","Missing"),
                             ("LogExit:", "Fatal error!\nLogExit:"),("active=0","active=1"),
                             ("LogExit:","QA02Focus initial=1\nQA02Focus initial=1\nLogExit:"),
                             ("PASS","FAIL"),("id="+token,"id="+"b"*32)]:
@@ -149,6 +164,26 @@ Log file closed,"""
             (folder/"Frame19.png").write_bytes((folder/"Frame0.png").read_bytes())
             with self.assertRaises(ValueError):
                 check(raw)
+            with TemporaryDirectory(dir=root) as a_dir:
+                first = Path(a_dir)/token
+                first.mkdir()
+                (first/"Frame0.png").write_bytes((folder/"Frame0.png").read_bytes())
+                a = "\n".join(lines[:5]+[
+                    f"LogTemp: Display: QA02Passive id={token} map=UEDPIE_0_L_Training size=X=128 Y=100 focus=0 input=0",
+                    f"LogTemp: Display: QA02Readback id={token} viewport=game age=2.211 size=X=128 Y=100",
+                    f"LogTemp: Display: QA02Result id={token} PLAY_ONLY step=0 walk=0"]+lines[-4:])
+                a = a.replace("-QA02Window","-QA02Window -QA02ObserveOnly").replace(
+                    "EditorSlate","ObserveOnly").replace("passive=0","passive=1").replace(
+                    "process=1 native=1","process=0 native=0").replace("step=20","step=0")
+                ix.slate_input(a,ix.qa.read_log(a),first,"PlayOnly")
+                for old,bad in [("age=2.211","age=0.211"),("viewport=game","viewport=editor"),
+                                ("QA02Readback","Missing"),("input=0","input=1"),
+                                ("LogExit:","LogTemp: Display: QA02Focus initial=1\nLogExit:"),
+                                ("LogExit:","LogTemp: Display: QA02Pointer step=2\nLogExit:"),
+                                ("QA02ObserveOnly","QA02CloseBlank")]:
+                    broken=a.replace(old,bad)
+                    with self.subTest(bad=bad),self.assertRaises(ValueError):
+                        ix.slate_input(broken,ix.qa.read_log(broken),first,"PlayOnly")
 
     def test_near_config(self):
         data = json.dumps({"training_hill_court":ix.live.COURT|ix.live.NEAR}).encode()
@@ -238,6 +273,30 @@ Log file closed,"""
                 check(raw)
         with self.assertRaises(ValueError):
             check(raw.replace("\r\n","\n"))
+        pie = raw.replace("-game","-QA02Window").replace("Game pie=0 game=1","PIE pie=1 game=0").replace(
+            "Maps/L_Training","Maps/UEDPIE_0_L_Training").replace("map=L_Training","map=UEDPIE_0_L_Training")
+        folder=Path("c"*32)
+        for role in ("PlayOnly","SlateOffscreen","Slate"):
+            count=0 if role=="PlayOnly" else 20
+            end=f"LogTemp: Display: QA02EndPIE id={folder.name} step={count}"
+            stop=f"LogTemp: Display: QA02Stopped id={folder.name} end=1 active=0"
+            sample=pie.replace("LogExit:",end+"\r\n"+stop+"\r\nLogExit:")
+            if role=="SlateOffscreen":
+                sample=sample.replace("offscreen=0","offscreen=1").replace("-QA02Window","-QA02Isolated -RenderOffscreen")
+            with patch.dict(cert,role=role,unassisted=False,QA02Slate=folder.name,QA02EndPIE=end,QA02Stopped=stop,
+                            framesSHA256={f"Frame{i}.png":"F"*64 for i in ((0,) if count==0 else (0,19))}):
+                sign(sample)
+                def verify():
+                    with patch.object(Path,"read_bytes",side_effect=[json.dumps(x).encode() for x in (record,cert)]), \
+                            patch.object(ix.qa,"hash_file",return_value="f"*64), redirect_stdout(StringIO()):
+                        return ix.live.provenance(sample,ix.qa.read_log(sample),BUILD,
+                            dict(sha256=SHA.lower(),md5=MD5.lower()),release,realtime=False,pie=True,
+                            slate=folder,editor_role=role)
+                verify()
+                for key,bad in [("role","PIE"),("unassisted",True),("QA02Slate",token),
+                                ("QA02EndPIE","wrong"),("QA02Stopped","wrong"),("framesSHA256",{})]:
+                    with patch.dict(cert,{key:bad}),self.subTest(role=role,key=key),self.assertRaises(ValueError):
+                        verify()
         rt = raw.replace("-game",f"-game -M1Realtime -M1Replay -M1Receipt={ident}").replace(
             "receipt=manual","receipt="+ident).replace("role=Game","role=Realtime").replace(
             "replay=0","replay=1").replace("unversioned",BUILD)
@@ -344,8 +403,22 @@ LogTemp: Display: M1Circle clips=4 source=14bbe0b"""
         tag = f"/Script/Engine.Skeleton'{l.ROOT}{l.SKELETON}.{l.SKELETON}'".encode()
         packages = {k:b"\xc1\x83\x2a\x9e"+(l.ROOT+k+"\0").encode()+tag for k in l.PACKAGES}
         packages[l.SKIN] += ("\0".join(l.BONES+sorted(l.MORPHS))+"\0").encode()
+        packages[l.SKIN] += b"".join((l.ROOT+n+"\0").encode() for n in l.MATERIALS)
         cold["packages"] = {k:hashlib.sha256(v).hexdigest() for k,v in packages.items()}
+        for k in l.SURFACES:
+            packages[k]=b"\xc1\x83\x2a\x9e"+(l.ROOT+k+"\0").encode()
+        for n,part in (("Head","Portrait"),("Cloth","Arms")):
+            packages["M_QY_05_"+n]+=b"".join((l.ROOT+t+"\0").encode() for t in sorted(l.TEXTURES) if part in t)
+        cold.update(all_package_count=74,all_dependency_checked=74,surface_paths=l.SURFACES,
+                    surface_packages={n:hashlib.sha256(packages[n]).hexdigest() for n in l.SURFACES},
+                    materials={n:l.ROOT+n+"."+n for n in l.MATERIALS},
+                    textures={n:dict(srgb=n.endswith("_BaseColor"),green=n.endswith("_Normal"),sha="f"*64)
+                              for n in l.TEXTURES})
+        pin=patch.object(l,"CLOTH",cold["surface_packages"]["M_QY_05_Cloth"])
+        pin.start()
+        self.addCleanup(pin.stop)
         files = {path:cold["packages"][k] for k,path in l.PACKAGES.items()}
+        files.update({path:cold["surface_packages"][k] for k,path in l.SURFACES.items()})
         def check(data,formal=True):
             record = dict(files=files,digest=hashlib.sha256(json.dumps(files,separators=(",",":")).encode()).hexdigest())
             def read(p):
@@ -353,9 +426,19 @@ LogTemp: Display: M1Circle clips=4 source=14bbe0b"""
                     return packages[p.stem]
                 return json.dumps(data if p.stem=="cold" else record).encode()
             with patch.object(Path,"read_bytes",autospec=True,side_effect=read),patch.object(Path,"is_file",return_value=True), \
-                    patch.object(ix.qa,"hash_file",return_value="fake"),redirect_stdout(StringIO()):
+                    patch.object(ix.qa,"hash_file",return_value="fake"),patch.object(l,"release_manifest"),redirect_stdout(StringIO()):
                 return l.verify_assets(Path("cold.json"),Path("Content"),Path("Build.json") if formal else None)
         self.assertEqual(check(cold).skeleton,l.ROOT+l.SKELETON+"."+l.SKELETON)
+        for k in l.SURFACES:
+            removed={n:v for n,v in cold["surface_packages"].items() if n!=k}
+            with self.subTest(missing=k),self.assertRaises(ValueError):
+                check(dict(cold,surface_packages=removed))
+            with patch.dict(files,{l.SURFACES[k]:"a"*64}),self.assertRaisesRegex(ValueError,"主构建"):
+                check(cold)
+        with patch.dict(cold["surface_packages"],{"M_QY_05_Cloth":"b"*64}),self.assertRaisesRegex(ValueError,"Cloth"):
+            check(cold)
+        with self.assertRaises(ValueError):
+            check(dict(cold,all_dependency_checked=65))
         self.assertIsNone(check(dict(cold,stage="rehearsal"),False))
         for patch_data in (dict(stage="rehearsal"),dict(root=l.ROOT+"Trials/"),dict(bones=l.BONES[::-1]),
                            dict(slots=cold["slots"][::-1]),dict(package_paths=dict(l.PACKAGES,A_QY_Run="Saved/x")),

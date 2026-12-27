@@ -6,7 +6,7 @@ python -X utf8 -B Tools/QA/M1/live.py <单批目录> --build <40 位候选提交
 构建原件旁保留每场 Receipt-Editor-运行号.json。按日志原字节校验，不能重存或截取。
 正式双档核对 JSON、同场模块、实装来源与终点。旧样本需显式 --history，不能签当前候选。
 --params 指定拍摄时原样归档的 combat_params.json，默认用本工作树文件。换行和 BOM 均计入摘要。
-每档各一套 Realtime-档位-32位场次号.log/.csv/.json/.mp4。忽略轮转日志。
+每档各一套 Realtime-档位-32位场次号.log/.csv/.json/.mp4，正式另需同目录 场次号.raw。忽略轮转日志。
 依赖 ffprobe、OpenCV、NumPy。只用日志、影片和既有规则复算，不运行客户端。
 退出 0 仅说明双档数据自洽。打印的 SHA256 用于后续比对，不能证明二进制来源。
 平台时间为游戏线程采样，present 为渲染回调。均不代表屏幕扫描或真人操作。
@@ -66,6 +66,11 @@ class Release:
 
 SKELETON = SKIN+"_Skeleton"
 PACKAGES = {n:"Content/"+ROOT[6:]+n+".uasset" for n in CLIPS | {SKIN,SKELETON}}
+MATERIALS = {f"M_QY_05_{part}" for part in ("Head","Cloth","Detail")}
+TEXTURES = {f"T_QY_05_{part}_{kind}" for part in ("Arms","Portrait") for kind in ("BaseColor","Normal","ORM")}
+SURFACES = {n:"Content/"+ROOT[6:]+n+".uasset" for n in MATERIALS | TEXTURES}
+# 066fb1e CL05 original. CL05P2 changes the cloth even though it retains its path.
+CLOTH = "ebc41b9237237d47d2b6e2abdff629c5b50d753ae7f8f4503706257762c29e57"
 # 60 Hz 采样含首尾。source_s 是创作时长，UE 回读时长按采样间隔复算。
 TIMING = {"Idle":(217,3.6,-1),"Pull":(45,.733125,.18),"Burst":(55,.9,.28),
           "Jump":(34,.55,-1),"Land":(13,.2,-1),"DodgeBackSettle":(13,.2,-1),
@@ -133,13 +138,32 @@ def check_cold(data):
     return keys,samples
 
 
-def package_digest(package,name):
+def surfaces(data):
+    require(data.get("all_package_count")==data.get("all_dependency_checked")==74 and
+            data.get("surface_paths")==SURFACES and set(data.get("surface_packages",{}))==SURFACES.keys(),
+            "CL05 须有 74 包，三材质六贴图齐全且依赖已查")
+    require(data.get("materials")=={n:ROOT+n+"."+n for n in MATERIALS}
+            and set(data.get("textures",{}))==TEXTURES, "三槽或贴图清单错位")
+    hashes = list(data["packages"].values())+list(data["surface_packages"].values())
+    require(all(re.fullmatch("[a-fA-F0-9]{64}",h) for h in hashes) and len(set(h.lower() for h in hashes))==74
+            and data["surface_packages"]["M_QY_05_Cloth"].lower()==CLOTH,"CL05 摘要错、重复或非核准原版 Cloth")
+    for name, tex in data["textures"].items():
+        require(tex.get("srgb") is name.endswith("_BaseColor") and tex.get("green") is name.endswith("_Normal")
+                and re.fullmatch("[0-9a-fA-F]{64}",tex.get("sha","")),name+" 通道或源图摘要错误")
+
+
+def package_digest(package,name,*,surface=False):
     """只查未烹饪 UE 包的路径和骨架注册标签。骨序与形态仍由同摘要的冷读负责。"""
     require(package.is_file(),"主包缺件 "+str(package))
     raw = package.read_bytes()
     require(raw.startswith(b"\xc1\x83\x2a\x9e"),f"{name} 不是 UE 包，检查 LFS 实物")
     require((ROOT+name+"\0").encode() in raw,f"{name} 包内路径不同")
-    if name!=SKELETON:
+    if surface and name in MATERIALS | {SKIN}:
+        group = {"M_QY_05_Head":"Portrait","M_QY_05_Cloth":"Arms"}.get(name)
+        required = MATERIALS if name==SKIN else {n for n in TEXTURES if n.startswith(f"T_QY_05_{group}_")}
+        actual = {n for n in SURFACES if n!=name and (ROOT+n+"\0").encode() in raw}
+        require(actual==required,name+" 包内材质或贴图引用不符")
+    if name in CLIPS | {SKIN}:
         refs = re.findall(rb"/Script/Engine\.Skeleton'([^'\0]+)'",raw)
         require(set(refs)=={(ROOT+SKELETON+"."+SKELETON).encode()},name+" 未引用同一正式骨架")
     if name==SKIN:
@@ -147,23 +171,46 @@ def package_digest(package,name):
     return hashlib.sha256(raw).hexdigest()
 
 
+def release_manifest(rig,data):
+    """CL05 4cb6215 的 LF 原件。先校准两份清单，再核 74 个未烹饪实物。"""
+    manifest = rig.with_name("Release.sha256")
+    for file,md5,sha in (
+        (rig,"58828ccb0bd3b3b10febd4565d0c817a","d833cc06027e38782f753f09868dc56ea4513eb688ed563fa569fcaea8fdc5b8"),
+        (manifest,"c09391f4b59e75464bbcec232398cd7e","17f3ef32838ab6b6d13f26b0b8ad08ea820faf35e19e94be11a9a49b667862bb")):
+        buf = file.read_bytes()
+        require(b"\r" not in buf and hashlib.md5(buf,usedforsecurity=False).hexdigest()==md5
+                and hashlib.sha256(buf).hexdigest()==sha,file.name+" 非核准 CL05 LF 发布原件")
+    expected = {relative:(data["packages"] | data["surface_packages"])[name]
+                for name,relative in (PACKAGES | SURFACES).items()}
+    found = qa.fields((name,digest) for digest,name in
+                      (row.split("  ",1) for row in manifest.read_text(encoding="utf8").splitlines()))
+    require(found==expected and len(found)==74,"两份 CL05 清单不一致")
+
+
 def verify_assets(rig, content, path=None):
     """无构建回执时仅验冷读实物，不能判为主工程发布。"""
     data = json.loads(rig.read_bytes(),object_pairs_hook=qa.fields)
     keys,samples = check_cold(data)
     stage = data.get("stage","cold")
+    current = path is not None or stage=="release" or any(k in data for k in ("surface_packages","surface_paths","all_package_count"))
     if path is not None:
         require(stage=="release",f"试装或未确认发布阶段 {stage}，正式复核须 TA10.1 release")
         record = json.loads(path.read_bytes(),object_pairs_hook=qa.fields)
         packed = json.dumps(record["files"],ensure_ascii=False,separators=(",",":")).encode()
         require(hashlib.sha256(packed).hexdigest()==str(record["digest"]).lower(),"实物清单摘要不符")
-    for name,relative in sorted(PACKAGES.items()):
+    if current:
+        surfaces(data)
+    if stage=="release":
+        release_manifest(rig,data)
+    package_paths = PACKAGES | (SURFACES if current else {})
+    for name,relative in sorted(package_paths.items()):
         package = content/relative.removeprefix("Content/")
-        digest = package_digest(package,name)
-        require(digest==data["packages"][name].lower(),name+" 实物与 TA 冷读摘要不符")
+        digest = package_digest(package,name,surface=current)
+        group = "surface_packages" if name in SURFACES else "packages"
+        require(digest==data[group][name].lower(),name+" 实物与 TA 冷读摘要不符")
         if path is not None:
             require(digest==str(record["files"].get(relative,"")).lower(),name+" 主构建缺包或摘要不符")
-    print("青衣",stage,"22 骨、39 键、三槽、63 段、65 包",keys,"采样键",samples,"回读点",qa.hash_file(rig))
+    print("青衣",stage,"22 骨、39 键、三槽、63 段",len(package_paths),"包",keys,"采样键",samples,"回读点",qa.hash_file(rig))
     if path is not None:
         return Release(path,record["digest"],ROOT+SKELETON+"."+SKELETON,data["engine"])
 
@@ -372,15 +419,21 @@ def bind_build(raw, tags, record, proof):
                 "运行模块与构建回执不符")
 
 
-def provenance(raw,tags,build,framing,proof,*,pie=False,realtime=True):
+def read_cert(proof,token):
+    path = proof.path.with_name(f"Receipt-Editor-{token}.json")
+    return json.loads(path.read_bytes(),object_pairs_hook=qa.fields)
+
+
+def provenance(raw,tags,build,framing,proof,*,pie=False,realtime=True,slate=None,editor_role="Slate"):
     binary = session(raw,tags,pie=pie,realtime=realtime)
     record = build_record(proof,build,framing)
     bind_build(raw,tags,record,proof)
     token = binary["run"]
-    cert = json.loads(proof.path.with_name(f"Receipt-Editor-{token}.json").read_bytes(),object_pairs_hook=qa.fields)
+    cert = read_cert(proof,token)
     origin = one(rows(raw,"Origin"),"来源")
-    require(str(cert["run"]).lower()==token.lower() and cert["receipt"]==record["id"] and cert["role"]==origin["role"]
-            and cert["unassisted"] is (not realtime)
+    role = editor_role if slate is not None else origin["role"]
+    require(str(cert["run"]).lower()==token.lower() and cert["receipt"]==record["id"] and cert["role"]==role
+            and cert["unassisted"] is (not realtime and slate is None)
             and all(cert[k]==record[k] for k in ("build","module","md5","sha256","paramsSHA256","files")),
             "场次回执与入口、模块或构建清单不一致")
     require(str(cert["logSHA256"]).lower()==hashlib.sha256(raw.encode("utf-8")).hexdigest(),
@@ -388,7 +441,19 @@ def provenance(raw,tags,build,framing,proof,*,pie=False,realtime=True):
     for key,name in (("origin","Origin"),("sources","Sources")):
         require(cert[key]==one([line for line in raw.splitlines() if "LogTemp: Display: M1"+name+" " in line],name),
                 "场次回执原始行不符 "+name)
-    print("  构建",record["id"],origin["role"],token,"DLL SHA256",record["sha256"])
+    if slate is not None:
+        require(pie and role in ("Slate","SlateOffscreen","PlayOnly") and origin["role"]=="PIE"
+                and origin["offscreen"]==str(int(role=="SlateOffscreen")) and cert["QA02Slate"]==slate.name,
+                "Slate 非专窗回执或实例号错误")
+        for key in ("QA02EndPIE","QA02Stopped"):
+            require(cert[key]==one([line for line in raw.splitlines() if "LogTemp: Display: "+key+" " in line],key),
+                    "Slate 退出回执错位")
+        frames = {f"Frame{i}.png":qa.hash_file(slate/f"Frame{i}.png") for i in ((0,) if role=="PlayOnly" else (0,19))}
+        require({k:v.lower() for k,v in cert["framesSHA256"].items()}==frames,"Slate 原帧与回执不符")
+    else:
+        require(not cert.get("QA02Slate") and not re.search(r"QA02(?:Origin|Input|Slate|Window)\b|SlatePlay",raw,re.I),
+                "自动键鼠必须单独核验")
+    print("  构建",record["id"],role,token,"DLL SHA256",record["sha256"])
     return record["id"],record["sha256"],binary["md5"].lower(),int(binary["bytes"]),record["digest"]
 
 
@@ -557,6 +622,10 @@ def verify_inputs(tags, sim, *, side=False):
         if keys[-1]:
             rounds += 1
             elapsed = 0.
+            reset = one([e for e in events if e["frame"]==f and e["event"]=="Reset"],f"f{f} F5")
+            current = any("near_lock_yaw_deg" in row for row in tags["HillCourt"]) or "pullCD" in s
+            qa.reset_sample(reset,s,run=one(tags["Run"],"运行")["run"] if current else None,
+                            mode="Tutorial" if rounds==2 else "Free")
         else:
             elapsed += dt
         require(s["round"] == row["round"] == str(rounds), f"f{f} F5 轮号不符")
@@ -682,13 +751,53 @@ def check_pts(probe, surface, expected):
     require(len(probe["streams"]) == 1, "含额外轨道，须查原片来源与 A/V 同步")
 
 
-def movie(path, surface, expected):
+def readback(base,raw,table,surface,hz,token,build,raw_root):
+    """54f332f。逐行复算偏移与摘要，整段原件用日志及独立场次回执双向核对。"""
+    source = one(rows(raw,"Raw"),"M1Raw")
+    origin = one(rows(raw,"Origin"),"M1Origin")
+    w,h = int(surface["width"]),int(surface["height"])
+    size = w*h*4
+    count = len(table)
+    path = raw_root/(token+".raw")
+    require(count>0 and min(w,h)>0 and token==source["run"]==origin["run"]
+            and origin["role"]=="Realtime"
+            and int(source["frames"])==count and int(source["bytes"])==path.stat().st_size==size*count,
+            "原帧场次、构建、帧数或字节长度不符")
+    digest = hashlib.sha256()
+    with base.with_suffix(".csv").open(encoding="utf-8-sig",newline="") as stream, path.open("rb") as original:
+        data = csv.reader(stream)
+        require(next(data,None)==COLUMNS+"run time_base raw offset bytes sha256".split(),"缺原件映射列")
+        for i,(actual,ref) in enumerate(zip(data,table,strict=True)):
+            chunk = original.read(size)
+            digest.update(chunk)
+            require(len(chunk)==size and actual==ref+[token,"1/90000",path.name,str(i*size),str(size),
+                    hashlib.sha256(chunk).hexdigest()],f"f{i} 同场原帧、偏移、时钟或摘要不符")
+        require(not original.read(1) and digest.hexdigest()==source["sha256"].lower(),"整份 M1Raw 摘要不符")
+    bindings = dict(run=token,build=build,receipt=origin["receipt"],hz=hz,width=w,height=h,
+                    frames=count,first=0,last=count-1,rawSHA256=digest.hexdigest(),
+                    logSHA256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+                    csvSHA256=qa.hash_file(base.with_suffix(".csv")),mp4SHA256=qa.hash_file(base.with_suffix(".mp4")))
+    return bindings
+
+
+def capture_bindings(base,raw,table,surface,hz,token,build,cert):
+    bindings = readback(base,raw,table,surface,hz,token,build,base.parent)
+    require(cert["run"]==token and cert["role"]=="Realtime" and cert["build"]==build
+            and cert["receipt"]==bindings["receipt"],"场次回执与原帧不符")
+    signed = cert["bindings"].copy()
+    require(signed.pop("reportSHA256","").lower()==qa.hash_file(base.with_suffix(".json")),
+            "同场 JSON 与回执不符")
+    compare(signed,bindings,"同场原件绑定")
+    return bindings
+
+
+def movie(path, surface, expected, bindings=None):
     result = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
                              "stream=codec_type,codec_name,width,height,time_base,start_pts,nb_frames:frame=pts,media_type",
                              "-of", "json", str(path)], capture_output=True, check=True)
     require(not result.stderr, f"ffprobe 解码异常 {result.stderr[:120]}")
     check_pts(json.loads(result.stdout), surface, expected)
-    batch.decode(path, len(expected))
+    batch.decode(path, len(expected),bindings=bindings)
     print("  影片逐帧解码与 PTS 相符，无音轨，实际出声与 A/V 同步未验")
 
 
@@ -743,10 +852,13 @@ def examine(base, hz, token, build, errors, *, hill_court=False, params=None, hi
     else:
         print("  未记录声音探针，音效事件未验")
     table = list(mapping(sim, views))
-    with base.with_suffix(".csv").open(encoding="utf-8-sig", newline="") as stream:
-        check("映射", check_table, csv.reader(stream), table)
     rec = receipt(raw, sim, views, hz, token)
-    check("影片", movie, base.with_suffix(".mp4"), rec["surface"], table)
+    if history:
+        with base.with_suffix(".csv").open(encoding="utf-8-sig", newline="") as stream:
+            check("映射", check_table, csv.reader(stream), table)
+    else:
+        rec["bindings"] = capture_bindings(base,raw,table,rec["surface"],hz,token,build,read_cert(proof,token))
+    check("影片", movie, base.with_suffix(".mp4"), rec["surface"], table,rec.get("bindings"))
     check("回执", compare, json.loads(base.with_suffix(".json").read_bytes(), object_pairs_hook=qa.fields), rec)
     report(tags, rec, table)
     assets = {k: v for k, v in one(tags["Assets"], "M1Assets").items() if k != "_line"}
@@ -754,6 +866,126 @@ def examine(base, hz, token, build, errors, *, hill_court=False, params=None, hi
     for dim, key in [("x", "width"), ("y", "height")]:
         require(one(re.findall(r"-res"+dim+r"=(\d+)", cmd), key) == rec["surface"][key], f"{key} 与启动行不符")
     return rec["run"]["branch"], rec["run"]["engine"], rec["surface"], assets, framing
+
+
+def resource_proof(raw,build):
+    """CL-12 46 秒固定步长专项。只验独立样本，不替代正式版本或 HUD 目验。"""
+    tags = qa.read_log(raw)
+    run = one(tags["Run"],"B7 场次")
+    hz = int(run["fps"])
+    require(hz in (30,60) and tags["closed"] and run["fixed"]=="1" and run["dirty"]=="0"
+            and run["build"]==build and "-m1resourceproof" in one(tags["engine"],"B7 启动行").split()
+            and not re.search(r"Fatal error|Unhandled Exception|LogWindows: Error:",raw),"B7 类型、版本或退出异常")
+    qa.validate_events(tags)
+    require(qa.trace_frames(tags,run,hz)==46*hz,"B7 专项长度错误")
+    events = tags["Event"]
+    sm = tags["Sample"]
+    r = 10*hz+1
+    expected = {hz//10:("Start",6),int(.95*hz+.5):("Cooldown",6),round(1.3*hz):("Start",7),
+                round(5.6*hz):("Exhausted",6),round(7.4*hz):("Start",6),
+                r:("Start",7),r+1:("Repeat",7),r+hz:("Cooldown",7),r+7*hz-1:("Cooldown",7),
+                r+7*hz:("Start",7),r+8*hz:("Exhausted",6),r+10*hz-1:("Exhausted",6),r+10*hz:("Start",6)}
+    released = {}
+    for begin in (22,34):
+        base = begin*hz+1
+        expected.update({base:("Start",7),base+7*hz-1:("Cooldown",7),
+                         base+7*hz+hz//2:("Start",7),base+10*hz-1:("Exhausted",6)})
+        for offset in (7*hz-1,7*hz+hz//3,10*hz-1,11*hz,12*hz-2):
+            released[base+offset] = ("上次出招仍在冷却，现已就绪" if offset<8*hz else
+                                     "上次斗气不足，现已就绪" if offset<12*hz-2 else "")
+    require([e["frame"] for e in events if e["event"]=="Reset"]==[0,10*hz,22*hz,34*hz]
+            and [e["frame"] for e in events if e["event"]=="Mode"]==[0,22*hz+1,34*hz+1]
+            and {s["frame"]:s["keys"][4] for s in sm if s["keys"][4]}=={f:v[1] for f,v in expected.items()},
+            "B7 主动按键、H 或 F5 不符")
+    marks = [e for e in events if e["event"] in ("Start","Cooldown","Exhausted")]
+    require([(e["frame"],e["event"]) for e in marks]==[(f,v[0]) for f,v in expected.items() if v[0]!="Repeat"],
+            "B7 未按计划拒绝或恢复")
+    actions = {e["frame"]:e for e in marks}
+    free = False
+    for f,s in enumerate(sm):
+        if s["keys"][6]:
+            free = not free
+        if f==0 or s["keys"][7]:
+            spent = serial = 0
+            deadline = {6:0.,7:0.}
+        if f in actions:
+            e = actions[f]
+            code = expected[f][1]
+            cost = 20 if code==6 else 30
+            before = 50-spent+3*e["t"]
+            reason = "Cooldown" if e["t"]<deadline[code]-.00001 else "Exhausted" if before<cost-.00001 else "Start"
+            require(reason==e["event"],f"f{f} 拒绝原因与战斗钟不符")
+            if reason=="Start":
+                require(e["action"]==("Pull" if code==6 else "Burst"),"B7 技能错误")
+                deadline[code] = e["t"]+(5 if code==6 else 7)
+                spent += cost
+                serial += 1
+            close(e["qi"],50-spent+3*e["t"])
+        t = float(s["t"])
+        require(s["run"]==run["run"] and s["mode"]==("Free" if free else "Tutorial")
+                and int(s["id"])==serial,f"f{f} B7 模式或重复出招")
+        close(s["qi"],50-spent+3*t)
+        for key,code in (("pullCD",6),("burstCD",7)):
+            close(s[key],max(0,deadline[code]-t))
+    require([(int(s["hits"]),int(s["chain"])) for s in (sm[end*hz-1] for end in (10,22,34,46))]
+            ==[(3,1),(1,0),(0,0),(0,0)],"B7 各轮结算错误")
+    checkpoints = {f:reason for f,(reason,_) in expected.items() if f<10*hz and reason!="Start"}
+    checkpoints.update({10*hz-1:"None",10*hz:"Reset"})
+    checkpoints.update({f:reason for f,(reason,_) in expected.items() if r<=f<22*hz})
+    checkpoints[22*hz-1] = "Finish"
+    rows = re.findall(r"(?:^|Display: )M1Resource (.*)",raw,re.M)
+    require(len(rows)==len(checkpoints)==raw.count("M1Resource "),"B7 资源检查点不全")
+    for row,(f,reason) in zip(rows,checkpoints.items(),strict=True):
+        item = qa.fields(re.findall(r"(\w+)=(\S+)",row))
+        s = sm[f]
+        require(item["expected"]==reason and item["errors"]=="0"
+                and all(item[k]==str(s[k]) for k in ("frame","round","id","hits")),
+                f"f{f} B7 资源检查点与事件或样本不符")
+        close(item["qi"],float(s["qi"]))
+        close(item["regen"],3*float(s["t"]))
+        if f<10*hz:
+            close(item["cd"],float(s["pullCD"]))
+            require(item["chains"]==s["chain"],f"f{f} B7 连招不符")
+        else:
+            for key,source in (("t","t"),("real","real"),("pull","pullCD"),("burst","burstCD")):
+                close(item[key],float(s[source]))
+    hints = re.findall(r"M1Released frame=(\d+) free=(\d+) id=(\d+) qi=(\S+) cd=(\S+) hint=(.*?) errors=0",raw)
+    require(len(hints)==len(released)==raw.count("M1Released "),"B7 就绪提示不完整")
+    for (f,is_free,serial,qi,cd,hint),(at,text) in zip(hints,released.items(),strict=True):
+        s=sm[at]
+        require(int(f)==at and hint==text and serial==s["id"] and int(is_free)==(s["mode"]=="Free"),
+                f"f{at} B7 提示、模式或清除不符")
+        close(qi,float(s["qi"]))
+        close(cd,float(s["burstCD"]))
+    print("B7 固定步长专项",hz,run["run"],len(sm),"帧，资源、冷却、恢复和提示日志自洽，HUD 待目验")
+
+
+def capture_only(root,raw_root,build):
+    """只读合样。无 Release 和正式场次回执时禁止调用正式入口结论。"""
+    errors = []
+    identities = set()
+    for hz,token,paths in discover(root.iterdir(),errors):
+        base = paths["log"].with_suffix("")
+        raw = paths["log"].read_bytes().decode("utf-8")
+        tags = qa.read_log(raw)
+        identity(tags,hz,token,build)
+        realtime(tags,hz)
+        binary = one(tags["Binary"],"同场模块")
+        origin = one(rows(raw,"Origin"),"来源")
+        require(binary["run"]==token==origin["run"] and tags["closed"],"模块或退出不符")
+        identities.add((binary["module"],binary["bytes"],binary["md5"],origin["receipt"],origin["assisted"]))
+        sim,views = rows(raw,"Realtime"),rows(raw,"Video")
+        validate_clocks(tags,sim,views,hz)
+        gameplay(tags,sim,hz)
+        table = list(mapping(sim,views))
+        rec = receipt(raw,sim,views,hz,token)
+        rec["bindings"] = readback(base,raw,table,rec["surface"],hz,token,build,raw_root)
+        compare(json.loads(paths["json"].read_bytes(),object_pairs_hook=qa.fields),rec)
+        movie(paths["mp4"],rec["surface"],table,rec["bindings"])
+        print(hz,token,"assisted",origin["assisted"],"帧数",len(table),"原件",rec["bindings"]["rawSHA256"])
+        report(tags,rec,table)
+    require(not errors and len(identities)==1,str(errors) or "两场模块或版本不同")
+    print("仅合样原件链复算，未签正式资产、场次回执、普通入口或 C2",identities)
 
 
 def discover(paths, errors):
@@ -803,6 +1035,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, nargs="?")
     parser.add_argument("--build")
+    parser.add_argument("--resource-proof",action="store_true",help="位置参数传单场 46s B7 专项日志，另传 --build")
+    parser.add_argument("--capture-only",type=Path,metavar="RAW_DIR",help="独立合样原帧目录，不签正式验收")
     asset_options(parser)
     parser.add_argument("--hill-court", action="store_true")
     parser.add_argument("--receipt", type=Path, help="同版干净构建回执")
@@ -817,9 +1051,19 @@ if __name__ == "__main__":
             print("仅核对冷读与包，未核正式入口、正式发布或实机效果")
             raise SystemExit(0)
         require(args.build,"双档复核需 --build")
+        if args.resource_proof:
+            require(not (args.receipt or args.rig or args.content or args.params or args.hill_court or args.history or args.capture_only),
+                    "B7 专项独立核对")
+            resource_proof(args.root.read_bytes().decode("utf-8"),args.build)
+            raise SystemExit(0)
+        if args.capture_only:
+            require(not (args.receipt or args.rig or args.content or args.params or args.hill_court or args.history),
+                    "合样原件核算不可混入正式入口参数")
+            capture_only(args.root,args.capture_only,args.build)
+            raise SystemExit(0)
         issues = audit(args.root, args.build, hill_court=args.hill_court, params=args.params,
                        history=args.history,proof=release(args))
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, csv.Error, subprocess.SubprocessError) as exc:
         parser.error(str(exc))
     for issue in issues:
         print("需复核", issue)

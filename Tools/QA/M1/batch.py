@@ -207,7 +207,10 @@ def inspect_images(root, label, tags):
         print(label,"550/220/170 自由、锁定，发尖与绳心横差估计 px",delta)
 
 
-def decode(path,n):
+def decode(path,n,*,bindings=None):
+    if bindings is not None:
+        require(path.name==f"Realtime-{bindings['hz']}-{bindings['run']}.mp4" and n==bindings["frames"]
+                and qa.hash_file(path)==bindings["mp4SHA256"],"待解码影片不属于此场")
     video = cv2.VideoCapture(str(path))
     previous = None
     count = 0
@@ -216,6 +219,8 @@ def decode(path,n):
             ok,frame = video.read()
             if not ok:
                 break
+            if bindings is not None:
+                require(frame.shape[:2]==(bindings["height"],bindings["width"]),f"f{count} 成片尺寸错误")
             require(frame.std()>1 and not np.array_equal(frame,previous), f"f{count} 近纯色或逐像素重复，须查片")
             previous = frame
             count += 1
