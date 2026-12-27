@@ -246,6 +246,18 @@ FInput ATrainingPawn::MotionInput(double Dt)
         const bool Cover=FParse::Param(FCommandLine::Get(),TEXT("M1CoverShots"));
         const bool PalmProof=BodyReview && FParse::Param(FCommandLine::Get(),TEXT("M1PalmProof"));
         const bool Controls=Cover && FParse::Param(FCommandLine::Get(),TEXT("M1ControlProof"));
+        if (FParse::Param(FCommandLine::Get(),TEXT("M1ResourceProof")))
+        {
+            // Spend the initial 50 through real inputs. Rejection and
+            // recovery must occur in the same round, with natural regen.
+            MotionFrames=10*Hz;
+            const auto At=[=,this](double T) { return Frame==FMath::RoundToInt(Hz*T); };
+            In.Mode=At(0.);
+            if (At(.1) || At(.8) || At(5.6) || At(7.4)) In.Attack=EMove::Pull;
+            if (At(1.)) In.Attack=EMove::Burst;
+            if (Frame>=3*Hz && Frame<3.3*Hz) In.Forward=-1.;
+            return In;
+        }
         if (FParse::Param(FCommandLine::Get(),TEXT("M1RetryProof")))
         {
             MotionFrames=26*Hz;
@@ -703,6 +715,24 @@ void ATrainingPawn::CheckMotion(double Dt)
         FMath::IsNearlyEqual(GetActorLocation().Z,90.+Loop.Height,.001) &&
         !(Loop.Airborne && Loop.Invulnerable()) && !Loop.Camera.Eye.ContainsNaN();
     if (!Valid) ++AuditErrors;
+    if (Study && FParse::Param(FCommandLine::Get(),TEXT("M1ResourceProof")))
+    {
+        const int Hz=Span/2;
+        const FName Reject=Frame==FMath::RoundToInt(.8*Hz) ? FName(TEXT("Cooldown")) :
+            Frame==FMath::RoundToInt(5.6*Hz) ? FName(TEXT("Exhausted")) : NAME_None;
+        if (!Reject.IsNone())
+        {
+            const bool Found=Loop.Events.ContainsByPredicate([&](const FCue& C){return C.Kind==Reject;});
+            const bool Late=Reject==TEXT("Exhausted");
+            if (!Found || Loop.Id!=(Late ? 2 : 1) || FMath::Abs(Loop.Qi-Loop.Regen-(Late ? 0. : 30.))>.001 ||
+                (Late ? Loop.PullCD>0. : Loop.PullCD>=4.6)) ++AuditErrors;
+        }
+        if (Frame+1==MotionFrames && (Loop.Id!=3 || Loop.Hits!=3 || Loop.Chains!=1 || Loop.PullCD<=0.)) ++AuditErrors;
+        if (!Reject.IsNone() || Frame+1==MotionFrames)
+            UE_LOG(LogTemp,Display,TEXT("M1Resource frame=%d round=%d id=%d expected=%s qi=%.3f regen=%.3f cd=%.4f hits=%d chains=%d errors=%d"),
+                Frame,Loop.Round,Loop.Id,*Reject.ToString(),Loop.Qi,Loop.Regen,Loop.PullCD,Loop.Hits,Loop.Chains,AuditErrors);
+        return;
+    }
     if (Frame%Span!=Span-1) return;
     if (Study)
     {
