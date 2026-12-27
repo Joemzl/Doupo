@@ -7,6 +7,7 @@
 | 类型 | 格式 | 用途 |
 | --- | --- | --- |
 | 主分支 | `main` | 稳定版本和研发基线 |
+| 归档 | `archive/chXX-lvXX-name-prototype` | 保留一个已封存的关卡原型，供追溯与对照，不接日常任务 |
 | 关卡 | `level/chXX-lvXX-name` | 同一关卡各小节的持续开发与集成 |
 | 功能 | `feat/scope/task-name` | 新功能、新资产 |
 | 修复 | `fix/scope/task-name` | 缺陷修复 |
@@ -45,6 +46,8 @@
 | 第 6 关 | 生死逃亡 | `level/ch01-lv06-escape` |
 
 表格登记名称。各关按研发计划分别建分支。
+
+第一关历史原型固定在 `archive/ch01-lv01-wutan-prototype`（`709ebc1`）。正式关卡从经确认的 `main` 建立或快进 `level/ch01-lv01-wutan`。归档分支不合入主干。需要复用时按任务核查来源、依赖和复测结果后单独引入。推送前核对目标分支和授权，保留远端既有历史。
 
 ## 创建、验收与合并
 

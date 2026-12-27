@@ -1,37 +1,18 @@
 # Doupo
 
-《斗破苍穹》UE 5.8 第三人称动作 RPG。首个综合可玩样板为第一章第 1 关「乌坦城 · 萧家后山修炼」。
+UE 5.8 第三人称动作 RPG。当前准备重做第一章第一关「乌坦城」的 1-3 萧家后山修炼。青衣 v01 与「月下独练」C 稿已确认，正式资产和体验仍需验收。
 
-**[项目任务清单](docs/project/TASKS.md)** 记录每项工作的负责人、状态、完成条件和交付依据。新对话从 [协作约定](AGENTS.md) 和对应专业入口接手。
+## 从这里开始
 
-## 打开工程
+- **领任务**　[岗位与协作约定](AGENTS.md) → [任务清单](docs/project/TASKS.md) → 任务指定的专业资料和技能。日常接单无需通读历史。
+- **排期和验收**　[路线与阶段条件](docs/project/ROADMAP.md) · [后山玩法及用例](docs/design/GD-06.md) · [美术交接](docs/art/ART_PIPELINE.md) · [资产索引](docs/art/ART_DIRECTION.md)
+- **查依据**　[决策](docs/project/DECISIONS.md) · [进度](docs/project/PROGRESS_LOG.md) · [分支规范](docs/project/GIT_BRANCHES.md) · [第一章剧情](docs/narrative/WORLDBUILDING.md)
 
-安装 Git LFS 后用 `git lfs pull` 取回二进制文件。正式客户端源码在 [Source/Doupo](Source/Doupo/)。首次使用请按[客户端交接](docs/engineering/README.md)编译 DoupoEditor，再打开 [Doupo.uproject](Doupo.uproject)。启动地图使用引擎模板，主工程暂未接入可玩关卡。
+## 选择工程版本
 
-- [青衣萧炎制作方案](docs/art/ART-17.md) 待制作人通知启动。[白衣版资产已清理](docs/art/ART-18.md)，主工程暂时没有角色预览。
-- `SourceArt/Characters/` 存放原画、Blender 工程、烘焙图和导出文件。`Content/Doupo/Characters/` 存放 UE 资产。重要角色统一按[角色、时期、服装](docs/art/ART_DIRECTION.md#重要角色的时期与服装)分目录，例如[萧炎 · 少年期 · 青衣](SourceArt/Characters/XiaoYan/Teen/QingYi/)。
-
-## 项目与进度
-
-| 想了解什么 | 查看 |
+| 目的 | 入口 |
 | --- | --- |
-| 本轮要做什么，谁在做 | [任务清单](docs/project/TASKS.md) |
-| 如何建分支、提交和合并 | [Git 分支规范](docs/project/GIT_BRANCHES.md) · 第一关 `level/ch01-lv01-wutan` |
-| 开发顺序与交付条件 | [开发路线](docs/project/ROADMAP.md) · [里程碑](docs/project/MILESTONES.md) |
-| 已经做过什么，哪些结论已确认 | [进度记录](docs/project/PROGRESS_LOG.md) · [决策记录](docs/project/DECISIONS.md) |
+| 准备正式制作 | 当前基线保留 [UE 客户端](Source/Doupo/) 和基础战斗规则。安装 Git LFS 后执行 `git lfs pull`，按[客户端交接](docs/engineering/README.md)编译并打开 [Doupo.uproject](Doupo.uproject)。此基线启动引擎模板地图 |
+| 回看上一轮 | [原型 709ebc1](https://github.com/Joemzl/Doupo/tree/archive/ch01-lv01-wutan-prototype/Handoff/M1) 的 `Handoff/M1/README.md` 提供试玩、录像和复测入口。需试玩时在独立工作树打开原型工程。实机使用本地试制资产，不代表正式美术管线已通过 |
 
-## 专业文档
-
-| 方向 | 入口 |
-| --- | --- |
-| 主策划 | [战斗设计与键位](docs/design/COMBAT.md) · [技能](docs/design/SKILLS.md) · [成长](docs/design/CHARACTER_GROWTH.md) |
-| 关卡与 Boss | [魔兽山脉试炼](docs/design/LEVELS/MOUNTAIN_TRIAL.md) · [紫晶翼狮王](docs/design/BOSS/AMETHYST_LION.md) |
-| 数值与手感 | [战斗数值](data/combat_params.json) · [手感基线](docs/design/COMBAT_FEEL.md) |
-| 美术 | [制作规范与交接模板](docs/art/ART_PIPELINE.md) · [方向与资产索引](docs/art/ART_DIRECTION.md) · [青衣萧炎](docs/art/ART-17.md) · [萧家后山](docs/art/ENVIRONMENTS/XIAO_FAMILY_HILL.md) |
-| 客户端与技术美术 | [客户端交接](docs/engineering/README.md) · [TA 交接](docs/tech-art/README.md) |
-| 剧情与演出 | [世界观与章节规划](docs/narrative/WORLDBUILDING.md) |
-| QA | [验收、三局试玩和调优记录](docs/qa/ACCEPTANCE_LIST.md) |
-
-## 首个可玩目标
-
-操控乌坦少年萧炎在后山修炼，移动、徒手普攻、闪避，以吸掌拉近训练靶并接八极崩。见[首个样板验收](docs/project/MILESTONES.md)。保留[魔兽山脉](docs/design/LEVELS/MOUNTAIN_TRIAL.md)白模用于战斗回归。
+白衣版与旧客户端已退役。往期任务和历史操作见[基线归档](docs/archive/BASELINE.md)。
