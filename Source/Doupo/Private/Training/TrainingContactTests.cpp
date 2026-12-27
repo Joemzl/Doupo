@@ -20,9 +20,10 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
         AddInfo(TEXT("C3 disabled. Use -Mode Tests -FitA -ContactTest with prepared geometry."));
         return true;
     }
+    const bool Yield=FParse::Param(FCommandLine::Get(),TEXT("M1Yield66"));
     auto Data=MakeShared<FContactGeometry>();
     auto& Geometry=*Data;
-    if (!Geometry.Load(FPaths::ProjectSavedDir()/TEXT("CL12/C3")))
+    if (!Geometry.Load(FPaths::ProjectDir()/TEXT("Config/Training/C3")))
     {
         AddError(TEXT("C3 geometry missing or stale. Rebuild using Tools/Training/contact.py."));
         return false;
@@ -79,8 +80,14 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
         TestFalse(TEXT("Off axis"),Query(108,0,35,0).During!=0);
     }
     TArray<uint8> Bytes;
-    if (!FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectSavedDir()/TEXT("CL12/C3/checks.bin"))) ||
+    if (!FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectDir()/TEXT("Config/Training/C3/checks.bin"))) ||
         Bytes.Num()!=1512 || FCrc::MemCrc32(Bytes.GetData(),Bytes.Num())!=0x8c3e8a8a) return false;
+    const FString Alt=TEXT("/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v01/");
+    if (!FPackageName::MountPointExists(Alt))
+        FPackageName::RegisterMountPoint(Alt,FPaths::ProjectSavedDir()/TEXT("FitA/Content")/Alt.RightChop(6));
+    auto Variant=MakeShared<FContactGeometry>();
+    if (Yield && !Variant->Load(FPaths::ProjectDir()/TEXT("Config/Training/C3"),true)) return false;
+    const auto& Runtime=Yield ? *Variant : Geometry;
     FMemoryReader Checks(Bytes);
     double Peak=0, CompressedPeak=0;
     int CompressedCases=0;
@@ -100,7 +107,8 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
             {
                 const FString Key=Slot<0 ? FString::Printf(TEXT("A_QY_Punch%d"),Punch) :
                     FString::Printf(TEXT("A_QY_Arc%d_%03d"),Punch,Geometry.Bands[Slot]);
-                auto* Seq=LoadObject<UAnimSequence>(nullptr,*(Mount+Key+TEXT(".")+Key));
+                const FString& Dir=Yield && Slot==0 ? Alt : Mount;
+                auto* Seq=LoadObject<UAnimSequence>(nullptr,*(Dir+Key+TEXT(".")+Key));
                 if (Seq) Seq->WaitOnExistingCompression();
                 return Seq && Seq->IsCompressedDataValid() ? Seq : nullptr;
             };
@@ -133,7 +141,7 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
             }
             const FTransform Root(FRotator(0,-90,0),FVector(0,X,0));
             const auto UE=Geometry.Query(Punch==2,Wrist,Arm,Root);
-            const auto Clock=Geometry.Strike(Punch,X,-1,Root,FVector::ZeroVector);
+            const auto Clock=Runtime.Strike(Punch,X,-1,Root,FVector::ZeroVector);
             const double Residual=FMath::Abs(UE.Front-Clock.Front);
             CompressedPeak=FMath::Max(CompressedPeak,Residual);
             ++CompressedCases;
@@ -151,9 +159,29 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
     }
     FLoop S;
     FString Error;
-    S.FistGeometry=Data;
+    S.FistGeometry=Yield ? Variant : Data;
     S.Camera.Framing.Legacy=false;
     if (!S.Initialize(Error)) { AddError(Error); return false; }
+    // Exercise the same helper as the close-range lesson, without drawing HUD.
+    for (bool Physical : {false,true})
+    {
+        auto Probe=S;
+        if (!Physical) Probe.FistGeometry.Reset();
+        Probe.P=Probe.T+FVector(0,140,0);
+        TArray<double> Timings;
+        int Count=0;
+        for (int K=0; K<360; ++K)
+        {
+            Probe.Camera.Yaw=-90+K%11-5;
+            const double Begin=FPlatformTime::Seconds();
+            Count+=Probe.InReach(Probe.Rules.Combo[0]);
+            Timings.Add((FPlatformTime::Seconds()-Begin)*1.e6);
+        }
+        Timings.Sort();
+        UE_LOG(LogTemp,Display,TEXT("M1C3HUD geometry=%d samples=360 accept=%d p50us=%.3f p95us=%.3f maxus=%.3f"),
+            Physical,Count,Timings[180],Timings[341],Timings.Last());
+        TestTrue(TEXT("HUD query cannot advance clocks"),Probe.Clock==0 && Probe.Real==0 && !Probe.Hits && !Probe.Id);
+    }
     FInput Punch,Jump;
     Punch.Attack=EMove::Punch1;
     Jump.Jump=true;

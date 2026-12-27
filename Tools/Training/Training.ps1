@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -30,7 +30,6 @@ $Branch = (git -C $Root branch --show-current)
 if (!$BuildId -or $BuildId -notmatch '^[0-9a-f]{40}$') { throw 'Cannot resolve Git HEAD' }
 $RunId = [guid]::NewGuid().ToString('N')
 $Tune = @("-M1Build=$BuildId","-M1RunId=$RunId","-M1Branch=$Branch")
-$TuneView = $Legacy -or ($PSBoundParameters.Keys | Where-Object { $_ -in 'Arm','LockArm','Shoulder','CloseAngle','FarAngle','HeightCm','Pitch' })
 if ($PSBoundParameters.ContainsKey('Reach')) { $Tune += "-M1Reach=$Reach" }
 if ($PSBoundParameters.ContainsKey('StopCm')) { $Tune += "-M1Stop=$StopCm" }
 if (git -C $Root status --porcelain -- Source Config Tools/Training Doupo.uproject Content/Doupo) { $Tune += '-M1Dirty' }
@@ -38,7 +37,7 @@ if ($Feedback) {
     if ($Mode -ne 'Court') { throw 'Feedback is only valid for Court' }
     $Tune += '-M1Feedback'
 }
-if ($Orbit) { $Tune += "-M1Orbit=$Orbit" }
+if ($PSBoundParameters.ContainsKey('Orbit')) { $Tune += "-M1Orbit=$Orbit" }
 if ($ContactTest) {
     if (!$FitA -or $Mode -ne 'Tests') { throw 'C3 readback requires -Mode Tests -FitA.' }
     $Tune += '-M1ContactTest'
@@ -52,6 +51,17 @@ if ($Study) {
     $Tune += '-M1Study'
 }
 if ($Short -and !$FitA) { throw 'Short studies require the FitA skeleton.' }
+if ($Yield66) {
+    if (!$C3 -or !$Arc) { throw 'Yield66 requires -C3 -Arc for both pose and geometry.' }
+    $Cards = Get-Content -LiteralPath "$Root/Saved/FitA/ue_yield.json" -Raw | ConvertFrom-Json
+    $Sub = 'Content/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v01'
+    foreach ($Name in 'A_QY_Arc1_066','A_QY_Arc2_066','A_QY_Arc3_066') {
+        if ((Get-FileHash -LiteralPath "$Root/Saved/FitA/$Sub/$Name.uasset").Hash -ne $Cards.packages.$Name) {
+            throw "Yield package mismatch $Name"
+        }
+    }
+    $Tune += '-M1Yield66'
+}
 if ($C3) {
     if (!$FitA) { throw 'C3 motion requires -FitA' }
     $Cards = Get-Content -LiteralPath "$Root/Saved/FitA/ue_c3.json" -Raw | ConvertFrom-Json
@@ -87,8 +97,11 @@ if ($Trace) { $Tune += '-M1Trace' }
 if ($Art27Original) { $Tune += '-M1Art27Original' }
 if ($Mode -in 'Motion','MotionMovie','Court') { $Tune += '-M1Motion' }
 if ($Legacy) { $Tune += '-M1Legacy' }
-elseif ($TuneView) {
-    $Tune += @("-M1Shoulder=$Shoulder","-M1Arm=$Arm","-M1LockArm=$LockArm","-M1Height=$HeightCm","-M1Pitch=$Pitch","-M1Far=$FarAngle","-M1Close=$CloseAngle")
+else {
+    $Lens = @{Shoulder='Shoulder'; Arm='Arm'; LockArm='LockArm'; HeightCm='Height'; Pitch='Pitch'; FarAngle='Far'; CloseAngle='Close'}
+    foreach ($Key in $Lens.Keys) {
+        if ($PSBoundParameters.ContainsKey($Key)) { $Tune += "-M1$($Lens[$Key])=$($PSBoundParameters[$Key])" }
+    }
 }
 if ($Unlocked) { $Tune += '-M1Unlocked' }
 if ($NoFX) { $Tune += '-M1NoFX' }

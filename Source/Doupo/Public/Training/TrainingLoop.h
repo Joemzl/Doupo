@@ -32,7 +32,7 @@ struct FFraming
 {
     bool Legacy = true;
     double FreeArm = 320, LockArm = 315, Height = 119, BasePitch = -11;
-    double FarAngle = 14, CloseAngle = 60;
+    double FarAngle = 14, CloseAngle = 60, Fov = 68;
 };
 
 struct FView
@@ -75,6 +75,7 @@ struct FGuide
     ELesson Step = ELesson::Approach;
     int32 Punches = 0;
     bool RetreatBlocked = false;
+    double LessonDistance = 140;
     bool Walked = false, Turned = false, Dodged = false;
     FString Hint;
     EChainBreak Reason = EChainBreak::None;
@@ -90,6 +91,7 @@ enum class EDodgeDir : uint8 { Forward, Back, Left, Right };
 
 struct FLoop
 {
+    bool ReadHillCourt();
     FRules Rules{};
     FView Camera;
     FGuide Guide;

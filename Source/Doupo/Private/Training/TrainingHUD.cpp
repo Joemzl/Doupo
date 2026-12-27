@@ -33,10 +33,10 @@ struct FTrainingLayout
 FString RangeLabel(const Doupo::Training::FLoop& S)
 {
     const double Cm = S.Distance();
-    for (double Limit : {140.,double(S.Rules.PullStop),double(S.Rules.Pull.Range)})
+    for (double Limit : {S.Guide.LessonDistance,double(S.Rules.PullStop),double(S.Rules.Pull.Range)})
     {
         if (FMath::Abs(Cm-Limit)>5.) continue;
-        const double Tolerance = Limit==140. ? .0001 : .000001;
+        const double Tolerance = Limit==S.Guide.LessonDistance ? .0001 : .000001;
         int32 Rounded = FMath::RoundToInt(Cm);
         if (Cm>Limit+Tolerance && Rounded<=Limit) ++Rounded;
         return FString::Printf(TEXT("%.2f 米"),Rounded/100.);
@@ -95,11 +95,11 @@ FString Objective(const Doupo::Training::FLoop& S)
     const double Distance = S.Distance();
     if (G.Step==ELesson::Approach)
     {
-        if (!S.Camera.Locked && G.Walked && !G.Turned && Distance<=140.0001)
+        if (!S.Camera.Locked && G.Walked && !G.Turned && Distance<=G.LessonDistance+.0001)
             return TEXT("轻移鼠标，或按 Tab 锁定木桩");
-        if (!G.Walked && Distance<=140.0001)
+        if (!G.Walked && Distance<=G.LessonDistance+.0001)
             return S.Camera.Locked ? TEXT("按 A 或 D 侧移一步") : TEXT("按 A 或 D 侧移一步，转向木桩");
-        if (S.Camera.Locked) return TEXT("按 W 走到木桩前 1.4 米内");
+        if (S.Camera.Locked) return FString::Printf(TEXT("按 W 走到木桩前 %s 米内"),*FString::SanitizeFloat(G.LessonDistance/100.));
         const FVector Path = S.T-S.P;
         const FVector Forward = FRotator(0,S.Camera.Yaw,0).Vector();
         const double Ahead = Forward | Path;
@@ -109,12 +109,13 @@ FString Objective(const Doupo::Training::FLoop& S)
     }
     if (G.Step==ELesson::Punch)
     {
-        if (Distance>140.0001) return TEXT("走回木桩前 1.4 米内，再连打三拳");
+        if (Distance>G.LessonDistance+.0001) return FString::Printf(TEXT("走回木桩前 %s 米内，再连打三拳"),*FString::SanitizeFloat(G.LessonDistance/100.));
         if (!S.Camera.Locked && (!S.InReach(S.Rules.Combo[FMath::Clamp(G.Punches,0,2)]) ||
             ((S.T-S.P).GetSafeNormal2D() | S.Aim())<.77))
             return TEXT("按 Tab 对准木桩，再点左键出拳");
         return TEXT("面向木桩，每拳命中后再点左键");
     }
+    if (G.Step==ELesson::Retreat && S.Airborne) return TEXT("落地后再按空格闪避");
     if (DisplayLesson(S)==ELesson::Punch)
         return TEXT("三拳命中，准备向后闪避");
     if (G.Step==ELesson::Retreat || G.Step==ELesson::Pull)
@@ -324,27 +325,27 @@ void ATrainingHUD::DrawHUD()
     {
         const float X = Screen.X/Scale, Y = FMath::Max(60.f,float(Screen.Y/Scale));
         const FLinearColor Mark = S.Camera.Locked ? Gold : Ivory;
-        if (S.Camera.Locked)
-        {
-            Diamond(X,Y,10,Mark);
-            Box(X-2,Y-2,4,4,Mark);
-        }
-        else { Line(X-7,Y-4,X,Y+2,Mark,2); Line(X+7,Y-4,X,Y+2,Mark,2); }
-        // At 320×220 the projected range can cross the second line of the lesson.
         const bool Beside = Compact && !Free && X<477 && Y<176;
-        // Keep the diamond at the post. During close orbits the player's
-        // projected upper body may cross it. Offset only the text to the free side.
+        float MarkX=X;
         FVector2D Chest;
-        float RangeX = Beside ? FMath::Min(X+65,W-46) : X;
-        if (!Beside && S.Camera.Locked && S.Distance()<180 &&
+        if (!Beside && S.Camera.Locked && S.Distance()<160. &&
             PlayerOwner->ProjectWorldLocationToScreen(S.Feet()+FVector(0,0,132),Chest,true))
         {
             const float DX=float(Chest.X/Scale)-X;
-            const float Avoid=(1.f-FMath::SmoothStep(85.f,175.f,FMath::Abs(DX)))*
-                (1.f-FMath::SmoothStep(100.f,175.f,FMath::Abs(float(Chest.Y/Scale)-Y+30)));
-            RangeX=FMath::Clamp(X+(DX<0 ? 112.f : -112.f)*Avoid,55.f,W-55.f);
+            const float Avoid=(1.f-FMath::SmoothStep(60.f,150.f,FMath::Abs(DX)))*
+                (1.f-FMath::SmoothStep(110.f,200.f,FMath::Abs(float(Chest.Y/Scale)-Y)))*
+                (1.f-FMath::SmoothStep(110.f,160.f,float(S.Distance())));
+            MarkX=FMath::Clamp(X+120.f*Avoid,55.f,W-55.f);
+            if (MarkX>X+26) Line(MarkX-12,Y,MarkX-26,Y+8,Mark,1.5f);
         }
-        const float RangeY = Beside ? FMath::Max(Y-11,139.f) : Y-41;
+        if (S.Camera.Locked)
+        {
+            Diamond(MarkX,Y,10,Mark);
+            Box(MarkX-2,Y-2,4,4,Mark);
+        }
+        else { Line(X-7,Y-4,X,Y+2,Mark,2); Line(X+7,Y-4,X,Y+2,Mark,2); }
+        const float RangeX=Beside ? FMath::Min(X+65,W-46) : MarkX;
+        const float RangeY=Beside ? FMath::Max(Y-11,139.f) : Y-41;
         Text(RangeLabel(S),RangeX,RangeY,19,Mark,true);
     }
     else
@@ -413,9 +414,14 @@ void ATrainingHUD::DrawHUD()
     {
         Key(Center-136,HintY-12,61,TEXT("左键"),G.Step==ELesson::Punch);
         Text(TEXT("出拳"),Center-63,HintY-9,19,Ivory);
-        Key(Center+15,HintY-12,61,TEXT("空格"),Display==ELesson::Retreat);
-        Text(S.DodgeCD>0 ? FString::Printf(TEXT("%.1f 秒"),FMath::CeilToInt(S.DodgeCD*10)/10.) :
-            FString(TEXT("闪避")),Center+88,HintY-9,19,S.DodgeCD>0 ? Gold : Ivory);
+        if (S.Airborne)
+            Text(TEXT("落地后可闪避"),Center+15,HintY-9,19,Ivory);
+        else
+        {
+            Key(Center+15,HintY-12,61,TEXT("空格"),Display==ELesson::Retreat);
+            Text(S.DodgeCD>0 ? FString::Printf(TEXT("%.1f 秒"),FMath::CeilToInt(S.DodgeCD*10)/10.) :
+                FString(TEXT("闪避")),Center+88,HintY-9,19,S.DodgeCD>0 ? Gold : Ivory);
+        }
     }
 
     auto Ability = [&](int Index,float X,const TCHAR* Title,double CD,double Total,double Cost)

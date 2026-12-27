@@ -15,7 +15,7 @@ void FGuide::Observe(double Distance, bool Walk, bool Turn, double Now)
     {
         Walked |= Walk;
         Turned |= Turn;
-        if (Walked && Turned && Distance<=140.0001) Step = ELesson::Punch;
+        if (Walked && Turned && Distance<=LessonDistance+.0001) Step = ELesson::Punch;
     }
     if (Step==ELesson::Retreat && Dodged && Distance>220 && Distance<=800)
     {

@@ -55,6 +55,7 @@ bool FLoop::Initialize(FString& Error)
 void FLoop::Reset()
 {
     const bool Free = Guide.Step==ELesson::Free;
+    const double Lesson=Guide.LessonDistance;
     const int32 NextRound = Round+1;
     const FRules Saved = Rules;
     const FFraming Framing = Camera.Framing;
@@ -75,6 +76,7 @@ void FLoop::Reset()
     StopDistance = Standoff;
     Round = NextRound;
     Qi = Rules.QiInitial;
+    Guide.LessonDistance=Lesson;
     if (Free) Guide.Step = ELesson::Free;
     Camera.Framing = Framing;
     if (!Framing.Legacy)
@@ -387,7 +389,9 @@ void FLoop::Advance(const FInput& In, double Dt)
     if (In.Mode)
     {
         const bool WasFree = Guide.Step==ELesson::Free;
+        const double Lesson=Guide.LessonDistance;
         Guide = FGuide();
+        Guide.LessonDistance=Lesson;
         if (!WasFree) Guide.Step = ELesson::Free;
         Emit(TEXT("Mode"));
     }
