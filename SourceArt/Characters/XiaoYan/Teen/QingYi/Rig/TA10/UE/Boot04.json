@@ -1,0 +1,179 @@
+{
+  "pieces": {
+    "QY_Boot_L": {
+      "before": 10363,
+      "after": 9897,
+      "dropped": 233,
+      "new_faces_changed": 824,
+      "min_dot": 0.9628295923639386,
+      "old_to_new_mm": 0.18787549436092377,
+      "new_to_old_mm": 0.08959700912237167,
+      "normal_max": 0.0006823264411650598,
+      "sole": 2308,
+      "front": 1154,
+      "boundary": 95
+    },
+    "QY_Boot_R": {
+      "before": 10111,
+      "after": 9599,
+      "dropped": 256,
+      "new_faces_changed": 859,
+      "min_dot": 0.9659272904379015,
+      "old_to_new_mm": 0.2162197381258011,
+      "new_to_old_mm": 0.09022009372711182,
+      "normal_max": 0.0018568899249657989,
+      "sole": 2177,
+      "front": 1089,
+      "boundary": 89
+    },
+    "QY_BootCuff_L": {
+      "before": 5074,
+      "after": 4248,
+      "dropped": 413,
+      "new_faces_changed": 1401,
+      "min_dot": 0.9662427536255618,
+      "old_to_new_mm": 0.18070492148399353,
+      "new_to_old_mm": 0.08991814404726028,
+      "normal_max": 0.00027693703304976225,
+      "sole": 0,
+      "front": 0,
+      "boundary": 366
+    },
+    "QY_BootCuff_R": {
+      "before": 5011,
+      "after": 4175,
+      "dropped": 418,
+      "new_faces_changed": 1419,
+      "min_dot": 0.9641008460329695,
+      "old_to_new_mm": 0.22980384528636932,
+      "new_to_old_mm": 0.09025097638368607,
+      "normal_max": 0.0007148658623918891,
+      "sole": 0,
+      "front": 0,
+      "boundary": 391
+    }
+  },
+  "totals": [
+    155148,
+    300426
+  ],
+  "tracks": {
+    "RunStart": {
+      "samples": 25,
+      "max_kept_mm": 0.0,
+      "silhouette_mm": 0.15582526848754696,
+      "floor_mm": -4.540648311376572,
+      "lowest_forefoot_mm": -4.332272801548243,
+      "feet_change_mm": 0.0,
+      "boot_cross": 0,
+      "forefoot_within_2mm": {
+        "L": 4,
+        "R": 5
+      }
+    },
+    "Run": {
+      "samples": 73,
+      "max_kept_mm": 0.0,
+      "silhouette_mm": 0.15594571313954475,
+      "floor_mm": -3.316099988296628,
+      "lowest_forefoot_mm": -3.1886810902506113,
+      "feet_change_mm": 0.0,
+      "boot_cross": 0,
+      "forefoot_within_2mm": {
+        "L": 10,
+        "R": 11
+      }
+    },
+    "RunStop": {
+      "samples": 25,
+      "max_kept_mm": 0.0,
+      "silhouette_mm": 0.10826253574313682,
+      "floor_mm": -0.6159332697279751,
+      "lowest_forefoot_mm": -0.39978668792173266,
+      "feet_change_mm": 0.0,
+      "boot_cross": 0,
+      "forefoot_within_2mm": {
+        "L": 13,
+        "R": 14
+      }
+    },
+    "PassSideL": {
+      "samples": 49,
+      "max_kept_mm": 0.0,
+      "silhouette_mm": 0.09949817262207716,
+      "floor_mm": -3.269165987148881,
+      "lowest_forefoot_mm": -2.9214913956820965,
+      "feet_change_mm": 0.0,
+      "boot_cross": 0,
+      "forefoot_within_2mm": {
+        "L": 11,
+        "R": 13
+      }
+    },
+    "PassSideR": {
+      "samples": 49,
+      "max_kept_mm": 0.0,
+      "silhouette_mm": 0.16472042069268866,
+      "floor_mm": -3.263057442381978,
+      "lowest_forefoot_mm": -2.922176383435726,
+      "feet_change_mm": 0.0,
+      "boot_cross": 0,
+      "forefoot_within_2mm": {
+        "L": 12,
+        "R": 11
+      }
+    },
+    "CircleL066": {
+      "samples": 61,
+      "max_kept_mm": 0.0,
+      "silhouette_mm": 0.1112908584212704,
+      "floor_mm": -0.5963639123365283,
+      "lowest_forefoot_mm": -0.33973169047385454,
+      "feet_change_mm": 0.0,
+      "boot_cross": 0,
+      "forefoot_within_2mm": {
+        "L": 24,
+        "R": 25
+      }
+    },
+    "CircleR066": {
+      "samples": 61,
+      "max_kept_mm": 0.0,
+      "silhouette_mm": 0.1107144447296946,
+      "floor_mm": -0.5619368748739362,
+      "lowest_forefoot_mm": -0.29899406945332885,
+      "feet_change_mm": 0.0,
+      "boot_cross": 0,
+      "forefoot_within_2mm": {
+        "L": 24,
+        "R": 25
+      }
+    },
+    "CircleL108": {
+      "samples": 49,
+      "max_kept_mm": 0.0,
+      "silhouette_mm": 0.08589527726519464,
+      "floor_mm": -1.4830452855676413,
+      "lowest_forefoot_mm": -1.1595430551096797,
+      "feet_change_mm": 0.0,
+      "boot_cross": 0,
+      "forefoot_within_2mm": {
+        "L": 19,
+        "R": 19
+      }
+    },
+    "CircleR108": {
+      "samples": 49,
+      "max_kept_mm": 0.0,
+      "silhouette_mm": 0.166100729981423,
+      "floor_mm": -1.5399346593767405,
+      "lowest_forefoot_mm": -1.1635073460638523,
+      "feet_change_mm": 0.0,
+      "boot_cross": 0,
+      "forefoot_within_2mm": {
+        "L": 19,
+        "R": 20
+      }
+    }
+  }
+}
