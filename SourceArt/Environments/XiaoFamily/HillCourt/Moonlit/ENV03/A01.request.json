@@ -1,0 +1,236 @@
+{
+  "state": "AUTHORIZED_ONCE",
+  "workflowId": "doupo-env03-moonlit-hill-a01",
+  "revision": 1,
+  "requestId": "env03-8c17381-moonlit-a01-7b3f2ace",
+  "input": {
+    "scene": "Doupo_ENV03_Moonlit_8c17381_A01",
+    "views": "{\"camera\":{\"authored_size\":[1920,1080],\"horizontal_fov_design\":68,\"yaw\":-90,\"pitch\":-14,\"pitch_limits\":[-62,14],\"shoulder\":45,\"pivot_z\":170,\"free_arm\":480,\"lock_arm\":580,\"near\":8,\"probe\":25,\"margin\":15,\"lock_samples\":\"capture in engine\",\"comparison_only_shoulder\":90},\"shots\":[{\"id\":\"A\",\"d\":550,\"P\":[0,350,0],\"T\":[0,-200,0],\"eye_free\":[45,815.742,286.123]},{\"id\":\"B220\",\"d\":220,\"P\":[0,350,0],\"T\":[0,130,0],\"eye_free\":[45,815.742,286.123]},{\"id\":\"B170\",\"d\":170,\"P\":[0,300,0],\"T\":[0,130,0],\"eye_free\":[45,765.742,286.123]}]}",
+    "layout": "{\"units\":\"UE cm; plan up -Y, right +X; Z up\",\"court\":{\"origin\":[0,0,0],\"radius\":600,\"thickness\":24,\"player_radius\":40,\"player_half_height\":90,\"player_center_max\":560,\"target_center_max\":574,\"min_center_gap\":66,\"empty_min\":[-150,-250,0],\"empty_max\":[150,450,270],\"back_view_y_max\":1000,\"camera_review_radius\":1182,\"jump_height\":90,\"dodge_sweep\":450},\"rock_proposals\":[{\"id\":\"L\",\"center_xy\":[-280,-315],\"height\":112,\"outline_xy\":[[-370,-325],[-322,-370],[-235,-363],[-190,-305],[-235,-260],[-345,-271]]},{\"id\":\"C\",\"center_xy\":[-50,-390],\"height\":164,\"outline_xy\":[[-160,-400],[-109,-475],[10,-448],[60,-355],[-33,-305],[-135,-324]]},{\"id\":\"R\",\"center_xy\":[260,-325],\"height\":88,\"outline_xy\":[[170,-337],[238,-390],[309,-378],[350,-305],[308,-260],[199,-269]]}],\"target\":{\"id\":\"SM_TrainingTarget\",\"count\":1,\"pivot\":[0,0,0],\"front\":\"+Y\",\"radius\":26,\"height\":160,\"lock_z\":100,\"marker_z\":175,\"visual_proposal\":{\"wood_radius\":20,\"wood_z\":[10,160],\"rope_z\":[88,120],\"rope_outer_radius\":26,\"rope_turns\":8,\"knot_side\":\"+X,+Y\",\"runners_center_x\":[-15,15],\"runner_size\":[8,34,10],\"bridge_size\":[30,14,8],\"bridge_center\":[0,0,6]}}}",
+    "clearance": "GD-08 47ebe78，UE cm，顶面 Z=0，圆场直径 1200 厚 24。出生脚底 (0,350,0) 面向 -Y，胶囊半径 40 半高 90，人物中心限半径 560。唯一运动靶直径 52 高 160，底心 (0,-200,0)，拉至 (0,130,0)，可达半径 574 内所有合法落点。X±150、Y[-250,450] 及其余可达处净空至 Z270，留衣摆、抬手和跳跃余量。后岩三块在 -Y 侧分件，交中心/投影/高度，按 40、26 分别扩轮廓验通路。移桩可过旧位，八向扫 450。出生后方至 Y1000 留空，场心半径约 1182 内防枝叶穿镜与露底，不改变活动边界。"
+  },
+  "baseline": {
+    "concept": "ART-24 C v01",
+    "sha256": "89a5054bc03a53a442365554b069e70d22c2f70902efe420845bc74c05187ce2",
+    "gd06_cm": {
+      "court_diameter_thickness": [
+        1200,
+        24
+      ],
+      "top": [
+        0,
+        0,
+        0
+      ],
+      "player_foot": [
+        0,
+        350,
+        0
+      ],
+      "yaw_deg": -90,
+      "capsule_radius_halfheight": [
+        40,
+        90
+      ],
+      "target_base": [
+        0,
+        -200,
+        0
+      ],
+      "target_diameter_height": [
+        52,
+        160
+      ],
+      "pulled_base": [
+        0,
+        130,
+        0
+      ],
+      "lane_xy_min_max": [
+        [
+          -150,
+          -250
+        ],
+        [
+          150,
+          450
+        ]
+      ],
+      "camera_rear_y": 1000,
+      "player_target_center_limits": [
+        560,
+        574
+      ],
+      "camera_distances": [
+        550,
+        220,
+        170
+      ],
+      "clear_z": 270,
+      "camera": {
+        "pivot_z": 170,
+        "right": 45,
+        "pitch": -14,
+        "pitch_range": [
+          -62,
+          14
+        ],
+        "arm_free_lock": [
+          480,
+          580
+        ],
+        "fov": 68,
+        "near": 8,
+        "probe": 25,
+        "margin": 15
+      },
+      "poses": [
+        {
+          "label": "A",
+          "P_y": 350,
+          "T_y": -200
+        },
+        {
+          "label": "B_pull",
+          "P_y": 350,
+          "T_y": 130
+        },
+        {
+          "label": "B_rush",
+          "P_y": 300,
+          "T_y": 130
+        }
+      ],
+      "dash": 450
+    },
+    "versions": {
+      "design": "47ebe78",
+      "client": "f0c07ae",
+      "rig": "8fa5003",
+      "art": "2578558",
+      "clientRocks": "5002dc3",
+      "approvedLayout": "03116a6"
+    },
+    "art27": {
+      "layout_sha256": "b0e3496e40ef9d2c59820965c642c7097503fd47ec2a924ad7fb3c33979f5778",
+      "images": {
+        "A": "9b30abc329c543ada6bad07f2b62793949036d8c3223a7afac0f8b37f7100e97",
+        "B220": "cc7ed166938a6c222df282ff39bfd0299d0fbf2c3d747a7b931ac63c51563a6f",
+        "B170": "8e6bdd6d425719a8de79c392738bf36aaa1c546efe16d910dfd1d86b45408df2",
+        "Plan": "f5ad8a4aa70f770f436b7d0e908fbcff769f84f1545c50ac0c8343d7b9c3020b",
+        "Post": "e6ad2b6a38c223c2f108ed9262520bd8deade63445071ca6d56bf9f527b744ef"
+      },
+      "offset_ue_cm": [
+        0,
+        40,
+        0
+      ],
+      "original_rocks": [
+        {
+          "id": "L",
+          "center_xy": [
+            -280,
+            -355
+          ],
+          "height": 112,
+          "outline_xy": [
+            [
+              -370,
+              -365
+            ],
+            [
+              -322,
+              -410
+            ],
+            [
+              -235,
+              -403
+            ],
+            [
+              -190,
+              -345
+            ],
+            [
+              -235,
+              -300
+            ],
+            [
+              -345,
+              -311
+            ]
+          ]
+        },
+        {
+          "id": "C",
+          "center_xy": [
+            -50,
+            -430
+          ],
+          "height": 164,
+          "outline_xy": [
+            [
+              -160,
+              -440
+            ],
+            [
+              -109,
+              -515
+            ],
+            [
+              10,
+              -488
+            ],
+            [
+              60,
+              -395
+            ],
+            [
+              -33,
+              -345
+            ],
+            [
+              -135,
+              -364
+            ]
+          ]
+        },
+        {
+          "id": "R",
+          "center_xy": [
+            260,
+            -365
+          ],
+          "height": 88,
+          "outline_xy": [
+            [
+              170,
+              -377
+            ],
+            [
+              238,
+              -430
+            ],
+            [
+              309,
+              -418
+            ],
+            [
+              350,
+              -345
+            ],
+            [
+              308,
+              -300
+            ],
+            [
+              199,
+              -309
+            ]
+          ]
+        }
+      ],
+      "approved_layout_sha256": "e2913e1360798fdeefd965f2328c8ef81dca9fb8ee25195a3beca907f17af415"
+    }
+  },
+  "pending": []
+}

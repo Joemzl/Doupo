@@ -1,0 +1,5 @@
+# Preserve native and exporter bytes for source hashes and package integrity.
+Genesis/** -text
+Portable/** -text
+Portable/**/*.bin filter=lfs diff=lfs merge=lfs -text
+Portable/collision/geometry.bin -filter -diff -merge -text

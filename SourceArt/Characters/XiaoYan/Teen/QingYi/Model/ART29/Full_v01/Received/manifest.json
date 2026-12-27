@@ -1,0 +1,63 @@
+{
+  "asset": "萧炎 · 少年期 · 青衣 · 全身自然姿",
+  "stage": "ART-29 workshop output for review",
+  "version": "v01",
+  "source": {
+    "task": "ART-27",
+    "revision": "65a8a896d30f4ef3125e0b10f4e268c3a0adf058",
+    "group": "Full",
+    "tool": "OpenAI ImageGen built-in",
+    "concept_sha256": "2aec6de5092a2b4343c94ad3215059fe8fd26278f70167c8d8522b902c1a0338",
+    "master_sha256": "8fed95b5bb56775011f820b7e39719ae9fc5ff1fdfd5d351fd7140c26df94759"
+  },
+  "license": "Project internal review; no external release",
+  "approved_for_release": false,
+  "flow": "Doupo_ART29_XiaoYan_Teen_QingYi_Full_H35_v01",
+  "node": "m_full",
+  "model": "tripo-3d-3.5",
+  "views": {
+    "main_view": {
+      "file": "Views/main_view.png",
+      "asset": "imported/7479ff44-32ec-4fd4-9645-77801d4139d4/main_view.png",
+      "sha256": "54fa41791f6328028a088a83185afadb1c5e6fd3c1d062c887e5e71aab5048e3"
+    },
+    "back_view": {
+      "file": "Views/back_view.png",
+      "asset": "imported/d21269eb-df74-4e38-b56e-7a85f57f4423/back_view.png",
+      "sha256": "1182ef764fbd025b24301a417f1c6c66465040275ef7c3aa0f66687f86fe2bfe"
+    },
+    "left_view": {
+      "file": "Views/left_view.png",
+      "asset": "imported/3d1f96f6-4c4a-4d64-9d70-f8080e34353f/left_view.png",
+      "sha256": "2f93be06fb5b1dc2c1afb12cd0c2587951c127d50895f3fee3bcf3ad47a1c1d5"
+    },
+    "right_view": {
+      "file": "Views/right_view.png",
+      "asset": "imported/88495465-6d04-4fc1-8c9f-fec480c0aa45/right_view.png",
+      "sha256": "9705358519ecb69e51ea984774c010e1e00e323cd6b2134cfad2a76d8bae344f"
+    }
+  },
+  "recipe_sha256": "f967a64dc3956660f31a524dbed45bc458a321c30d14fed875e019860941f51d",
+  "output": {
+    "run_id": "efcdb205-19a2-43a9-a772-8130ca0a1fc5",
+    "receipt_sha256": "715c426a0b452bf8736ae95bb268a8a57d77b80eff2fc8c570e7dfac2ccf9ab2",
+    "job_link": "verified",
+    "reused": true,
+    "settlement": "unknown",
+    "observed_original_request": true,
+    "file": "original.glb",
+    "sha256": "c91718680678f0a6ab28a49a6e6a0b41d3a0d179ae453f9063051d6273af007c",
+    "workshop_file": "ai-generated/0c6c0fb867b6cd2dec9312478e362ac900a67999b1efff08e2131dc788a2263c/original.glb",
+    "started_utc": "2026-12-27T13:52:28.2740000Z",
+    "job_id": "job-45c66e63-f9ae-4f6a-9f48-c1babb20e3c4",
+    "estimated_points": "unknown",
+    "request_id": "flow-cloud-a231465abebcd1495bdbf99d6edf73718509e55f729c707162efc8cf7f2641e8",
+    "history_reused": false,
+    "channel": "personal points",
+    "actual_points": "unknown",
+    "local": "succeeded",
+    "elapsed_seconds": 91.886,
+    "cloud": "succeeded",
+    "finished_utc": "2026-12-27T13:54:00.1600000Z"
+  }
+}

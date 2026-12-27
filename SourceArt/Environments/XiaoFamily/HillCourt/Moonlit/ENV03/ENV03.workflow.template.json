@@ -1,0 +1,113 @@
+{
+  "format": "age.workflow.v1",
+  "id": "doupo-env03-moonlit-hill-a01",
+  "title": "ENV-03 萧家后山 · 月夜修炼场局部 A01",
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "start",
+      "title": "核准场景名、双机位、拆件和净空",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "minLength": 1
+          },
+          "views": {
+            "type": "string",
+            "minLength": 1
+          },
+          "layout": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clearance": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "scene",
+          "views",
+          "layout",
+          "clearance"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "hill",
+      "kind": "agent",
+      "title": "Genesis 独立建场及双视角复核",
+      "model": "__SESSION_MODEL_PENDING__",
+      "inputs": {
+        "scene": {
+          "kind": "input",
+          "pointer": "/scene",
+          "valueType": "string"
+        },
+        "views": {
+          "kind": "input",
+          "pointer": "/views",
+          "valueType": "string"
+        },
+        "layout": {
+          "kind": "input",
+          "pointer": "/layout",
+          "valueType": "string"
+        },
+        "clearance": {
+          "kind": "input",
+          "pointer": "/clearance",
+          "valueType": "string"
+        }
+      },
+      "prompt": "仅在已核准个人订阅与场景输入的当前会话内用 AGE 内置 Genesis MCP。缺批准输入、缺工具、模型未核准、需要新费用或额外下载时立即停止并说明。禁止额外生成服务、商店采购、上传文件、修改全局设置或覆盖既有工程。用 project_create 新建 {{scene}}，保留单一原生编辑源。按已确认月下独练 C v01 制作一处可编辑的萧家后山月夜修炼场局部。机位 {{views}}。构图及模块 {{layout}}。尺度及安全范围 {{clearance}}。UE 坐标以厘米给出，Genesis 导出按米、Y 向上，核对 XYZ 到 XZY 的转换。以顶面中心为原点，面向负 Y，右方正 X。出生 A 与近身 B 的 550、220、170 cm 都要留自由和锁定视野。场地、三岩、树干与叶簇分层；做实土石接触、冷蓝林地、弯月、雾山与右侧山下少量暖灯屋檐，错开靶身和青衣剪影，近身拳面、牵引落点与青绿爆点均可见。只做一个独立可移动木靶 SM_TrainingTarget，标注正面、绳面半径与击打带上下沿，原点底心，地面无烘焙木靶或人物；不放角色、UI、玩法碰撞或出生逻辑。先验证建模图，再建模并保留材质源。保存源码与依赖，build_scene 后 inspect_scene 记录 A/B 预览、问题和警告。保留 export_scene 原生交付及 export_scene_model 的 portable 包，记录导出差异。返回场景与工程 ID、实际工具、源码和构建路径、构建报告与 sourceHash、A/B 图、完整导出目录、失败步骤及未验项。不得以工具发现或文字成功代替实物。"
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "title": "交回源、构建与导出证据",
+      "outputs": {
+        "result": {
+          "kind": "node",
+          "nodeId": "hill",
+          "pointer": "/text",
+          "valueType": "string"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "source": "start",
+      "target": "hill"
+    },
+    {
+      "id": "b",
+      "source": "hill",
+      "target": "end"
+    }
+  ],
+  "layout": {
+    "nodes": {
+      "start": {
+        "x": 0,
+        "y": 0
+      },
+      "hill": {
+        "x": 350,
+        "y": 0
+      },
+      "end": {
+        "x": 720,
+        "y": 0
+      }
+    }
+  },
+  "execution": {
+    "workDir": "__APPROVED_ABSOLUTE_WORKDIR__"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "state": "HOLD",
+  "workflowId": "doupo-env03-moonlit-hill-a01",
+  "revision": null,
+  "requestId": "env03-8c17381-moonlit-a01-7b3f2ace",
+  "input": {
+    "scene": "Doupo_ENV03_Moonlit_8c17381_A01",
+    "views": null,
+    "layout": null,
+    "clearance": "GD-08 47ebe78，UE cm，顶面 Z=0，圆场直径 1200 厚 24。出生脚底 (0,350,0) 面向 -Y，胶囊半径 40 半高 90，人物中心限半径 560。唯一运动靶直径 52 高 160，底心 (0,-200,0)，拉至 (0,130,0)，可达半径 574 内所有合法落点。X±150、Y[-250,450] 及其余可达处净空至 Z270，留衣摆、抬手和跳跃余量。后岩三块在 -Y 侧分件，交中心/投影/高度，按 40、26 分别扩轮廓验通路。移桩可过旧位，八向扫 450。出生后方至 Y1000 留空，场心半径约 1182 内防枝叶穿镜与露底，不改变活动边界。"
+  },
+  "baseline": {
+    "concept": "ART-24 C v01",
+    "sha256": "89a5054bc03a53a442365554b069e70d22c2f70902efe420845bc74c05187ce2",
+    "gd06_cm": {
+      "court_diameter_thickness": [
+        1200,
+        24
+      ],
+      "top": [
+        0,
+        0,
+        0
+      ],
+      "player_foot": [
+        0,
+        350,
+        0
+      ],
+      "yaw_deg": -90,
+      "capsule_radius_halfheight": [
+        40,
+        90
+      ],
+      "target_base": [
+        0,
+        -200,
+        0
+      ],
+      "target_diameter_height": [
+        52,
+        160
+      ],
+      "pulled_base": [
+        0,
+        130,
+        0
+      ],
+      "lane_xy_min_max": [
+        [
+          -150,
+          -250
+        ],
+        [
+          150,
+          450
+        ]
+      ],
+      "camera_rear_y": 1000,
+      "player_target_center_limits": [
+        560,
+        574
+      ],
+      "camera_distances": [
+        550,
+        220,
+        170
+      ],
+      "clear_z": 270,
+      "camera": {
+        "pivot_z": 170,
+        "right": 45,
+        "pitch": -14,
+        "pitch_range": [
+          -62,
+          14
+        ],
+        "arm_free_lock": [
+          480,
+          580
+        ],
+        "fov": 68,
+        "near": 8,
+        "probe": 25,
+        "margin": 15
+      },
+      "poses": [
+        {
+          "label": "A",
+          "P_y": 350,
+          "T_y": -200
+        },
+        {
+          "label": "B_pull",
+          "P_y": 350,
+          "T_y": 130
+        },
+        {
+          "label": "B_rush",
+          "P_y": 300,
+          "T_y": 130
+        }
+      ],
+      "dash": 450
+    },
+    "versions": {
+      "design": "47ebe78",
+      "client": "f0c07ae",
+      "rig": "8fa5003"
+    }
+  },
+  "pending": [
+    "ART-27 A/B 与布局拆件",
+    "GD-08 47ebe78 已接，待 ART-27 核图复核",
+    "当前会话插件与模型权限",
+    "个人订阅覆盖与剩余额度",
+    "制作人放行及原生写入范围"
+  ]
+}

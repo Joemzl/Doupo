@@ -2,7 +2,7 @@
 
 **适用剧情**　第一章第 1 关「乌坦城 · 萧家后山修炼」。按[角色资产规范](ART_DIRECTION.md#重要角色的时期与服装)使用 `XiaoYan_Teen_QingYi`。
 
-**仅方案，制作未启动。** 制作人发出正式通知后，各岗位按通知范围领取制作任务。本文不派工、不排期、不授权工坊消费。下列阶段均未执行。
+**当前进度**　用户确认 [M1 验收单](../qa/M1_ACCEPTANCE.md)后已启动。角色美术以[头部](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/README.md)和[身体](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/README.md)两次工坊原件为源。阶段放行查[任务清单](../project/TASKS.md)。本方案不另授权工坊消费。
 
 **用户决定**　白衣萧炎已废弃，仅留历史记录供复盘。停止把白衣版作为造型参考、生产底稿、技术占位、验收基线或回退方案。旧网格、贴图、绑定、纠正曲线和 UE 预览已按 [ART-18](ART-18.md) 清理。旧文档中的修补建议和历史任务状态不能视作继续制作的指令。
 
@@ -37,7 +37,7 @@
 ## 新流程的交付边界
 
 - **生成与建模**　按 [MagicLomix 技能](../../.agents/skills/magiclomix-modeling/SKILL.md)核实前置四图、画布、授权、运行与取回。[ART-22](ART-22.md) 只验过古戒单件。若脸发粘连、眼窝缺失或四面不一致，先排查输入与拆件，再对候选局部重拓扑。简单布带、戒环或袖口可在 Blender 补建。按[交接模板](ART_PIPELINE.md#交接模板)逐件说明实际采用范围。腰封试验面数不能充当角色预算。
-- **技术接口**　若制作人启动，TA 与客户端先约定参考姿势、骨名、层级、朝向、根运动、材质槽和性能预算。公共骨架兼容性单独评估，不预设沿用白衣版绑定。涉及公共变更由 TA 列出影响并统一发布；无论选用何种骨架，青衣独立蒙皮并重新验收。
+- **技术接口**　[TA 与客户端](../tech-art/TA-10.md)核对参考姿势、骨名、层级、朝向、根运动、材质槽和性能预算。公共骨架兼容性单独评估，不预设沿用白衣版绑定。涉及公共变更由 TA 列出影响并统一发布。青衣独立蒙皮并重新验收。
 - **文件与验收**　[源文件目录](../../SourceArt/Characters/XiaoYan/Teen/QingYi/)收录概念稿、[全身与头部四视图](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/README.md)和 ART-22 配件测试。模型状态见[任务清单](../project/TASKS.md)。引擎资产放在 `Content/Doupo/Characters/XiaoYan/Teen/QingYi/`。各岗在任务行登记「萧炎 · 少年期 · 青衣」、编辑人、路径与基准版本。每次交接附版本、机位、动作与问题帧、复测结果、未验项、已释放文件和接手人。资产只在本阶段检查通过后进入下一阶段。
 
 验收分别使用[动作样例说明](../../SourceArt/Characters/XiaoYan/Wutan/Animation/ANIM01/README.md)记录的风险动作和 [GD-06](../design/GD-06.md) 的玩法条件。历史帧号只用于定位旧问题，青衣应按新动作的蓄力、接触、回收与混合时刻记录。几何计数用于定位，最终同时检查侧视、正面和玩家实际镜头。

@@ -1,0 +1,243 @@
+{
+  "blend": "00ce5f2aeeedc6f017cab7239d47d175b84bde191cdb9ed25129c32104a944b6",
+  "model": "b117d8270ed3c8e40958743429cfa801ea26031422a24c30575f8240ab52dfaf",
+  "rig": "477d83b3450b896a8e63bf945ae1a471404f9b526f7db3edf7154f44cf70e8c4",
+  "base": "99a0b22791eb6f7edb7bdd5c8e560eeb97d376d3f6482e2559336c2458c7db36",
+  "clips": {
+    "DodgeBack": {
+      "low": -0.8505266159772873,
+      "hip": [
+        70.85036635398865,
+        86.80000305175781
+      ],
+      "chest": 0.8429431319236755,
+      "slip": 1.477574097484366,
+      "oldCurve": 88.26832634546813,
+      "hits": {}
+    },
+    "Dodge": {
+      "low": -0.8581638336181641,
+      "hip": [
+        71.34655117988586,
+        86.80000305175781
+      ],
+      "chest": 0.6034610271453857,
+      "slip": 1.4596592807021553,
+      "oldCurve": 88.26831621608086,
+      "hits": {}
+    },
+    "DodgeLeft": {
+      "low": -0.7230545394122601,
+      "hip": [
+        71.34655117988586,
+        86.80000305175781
+      ],
+      "chest": 0.8451758027076721,
+      "slip": 1.505700557254615,
+      "oldCurve": 88.26848165657744,
+      "hits": {}
+    },
+    "DodgeRight": {
+      "low": -0.7777619175612926,
+      "hip": [
+        71.34655117988586,
+        86.80000305175781
+      ],
+      "chest": 0.8451758027076721,
+      "slip": 1.5409541918943985,
+      "oldCurve": 88.26861333293292,
+      "hits": {}
+    },
+    "RefDodge": {
+      "low": -0.002595387923065573,
+      "hip": [
+        75.00578165054321,
+        90.82430005073547
+      ],
+      "chest": 0.8835948705673218,
+      "slip": 23.12423282716835,
+      "oldCurve": 100.04208450048625,
+      "hits": {}
+    },
+    "Jump": {
+      "low": -0.5405309610068798,
+      "hip": [
+        70.73968648910522,
+        177.83629298210144
+      ],
+      "chest": 0.8665624856948853,
+      "slip": 0.0,
+      "oldCurve": 0.0,
+      "hits": {}
+    },
+    "Sprint": {
+      "low": -0.45386780984699726,
+      "hip": [
+        71.60000205039978,
+        86.80000305175781
+      ],
+      "chest": 0.9133937358856201,
+      "slip": 0.22685962855363032,
+      "oldCurve": 0.0,
+      "hits": {}
+    },
+    "AirPunch1": {
+      "low": -0.5405309610068798,
+      "hip": [
+        70.73968648910522,
+        177.83629298210144
+      ],
+      "chest": 0.7745925188064575,
+      "slip": 0.0,
+      "oldCurve": 0.0,
+      "hits": {}
+    },
+    "AirPunch2": {
+      "low": -0.5405309610068798,
+      "hip": [
+        70.73968648910522,
+        177.83629298210144
+      ],
+      "chest": 0.7155129909515381,
+      "slip": 0.0,
+      "oldCurve": 0.0,
+      "hits": {}
+    },
+    "AirPunch3": {
+      "low": -0.5405309610068798,
+      "hip": [
+        70.73968648910522,
+        177.83629298210144
+      ],
+      "chest": 0.6077149510383606,
+      "slip": 0.0,
+      "oldCurve": 0.0,
+      "hits": {}
+    },
+    "AirPull": {
+      "low": -0.5405309610068798,
+      "hip": [
+        70.73968648910522,
+        177.83629298210144
+      ],
+      "chest": 0.8439894318580627,
+      "slip": 0.0,
+      "oldCurve": 0.0,
+      "hits": {}
+    },
+    "AirBurst": {
+      "low": -0.5405309610068798,
+      "hip": [
+        70.73968648910522,
+        177.83629298210144
+      ],
+      "chest": 0.4295918941497803,
+      "slip": 0.0,
+      "oldCurve": 0.0,
+      "hits": {}
+    }
+  },
+  "seams": {
+    "Jump_Land": {
+      "angle_deg": 0.0,
+      "location_cm": 0.0
+    },
+    "RunStart_Run": {
+      "angle_deg": 0.0,
+      "location_cm": 0.0
+    },
+    "Run_RunStop": {
+      "angle_deg": 0.0,
+      "location_cm": 0.0
+    },
+    "Land_DodgeBack": {
+      "angle_deg": 0.0,
+      "location_cm": 0.0
+    }
+  },
+  "timing": {
+    "AirBurst": {
+      "frames": 55,
+      "duration": 0.9,
+      "contact": 0.28,
+      "recovery": 0.4
+    },
+    "AirPull": {
+      "frames": 45,
+      "duration": 0.733125,
+      "contact": 0.18,
+      "recovery": 0.383125
+    },
+    "AirPunch1": {
+      "frames": 38,
+      "duration": 0.62,
+      "contact": 0.22,
+      "recovery": 0.34
+    },
+    "AirPunch2": {
+      "frames": 38,
+      "duration": 0.62,
+      "contact": 0.2,
+      "recovery": 0.32
+    },
+    "AirPunch3": {
+      "frames": 54,
+      "duration": 0.88,
+      "contact": 0.32,
+      "recovery": 0.46
+    },
+    "Dodge": {
+      "frames": 18,
+      "duration": 0.28,
+      "contact": -1.0,
+      "recovery": 0.25
+    },
+    "DodgeBack": {
+      "frames": 18,
+      "duration": 0.28,
+      "contact": -1.0,
+      "recovery": 0.25
+    },
+    "DodgeLeft": {
+      "frames": 18,
+      "duration": 0.28,
+      "contact": -1.0,
+      "recovery": 0.25
+    },
+    "DodgeRight": {
+      "frames": 18,
+      "duration": 0.28,
+      "contact": -1.0,
+      "recovery": 0.25
+    },
+    "Jump": {
+      "frames": 34,
+      "duration": 0.55,
+      "contact": -1.0,
+      "recovery": -1.0
+    },
+    "Land": {
+      "frames": 13,
+      "duration": 0.2,
+      "contact": -1.0,
+      "recovery": -1.0
+    },
+    "RunStart": {
+      "frames": 13,
+      "duration": 0.2,
+      "contact": -1.0,
+      "recovery": -1.0
+    },
+    "RunStop": {
+      "frames": 13,
+      "duration": 0.2,
+      "contact": -1.0,
+      "recovery": -1.0
+    }
+  },
+  "air1Checks": {
+    "0.055": [],
+    "0.28": [],
+    "0.35": []
+  }
+}

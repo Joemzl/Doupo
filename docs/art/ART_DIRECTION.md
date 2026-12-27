@@ -10,9 +10,9 @@
 
 | 对象 | 当前资料或设计需求 | 关联任务 |
 | --- | --- | --- |
-| 萧炎 · 少年期 · 青衣 | 第一章第 1 关后山修炼。[概念稿 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 已确认。[全身与头部正交四图](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/README.md)已交角色美术，三维另验 | ART-15、ART-17、ART-27 |
+| 萧炎 · 少年期 · 青衣 | 第一章第 1 关后山修炼。[概念稿 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 已确认。[全身与头部正交四图](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/README.md)已交角色美术。[头部原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/README.md)与[全身原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/README.md)分别接手拆件，交 TA 试绑 | ART-15、ART-17、ART-27 至 ART-29 |
 | 萧炎 · 少年期 · 青衣配件 | [黑色古戒试件](ART-22.md)用于验证自动化，需简化并修正拓扑，未正式接入 | ART-22 |
-| 萧家后山 · 修炼场 · 月夜 | [C「月下独练」v01 已确认](ENVIRONMENTS/XIAO_FAMILY_HILL.md)。出生与近身机位、实机表现待验 | ART-15、ART-10、ENV-01、ART-24 |
+| 萧家后山 · 修炼场 · 月夜 | [C「月下独练」v01 已确认](ENVIRONMENTS/XIAO_FAMILY_HILL.md)。[出生、近身和布局](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md)已对位。[本次原生建场](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.md)交场景岗修整，主美和客户端复核实机 | ART-24、ART-27、ENV-03 |
 | 负尺少年 | 评估头部、内搭、腰饰和靴子的复用。历练装、背带、玄重尺需兼顾越肩视野 | ART-03、TA-03 |
 | 紫晶翼狮王 | 区分常态与狂化，头部与双翼应帮助玩家判断攻击方向。参照 [Boss 规格](../design/BOSS/AMETHYST_LION.md) | ART-04 |
 | 魔兽山脉 | [祭坛、山道与平台的场景需求](ENVIRONMENTS/MOUNTAIN_TRIAL.md) | ART-05 |
@@ -37,8 +37,8 @@
 
 | 岗位 | 操作入口 | 已验证范围 |
 | --- | --- | --- |
-| 角色美术 | [MagicLomix 四视图建模](../../.agents/skills/magiclomix-modeling/SKILL.md) | [ART-22 古戒](ART-22.md)单件提交与取回，结算未知。整角待验。[AGE 角色试件](ART-13.md)仅供比例参考 |
-| 场景美术 | [AGE Studio 与 Genesis](../../.agents/skills/age-genesis/SKILL.md) | [ART-10 后山灰盒](ART-10.md)与 [ENV-01 导入验证](../../Handoff/ENV01/README.md)。月夜成景待验 |
+| 角色美术 | [MagicLomix 四视图建模](../../.agents/skills/magiclomix-modeling/SKILL.md) | [ART-22 古戒](ART-22.md)为历史单件。本轮头部和全身四图各提交一次，原件可读，两份回执均标记复用，结算未知。[AGE 角色试件](ART-13.md)仅供比例参考 |
+| 场景美术 | [AGE Studio 与 Genesis](../../.agents/skills/age-genesis/SKILL.md) | [ART-10 后山灰盒](ART-10.md)与 [ENV-01 导入验证](../../Handoff/ENV01/README.md)只作历史参照。本轮核对原生源码、构建、重开与导出，见 [TA 复核](../tech-art/TA-10.md) |
 
 ## 交付位置
 

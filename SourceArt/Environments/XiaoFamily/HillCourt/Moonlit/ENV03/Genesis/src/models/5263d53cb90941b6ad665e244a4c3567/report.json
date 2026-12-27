@@ -1,0 +1,166 @@
+{
+  "ok": true,
+  "runId": "5263d53cb90941b6ad665e244a4c3567",
+  "graph": "src/models/5263d53cb90941b6ad665e244a4c3567/graph.json",
+  "reportPath": "src/models/5263d53cb90941b6ad665e244a4c3567/report.json",
+  "inputVersion": {
+    "kind": "inline",
+    "sha256": "dbfb6a709d12bae6c46ab91c22b4f6081e34ac1d61298ffb9db2d305134ff640",
+    "bytes": 242,
+    "graphVersion": 1
+  },
+  "hash": "d21b94aa1a1349afbbf41e5e362180a65272459db3346db42c9282dd99ee47c3",
+  "parameters": {},
+  "outputs": {
+    "court": {
+      "module": "src/models/5263d53cb90941b6ad665e244a4c3567/court.ts",
+      "delivery": "native",
+      "bytes": 52329,
+      "loadModelArguments": [
+        "materials"
+      ],
+      "materialSlots": [
+        "$unassigned"
+      ],
+      "report": {
+        "points": 288,
+        "vertices": 864,
+        "polygons": 146,
+        "triangles": 572,
+        "edges": 432,
+        "bounds": {
+          "min": [
+            -6,
+            -0.12,
+            -6
+          ],
+          "max": [
+            6,
+            0.12,
+            6
+          ]
+        },
+        "area": 235.16997322343684,
+        "signedVolume": 27.13474849222813,
+        "volume": 27.13474849222813,
+        "watertight": true,
+        "boundaryEdges": 0,
+        "nonManifoldEdges": 0,
+        "inconsistentEdges": 0,
+        "isolatedPoints": 0,
+        "components": [
+          {
+            "faces": 146,
+            "signedVolume": 27.13474849222816
+          }
+        ],
+        "attributes": {
+          "point": {},
+          "vertex": {},
+          "prim": {},
+          "detail": {}
+        },
+        "groups": {
+          "point": {},
+          "prim": {}
+        },
+        "materials": 0,
+        "warnings": [],
+        "selfIntersectionsChecked": false,
+        "nativeGeometry": {
+          "format": "three-static-v1",
+          "materialSlots": [
+            "$unassigned"
+          ],
+          "vertices": 576,
+          "triangles": 572,
+          "instances": 1,
+          "materialPolicy": "explicit-project-binding"
+        }
+      }
+    },
+    "post": {
+      "module": "src/models/5263d53cb90941b6ad665e244a4c3567/post.ts",
+      "delivery": "native",
+      "bytes": 24753,
+      "loadModelArguments": [
+        "materials"
+      ],
+      "materialSlots": [
+        "$unassigned"
+      ],
+      "report": {
+        "points": 128,
+        "vertices": 384,
+        "polygons": 66,
+        "triangles": 252,
+        "edges": 192,
+        "bounds": {
+          "min": [
+            -0.2,
+            -0.75,
+            -0.2
+          ],
+          "max": [
+            0.2,
+            0.75,
+            0.2
+          ]
+        },
+        "area": 2.1351225734165267,
+        "signedVolume": 0.18819290943275635,
+        "volume": 0.18819290943275635,
+        "watertight": true,
+        "boundaryEdges": 0,
+        "nonManifoldEdges": 0,
+        "inconsistentEdges": 0,
+        "isolatedPoints": 0,
+        "components": [
+          {
+            "faces": 66,
+            "signedVolume": 0.1881929094327564
+          }
+        ],
+        "attributes": {
+          "point": {},
+          "vertex": {},
+          "prim": {},
+          "detail": {}
+        },
+        "groups": {
+          "point": {},
+          "prim": {}
+        },
+        "materials": 0,
+        "warnings": [],
+        "selfIntersectionsChecked": false,
+        "nativeGeometry": {
+          "format": "three-static-v1",
+          "materialSlots": [
+            "$unassigned"
+          ],
+          "vertices": 256,
+          "triangles": 252,
+          "instances": 1,
+          "materialPolicy": "explicit-project-binding"
+        }
+      }
+    }
+  },
+  "trace": [
+    {
+      "id": "earth",
+      "type": "Cylinder",
+      "cached": false,
+      "milliseconds": 0.9176000000006752,
+      "elements": 1152
+    },
+    {
+      "id": "heartwood",
+      "type": "Cylinder",
+      "cached": false,
+      "milliseconds": 0.2713999999978114,
+      "elements": 512
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "file_sha256": "5d6b25463af93828fc2fefe2e3af64d5722064eaa321debd6b197f66c25e8516",
+  "vertices": 46521,
+  "triangles": 79770,
+  "materials": 1,
+  "images": {
+    "Color": [
+      [
+        2048,
+        2048
+      ],
+      "sRGB",
+      true
+    ],
+    "NormalGL": [
+      [
+        2048,
+        2048
+      ],
+      "Non-Color",
+      true
+    ],
+    "ORM": [
+      [
+        2048,
+        2048
+      ],
+      "Non-Color",
+      true
+    ]
+  },
+  "low": [
+    -0.47372013330459595,
+    -0.49008119106292725,
+    -0.48167121410369873
+  ],
+  "high": [
+    0.4740123450756073,
+    0.4906211495399475,
+    0.4817715585231781
+  ],
+  "size": [
+    0.9477324485778809,
+    0.9807023406028748,
+    0.9634428024291992
+  ],
+  "morphs": false,
+  "groups": 0,
+  "zero_area": 0,
+  "unique_xyz": 39883,
+  "index_edges": {
+    "2": 113223,
+    "1": 12864
+  },
+  "geometric_edges": {
+    "2": 119655
+  },
+  "split_pairs": 6432,
+  "uv_pairs": 6432,
+  "bad_winding": 0,
+  "component_sizes": [
+    39883
+  ],
+  "chin": [
+    0.2969937026500702,
+    0.002994293812662363,
+    -0.43198883533477783
+  ],
+  "cut_center": [
+    0.03137968108057976,
+    0.005307450890541077,
+    -0.4801953434944153
+  ],
+  "cut_count": 359,
+  "scale_for_27_2": 0.2976710326123879,
+  "whole_height_cm": 28.67890049907845,
+  "cut_z_cm": 145.32109950092155,
+  "eye_line_cm": 156.32663418520204,
+  "ear_range_cm": [
+    151.99254395036567,
+    158.2714182649363
+  ],
+  "rigid_yaw_pitch_deg": {
+    "0,0": {
+      "max_rigid_error_mm": 0.000123,
+      "cut_displacement_cm": 0.0,
+      "jaw_z_cm": 146.8,
+      "rear_tip_z_cm": 146.011
+    },
+    "-45,0": {
+      "max_rigid_error_mm": 0.000127,
+      "cut_displacement_cm": 3.0915,
+      "jaw_z_cm": 146.8,
+      "rear_tip_z_cm": 146.011
+    },
+    "45,0": {
+      "max_rigid_error_mm": 0.000127,
+      "cut_displacement_cm": 3.0915,
+      "jaw_z_cm": 146.8,
+      "rear_tip_z_cm": 146.011
+    },
+    "0,20": {
+      "max_rigid_error_mm": 0.000151,
+      "cut_displacement_cm": 2.525,
+      "jaw_z_cm": 144.379,
+      "rear_tip_z_cm": 147.991
+    },
+    "0,-20": {
+      "max_rigid_error_mm": 0.000257,
+      "cut_displacement_cm": 2.525,
+      "jaw_z_cm": 149.788,
+      "rear_tip_z_cm": 144.693
+    },
+    "-45,20": {
+      "max_rigid_error_mm": 0.000145,
+      "cut_displacement_cm": 5.1598,
+      "jaw_z_cm": 144.379,
+      "rear_tip_z_cm": 147.991
+    },
+    "45,-20": {
+      "max_rigid_error_mm": 0.000255,
+      "cut_displacement_cm": 5.0298,
+      "jaw_z_cm": 149.788,
+      "rear_tip_z_cm": 144.693
+    },
+    "reset": {
+      "max_rigid_error_mm": 0.000123,
+      "cut_displacement_cm": 0.0,
+      "jaw_z_cm": 146.8,
+      "rear_tip_z_cm": 146.011
+    }
+  }
+}

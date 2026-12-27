@@ -321,3 +321,13 @@ CL-12 `5002dc3` 的首轮无窗口联调日志 `Saved/W/CL-12/Saved/CL12/FirstTe
 主美 [ART-27 后山设计](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md) `2578558` 的五张设计稿校验通过。原稿三岩背面最窄处可通行余量依次为 −1.33、−6.41、0.19 厘米。主策划与场景美术复算，按[本次定位调整](DECISIONS.md)分别余 27.53、32.65、31.77 厘米。CL-12 据此复测 A2 沿半径 546 双向绕场、B3 中线通而桩边擦岩与 C4 遮挡。B 图木桩偏大，按真实 52 厘米直径入场。
 
 **联调返修**　ANIM-03 `9c67fb0` 的原速双机位抽帧盲看方向四项正确，5.067–5.083 秒后靴近地时地网仍移动明显，10.000–10.050 秒蹬伸偏弱。退回动作岗对照修订，TA 核真实支撑。主策划按 `b7213ee` 核对 30/60 Hz 固定步长的各四轮有效战果和各 24 段专项。首版漏查跨落地事件顺序和当前参数的逐帧后闪，已交客户端补测。无渲染样本不作 C2 帧率及原速画面验收。
+
+**PM-24 角色样件及续派**　角色岗按 `65a8a89` 的 Head 四路提交一次，制作人复查 [本次头部](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/README.md) 清单、工坊回执与独立副本，运行 `0d77dbe5-62aa-43fe-86aa-4bb214702950`。提交约 21:38，21:42 已收到成功回执，时间为本机观察。请求与作业关联通过，标记复用，结算未知。GLB 79,770 三角，含三张 2048 方图。TA 和主美复核位置合并后无开口，基础脸型、发束和耳颈可用。右侧 38° 远瞳遮挡，眼区与颈根需拆分，后发与领口待装配。按专业结论保留原件续修，放行 ART-29 整身体型粗模，暂不放行正式绑定或精制。
+
+**岗位接手复查**　制作人核查八个原专业对话的实际岗位读取和技能执行。主策划、动作采用 game-feel 与 camera-systems，主美采用 create-game-assets、camera-systems 与两项工坊技能，角色美术采用 create-game-assets 和 magiclomix-modeling，场景美术采用 age-genesis，TA 采用 create-game-assets 和 unreal-cpp-gameplay，特效采用 unreal-niagara、game-feel、performance-optimization，客户端采用 unreal-cpp-gameplay、game-feel、camera-systems 和 performance-optimization。确认已有对话按配置执行，未据此认定客户端自动选择自定义岗位。
+
+**PM-24 场景与全身小样**　[Genesis A01](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.md) 修订 1 一次运行约 668 秒。制作人复核 1,542 件离线构建摘要、导出依赖和源版本。TA 与客户端独立读回 44 个网格、149,325 三角、51 材质。主美复核机位和三岩位置。放行基于实际导出件的空间修整与独立地图，暂不放行视觉成品。三岩越线、地面共面、退化面和七项导出告警交场景岗处理，同时改善木靶与中岩叠影、远山林地和灯窗。全身作业 `job-45c66e63-f9ae-4f6a-9f48-c1babb20e3c4` 已取得 GLB。工坊两项授权各用一次，未见额外收费提示，复用和账户实扣分别记录，禁止重提。
+
+**动作与联调**　两份无标识原速盲审均选[下排 C](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Guard.mp4)。保留 B 支撑及独立回架，修首段 f34–35 后手收肋，实机再定。30/60 Hz 固定步长回放两组战果成立，逐帧截图吞吐约 18 FPS，不能证明实机帧率。QA 另查到同轮多次闪避的蹬离标志未重置，交客户端补反例。
+
+**PM-24 整身复验**　[ART-29](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/README.md) 运行 `efcdb205-19a2-43a9-a772-8130ca0a1fc5`，工坊节点耗时 91.886 秒，四路输入与取回件相符。全身 GLB 共 239,460 三角和三张 2048 方图，回执标记复用，首次请求和作业关联可查，账户结算未知。主美核对衣装和带尾，TA 核对 UV 缝、腕距和头身对位，制作人确认可拆件试绑。整身原头只作对位，采用 ART-28 修形头。双手、独立古戒、摆尾、高领及发束需要动态复核。
