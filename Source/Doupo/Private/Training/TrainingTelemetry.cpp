@@ -10,6 +10,7 @@
 #include "SceneView.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Misc/Guid.h"
 #include "Misc/EngineVersion.h"
 #include "Misc/SecureHash.h"
@@ -187,7 +188,8 @@ FInput ATrainingPawn::MotionInput(double Dt)
         const bool ContactShots=FParse::Param(FCommandLine::Get(),TEXT("M1ContactShots"));
         const bool JumpFollow=FParse::Param(FCommandLine::Get(),TEXT("M1JumpFollow"));
         const bool Cover=FParse::Param(FCommandLine::Get(),TEXT("M1CoverShots"));
-        const int Slots=Cover ? 37 : JumpFollow ? 6 : ContactShots ? 35 : BodyReview ? 16 : StepReview ? (Circles[0] ? 6 : 4) : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
+        const bool PalmProof=BodyReview && FParse::Param(FCommandLine::Get(),TEXT("M1PalmProof"));
+        const int Slots=PalmProof ? 25 : Cover ? 37 : JumpFollow ? 6 : ContactShots ? 35 : BodyReview ? 16 : StepReview ? (Circles[0] ? 6 : 4) : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
         MotionFrames=Slots*Span;
         if (Slot>=Slots) return In;
         if (Tick==0)
@@ -235,6 +237,12 @@ FInput ATrainingPawn::MotionInput(double Dt)
                 if (Slot>=4 && Slot<13) { Loop.T.Y=-240; Loop.P.Y=85; }
                 if (Slot==4) { Loop.T={115,-430,0}; Loop.P={115,120,0}; }
                 if (Slot==13 || Slot==15) Loop.P.Y=40;
+                if (PalmProof && Slot>=16)
+                {
+                    Loop.Camera.Yaw=Slot==18 ? 90 : -90;
+                    Loop.Facing=FRotator(0,Loop.Camera.Yaw,0).Vector();
+                    Loop.P.Y=Loop.T.Y+(Slot==16 ? 66 : Slot==17 ? 395 : Slot==19 ? 550 : 220);
+                }
             }
             if (StepReview)
             {
@@ -262,6 +270,17 @@ FInput ATrainingPawn::MotionInput(double Dt)
                 In.Right=Slot<2 ? 1. : -1.;
                 if (Slot%2==0) In.Yaw=In.Right*60.*Dt;
             }
+            return In;
+        }
+        if (PalmProof && Slot>=16)
+        {
+            if (AtTime(.4)) In.Attack=EMove::Burst;
+            const int Next=FMath::CeilToInt(.68*Hz);
+            In.Reset=Slot==20 && Tick==Next;
+            In.Mode=Slot==21 && Tick==Next;
+            In.Jump=Slot==22 && AtTime(.30);
+            In.Dodge=Slot==23 && (AtTime(.73333) || AtTime(.90));
+            if (In.Dodge) In.Right=1;
             return In;
         }
         if (Cover && Slot>=27)
@@ -549,6 +568,12 @@ void ATrainingPawn::CheckMotion(double Dt)
             else if (Loop.LandedAt<.84 || Loop.LandedAt>.88 || Loop.Camera.Locked!=(Slot%2==1) ||
                 FMath::Abs(Loop.P.X)<50. || Loop.P.Y>10.) ++AuditErrors;
             UE_LOG(LogTemp,Display,TEXT("M1JumpExit slot=%d landed=%.6f lock=%d p=%s"),Slot,Loop.LandedAt,Loop.Camera.Locked,*Loop.P.ToString());
+        }
+        if (BodyReview && FParse::Param(FCommandLine::Get(),TEXT("M1PalmProof")))
+        {
+            if (Slot==14 && (Loop.Hits!=2 || Loop.Chains!=1)) ++AuditErrors;
+            if (Slot>=16 && Loop.Hits!=int(Slot!=18 && Slot!=19 && Slot!=20)) ++AuditErrors;
+            if (StrokeBorn>=0 || (PalmStroke && PalmStroke->IsVisible())) ++AuditErrors;
         }
         if (FParse::Param(FCommandLine::Get(),TEXT("M1ContactShots")))
         {

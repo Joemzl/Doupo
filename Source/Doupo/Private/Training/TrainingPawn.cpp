@@ -141,6 +141,13 @@ void ATrainingPawn::BeginPlay()
             Wave->SetWorldLocation(FVector(0,100,4));
             Wave->SetVisibility(true);
         }
+        if (StrokeMaterial)
+        {
+            StrokeMaterial->SetScalarParameterValue(TEXT("Gain"),0.f);
+            PalmStroke->SetWorldLocation(Prime);
+            PalmStroke->SetWorldScale3D(FVector(.001));
+            PalmStroke->SetVisibility(true);
+        }
         Thread->SetWorldLocation(FVector(0,100,4));
         Thread->SetWorldScale3D(FVector(.0001));
         Thread->SetVisibility(true);
@@ -205,6 +212,7 @@ void ATrainingPawn::ClearFX()
         Part->DeactivateImmediate();
     }
     PendingFX.Reset();
+    EndStroke(TEXT("clear"));
     WaveStart = -1;
     Wave->SetVisibility(false);
     if (WaveMaterial) WaveMaterial->SetScalarParameterValue(TEXT("Phase"),0);
@@ -234,6 +242,7 @@ void ATrainingPawn::StopSlots(unsigned Mask)
             FX[I]->SetVisibility(false);
             FX[I]->DeactivateImmediate();
         }
+    if (Mask & V::Bit(V::Impact)) EndStroke(TEXT("slot"));
     if (Mask & V::Bit(V::Thread)) Thread->SetVisibility(false);
     if (Mask & V::Bit(V::Wave))
     {
@@ -241,6 +250,54 @@ void ATrainingPawn::StopSlots(unsigned Mask)
         Wave->SetVisibility(false);
         if (WaveMaterial) WaveMaterial->SetScalarParameterValue(TEXT("Phase"),0);
     }
+}
+
+void ATrainingPawn::EndStroke(const TCHAR* Reason)
+{
+    if (StrokeBorn>=0 && Replay)
+        UE_LOG(LogTemp,Display,TEXT("M1Stroke frame=%d visible=0 reason=%s born=%.6f"),Frame,Reason,StrokeBorn);
+    StrokeBorn=-1;
+    if (PalmStroke) PalmStroke->SetVisibility(false);
+}
+
+void ATrainingPawn::StartStroke(const FCue& C, FVector End)
+{
+    if (!StrokeMaterial || Body->GetBoneIndex(TEXT("hand_r"))==INDEX_NONE) return;
+    const FVector Hand=Body->GetBoneLocation(TEXT("hand_r"));
+    const double D=(End-Hand).Size();
+    FMinimalViewInfo POV;
+    CalcCamera(0,POV);
+    const auto* Client=GetWorld()->GetGameViewport();
+    if (!Client || !Client->Viewport) return;
+    const FIntPoint Size=Client->Viewport->GetSizeXY();
+    if (Size.X<=0 || Size.Y<=0) return;
+    // Match CalcCamera's maintained vertical FOV at this frame's pose,
+    // before the player camera manager caches the new view.
+    const double H=640.*Size.Y/Size.X;
+    const double Focal=H*POV.AspectRatio/FMath::Tan(FMath::DegreesToRadians(POV.FOV*.5));
+    auto Project=[&](FVector World,FVector2D& Pixel)
+    {
+        const FVector Local=POV.Rotation.UnrotateVector(World-POV.Location);
+        if (Local.X<=POV.PerspectiveNearClipPlane) return false;
+        Pixel=FVector2D(Local.Y,-Local.Z)*(Focal/Local.X);
+        return FMath::Abs(Pixel.X)<640 && FMath::Abs(Pixel.Y)<H;
+    };
+    FVector2D A,B;
+    const double Pixels=Project(Hand,A) && Project(End,B) ? (B-A).Size() : 0.;
+    const bool Show=D>24 && Pixels>12 && ((End-Hand)|C.Facing)>0;
+    const double Weight=FMath::Clamp((Pixels-12.)/44.,0.,1.);
+    const double Gain=Show ? .24+.76*Weight : 0.;
+    if (Replay)
+        UE_LOG(LogTemp,Display,TEXT("M1StrokeStart frame=%d round=%d id=%d D=%.3f P=%.3f gain=%.4f show=%d real=%.6f"),
+            Frame,C.Round,C.Id,D,Pixels,Gain,Show,Loop.Real);
+    if (!Show) return;
+    const double Span=FMath::Min(D-14.,52.)*(.70+.30*Weight);
+    const FVector X=(End-Hand)/D, Center=Hand+X*(9.+Span*.5);
+    PalmStroke->SetWorldTransform(FTransform(FRotationMatrix::MakeFromXZ(X,POV.Location-Center).ToQuat(),Center,FVector(.01*Span,.24,1.)));
+    StrokeBorn=Loop.Real;
+    StrokeMaterial->SetScalarParameterValue(TEXT("Gain"),Gain);
+    StrokeMaterial->SetScalarParameterValue(TEXT("Phase"),0);
+    PalmStroke->SetVisibility(true);
 }
 
 void ATrainingPawn::RouteFX(const FCue& C, FVector Contact, FVector Normal)
@@ -280,6 +337,8 @@ void ATrainingPawn::RouteFX(const FCue& C, FVector Contact, FVector Normal)
     }
     if (!Change.Start && !Change.Stop) return;
     StopSlots(Change.Stop | Change.Start);
+    if ((Change.Start & V::Bit(V::Impact)) && C.Kind=="Hit" && C.Move==EMove::Burst)
+        StartStroke(C,Contact+Normal*5.);
     if ((Change.Start & V::Bit(V::Wave)) && WaveMaterial)
     {
         WaveStart = C.Clock;
@@ -492,6 +551,16 @@ void ATrainingPawn::SyncPresentation(double Delta)
     if (Loop.Move==EMove::Pull && Loop.Stage==EStage::Windup && FX[0])
         FX[0]->SetWorldLocationAndRotation(Hand,Loop.Facing.Rotation());
     StopSlots(FXRouter.Tick(Loop.Clock,Loop.Stage==EStage::Travel).Stop);
+    if (StrokeBorn>=0)
+    {
+        const double Phase=(Loop.Real-StrokeBorn)/.090;
+        if (Phase>=1. || Phase<0. || NoFX) EndStroke(TEXT("expiry"));
+        else
+        {
+            StrokeMaterial->SetScalarParameterValue(TEXT("Phase"),Phase);
+            if (Replay) UE_LOG(LogTemp,Display,TEXT("M1Stroke frame=%d visible=1 phase=%.6f born=%.6f"),Frame,Phase,StrokeBorn);
+        }
+    }
     const bool Linked = (FXRouter.Active() & Doupo::VFX03::Bit(Doupo::VFX03::Thread))!=0;
     Thread->SetVisibility(Linked && Thread->GetStaticMesh());
     if (Linked)
@@ -709,6 +778,12 @@ void ATrainingPawn::Capture(double Delta)
         Snap=(Slot<=2 && (Frame%MotionSpan==MotionSpan/4 || Frame%MotionSpan==3*MotionSpan/4)) ||
             ((Slot==7 || Slot==8 || Slot==24 || Slot==25) && T>=1.10) ||
             ((Slot==10 || Slot==11 || Slot==13 || Slot==18 || Slot>=27) && T>=.30);
+    }
+    if (Shots && BodyReview && FParse::Param(FCommandLine::Get(),TEXT("M1PalmProof")))
+    {
+        const int Slot=Frame/MotionSpan;
+        const double T=2.*(Frame%MotionSpan)/MotionSpan;
+        Snap=(Slot==14 && T>=.05 && T<=1.5) || (Slot>=16 && T>=.56 && T<=1.02);
     }
     if (Shots && BodyReview && Loop.Camera.Framing.DodgeView)
     {
