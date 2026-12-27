@@ -253,8 +253,8 @@ FInput ATrainingPawn::MotionInput(double Dt)
             MotionFrames=10*Hz;
             const auto At=[=,this](double T) { return Frame==FMath::RoundToInt(Hz*T); };
             In.Mode=At(0.);
-            if (At(.1) || At(.8) || At(5.6) || At(7.4)) In.Attack=EMove::Pull;
-            if (At(1.)) In.Attack=EMove::Burst;
+            if (At(.1) || At(.95) || At(5.6) || At(7.4)) In.Attack=EMove::Pull;
+            if (At(1.3)) In.Attack=EMove::Burst;
             if (Frame>=3*Hz && Frame<3.3*Hz) In.Forward=-1.;
             return In;
         }
@@ -718,14 +718,14 @@ void ATrainingPawn::CheckMotion(double Dt)
     if (Study && FParse::Param(FCommandLine::Get(),TEXT("M1ResourceProof")))
     {
         const int Hz=Span/2;
-        const FName Reject=Frame==FMath::RoundToInt(.8*Hz) ? FName(TEXT("Cooldown")) :
+        const FName Reject=Frame==FMath::RoundToInt(.95*Hz) ? FName(TEXT("Cooldown")) :
             Frame==FMath::RoundToInt(5.6*Hz) ? FName(TEXT("Exhausted")) : NAME_None;
         if (!Reject.IsNone())
         {
             const bool Found=Loop.Events.ContainsByPredicate([&](const FCue& C){return C.Kind==Reject;});
             const bool Late=Reject==TEXT("Exhausted");
             if (!Found || Loop.Id!=(Late ? 2 : 1) || FMath::Abs(Loop.Qi-Loop.Regen-(Late ? 0. : 30.))>.001 ||
-                (Late ? Loop.PullCD>0. : Loop.PullCD>=4.6)) ++AuditErrors;
+                (Late ? Loop.PullCD>0. : FMath::Abs(Loop.PullCD+Loop.Clock-5.1)>.001)) ++AuditErrors;
         }
         if (Frame+1==MotionFrames && (Loop.Id!=3 || Loop.Hits!=3 || Loop.Chains!=1 || Loop.PullCD<=0.)) ++AuditErrors;
         if (!Reject.IsNone() || Frame+1==MotionFrames)
