@@ -54,7 +54,7 @@ inline FInput PracticeInput(double Time, double Delta)
 
 // Discrete presses occur on the first frame at or after each timestamp.
 // No command alters the simulation directly.
-inline FInput Replay(double Time, double Delta)
+inline FInput Replay(double Time, double Delta, bool Realtime=false)
 {
     static const bool Tour = FParse::Param(FCommandLine::Get(),TEXT("M1Tour")) &&
         FParse::Param(FCommandLine::Get(),TEXT("M1Replay"));
@@ -65,7 +65,7 @@ inline FInput Replay(double Time, double Delta)
     FInput In;
     if (At(.75)) In.Yaw = 2;
     if (At(1.1)) In.Yaw = -2;
-    if (Time+1.e-5>=1.4 && Time+1.e-5<2.1) In.Forward = 1;
+    if (Time+1.e-5>=1.4 && Time+1.e-5<(Realtime ? 2.15 : 2.10)) In.Forward = 1;
     In.Lock = At(2.25);
     if (At(2.65) || At(3.22) || At(3.8)) In.Attack = EMove::Punch1;
     if (At(4.6)) { In.Dodge = true; In.Forward = -1; }

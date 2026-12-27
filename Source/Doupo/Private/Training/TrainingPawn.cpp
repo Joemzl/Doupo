@@ -31,7 +31,9 @@ void ATrainingPawn::BeginPlay()
 {
     Super::BeginPlay();
     const TCHAR* Args = FCommandLine::Get();
-    const bool ValidTuning=Loop.ReadHillCourt();
+    Replay = FParse::Param(Args,TEXT("M1Replay"));
+    LogRun();
+    const bool ValidTuning=Loop.ReadHillCourt(RunIdentity);
     FFraming& Rig = Loop.Camera.Framing;
     Rig.Legacy = FParse::Param(Args,TEXT("M1Legacy"));
     if (FParse::Param(Args,TEXT("M1CloseView")))
@@ -57,13 +59,11 @@ void ATrainingPawn::BeginPlay()
     FParse::Value(Args,TEXT("M1Shoulder="),Loop.Shoulder);
     Loop.FistReach = FMath::Clamp(Loop.FistReach,10.,200.);
     Loop.Shoulder = FMath::Clamp(Loop.Shoulder,-140.,140.);
-    Replay = FParse::Param(Args,TEXT("M1Replay"));
     if (Replay && FParse::Param(Args,TEXT("M1Realtime")) && FParse::Param(Args,TEXT("RenderOffscreen")) &&
         FParse::Param(Args,TEXT("game")) && !FApp::UseFixedTimeStep())
     {
         Recorder = MakeShared<FTrainingRecorder>();
     }
-    LogRun();
     Motion = Replay && FParse::Param(Args,TEXT("M1Motion"));
     Study = Motion && FParse::Param(Args,TEXT("M1Study"));
     BodyReview=Study && FParse::Param(Args,TEXT("M1Wear"));
@@ -154,8 +154,8 @@ void ATrainingPawn::BeginPlay()
         PrewarmFrames = 6;
     }
     UE_LOG(LogTemp,Display,TEXT("M1Contact stop=%.2f reach=%.2f"),Loop.StopDistance,Loop.FistReach);
-    UE_LOG(LogTemp,Display,TEXT("M1Start map=%s reach=%.1f shoulder=%.1f replay=%d"),
-        *GetWorld()->GetMapName(),Loop.FistReach,Loop.Shoulder,Replay);
+    UE_LOG(LogTemp,Display,TEXT("M1Start map=%s reach=%.1f shoulder=%.1f replay=%d run=%s"),
+        *GetWorld()->GetMapName(),Loop.FistReach,Loop.Shoulder,Replay,*RunIdentity);
 }
 
 void ATrainingPawn::EndPlay(const EEndPlayReason::Type Reason)
@@ -684,15 +684,17 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
     if (!IsReady())
     {
         if (Replay && Warmup++<(Recorder ? 120 : 45)) return;
-        UE_LOG(LogTemp,Display,TEXT("M1Ready streamWait=%d replay=%d shading=%s inputFov=%.1f reach=%.1f stop=%.1f shoulder=%.1f free=%.1f lock=%.1f height=%.1f close=%.1f orbit=%.1f"),
+        UE_LOG(LogTemp,Display,TEXT("M1Ready streamWait=%d replay=%d shading=%s inputFov=%.1f reach=%.1f stop=%.1f shoulder=%.1f free=%.1f lock=%.1f height=%.1f close=%.1f orbit=%.1f run=%s"),
             StreamWait,Replay,GUsingNullRHI ? TEXT("NullRHI") : TEXT("ready"),Loop.Camera.Framing.Fov,Loop.FistReach,Loop.StopDistance,Loop.Shoulder,Loop.Camera.Framing.FreeArm,
-            Loop.Camera.Framing.LockArm,Loop.Camera.Framing.Height,Loop.Camera.Framing.CloseAngle,Loop.OrbitLimit);
+            Loop.Camera.Framing.LockArm,Loop.Camera.Framing.Height,Loop.Camera.Framing.CloseAngle,Loop.OrbitLimit,*RunIdentity);
         StreamWait = 0;
         Entry = ETrainingEntry::Ready;
         // This tick publishes the first interactive HUD. Its input belongs to
         // the previous (loading) frame and must never fire on arrival.
         if (!Replay) return;
     }
+    if (Replay && Frame==0 && !Motion && !Audit && !FParse::Param(FCommandLine::Get(),TEXT("M1Tour")))
+        UE_LOG(LogTemp,Display,TEXT("M1Walk run=%s realtime=%d begin=1.400 end=%.3f"),*RunIdentity,Recorder.IsValid(),Recorder ? 2.15 : 2.10);
     if (Recorder && Frame==0)
     {
         if (!GetWorld()->GetGameViewport() || !Recorder->Open(GetWorld()->GetGameViewport()->GetWindow()))
@@ -705,7 +707,7 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
     }
     if (Replay && Audit) { AuditFrame(Delta); return; }
     FInput Input = Motion ? MotionInput(Delta) : Replay ? Doupo::Training::Replay(
-        ReplayTime,Recorder && PreviousDelta>0 ? PreviousDelta : Delta) : LiveInput;
+        ReplayTime,Recorder && PreviousDelta>0 ? PreviousDelta : Delta,Recorder.IsValid()) : LiveInput;
     PreviousDelta = Delta;
     if (Replay && FParse::Param(FCommandLine::Get(),TEXT("M1Unlocked"))) Input.Lock = false;
     const ELesson Before = Loop.Guide.Step;
@@ -793,7 +795,8 @@ void ATrainingPawn::Capture(double Delta)
         if (FParse::Param(FCommandLine::Get(),TEXT("M1ControlProof")))
             Snap=(Slot<=2 && (Frame%MotionSpan==MotionSpan/4 || Frame%MotionSpan==3*MotionSpan/4)) ||
                 ((Slot==13 || Slot==28 || Slot>=29) && ((T>=.32 && T<=.98) || (T>=1.26 && T<1.70) ||
-                 Frame%MotionSpan==MotionSpan-1));
+                 Frame%MotionSpan==MotionSpan-1 || (Slot==39 && T>=1.60) ||
+                 (Slot==36 && T>=.965 && T<1.26) || Slot==28));
     }
     if (Shots && BodyReview && FParse::Param(FCommandLine::Get(),TEXT("M1PalmProof")))
     {
@@ -806,6 +809,16 @@ void ATrainingPawn::Capture(double Delta)
         const int Slot=Frame/MotionSpan;
         const double At=2.*(Frame%MotionSpan)/MotionSpan;
         Snap=Slot>=4 && Slot<=12 && At>=.30 && At<=1.20;
+    }
+    if (Study && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1ClothShots")))
+    {
+        const int Slot=Frame/MotionSpan;
+        const double T=2.*(Frame%MotionSpan)/MotionSpan;
+        if (BodyReview)
+            Snap=(Slot<2 && T>=.16 && T<=1.05) || (Slot==2 && T>=.64 && T<1.7) ||
+                ((Slot==8 || Slot==11) && T>=.35 && T<=.88);
+        else if (StepReview) Snap=(Slot<2 || Slot>=4) && T>=.13 && T<1.1;
+        else Snap=Slot>=4 ? T>=.05 && T<=1.8 : T>=.78 && T<1.36;
     }
     if (Motion && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1Feedback")))
     {

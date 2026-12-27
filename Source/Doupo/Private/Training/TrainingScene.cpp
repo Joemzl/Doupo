@@ -65,7 +65,7 @@ void ATrainingPawn::PrepareScene()
     using namespace Doupo::Training;
     const FString Court = TEXT("/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit");
     FString Character = TEXT("/Game/Doupo/Characters/XiaoYan/Teen/QingYi");
-    bool Trial = false, WearB = false, Wear02=false, Wear03=false, PassSide=false, SampleCourt=false;
+    bool Trial = false, WearB = false, Wear02=false, Wear03=false, Hem05=false, PassSide=false, SampleCourt=false;
     FString Alternate=Character,Outfit=Character,PassFolder=Character,SampleName;
 #if WITH_EDITOR
     Trial = FParse::Param(FCommandLine::Get(),TEXT("M1FitA"));
@@ -99,6 +99,7 @@ void ATrainingPawn::PrepareScene()
             if (!FPackageName::MountPointExists(Alias))
                 FPackageName::RegisterMountPoint(Alias,FPaths::ProjectSavedDir()/TEXT("FitA/Content")/Alias.RightChop(6));
             Wear03=FParse::Param(FCommandLine::Get(),TEXT("M1FitB03"));
+            Hem05=Wear03 && FParse::Param(FCommandLine::Get(),TEXT("M1FitB03f"));
             PassSide=FParse::Param(FCommandLine::Get(),TEXT("M1PassSide"));
             if (Wear03 || PassSide)
             {
@@ -107,7 +108,7 @@ void ATrainingPawn::PrepareScene()
                 if (!FPackageName::MountPointExists(Mount03))
                     FPackageName::RegisterMountPoint(Mount03,FPaths::ProjectSavedDir()/TEXT("FitA/Content")/Mount03.RightChop(6));
             }
-            UE_LOG(LogTemp,Display,TEXT("M1Trial skin=%s run=02 start=01 stop=02 pass=%d"),Wear03 ? TEXT("SK_QY_FitB03b") : TEXT("SK_QY_FitB02"),PassSide);
+            UE_LOG(LogTemp,Display,TEXT("M1Trial skin=%s run=02 start=01 stop=02 pass=%d"),Hem05 ? TEXT("SK_QY_FitB03f") : Wear03 ? TEXT("SK_QY_FitB03b") : TEXT("SK_QY_FitB02"),PassSide);
         }
         Character /= TEXT("Trials/FitA_v01");
         const FString Mount = Character+TEXT("/");
@@ -219,7 +220,7 @@ void ATrainingPawn::PrepareScene()
     Dummy->SetWorldRotation(FRotator::ZeroRotator);
 
     GarmentDriver=Official || WearB;
-    auto* Skin = TrainingAsset<USkeletalMesh>(Wear03 ? PassFolder : WearB ? Outfit : Character,Wear03 ? TEXT("SK_QY_FitB03b") : Wear02 ? TEXT("SK_QY_FitB02") : WearB ? TEXT("SK_QY_FitB") : Trial ? TEXT("SK_QY_FitA") : TEXT("SK_XiaoYan_Teen_QingYi"));
+    auto* Skin = TrainingAsset<USkeletalMesh>(Wear03 ? PassFolder : WearB ? Outfit : Character,Hem05 ? TEXT("SK_QY_FitB03f") : Wear03 ? TEXT("SK_QY_FitB03b") : Wear02 ? TEXT("SK_QY_FitB02") : WearB ? TEXT("SK_QY_FitB") : Trial ? TEXT("SK_QY_FitA") : TEXT("SK_XiaoYan_Teen_QingYi"));
     int32 AnimCount = 0;
     if (Skin)
     {
@@ -465,10 +466,10 @@ void ATrainingPawn::PrepareScene()
         else if (!Skin || Total!=30) FailEntry(ETrainingEntry::Character);
         else if (!NoFX && (Count!=6 || !Line || !WaveMaterial)) FailEntry(ETrainingEntry::Effects);
     }
-    UE_LOG(LogTemp,Display,TEXT("M1Sources fixture=%d trial=%d short=%d skin=%s court=%s target=%s fx=%s takes=%d"),
-        Fixture,Trial,UseCloseStudy,*GetPathNameSafe(Skin),*Court,*GetPathNameSafe(Target),*Effect,Total);
-    UE_LOG(LogTemp,Display,TEXT("M1SourcePolicy official=%d c3=%d arc=%d garment=%d root=%s"),
-        Official,Loop.MotionC3,Loop.FistGeometry.IsValid(),GarmentDriver,*Character);
+    UE_LOG(LogTemp,Display,TEXT("M1Sources fixture=%d trial=%d short=%d skin=%s court=%s target=%s fx=%s takes=%d run=%s"),
+        Fixture,Trial,UseCloseStudy,*GetPathNameSafe(Skin),*Court,*GetPathNameSafe(Target),*Effect,Total,*RunIdentity);
+    UE_LOG(LogTemp,Display,TEXT("M1SourcePolicy official=%d c3=%d arc=%d garment=%d root=%s run=%s"),
+        Official,Loop.MotionC3,Loop.FistGeometry.IsValid(),GarmentDriver,*Character,*RunIdentity);
     UE_LOG(LogTemp,Display,TEXT("CL12Entry technical=%d band=%s"),Technical,Technical ? TEXT("provisional") : TEXT("none"));
     UE_LOG(LogTemp,Display,TEXT("M1Assets environment=%d target=%d skin=%d animations=%d effects=%d line=%d wave=%d"),
         Loaded,Target!=nullptr,Skin!=nullptr,AnimCount,Count,Line!=nullptr,WaveMaterial!=nullptr);

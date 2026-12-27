@@ -1,43 +1,105 @@
 param(
     [ValidateSet('Editor','Game')][string]$Target = 'Editor',
-    [string]$Log = ''
+    [string]$Log = '',
+    [string]$Run = '',
+    [switch]$Build,
+    [switch]$Inspect,
+    [string]$Engine = 'D:\Softwares\Epic Game\UE_5.8\Engine'
 )
-# Local build receipt. Match the measured module to a plain Play run.
+# Only a successful build can issue a receipt. A session always binds one run.
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$Output = Join-Path $Root 'Saved/M1'
+$Out = Join-Path $Root 'Saved/M1'
 $Inputs = 'Source','Config','data/combat_params.json','Tools/Training','Tools/VFX/VFX03/TrainingFX.h','Content/Doupo','Doupo.uproject'
-$Build = git -C $Root rev-parse HEAD
-if ($LASTEXITCODE -or $Build -notmatch '^[a-f0-9]{40}$') { throw 'No local Git revision' }
-$Changes = @(git -C $Root status --porcelain --untracked-files=all -- @Inputs)
-if ($LASTEXITCODE) { throw 'Runtime working tree cannot be verified' }
 $Name = if ($Target -eq 'Editor') { 'UnrealEditor-Doupo.dll' } else { 'Doupo.exe' }
 $Binary = Join-Path $Root "Binaries/Win64/$Name"
-$MD5 = (Get-FileHash -LiteralPath $Binary -Algorithm MD5).Hash
-$Config = (Get-FileHash -LiteralPath "$Root/data/combat_params.json" -Algorithm MD5).Hash
-$Manifest = [ordered]@{}
-foreach ($Path in ('Content/Doupo','Config/Training/C3','data/combat_params.json')) {
-    foreach ($File in (Get-ChildItem -File -Recurse -LiteralPath (Join-Path $Root $Path) | Sort-Object FullName)) {
-        if ($File.Name -eq 'checks.bin' -or $File.Extension -notin '.json','.bin','.uasset','.umap') { continue }
-        $Key = $File.FullName.Substring($Root.Length+1).Replace('\','/')
-        if ($Key -match '/Trials/') { throw "Found trial in production directory $Key" }
-        $Manifest[$Key] = (Get-FileHash -LiteralPath $File.FullName -Algorithm SHA256).Hash
+$Latest = Join-Path $Out "Build-$Target.json"
+function Get-TrainingInputs {
+    $Head = git -C $Root rev-parse HEAD
+    if ($LASTEXITCODE -or $Head -notmatch '^[a-f0-9]{40}$') { throw 'No local Git revision' }
+    $Changes = @(git -C $Root status --porcelain --untracked-files=all -- @Inputs)
+    if ($LASTEXITCODE) { throw 'Cannot verify runtime changes' }
+    $Files = [ordered]@{}
+    foreach ($Path in $Inputs) {
+        foreach ($File in (Get-ChildItem -File -Recurse -LiteralPath (Join-Path $Root $Path) | Sort-Object FullName)) {
+            $Key = $File.FullName.Substring($Root.Length+1).Replace('\','/')
+            if ($Key -match 'Content/Doupo/.*/Trials/') { throw "Trial in production directory $Key" }
+            $Files[$Key] = (Get-FileHash -LiteralPath $File.FullName -Algorithm SHA256).Hash
+        }
     }
+    $Data = [Text.Encoding]::UTF8.GetBytes(($Files | ConvertTo-Json -Compress))
+    $Hash = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($Data)).Replace('-','')
+    [pscustomobject]@{ head=$Head; changes=$Changes; files=$Files; digest=$Hash }
 }
-$MatchRun = ''
-if ($Log) {
-    $MatchesFound = @(Select-String -LiteralPath $Log -Pattern "M1Binary run=([a-f0-9]+) md5=$MD5 .*module=$([regex]::Escape($Name))")
-    if (!$MatchesFound -or !(Select-String -LiteralPath $Log -Pattern "M1HillCourt .*md5=$Config")) {
-        throw 'Module/configuration differs from the run'
+New-Item -ItemType Directory -Force $Out | Out-Null
+$State = Get-TrainingInputs
+if ($Build) {
+    if ($Log) { throw 'Build before capture, never when certifying a log' }
+    $Job = if ($Target -eq 'Editor') { 'DoupoEditor' } else { 'Doupo' }
+    $Id = [guid]::NewGuid().ToString('N')
+    $BuildLog = Join-Path $Out "Build-$Id.log"
+    & (Join-Path $Engine 'Build/BatchFiles/Build.bat') $Job Win64 Development "-Project=$Root/Doupo.uproject" -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=4 "-Log=$BuildLog" | Out-Host
+    if ($LASTEXITCODE) { throw "$Job build failed" }
+    $After = Get-TrainingInputs
+    if ($State.digest -ne $After.digest -or $State.head -ne $After.head -or ($State.changes -join '') -ne ($After.changes -join '')) { throw 'Inputs changed during build' }
+    $Report = [ordered]@{
+        id=$Id; build=$State.head; target=$Target; changes=$State.changes; digest=$State.digest; module=$Name
+        sha256=(Get-FileHash -LiteralPath $Binary -Algorithm SHA256).Hash
+        md5=(Get-FileHash -LiteralPath $Binary -Algorithm MD5).Hash
+        paramsMD5=(Get-FileHash -LiteralPath "$Root/data/combat_params.json" -Algorithm MD5).Hash
+        paramsSHA256=$State.files['data/combat_params.json']; files=$State.files
+        builtUtc=[datetime]::UtcNow.ToString('o'); buildLog=$BuildLog
     }
-    $MatchRun = @($MatchesFound | ForEach-Object { $_.Matches[0].Groups[1].Value })
+    $Report | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "$Out/Build-$Id.json" -Encoding UTF8
+    Copy-Item -LiteralPath "$Out/Build-$Id.json" -Destination $Latest
 }
-New-Item -ItemType Directory -Force $Output | Out-Null
-$Receipt = Join-Path $Output ("Receipt-{0}-{1}.json" -f $Target,[guid]::NewGuid().ToString('N'))
-[ordered]@{
-    observedHead=$Build; changes=$Changes; target=$Target; module=$Name
-    sha256=(Get-FileHash -LiteralPath $Binary -Algorithm SHA256).Hash
-    md5=$MD5; paramsMD5=$Config; runs=$MatchRun; files=$Manifest
-    measuredUtc=[datetime]::UtcNow.ToString('o')
-} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $Receipt -Encoding UTF8
-Write-Output "M1Receipt observed=$Build dirty=$([int]($Changes.Count -gt 0)) md5=$MD5 files=$($Manifest.Count) path=$Receipt"
+if (!(Test-Path -LiteralPath $Latest)) { throw 'No matching build receipt. Use -Build first.' }
+$Record = Get-Content -LiteralPath $Latest -Raw | ConvertFrom-Json
+if ($Record.target -ne $Target -or $Record.build -ne $State.head -or $Record.digest -ne $State.digest -or
+    $Record.module -ne $Name -or $Record.sha256 -ne (Get-FileHash -LiteralPath $Binary -Algorithm SHA256).Hash -or
+    $Record.md5 -ne (Get-FileHash -LiteralPath $Binary -Algorithm MD5).Hash -or
+    $Record.paramsSHA256 -ne $State.files['data/combat_params.json']) { throw 'Stale binary or changed build inputs. Use -Build.' }
+if ($Inspect) { return $Record }
+if (!$Log) { Write-Output "M1BuildProof id=$($Record.id) build=$($State.head) module=$Name md5=$($Record.md5)"; return }
+if ($State.changes.Count -or $Record.changes.Count) { throw 'A dirty build cannot certify a session' }
+$Rows = @(Get-Content -LiteralPath $Log)
+$Runs = @($Rows | Select-String 'Display: M1Run build=\S+ run=([a-f0-9]{32}) ')
+if (!$Run -and $Runs.Count -eq 1) { $Run=$Runs[0].Matches[0].Groups[1].Value }
+if ($Run -notmatch '^[a-f0-9]{32}$') { throw 'Select exactly one run with -Run' }
+function Get-TrainingRow([string]$Tag) {
+    $Found = @($Rows | Where-Object { $_ -match "Display: $Tag " -and $_ -match " run=$Run(\s|$)" })
+    if ($Found.Count -ne 1) { throw "$Tag absent or repeated for $Run" }
+    return $Found[0]
+}
+$Origin = Get-TrainingRow 'M1Origin'
+$Role = [regex]::Match($Origin,' role=(\w+)').Groups[1].Value
+$Plain = $Role -in 'PIE','Game'
+$Launch = Get-TrainingRow 'M1Run'
+$Mod = Get-TrainingRow 'M1Binary'
+$Tuning = Get-TrainingRow 'M1HillCourt'
+$Source = Get-TrainingRow 'M1Sources'
+$Policy = Get-TrainingRow 'M1SourcePolicy'
+$Ready = Get-TrainingRow 'M1Ready'
+$Start = Get-TrainingRow 'M1Start'
+$Cmd = @($Rows | Select-String 'LogInit: Command Line:')
+if ($Cmd.Count -ne 1 -or $Origin -notmatch ' map=/Game/Doupo/Maps/(UEDPIE_\d+_)?L_Training$' -or
+    $Start -notmatch ' map=(UEDPIE_\d+_)?L_Training ' -or $Ready -notmatch ' shading=ready ' -or
+    $Launch -notmatch ' dirty=0 ' -or $Mod -notmatch " md5=$($Record.md5) .*module=$([regex]::Escape($Name))$" -or
+    $Tuning -notmatch " md5=$($Record.paramsMD5) " -or
+    $Source -notmatch 'fixture=0 trial=0 short=0 skin=/Game/Doupo/Characters/XiaoYan/Teen/QingYi/SK_XiaoYan_Teen_QingYi\.' -or
+    $Policy -notmatch 'official=1 c3=1 arc=1 garment=1 ' -or $Origin -notmatch ' assisted=0 ') { throw 'World, module, config or assets differ from approved run' }
+if ($Plain) {
+    if ($Origin -notmatch 'auto=0 assisted=0 replay=0 offscreen=0' -or $Cmd[0].Line -match 'Automation RunTests|-M1Replay|-M1Fixture|-M1Fit|-RenderOffscreen' -or
+        ($Role -eq 'PIE' -and ($Origin -notmatch 'pie=1 game=0' -or $Cmd[0].Line -match ' -game\b')) -or
+        ($Role -eq 'Game' -and ($Origin -notmatch 'pie=0 game=1' -or ($Target -eq 'Editor' -and $Cmd[0].Line -notmatch ' -game\b')))) { throw 'Not an unassisted interactive entry' }
+} elseif ($Role -notin 'Replay','Realtime','AutoPIE') { throw 'Unsupported entry route' }
+if ($Launch -notmatch ' build=unversioned ' -and $Launch -notmatch " build=$($Record.build) ") { throw 'Session revision mismatch' }
+if (!$Plain -and ($Origin -notmatch " receipt=$($Record.id) " -or $Tuning -notmatch "sha256=$($Record.paramsSHA256) bytesMatch=1")) { throw 'Missing session receipt' }
+$Utc = [regex]::Match($Origin,' utc=(\S+) ').Groups[1].Value
+if (!$Utc -or [datetimeoffset]$Utc -lt [datetimeoffset]$Record.builtUtc) { throw 'Log predates build' }
+$Receipt=Join-Path $Out "Receipt-$Target-$Run.json"
+[ordered]@{build=$Record.build; receipt=$Record.id; run=$Run; role=$Role; unassisted=$Plain; module=$Name
+    md5=$Record.md5; sha256=$Record.sha256; paramsSHA256=$Record.paramsSHA256; files=$Record.files
+    logSHA256=(Get-FileHash -LiteralPath $Log -Algorithm SHA256).Hash; origin=$Origin; sources=$Source
+} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $Receipt -Encoding UTF8
+Write-Output "M1Receipt run=$Run role=$Role unassisted=$Plain path=$Receipt"

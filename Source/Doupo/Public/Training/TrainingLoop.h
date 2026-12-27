@@ -99,7 +99,7 @@ enum class EDodgeDir : uint8 { Forward, Back, Left, Right };
 
 struct FLoop
 {
-    bool ReadHillCourt();
+    bool ReadHillCourt(const FString& Context=TEXT("test"));
     FRules Rules{};
     FView Camera;
     FGuide Guide;

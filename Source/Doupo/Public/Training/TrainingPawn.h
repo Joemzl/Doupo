@@ -106,6 +106,7 @@ private:
     bool Motion = false, Trace = false, Seeding = false;
     int32 MotionFrames = 0, CueSerial = 0;
     void CheckMotion(double Dt);
+    FString RunIdentity;
     void LogRun();
     void LogSample(const Doupo::Training::FInput& Input);
     Doupo::Training::FInput MotionInput(double Dt);
