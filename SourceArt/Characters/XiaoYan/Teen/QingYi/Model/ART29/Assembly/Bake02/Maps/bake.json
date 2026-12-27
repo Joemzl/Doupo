@@ -1,0 +1,106 @@
+{
+  "Portrait": {
+    "pixels": {
+      "QY_Head_H35": 1154533,
+      "QY_Neck": 259821,
+      "LidUpper_L": 25007,
+      "LidUpper_R": 27429,
+      "LidLower_L": 30652,
+      "LidLower_R": 29175,
+      "OrbitalWall_L": 57206,
+      "OrbitalWall_R": 54174
+    },
+    "core": 1637997,
+    "mips": {
+      "0": {
+        "size": 2048,
+        "box_foreign_pixels": 0,
+        "contrast_leak": 0,
+        "max_contrast": 0.0
+      },
+      "1": {
+        "size": 1024,
+        "box_foreign_pixels": 0,
+        "contrast_leak": 0,
+        "max_contrast": 0.0
+      },
+      "2": {
+        "size": 512,
+        "box_foreign_pixels": 0,
+        "contrast_leak": 0,
+        "max_contrast": 0.0
+      },
+      "3": {
+        "size": 256,
+        "box_foreign_pixels": 2590,
+        "contrast_leak": 1166,
+        "max_contrast": 0.296875
+      },
+      "4": {
+        "size": 128,
+        "box_foreign_pixels": 51613,
+        "contrast_leak": 24553,
+        "max_contrast": 0.7890625
+      },
+      "5": {
+        "size": 64,
+        "box_foreign_pixels": 234112,
+        "contrast_leak": 120226,
+        "max_contrast": 0.9189453125
+      }
+    },
+    "normal_p99_deg": 0.3189810514450073,
+    "normal_max_deg": 0.32020553946495056
+  },
+  "Arms": {
+    "pixels": {
+      "QY_Sleeve_L": 266543,
+      "QY_Sleeve_R": 271927,
+      "QY_Cuff_L": 112438,
+      "QY_Cuff_R": 115652,
+      "QY_Tunic": 586941,
+      "QY_Collar": 162725
+    },
+    "core": 1516226,
+    "mips": {
+      "0": {
+        "size": 2048,
+        "box_foreign_pixels": 0,
+        "contrast_leak": 0,
+        "max_contrast": 0.0
+      },
+      "1": {
+        "size": 1024,
+        "box_foreign_pixels": 0,
+        "contrast_leak": 0,
+        "max_contrast": 0.0
+      },
+      "2": {
+        "size": 512,
+        "box_foreign_pixels": 0,
+        "contrast_leak": 0,
+        "max_contrast": 0.0
+      },
+      "3": {
+        "size": 256,
+        "box_foreign_pixels": 15384,
+        "contrast_leak": 7211,
+        "max_contrast": 0.40625
+      },
+      "4": {
+        "size": 128,
+        "box_foreign_pixels": 89275,
+        "contrast_leak": 52774,
+        "max_contrast": 0.83203125
+      },
+      "5": {
+        "size": 64,
+        "box_foreign_pixels": 215219,
+        "contrast_leak": 147401,
+        "max_contrast": 0.9443359375
+      }
+    },
+    "normal_p99_deg": 0.3189810514450073,
+    "normal_max_deg": 0.3454842269420624
+  }
+}
