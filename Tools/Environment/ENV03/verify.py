@@ -45,4 +45,8 @@ for path in sorted(OUT.glob('SM_*.glb')):
         overlap=(lo[:,2]<=270)&(hi[:,2]>.001)
         near=np.linalg.norm(np.maximum(np.maximum(lo[:,:2],-hi[:,:2]),0),axis=1)
         assert not np.any(overlap & (near<600)),(name,near[overlap].min())
+        if name in ('Verge','Ancient','Crown','Village'):
+            inner=near<1182
+            print(name,'R1182 triangles over 13 cm',int((inner&(hi[:,2]>13)).sum()))
+            assert not np.any(inner&(hi[:,2]>13))
 print('ENV03 geometry PASS')

@@ -1,6 +1,8 @@
 """A01 derivative. All input mesh positions are read from the approved portable."""
 from a01 import OUT, INPUT, np, json, raw, normals, glb, uv_plane
 from paint import paint
+from mountains import basin
+from garden import garden, shoulder, village, branch
 
 manifest={}
 layout=json.loads((INPUT/'A01.request.json').read_text(encoding='utf-8'))
@@ -41,6 +43,7 @@ def cyl(p):
     return wrap(np.arctan2(p[:,:,0],p[:,:,1])/(2*np.pi)+.5)
 
 def post(j,k,p,c):
+    if k==50 and j<40:return # Replace dark vertical wire slivers by cedar grain.
     if k==47:return # Micro-fibres are included in the helix texture.
     if k==46:
         # A01 TubeGeometry: keep the actual profile including the red-knot recess.
@@ -65,7 +68,7 @@ def post(j,k,p,c):
         # Separate the end-grain panel.
         uv[cap, :,0]=uv[cap,:,0]*.485+.51
         uv[cap, :,1]=uv[cap,:,1]*.48+.51
-        c*=np.array([1.26,1.19,.99])
+        c*=np.array([1.63,1.52,1.24])
         uv[~cap]=uv[~cap]*.48+.01
         add("TrainingTarget",p,c,uv)
         return
@@ -74,8 +77,15 @@ def post(j,k,p,c):
         uv-=np.floor(uv.mean(axis=1,keepdims=True))
         uv=np.clip(uv,.01,.99)
         slot=2 if k not in (44,50) else 0
-        if k==48:c[:]=[.82,.032,.022]
-        if k==44:c*=1.37
+        if k==44:
+            c*=1.94
+            if j in (1,2):
+                uv=np.stack([p[:,:,0]*1.72+.5,.5-p[:,:,1]*2.7],2)
+                side=np.abs(normals(p)[:,0])>.000001
+                uv[side,:,0]=p[side,:,2]*7+.1
+        if k==48:
+            if j in (9,10):p[:,:,2]=1.04+(p[:,:,2]-1.04)*1.16
+            c[:]=[1,.045,.023]
     add("TrainingTarget",p,c,.01+uv*.48+np.array([slot%2,slot//2])*.5)
 
 for i in range(44):
@@ -93,7 +103,7 @@ for i in range(44):
             p=p[keep];c=c[keep]
             p[:,:,:2]*=6/5.998
             rr=np.linalg.norm(p[:,:,:2],axis=2)
-            c*=np.array([.72,.82,.98])*(1-.46*np.clip((rr-4.1)/1.91,0,1))[:,:,None]
+            c*=np.array([1.68,1.62,1.75])*(1-.46*np.clip((rr-4.1)/1.91,0,1))[:,:,None]
             add('Court',p,c,p[:,:,:2]/12+.5)
         elif 1<=i<=3:
             rock=rocks[i-1]
@@ -101,31 +111,42 @@ for i in range(44):
             h=np.clip(p[:,:,2:]/(rock['height']/100),0,1)
             c=c*.53+np.array([.042,.060,.096])
             c*=.57+.8*h
-            add('Crags',p,c)
-        elif i==0:add('Hill',p,c*[.78,.91,1.25])
+            light=np.clip(-normals(p)[:,2]/np.maximum(np.linalg.norm(normals(p),axis=1),1e-8),0,1)
+            c*=(.88+.52*light[:,None,None])*np.array([1.47,1.72,1.84])
+            add('Crags',p,c,uv_plane(p,.59+i*.073))
+        elif i==0:add('Hill',p,c*[.62,.71,.94])
         elif i==4:
             # Pull the inner verge off the collision-free jump cylinder, fading out by r=7.5.
             r=np.linalg.norm(p[:,:,:2],axis=2,keepdims=True)
             p[:,:,:2]*=1+.24*np.clip((7.5-r)/1.3,0,1)/r
             add('Verge',p,c*[.71,.99,1.18])
-        elif i==5:add('Ancient',p,c*[1.36,1.43,1.64])
-        elif i==6:add('Crown',p,c*[.82,.94,1.22])
-        elif 7<=i<=10:
-            c*=np.array([1.1,1.32,1.65])
-            add('Ridges',p,c)
-        elif 11<=i<=38:
-            if i in (16,29):add('Windows',p,[1,.48,.13])
-            else:add('Village',p,c*[.86,1.,1.28])
+        elif i==5:add('Ancient',p,c*[3.25,3.31,3.37],np.stack([p[:,:,0]*.68+p[:,:,1]*.28,-p[:,:,2]*.54],2))
+        elif i==6:add('Crown',p,c*[1.12,1.51,2.07])
+        elif i==7:basin(add)
+        elif i==11:village(add)
         elif i==41:
             u=wrap(np.arctan2(p[:,:,0],-p[:,:,1])/(2*np.pi)+.5)
             v=.5-np.arcsin(np.clip(p[:,:,2]/106,-1,1))/np.pi
             add('Stars',p,[1,1,1],np.stack([u,v],2))
         elif i==42:add('Crescent',p,[.74,.9,1.])
 
+shoulder(add)
+garden(add)
+for x in [-.15,.15]:
+    for y in [-.136,.136]:
+        branch(add,[[x,y,.098],[x,y,.108],[x,y,.109]],[.014,.012,.0009],[.43,.25,.12],9,'TrainingTarget')
+
 def finish():
     paint()
     for key,items in parts.items():
         p,c,uv=(np.concatenate(x) for x in zip(*items))
+        if key=='Verge':
+            # Preserve low flowers at the outer limit of a +14 degree boom.
+            radius=np.linalg.norm(p[:,:,:2],axis=2)
+            p[:,:,2]=np.where((radius<12.21)&(p[:,:,2]>0),.125*np.tanh(p[:,:,2]*7.4),p[:,:,2])
+        if key in ['Ancient','Crown']:
+            radius=np.linalg.norm(p[:,:,:2],axis=2,keepdims=True)
+            p[:,:,:2]*=1+.075*np.clip((13.6-radius)/1.4,0,1)/radius
         good=np.linalg.norm(normals(p),axis=1)>1e-10
         p,c,uv=p[good],c[good],uv[good]
         # For almost point-like cap UVs fall back to the dominant projection.
