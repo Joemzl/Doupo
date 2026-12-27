@@ -505,7 +505,7 @@ def official(raw, count=1):
             "缺正式实装来源或混入试件")
 
 
-def court_source(raw, tags, replay, params=None, *, motion=False, plain=False):
+def court_source(raw, tags, replay, params=None, *, motion=False, plain=False, play_only=False):
     cmd = one(tags["engine"],"启动行")
     allowed = {"trace"}
     if replay:
@@ -536,7 +536,19 @@ def court_source(raw, tags, replay, params=None, *, motion=False, plain=False):
             "后撤、回架或跳跃动作与 C3 不符")
     arc = one(rows(raw,"Arc"),"实触动作链")
     require(arc["clips"]=="27" and arc["yield66"]=="1","实触链或贴身三段缺失")
-    contacts(raw,tags)
+    if play_only:
+        # A 场只有建场复位。视口、外置插件和专场回执由 player 在本检查前后核对。
+        require(plain and not replay and framing["current"] and "-qa02observeonly" in cmd.split()
+                and not tags["Lesson"] and not tags["ArcEvent"] and not tags["Input"],
+                "零输入场混入实触、教学或输入")
+        reset = one(tags["Event"],"零输入场出生复位")
+        require((reset["event"],reset["action"],reset["round"],reset["id"],reset["frame"],
+                 reset["hits"],reset["damage"])==("Reset","Idle",1,0,0,0,0),
+                "零输入场仅允许初始复位")
+        for key,value in (("t",0),("real",0),("qi",50),("d",550)):
+            close(reset[key],value)
+    else:
+        contacts(raw,tags)
     return framing
 
 

@@ -176,6 +176,7 @@ Log file closed,"""
                     "EditorSlate","ObserveOnly").replace("passive=0","passive=1").replace(
                     "process=1 native=1","process=0 native=0").replace("step=20","step=0")
                 ix.slate_input(a,ix.qa.read_log(a),first,"PlayOnly")
+                self.check_play_only_player(a,first)
                 for old,bad in [("age=2.211","age=0.211"),("viewport=game","viewport=editor"),
                                 ("QA02Readback","Missing"),("input=0","input=1"),
                                 ("LogExit:","LogTemp: Display: QA02Focus initial=1\nLogExit:"),
@@ -184,6 +185,67 @@ Log file closed,"""
                     broken=a.replace(old,bad)
                     with self.subTest(bad=bad),self.assertRaises(ValueError):
                         ix.slate_input(broken,ix.qa.read_log(broken),first,"PlayOnly")
+
+    def check_play_only_player(self,window,folder):
+        """只合成回执与实装日志，走完整 player 路径，不能把无输入当成已打拳。"""
+        token = "b"*32
+        ident = "c"*32
+        data = json.dumps({"training_hill_court":ix.live.COURT|ix.live.NEAR}).encode()
+        md5 = hashlib.md5(data,usedforsecurity=False).hexdigest()
+        sha = hashlib.sha256(data).hexdigest()
+        near = " ".join(f"{k}={v}" for k,v in ix.live.NEAR.items())
+        load = LOAD.replace(SHA,"unmeasured").replace("bytesMatch=1","bytesMatch=0")
+        assets = [line for line in self.library_log().splitlines() if re.search(
+            r"Display: M1(?:Asset|Assets|Takes|Contact|MotionC3|Arc|Rig|Library|Pass|Circle|Sources|SourcePolicy) ",line)]
+        _,binary,_ = self.single_log()
+        world = "/Game/Doupo/Maps/UEDPIE_0_L_Training"
+        reset = "LogTemp: Display: M1Event round=1 id=0 event=Reset action=Idle t=0 real=0 hits=0 damage=0 qi=50 d=550 frame=0"
+        logs = [f"LogWorld: Bringing World {world}.L_Training up for play",
+                f"LogTemp: Display: M1Origin run={token} receipt=manual utc=2026-12-27T17:05:46.674Z "
+                f"role=PIE pie=1 game=0 auto=0 assisted=0 replay=0 offscreen=0 map={world}",binary,
+                f"LogTemp: Display: M1Run run={token} build=unversioned branch=local dirty=0 engine=5.8 fixed=0 nullrhi=0",
+                f"{load} {near} md5={md5} run={token}",*assets,reset,
+                f"LogTemp: Display: M1Start map=UEDPIE_0_L_Training reach=110 shoulder=85 replay=0 run={token}",
+                f"LogTemp: Display: M1Ready run={token} replay=0 shading=ready reach=110 stop=66 shoulder=85 "
+                "free=430 lock=485 height=140 close=25 orbit=180 inputFov=68"]
+        raw = window.replace("LogTemp: Display: M1Start map=UEDPIE_0_L_Training","\n".join(logs))
+        files = {k:"f"*64 for k in ("Doupo.uproject","Source/Doupo/Private/Training/TrainingTelemetry.cpp",
+            "Content/Doupo/Maps/L_Training.umap","Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit.umap",
+            *(f"Config/Training/C3/{k}.bin" for k in ("arc","hands","target","yield")),
+            *("Content/"+p[6:]+".uasset" for p in re.findall(r"requested=(\S+)",raw)))}
+        files["data/combat_params.json"]=sha
+        record = dict(build=BUILD,module="UnrealEditor-Doupo.dll",md5="E"*32,sha256="D"*64,paramsSHA256=sha,files=files)
+        cert = dict(record,receipt=ident,run=token,role="PlayOnly",unassisted=False,QA02Slate=folder.name,
+                    framesSHA256={"Frame0.png":ix.qa.hash_file(folder/"Frame0.png")})
+        for key,kind in (("origin","M1Origin"),("sources","M1Sources"),("QA02EndPIE","QA02EndPIE"),("QA02Stopped","QA02Stopped")):
+            cert[key]=next(line for line in raw.splitlines() if kind+" " in line)
+        record.update(id=ident,changes=[],target="Editor",paramsMD5=md5,builtUtc="2026-12-27T17:04:54.4836956Z",
+                      digest=hashlib.sha256(json.dumps(files,separators=(",",":")).encode()).hexdigest())
+        path=folder.parent/f"Build-{ident}.json"
+        path.write_text(json.dumps(record),encoding="utf8")
+        proof=ix.live.Release(path,record["digest"],ix.live.ROOT+ix.live.SKELETON+"."+ix.live.SKELETON,"5.8")
+        def check(text,role="PlayOnly"):
+            cert["logSHA256"]=hashlib.sha256(text.encode()).hexdigest()
+            path.with_name(f"Receipt-Editor-{token}.json").write_text(json.dumps(cert),encoding="utf8")
+            with redirect_stdout(StringIO()):
+                return ix.player(text,BUILD,params=data,pie=True,receipt=proof,slate=folder,role=role)
+        self.assertEqual(check(raw),token)
+        for bad in ("",reset+"\n"+reset,reset.replace("Idle","Punch1"),reset.replace("550","220"),
+                    reset+"\nLogTemp: Display: M1ArcEvent frame=1",reset+"\nLogTemp: Display: M1Lesson step=1 frame=1",
+                    reset+"\nLogTemp: Display: M1Input frame=1",
+                    reset+"\n"+reset.replace("Reset action=Idle","Hit action=Punch1")):
+            with self.subTest(event=bad),self.assertRaises(ValueError):
+                check(raw.replace(reset,bad))
+        for old,bad in (("core=30","core=29"),("official=1","official=0"),("md5="+md5,"md5="+"0"*32),
+                        ("shading=ready","shading=pending"),("bytes=967680","bytes=0")):
+            with self.subTest(field=old),self.assertRaises(ValueError):
+                check(raw.replace(old,bad))
+        with patch.dict(cert,role="Slate"),self.assertRaises(ValueError):
+            check(raw)
+        # 同一场建场字段移至无插件普通 PIE，缺拳时必须拒绝，不能靠 role 字符串跳过。
+        normal = "\n".join(["LogInit: Command Line: -NoSplash",*logs,"LogExit: Exiting.","Log file closed,"])
+        with redirect_stdout(StringIO()),self.assertRaisesRegex(ValueError,"缺徒手结算"):
+            ix.player(normal,BUILD,params=data,pie=True,receipt=proof,role="PlayOnly")
 
     def test_near_config(self):
         data = json.dumps({"training_hill_court":ix.live.COURT|ix.live.NEAR}).encode()
@@ -359,7 +421,7 @@ LogTemp: Display: M1ArcEvent frame=12 round=1 id=1 event=Hit fit=66 low=66 high=
 LogTemp: Display: M1Event round=1 id=1 event=Hit action=Punch1 t=0.22 real=0.22 hits=1 damage=25 qi=58.66 d=66 frame=12"""
         return raw
 
-    def test_library(self):
+    def library_log(self):
         raw = self.court_log()
         token = "b"*32
         with self.assertRaisesRegex(ValueError,"63 段"):
@@ -376,6 +438,12 @@ LogTemp: Display: M1Circle clips=4 source=14bbe0b"""
         for name in ("PassSideL","PassSideR","CircleL066","CircleR066","CircleL108","CircleR108"):
             p = ix.live.ROOT+"A_QY_"+name
             raw += f"\nLogTemp: Display: M1Asset requested={p} actual={p}.A_QY_{name}"
+        return raw
+
+    def test_library(self):
+        raw = self.library_log()
+        token = "b"*32
+        p = ix.live.ROOT+"A_QY_CircleR108"
         ix.live.source(raw,False,court=True)
         for old,new in [("core=30","core=63"),("arc=27","arc=26"),("pass=2","pass=1"),
                         ("circle=4","circle=0"),("circle=4 official=1","circle=4 official=0"),
