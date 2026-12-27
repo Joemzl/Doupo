@@ -1,0 +1,1081 @@
+{
+  "rest": {
+    "QY_Head_H35/QY_Collar": {
+      "segments": 0
+    },
+    "QY_FrontFlap/QY_Trouser_L": {
+      "segments": 28,
+      "box_mm": [
+        [
+          13.95,
+          -170.55,
+          798.85
+        ],
+        [
+          139.67,
+          -71.25,
+          867.77
+        ]
+      ],
+      "front": 11,
+      "left": 14,
+      "quarter": 13,
+      "right": 4,
+      "player": 0,
+      "rear": 0
+    },
+    "QY_BackFlap/QY_Trouser_L": {
+      "segments": 11,
+      "box_mm": [
+        [
+          52.67,
+          -17.51,
+          833.53
+        ],
+        [
+          138.83,
+          59.45,
+          887.93
+        ]
+      ],
+      "front": 0,
+      "left": 2,
+      "quarter": 4,
+      "right": 0,
+      "player": 2,
+      "rear": 2
+    },
+    "QY_Tail_L/QY_Trouser_L": {
+      "segments": 0
+    },
+    "Digit_Middle_L/Digit_Index_L": {
+      "segments": 18,
+      "box_mm": [
+        [
+          454.56,
+          -38.52,
+          848.34
+        ],
+        [
+          461.78,
+          -37.58,
+          856.61
+        ]
+      ],
+      "front": 0,
+      "left": 0,
+      "quarter": 0,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    },
+    "Digit_Ring_L/Digit_Index_L": {
+      "segments": 0
+    },
+    "Digit_Ring_L/Digit_Middle_L": {
+      "segments": 11,
+      "box_mm": [
+        [
+          456.98,
+          -18.25,
+          850.44
+        ],
+        [
+          463.04,
+          -17.41,
+          857.43
+        ]
+      ],
+      "front": 0,
+      "left": 0,
+      "quarter": 0,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    },
+    "Digit_Pinky_L/Digit_Index_L": {
+      "segments": 0
+    },
+    "Digit_Pinky_L/Digit_Middle_L": {
+      "segments": 0
+    },
+    "Digit_Pinky_L/Digit_Ring_L": {
+      "segments": 0
+    },
+    "Digit_Thumb_L/Digit_Index_L": {
+      "segments": 0
+    },
+    "Digit_Thumb_L/Digit_Middle_L": {
+      "segments": 0
+    },
+    "Digit_Thumb_L/Digit_Ring_L": {
+      "segments": 0
+    },
+    "Digit_Thumb_L/Digit_Pinky_L": {
+      "segments": 0
+    },
+    "Digit_Index_L/QY_Palm_L": {
+      "segments": 112,
+      "box_mm": [
+        [
+          451.45,
+          -56.76,
+          843.06
+        ],
+        [
+          468.57,
+          -38.46,
+          859.55
+        ]
+      ],
+      "front": 72,
+      "left": 40,
+      "quarter": 59,
+      "right": 0,
+      "player": 5,
+      "rear": 0
+    },
+    "Digit_Middle_L/QY_Palm_L": {
+      "segments": 83,
+      "box_mm": [
+        [
+          453.2,
+          -38.06,
+          843.41
+        ],
+        [
+          471.51,
+          -18.04,
+          852.97
+        ]
+      ],
+      "front": 24,
+      "left": 53,
+      "quarter": 42,
+      "right": 0,
+      "player": 19,
+      "rear": 0
+    },
+    "Digit_Ring_L/QY_Palm_L": {
+      "segments": 77,
+      "box_mm": [
+        [
+          455.97,
+          -17.51,
+          844.2
+        ],
+        [
+          472.17,
+          1.01,
+          854.41
+        ]
+      ],
+      "front": 0,
+      "left": 59,
+      "quarter": 43,
+      "right": 0,
+      "player": 26,
+      "rear": 0
+    },
+    "Digit_Pinky_L/QY_Palm_L": {
+      "segments": 102,
+      "box_mm": [
+        [
+          459.65,
+          2.13,
+          845.24
+        ],
+        [
+          469.95,
+          18.42,
+          861.34
+        ]
+      ],
+      "front": 0,
+      "left": 17,
+      "quarter": 16,
+      "right": 0,
+      "player": 53,
+      "rear": 53
+    },
+    "Digit_Thumb_L/QY_Palm_L": {
+      "segments": 161,
+      "box_mm": [
+        [
+          416.36,
+          -63.67,
+          841.03
+        ],
+        [
+          438.69,
+          -39.51,
+          850.79
+        ]
+      ],
+      "front": 92,
+      "left": 12,
+      "quarter": 46,
+      "right": 0,
+      "player": 0,
+      "rear": 55
+    }
+  },
+  "left": {
+    "QY_Head_H35/QY_Collar": {
+      "segments": 0
+    }
+  },
+  "left_down": {
+    "QY_Head_H35/QY_Collar": {
+      "segments": 29,
+      "box_mm": [
+        [
+          49.33,
+          -57.85,
+          1454.48
+        ],
+        [
+          52.9,
+          -53.37,
+          1457.66
+        ]
+      ],
+      "front": 1,
+      "left": 0,
+      "quarter": 0,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    }
+  },
+  "down": {
+    "QY_Head_H35/QY_Collar": {
+      "segments": 12,
+      "box_mm": [
+        [
+          4.31,
+          34.54,
+          1460.19
+        ],
+        [
+          5.69,
+          34.76,
+          1462.68
+        ]
+      ],
+      "front": 0,
+      "left": 0,
+      "quarter": 0,
+      "right": 0,
+      "player": 10,
+      "rear": 5
+    }
+  },
+  "stress": {
+    "QY_Head_H35/QY_Collar": {
+      "segments": 30,
+      "box_mm": [
+        [
+          49.33,
+          -57.85,
+          1454.48
+        ],
+        [
+          52.95,
+          -53.27,
+          1457.68
+        ]
+      ],
+      "front": 1,
+      "left": 0,
+      "quarter": 0,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    }
+  },
+  "half": {
+    "Digit_Middle_L/Digit_Index_L": {
+      "segments": 24,
+      "box_mm": [
+        [
+          454.46,
+          -38.61,
+          848.23
+        ],
+        [
+          460.37,
+          -37.51,
+          856.39
+        ]
+      ],
+      "front": 0,
+      "left": 0,
+      "quarter": 0,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    },
+    "Digit_Ring_L/Digit_Index_L": {
+      "segments": 0
+    },
+    "Digit_Ring_L/Digit_Middle_L": {
+      "segments": 11,
+      "box_mm": [
+        [
+          456.95,
+          -18.19,
+          850.17
+        ],
+        [
+          461.95,
+          -17.38,
+          856.69
+        ]
+      ],
+      "front": 0,
+      "left": 0,
+      "quarter": 0,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    },
+    "Digit_Pinky_L/Digit_Index_L": {
+      "segments": 0
+    },
+    "Digit_Pinky_L/Digit_Middle_L": {
+      "segments": 0
+    },
+    "Digit_Pinky_L/Digit_Ring_L": {
+      "segments": 0
+    },
+    "Digit_Thumb_L/Digit_Index_L": {
+      "segments": 0
+    },
+    "Digit_Thumb_L/Digit_Middle_L": {
+      "segments": 0
+    },
+    "Digit_Thumb_L/Digit_Ring_L": {
+      "segments": 0
+    },
+    "Digit_Thumb_L/Digit_Pinky_L": {
+      "segments": 0
+    },
+    "Digit_Index_L/QY_Palm_L": {
+      "segments": 109,
+      "box_mm": [
+        [
+          449.78,
+          -57.01,
+          842.44
+        ],
+        [
+          467.2,
+          -38.46,
+          857.73
+        ]
+      ],
+      "front": 74,
+      "left": 31,
+      "quarter": 62,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    },
+    "Digit_Middle_L/QY_Palm_L": {
+      "segments": 84,
+      "box_mm": [
+        [
+          450.91,
+          -37.99,
+          842.79
+        ],
+        [
+          469.73,
+          -18.06,
+          849.15
+        ]
+      ],
+      "front": 10,
+      "left": 43,
+      "quarter": 36,
+      "right": 0,
+      "player": 9,
+      "rear": 0
+    },
+    "Digit_Ring_L/QY_Palm_L": {
+      "segments": 83,
+      "box_mm": [
+        [
+          453.71,
+          -17.43,
+          843.56
+        ],
+        [
+          471.03,
+          0.87,
+          851.49
+        ]
+      ],
+      "front": 0,
+      "left": 53,
+      "quarter": 39,
+      "right": 0,
+      "player": 25,
+      "rear": 0
+    },
+    "Digit_Pinky_L/QY_Palm_L": {
+      "segments": 114,
+      "box_mm": [
+        [
+          457.32,
+          2.15,
+          844.58
+        ],
+        [
+          469.64,
+          18.41,
+          859.46
+        ]
+      ],
+      "front": 0,
+      "left": 21,
+      "quarter": 18,
+      "right": 0,
+      "player": 52,
+      "rear": 52
+    },
+    "Digit_Thumb_L/QY_Palm_L": {
+      "segments": 161,
+      "box_mm": [
+        [
+          413.87,
+          -61.76,
+          841.73
+        ],
+        [
+          434.54,
+          -36.21,
+          854.65
+        ]
+      ],
+      "front": 77,
+      "left": 0,
+      "quarter": 30,
+      "right": 0,
+      "player": 0,
+      "rear": 73
+    }
+  },
+  "full": {
+    "Digit_Middle_L/Digit_Index_L": {
+      "segments": 19,
+      "box_mm": [
+        [
+          454.39,
+          -38.99,
+          847.64
+        ],
+        [
+          459.94,
+          -38.03,
+          855.73
+        ]
+      ],
+      "front": 0,
+      "left": 0,
+      "quarter": 0,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    },
+    "Digit_Ring_L/Digit_Index_L": {
+      "segments": 0
+    },
+    "Digit_Ring_L/Digit_Middle_L": {
+      "segments": 15,
+      "box_mm": [
+        [
+          456.84,
+          -18.17,
+          849.37
+        ],
+        [
+          461.47,
+          -17.38,
+          856.01
+        ]
+      ],
+      "front": 0,
+      "left": 0,
+      "quarter": 0,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    },
+    "Digit_Pinky_L/Digit_Index_L": {
+      "segments": 0
+    },
+    "Digit_Pinky_L/Digit_Middle_L": {
+      "segments": 0
+    },
+    "Digit_Pinky_L/Digit_Ring_L": {
+      "segments": 0
+    },
+    "Digit_Thumb_L/Digit_Index_L": {
+      "segments": 92,
+      "box_mm": [
+        [
+          410.31,
+          -53.68,
+          828.07
+        ],
+        [
+          431.86,
+          -37.09,
+          865.18
+        ]
+      ],
+      "front": 23,
+      "left": 0,
+      "quarter": 10,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    },
+    "Digit_Thumb_L/Digit_Middle_L": {
+      "segments": 0
+    },
+    "Digit_Thumb_L/Digit_Ring_L": {
+      "segments": 0
+    },
+    "Digit_Thumb_L/Digit_Pinky_L": {
+      "segments": 0
+    },
+    "Digit_Index_L/QY_Palm_L": {
+      "segments": 227,
+      "box_mm": [
+        [
+          411.29,
+          -57.29,
+          841.42
+        ],
+        [
+          466.48,
+          -36.83,
+          864.26
+        ]
+      ],
+      "front": 72,
+      "left": 51,
+      "quarter": 88,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    },
+    "Digit_Middle_L/QY_Palm_L": {
+      "segments": 81,
+      "box_mm": [
+        [
+          447.47,
+          -37.89,
+          842.0
+        ],
+        [
+          468.4,
+          -18.08,
+          847.72
+        ]
+      ],
+      "front": 0,
+      "left": 32,
+      "quarter": 27,
+      "right": 0,
+      "player": 0,
+      "rear": 5
+    },
+    "Digit_Ring_L/QY_Palm_L": {
+      "segments": 81,
+      "box_mm": [
+        [
+          450.19,
+          -17.34,
+          843.17
+        ],
+        [
+          469.58,
+          0.84,
+          848.05
+        ]
+      ],
+      "front": 0,
+      "left": 32,
+      "quarter": 20,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    },
+    "Digit_Pinky_L/QY_Palm_L": {
+      "segments": 232,
+      "box_mm": [
+        [
+          425.18,
+          2.3,
+          843.32
+        ],
+        [
+          469.71,
+          18.46,
+          877.14
+        ]
+      ],
+      "front": 0,
+      "left": 67,
+      "quarter": 49,
+      "right": 0,
+      "player": 77,
+      "rear": 109
+    },
+    "Digit_Thumb_L/QY_Palm_L": {
+      "segments": 144,
+      "box_mm": [
+        [
+          412.36,
+          -59.68,
+          842.34
+        ],
+        [
+          431.35,
+          -33.45,
+          859.46
+        ]
+      ],
+      "front": 52,
+      "left": 0,
+      "quarter": 7,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    }
+  },
+  "knee": {
+    "QY_FrontFlap/QY_Trouser_L": {
+      "segments": 363,
+      "box_mm": [
+        [
+          6.03,
+          -144.61,
+          928.2
+        ],
+        [
+          143.38,
+          -60.35,
+          1056.69
+        ]
+      ],
+      "front": 25,
+      "left": 83,
+      "quarter": 54,
+      "right": 6,
+      "player": 25,
+      "rear": 0
+    },
+    "QY_BackFlap/QY_Trouser_L": {
+      "segments": 74,
+      "box_mm": [
+        [
+          29.67,
+          -75.86,
+          847.03
+        ],
+        [
+          138.61,
+          1.61,
+          928.28
+        ]
+      ],
+      "front": 18,
+      "left": 0,
+      "quarter": 9,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    },
+    "QY_Tail_L/QY_Trouser_L": {
+      "segments": 45,
+      "box_mm": [
+        [
+          111.06,
+          -76.98,
+          1002.96
+        ],
+        [
+          117.6,
+          -74.36,
+          1005.92
+        ]
+      ],
+      "front": 0,
+      "left": 8,
+      "quarter": 0,
+      "right": 0,
+      "player": 0,
+      "rear": 0
+    }
+  },
+  "poses_yaw_down_shrug": [
+    [
+      -45,
+      -20,
+      0
+    ],
+    [
+      -45,
+      0,
+      0
+    ],
+    [
+      -45,
+      10,
+      0
+    ],
+    [
+      -45,
+      15,
+      0
+    ],
+    [
+      -45,
+      20,
+      0
+    ],
+    [
+      -38,
+      -20,
+      0
+    ],
+    [
+      -38,
+      0,
+      0
+    ],
+    [
+      -38,
+      10,
+      0
+    ],
+    [
+      -38,
+      15,
+      0
+    ],
+    [
+      -38,
+      20,
+      0
+    ],
+    [
+      -30,
+      -20,
+      0
+    ],
+    [
+      -30,
+      0,
+      0
+    ],
+    [
+      -30,
+      10,
+      0
+    ],
+    [
+      -30,
+      15,
+      0
+    ],
+    [
+      -30,
+      20,
+      0
+    ],
+    [
+      -20,
+      -20,
+      0
+    ],
+    [
+      -20,
+      0,
+      0
+    ],
+    [
+      -20,
+      10,
+      0
+    ],
+    [
+      -20,
+      15,
+      0
+    ],
+    [
+      -20,
+      20,
+      0
+    ],
+    [
+      0,
+      -20,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      10,
+      0
+    ],
+    [
+      0,
+      15,
+      0
+    ],
+    [
+      0,
+      20,
+      0
+    ],
+    [
+      20,
+      -20,
+      0
+    ],
+    [
+      20,
+      0,
+      0
+    ],
+    [
+      20,
+      10,
+      0
+    ],
+    [
+      20,
+      15,
+      0
+    ],
+    [
+      20,
+      20,
+      0
+    ],
+    [
+      30,
+      -20,
+      0
+    ],
+    [
+      30,
+      0,
+      0
+    ],
+    [
+      30,
+      10,
+      0
+    ],
+    [
+      30,
+      15,
+      0
+    ],
+    [
+      30,
+      20,
+      0
+    ],
+    [
+      38,
+      -20,
+      0
+    ],
+    [
+      38,
+      0,
+      0
+    ],
+    [
+      38,
+      10,
+      0
+    ],
+    [
+      38,
+      15,
+      0
+    ],
+    [
+      38,
+      20,
+      0
+    ],
+    [
+      45,
+      -20,
+      0
+    ],
+    [
+      45,
+      0,
+      0
+    ],
+    [
+      45,
+      10,
+      0
+    ],
+    [
+      45,
+      15,
+      0
+    ],
+    [
+      45,
+      20,
+      0
+    ],
+    [
+      -45,
+      0,
+      12
+    ],
+    [
+      -45,
+      20,
+      12
+    ],
+    [
+      0,
+      0,
+      12
+    ],
+    [
+      0,
+      20,
+      12
+    ],
+    [
+      45,
+      0,
+      12
+    ],
+    [
+      45,
+      20,
+      12
+    ]
+  ],
+  "sweep": {
+    "baseline": [
+      [
+        -20,
+        15,
+        0,
+        7
+      ],
+      [
+        -20,
+        20,
+        0,
+        13
+      ],
+      [
+        0,
+        15,
+        0,
+        5
+      ],
+      [
+        0,
+        20,
+        0,
+        12
+      ],
+      [
+        20,
+        15,
+        0,
+        4
+      ],
+      [
+        20,
+        20,
+        0,
+        13
+      ],
+      [
+        45,
+        10,
+        0,
+        53
+      ],
+      [
+        45,
+        15,
+        0,
+        62
+      ],
+      [
+        45,
+        20,
+        0,
+        32
+      ],
+      [
+        0,
+        20,
+        12,
+        12
+      ],
+      [
+        45,
+        20,
+        12,
+        31
+      ]
+    ],
+    "neck": [
+      [
+        45,
+        10,
+        0,
+        53
+      ],
+      [
+        45,
+        15,
+        0,
+        62
+      ],
+      [
+        45,
+        20,
+        0,
+        32
+      ],
+      [
+        45,
+        20,
+        12,
+        31
+      ]
+    ],
+    "both": [],
+    "local": []
+  }
+}

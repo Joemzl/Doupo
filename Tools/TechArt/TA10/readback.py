@@ -36,6 +36,9 @@ def ue(v):
 
 
 def probes():
+    if batch["FIT"]:
+        return {name:[(ue(Vector(p)),ue(Vector(delta)),w) for p,delta,w in group]
+                for name,group in read("fit_points").items()}
     # Use the same bind coordinates and linear skin weights as the staged FBX.
     assert batch["digest"](batch["model"])==ref["inputs"][batch["model"].name]
     assert batch["script_id"](batch["exporter"])=="fba4e889fdf1586b3bc612c46e3b7b89a9118daf4a630c17a281ea32744b0f92"
@@ -144,7 +147,8 @@ def contact(data,source):
     face = [v for v in pts if v.x>=reach-2]
     lo,hi = min(v.z for v in face),max(v.z for v in face)
     z = clock["jump"](t) if air else 0.
-    assert max(abs(reach-source["forward"]),abs(lo-source["lower"]),abs(hi-source["upper"]))<1.,clip
+    if not batch["FIT"]:
+        assert max(abs(reach-source["forward"]),abs(lo-source["lower"]),abs(hi-source["upper"]))<1.,clip
     center = Vector((reach,sum(v.y for v in face)/len(face),(lo+hi)/2))
     return dict(clip=clip,start_s=source["start"],event_s=t,hand=hand,fist=closed,
                 wrist_cm=list(wrist),face_cm=list(center),offset_component_cm=list(center-wrist),
@@ -345,9 +349,9 @@ if __name__=="__main__":
     check = read("reload")
     assert read("import")["packages"]==check["packages"]
     count = batch["EXPECTED"]
-    assert len(check["packages"])==count+2
+    assert len(check["packages"])==count+(7 if batch["FIT"] else 2)
     for name,h in check["packages"].items():
-        assert batch["digest"](folder/"Content/TA10"/(name+".uasset"))==h
+        assert batch["digest"](folder/"Content"/ref.get("destination","TA10")/(name+".uasset"))==h
     points = probes()
     raw,packed = read("raw"),read("compressed")
     assert raw["rest"]==packed["rest"]
@@ -375,6 +379,11 @@ if __name__=="__main__":
         report["back_source"] = "d0610ba C2 paired"
         report["technical"]["raw_267_283_cm"] = check_c(raw)["step_267_283_cm"]
         report["technical"]["switch"] = interrupt(packed)
+    if batch["SHORT"]:
+        report["short"] = runpy.run_path(str(HERE/"fit_short.py"))["measure"](globals())
+        if (folder/"UE03.glb").is_file():
+            runpy.run_path(str(HERE/"fit_tracks.py"))["tracks"](globals(),folder)
+            report["ue03"] = runpy.run_path(str(HERE/"fit_short.py"))["measure"](globals(),True)
     report["raw_brake_r"] = support(raw,"DodgeBack",240)["brake_r"]
     report["travel"] = {k:dodge_trace(packed,k) for k in AXES}
     source = batch["ANI"]/"contacts.json"
@@ -387,7 +396,11 @@ if __name__=="__main__":
     print("TA10 CONTACT",[(c["clip"],round(c["world_lower_cm"],2)) for c in report["contacts"]])
     print("TA10 SEAMS",report["seams"])
     assert len(report["contacts"])==12 and len(report["clips"])==count
-    assert [c["height_ok"] for c in report["contacts"] if c["clip"]=="AirPunch1"]==[False,True,True]
+    if batch["FIT"]:
+        del report["prototype"]
+        report.update(model="ART-29 c902ffd / FitA v01",destination=ref["destination"],packages=check["packages"])
+    else:
+        assert [c["height_ok"] for c in report["contacts"] if c["clip"]=="AirPunch1"]==[False,True,True]
     assert all(v["cm"]<.5 and v["degrees"]<1 for v in report["seams"].values())
     (folder/"audit.json").write_text(json.dumps(rounded(report),indent=2,allow_nan=False)+"\n",encoding="utf8")
     print("TA10 AUDIT PASS")

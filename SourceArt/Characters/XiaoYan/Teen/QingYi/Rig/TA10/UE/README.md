@@ -2,7 +2,7 @@
 
 **交 CL-12 先试 30 段。** 第一章第一关 1-3 萧炎 · 少年期 · 青衣。UE 5.8.4 独立空工程冷重载通过。源为 ART-29 c902ffd 锁序三角件，头是 ART-28 fbd4881，TA 绑定 65af085，动作逐条取自 d0610ba take.json。此批不用旧身。保留旧的公共骨架协议，使用随附独立 Skeleton，不合并入客户端其他骨架。
 
-从本目录的 Content 起复制整套相对路径到隔离客户端项目 Content。仅新增，不覆盖同名异版包。核对 [37 包散列及 30 段回读表](ue_fit.json) 的 packages，先载入 SK 再载入同目录动作。不要让烹饪或资源清理带走仅由软路径引用的序列。
+CL-12 1b9381d 的 -M1FitA 读取客户端 Saved/FitA/Content。按此子树放置，保留所有相对路径，不在客户端正式 Content 重复放置。仅新增，不覆盖同名异版包。核对 [37 包散列及 30 段回读表](ue_fit.json) 的 packages，先载入 SK 再载入同目录动作。不要让烹饪或资源清理带走仅由软路径引用的序列。
 
 - 迁移根 `/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/`。网格 `SK_QY_FitA.SK_QY_FitA`，配套 `SK_QY_FitA_Skeleton`。动作名与报告 clips 相同，软对象后缀用同名。三套临时材质 M_FitA_Head、Cloth、Detail，依赖 T_FitA_Head / Cloth，细节用顶点色。两面渲染，未接正式法线和 ORM。无 Physics Asset、碰撞或新增骨。**试用路径不可当最终引用**。正式路径待制作人放行。
 - +X 前，+Y 右，厘米，脚底 0，发尖 174，网格比例 1，无额外导入偏航。胶囊中心挂接时按客户端实际半高下移网格。根恒等，程序独占移动与判定。按 source_s 比例映射 ue_s，后闪 0.28 秒接独立可打断 0.20 秒回架。280 ms 有输入即转吸掌，105 ms 只作视觉过渡。Jump / Land 跨窗保留余时，空招按 spine_01 子树叠加。
@@ -20,4 +20,4 @@
 
 - CL-12 b6df0c4 的 TrainingScene.cpp 以半径 40、半高 90 cm 的胶囊为根，Body 相对 (0,0,−90) cm，碰撞关闭，保持比例 1、相对旋转 0。出生时先加载 SK_QY_FitA 与 A_QY_Idle，初始化同骨架姿态，待机 t=0，五个控制输入回零，按 HandWeights 更新后再显示。A 姿为绑定参考，不作出生画面。旧 SK_XiaoYan_Teen_QingYi 名不能直接解析本试件，请统一切换试件根与网格名。
 - 三槽依次 Slot_Head → M_FitA_Head、Slot_Cloth → M_FitA_Cloth、Slot_Detail → M_FitA_Detail。直接使用网格默认槽，勿把旧单材质全覆盖。角色包不依赖场景材质。
-- TrainingPose.cpp 已有 SetMorphTarget 写 Fist_L、Fist_R 与 Blink，现有键可用。转视需另写 [控制表](../Head_Edit02.md) 的八个 Look 键，含负数。复位时全部归零，避免同名曲线重复覆盖。旧代码的 Palm_R 探针预期为 false，暂取 hand_r 或 hand_l 骨，不当拳锋。客户端尚需实机复核。
+- TrainingPose.cpp 已有 SetMorphTarget 写 Fist_L、Fist_R 与 Blink，现有键可用。转视使用 [控制表](../Head_Edit02.md) 的八个 Look 键，含负数。复位时全部归零，避免同名曲线重复覆盖。旧代码的 Palm_R 探针预期为 false，暂取 hand_r 或 hand_l 骨，不当拳锋。客户端1b9381d 首轮已接 37 包和八键。详见[轨迹、实机与未验范围](../FitA_review.md)。

@@ -1,0 +1,592 @@
+{
+  "scene": {
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit.umap": "15037f72340a5aa9bdde574950db587fbf98e1c81bd6f1525f4bdd733b869c44",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_Ancient.uasset": "17236e259d8a56b6a2b2a280086966153bd6fdca22810e6e98d1c3d513b4ca28",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_Court.uasset": "a50c4ac674747c7a43d8dea45db8e39d7de775b9d249422db7e44b2506c9ab30",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_Crags.uasset": "d056c740a8b0d8540fc6f17d3c8bcaf6b027866ae8b69d39fe3dcf9cccdfb8f1",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_Crescent.uasset": "6ca5fa36a3eb50538ede393c3fcdc3694d9ba2c7e04ebb7bf6fcc55bc4b4cdd1",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_Crown.uasset": "e90e171f1a5a82e823528af68e3d96a8d27b6c58ab89698e6cac51a48935320f",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_Hill.uasset": "5b1b1ff8a4fccf959501ccfa8b1d9688bc74a7fab3808d9b480718a553f920b2",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_Ridges.uasset": "a3b2f66c4d94b17bbcc6cf664eb1f7f87b9ef4de20c1d7339704c8f57a6bfc6c",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_Stars.uasset": "227945993ca65e1d9e6f1736ea837a4ff0d8611e0eb3b3112143d1dd4bd8c482",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_TrainingTarget.uasset": "73b7c5ce0a42fbcf53f8ab05429074b3e2ccccd2a6425704c88bc1fda7511a1a",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_Verge.uasset": "133859e07e67ec61a82bb83058bb462a5ee530440ec0ef57286fb3b6a4301a21",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_Village.uasset": "56e28920675d8f55bb57ac51ac4c2007aef44d99ef8f61f2a7493bc76638a457",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/M_Windows.uasset": "86c1270954fbb32df577137c61aedbbe4cc1adab8c01a9c067d03ff0d7d7f7be",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_Ancient.uasset": "600350f5cf597a9f32afb2d75f659552623b1d170c05a0f696381ed8a1fc0252",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_Court.uasset": "72b2d6d6c58daf9efb456bc6bcdae5da1da44798e56662ec4e0369ff54bdc20d",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_Crags.uasset": "d0187b0b5496a7a0f91ad70306c1b5a13dd30e720d2eb361bb0840ac3c7edbea",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_Crescent.uasset": "f17733945d18626a75bf3f40d5aec0a6a93831e42ead86f6968e18dd33762432",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_Crown.uasset": "677afa12a5254e0753931fd3dc38e8eb6a2ec20b9fbc6e862b5ba946d2ce83c9",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_Hill.uasset": "48209cefd2f19495fb43c4ee1617cddbc684d5c40576e2fd8de4908ffa1ba08c",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_Ridges.uasset": "996bab1068e8c17fce807ef4460750825efd087f5cd3b4067cf4f5d93b58fe92",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_Stars.uasset": "c6a932bcce66f7f4a466fe4660b7071dd868652ec30649cbf7a1a4de5165470a",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_TrainingTarget.uasset": "12f3bddf4727c7d170ff870f76679044f795698f89cfb65a5eae78956733299e",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_Verge.uasset": "bd502d8544d5b836c116b89a14fa495ff2912ee5f4574fe665b6f9a9aad6d166",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_Village.uasset": "4718f878f432d9199292626398f24c41975637c4163c50540be72cc45144bade",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_Windows.uasset": "12c27f8349c368388a6dc6d1a63f616957db4c0e4b37b74f603e6c2bdc229197",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/T_Bark.uasset": "6fb14d5ca6bb23f3c0e4823a40bba7ecf35e9b5abb9a730f423540af951a2458",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/T_Cedar.uasset": "68261a62b700a736851c577b396d43560538646485be2445b7afaf7012ec8420",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/T_Loam.uasset": "0e9ac80d3a22d45178a85e99107db59342a5dda25cff147db6befb6e9fbf2ce8",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/T_Sky.uasset": "b2b4fe2489b98bca5a54e79182feb6691ff783b746c5897be96f4926e7215e48",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/T_Stone.uasset": "b48ab1f625098352a6870082526cfef20fd97b9ca6a931cf7e20657096e38bd8",
+    "Doupo/Environments/XiaoFamily/HillCourt/Moonlit/T_Summits.uasset": "c786f59404aff1a183a00b639229412acb40fe0231e3990019bc5a750d6a52d6"
+  },
+  "character": {
+    "A_QY_AirBurst": "492cf0d917c230ba6ed0158a3e2366fd7071777f30463cc252831bfd82503f7a",
+    "A_QY_AirPull": "a89384551992c0a67dc97cf324d8d12b430474414f3dab501f556c2a10d4b396",
+    "A_QY_AirPunch1": "a8cfa7f15fd1a20a64e30ed6485a45532c111519aabcb33530e7063bc99e5273",
+    "A_QY_AirPunch2": "007ef4c753008af57b4540fe8d6440603e9b2e35be8ef2ce48cf6bec1b1a1ee9",
+    "A_QY_AirPunch3": "3f17ef088d31bd944d0cd6d1566145d016038744bf127f13ab112070db59912b",
+    "A_QY_Burst": "f70f296ac3592cabae30aca13843375bdfc89e467b1499c44748b943c751d9d3",
+    "A_QY_Close1_066": "2174b6653afb900bbc35ff9c4fef345a5c83f4dc721833ecd1b37c833b8986a8",
+    "A_QY_Close1_082": "27dce991426017f90c83ccea0a25e8d9fb5f721d2856f4566cae3636bcc49a20",
+    "A_QY_Close1_095": "b9da0f7c6b54cab2abb1a0ef1079da6bf202567cfa08ba40dbe8eb663f4fd603",
+    "A_QY_Close1_108": "f7cad2b20a6b87c0a757134851803d2583d8a2784a8b278a08af016398023842",
+    "A_QY_Close1_112": "6234a76aadc38b6717c4eb7db9adcff0bfd04f31ec473f2914e36a0ef7b526ae",
+    "A_QY_Close2_066": "aafa3f30d2e035e8717662527cb857d2b40239ca7c9096fb6d517a4adf9bac8d",
+    "A_QY_Close2_082": "a0711292173ae5ff18054d1aa7883ffd15ddc7416e9709fc7bc461d06bb6e971",
+    "A_QY_Close2_095": "f7729650da2aa229a9d8a78e473e9fdc787ea702df62492cde2ec8769b1bb8a4",
+    "A_QY_Close2_108": "b52f3fe45ab67c6282a42ae9688615ca548f8a14b518b589eda682efe185056c",
+    "A_QY_Close2_112": "c9094722e5530d3857a9aed85d1c4061101653ddc217edfc619000a018e192c1",
+    "A_QY_Close3_066": "fefd95c8844b8d2aaf104606152653020bdc59537d9d5c11c46f7518ea0f2274",
+    "A_QY_Close3_082": "fb32fb3421ff65b1bd7a0fd77e8f3542af13188393647e46a870cd1a1e00485d",
+    "A_QY_Close3_095": "f157791c16614fa44923f03373b9a6bfbde2ef291bd491fd50e7afb8474e06c4",
+    "A_QY_Close3_108": "0fc15d2b3653eab9e23a28329af8e92951c2baac0d3bdf3e2dff1101c4232080",
+    "A_QY_Close3_112": "b3124d91559c02b221518bfec4a95a19811d3a9f01f015e2d08b5b13f2aa75db",
+    "A_QY_Dodge": "54c01c31074bd61f885e123c5725c891f6a45b5dc7b6cc26e054a2d26276430a",
+    "A_QY_DodgeBack": "ac2f6bb406197ab289f37b0399cf86526ec54c8414a1cc1e9c9a52a003ee3a70",
+    "A_QY_DodgeBackSettle": "fb22579b9038fdb56fddee59f583e7787bcbf1f6a251d2e44906acba286cf278",
+    "A_QY_DodgeLeft": "538c22e7c925ce134625717cab6dca90505cfe5663da5f553d1e7eea245de4c8",
+    "A_QY_DodgeRight": "ece76046d2b4b7bc0fd5625686f0bd91ba504baae82638262004cb77fd60dfab",
+    "A_QY_Idle": "107137a52319e1c9c3a472e2244cb55f9912e803c080c82d0d43f986413119b0",
+    "A_QY_Jump": "7b8a96627e603148efd784598cf1fc3138593889f4aae5103b85034133072e71",
+    "A_QY_Land": "bbdc87319ab843480425e3a79dba855682eba5055c6c0cf385bc52b902aee586",
+    "A_QY_Pull": "2ec670ac64d8506b94266c5e174501553cecf8a9774a09f636c91e0af5979e2f",
+    "A_QY_Punch1": "8190d24f8df0802a49d64ac725b8bf8244238d736f902d4250381e31094dbde2",
+    "A_QY_Punch2": "1e9d20e90baa0dd453fb110a557d6663c4cb91f1d4353f24553bcc6bcd6cc764",
+    "A_QY_Punch3": "56602ce0c26189911f6328b20a5a5881fd58ef14bc3e511cfece54ac8f960ea9",
+    "A_QY_Run": "edaac24eb0cd4f1b4ad19c782a7214e2db451815307796eea72927149bfba1df",
+    "A_QY_RunBack": "184193ee6e34affb61f39ddfbf1cb92b5fb6e6d7d53ed3f9f638c6ff7bc0f710",
+    "A_QY_RunBackStart": "efa17ca460d0710daf1fbe4766f9150d72fe3bde7cc51fb24e1dd6c67768a67d",
+    "A_QY_RunBackStop": "22e5051a91afafd48e450e375ca98cab9e007d49e8444bbbe7a446a0a0399319",
+    "A_QY_RunLeft": "e8716af9d6a11c03868818c737e010876ef7de7f1987ef696803027b59051f31",
+    "A_QY_RunLeftStart": "0449f7a1da19ea42b5729ff39083b7658719582c55c00cff328df0e6cfd8ed7d",
+    "A_QY_RunLeftStop": "e750ba4c9c3d61244af6fdebc6f1be80c670bb9850d687023df45e5b1392076b",
+    "A_QY_RunRight": "a84d081c7ddbb6156a8efe50d76b1a4359d0af64b623cae00fa65f769f32a49b",
+    "A_QY_RunRightStart": "5d48d78cd817d7cd39c1b5184b7f12ca0160c7a870a5b759154ae630a2aa13a8",
+    "A_QY_RunRightStop": "f40e2ae95b0e3d28fb5f6b009363a07df897efcbf94733bc4c56d1179ab207d4",
+    "A_QY_RunStart": "e902f158af645e212a866a402744d49c77f329d79affea8b490522fd96f31e5f",
+    "A_QY_RunStop": "a3d70109f4fa0fddb7ac7117a1cb2e744c031b4a0a194573b2f800ffe7cfaa73",
+    "M_FitA_Cloth": "a4be9a82a6ae435186b3932c8bba634f44e87674f3abba23952e205b8926806f",
+    "M_FitA_Detail": "fe45d5b3edea2a84b9ab34669e225ac9f5a139d6832389c8295f7b35518f2a7f",
+    "M_FitA_Head": "ed313c4d04664079c9bf36565e8a2739e1ed75cc44491d3ab923545165d53704",
+    "SK_QY_FitA": "9461b150457c42f96a646dbc30357966099a132ab63afac5340206b15d94f74b",
+    "SK_QY_FitA_Skeleton": "f3089d9884bb633dbb88ffafa38483b1568003743d9bc1d4534cfd581f63083f",
+    "T_FitA_Cloth": "d61aaca45280306467ae575b945683628143db2c6abdcb85e027902ead2015f1",
+    "T_FitA_Head": "55951dd59ff17078666d823b7e7b365e34f6f3fa183b57781d8533943524c201"
+  },
+  "ue03": {
+    "source": "ANIM-03 0f521e3",
+    "target_sha256": "5c7ec6b2bff349bf2094826bec6e53b64f48984b1070ae9e11b045ffd8f5e385",
+    "mask": [
+      "spine_01",
+      "spine_02",
+      "neck",
+      "head",
+      "clavicle_l",
+      "upperarm_l",
+      "lowerarm_l",
+      "hand_l",
+      "clavicle_r",
+      "upperarm_r",
+      "lowerarm_r",
+      "hand_r"
+    ],
+    "transition_s": 0.085,
+    "contacts": [
+      {
+        "index": 1,
+        "d_cm": 66,
+        "pair": [
+          66,
+          66
+        ],
+        "w": 0,
+        "hit_s": 0.22,
+        "ray_samples": 2431,
+        "gap_cm": 1.4919777,
+        "z_cm": 110.6360397,
+        "y_cm": -9.7833595,
+        "reach_cm": 40.7193375
+      },
+      {
+        "index": 1,
+        "d_cm": 74,
+        "pair": [
+          66,
+          82
+        ],
+        "w": 0.5,
+        "hit_s": 0.22,
+        "ray_samples": 2431,
+        "gap_cm": 1.3704948,
+        "z_cm": 111.1643524,
+        "y_cm": -7.287291,
+        "reach_cm": 48.620903
+      },
+      {
+        "index": 1,
+        "d_cm": 82,
+        "pair": [
+          82,
+          82
+        ],
+        "w": 0,
+        "hit_s": 0.22,
+        "ray_samples": 2431,
+        "gap_cm": 1.9159164,
+        "z_cm": 111.2363434,
+        "y_cm": -6.5427928,
+        "reach_cm": 55.9880447
+      },
+      {
+        "index": 1,
+        "d_cm": 89,
+        "pair": [
+          82,
+          95
+        ],
+        "w": 0.5384615,
+        "hit_s": 0.22,
+        "ray_samples": 2431,
+        "gap_cm": 1.7734528,
+        "z_cm": 111.1309509,
+        "y_cm": -6.0585594,
+        "reach_cm": 62.7969933
+      },
+      {
+        "index": 1,
+        "d_cm": 95,
+        "pair": [
+          95,
+          95
+        ],
+        "w": 0,
+        "hit_s": 0.22,
+        "ray_samples": 2431,
+        "gap_cm": 2.0448265,
+        "z_cm": 113.5875626,
+        "y_cm": -4.1670461,
+        "reach_cm": 68.2042923
+      },
+      {
+        "index": 1,
+        "d_cm": 100,
+        "pair": [
+          95,
+          108
+        ],
+        "w": 0.3846154,
+        "hit_s": 0.22,
+        "ray_samples": 2431,
+        "gap_cm": 1.7616692,
+        "z_cm": 111.5722961,
+        "y_cm": -5.6381054,
+        "reach_cm": 73.3438187
+      },
+      {
+        "index": 1,
+        "d_cm": 108,
+        "pair": [
+          108,
+          108
+        ],
+        "w": 0,
+        "hit_s": 0.22,
+        "ray_samples": 2431,
+        "gap_cm": 2.4186897,
+        "z_cm": 111.2696228,
+        "y_cm": -4.6802907,
+        "reach_cm": 80.3477783
+      },
+      {
+        "index": 1,
+        "d_cm": 110,
+        "pair": [
+          108,
+          112
+        ],
+        "w": 0.5,
+        "hit_s": 0.22,
+        "ray_samples": 2431,
+        "gap_cm": 2.1221199,
+        "z_cm": 110.8037033,
+        "y_cm": -2.6824563,
+        "reach_cm": 82.5083771
+      },
+      {
+        "index": 1,
+        "d_cm": 112,
+        "pair": [
+          112,
+          112
+        ],
+        "w": 0,
+        "hit_s": 0.22,
+        "ray_samples": 2431,
+        "gap_cm": 2.3259964,
+        "z_cm": 110.3377075,
+        "y_cm": -2.2382936,
+        "reach_cm": 84.2194977
+      },
+      {
+        "index": 2,
+        "d_cm": 66,
+        "pair": [
+          66,
+          66
+        ],
+        "w": 0,
+        "hit_s": 0.2,
+        "ray_samples": 2390,
+        "gap_cm": 1.9121246,
+        "z_cm": 104.515892,
+        "y_cm": 8.3923635,
+        "reach_cm": 40.2797928
+      },
+      {
+        "index": 2,
+        "d_cm": 74,
+        "pair": [
+          66,
+          82
+        ],
+        "w": 0.5,
+        "hit_s": 0.2,
+        "ray_samples": 2390,
+        "gap_cm": 1.8815536,
+        "z_cm": 106.4049301,
+        "y_cm": 7.9736366,
+        "reach_cm": 48.3830299
+      },
+      {
+        "index": 2,
+        "d_cm": 82,
+        "pair": [
+          82,
+          82
+        ],
+        "w": 0,
+        "hit_s": 0.2,
+        "ray_samples": 2390,
+        "gap_cm": 1.813118,
+        "z_cm": 106.97715,
+        "y_cm": 5.497149,
+        "reach_cm": 55.7378616
+      },
+      {
+        "index": 2,
+        "d_cm": 89,
+        "pair": [
+          82,
+          95
+        ],
+        "w": 0.5384615,
+        "hit_s": 0.2,
+        "ray_samples": 2390,
+        "gap_cm": 1.6795578,
+        "z_cm": 107.444252,
+        "y_cm": 5.2875957,
+        "reach_cm": 62.6006775
+      },
+      {
+        "index": 2,
+        "d_cm": 95,
+        "pair": [
+          95,
+          95
+        ],
+        "w": 0,
+        "hit_s": 0.2,
+        "ray_samples": 2390,
+        "gap_cm": 2.2334251,
+        "z_cm": 108.1467667,
+        "y_cm": 4.9569116,
+        "reach_cm": 67.9586716
+      },
+      {
+        "index": 2,
+        "d_cm": 100,
+        "pair": [
+          95,
+          108
+        ],
+        "w": 0.3846154,
+        "hit_s": 0.2,
+        "ray_samples": 2390,
+        "gap_cm": 1.6211014,
+        "z_cm": 107.7647476,
+        "y_cm": 4.8845983,
+        "reach_cm": 73.2121277
+      },
+      {
+        "index": 2,
+        "d_cm": 108,
+        "pair": [
+          108,
+          108
+        ],
+        "w": 0,
+        "hit_s": 0.2,
+        "ray_samples": 2390,
+        "gap_cm": 2.3635864,
+        "z_cm": 107.9281311,
+        "y_cm": 4.651041,
+        "reach_cm": 80.2967606
+      },
+      {
+        "index": 2,
+        "d_cm": 110,
+        "pair": [
+          108,
+          112
+        ],
+        "w": 0.5,
+        "hit_s": 0.2,
+        "ray_samples": 2390,
+        "gap_cm": 2.2599678,
+        "z_cm": 107.6338959,
+        "y_cm": 2.7883556,
+        "reach_cm": 82.3954163
+      },
+      {
+        "index": 2,
+        "d_cm": 112,
+        "pair": [
+          112,
+          112
+        ],
+        "w": 0,
+        "hit_s": 0.2,
+        "ray_samples": 2390,
+        "gap_cm": 2.5420151,
+        "z_cm": 107.236824,
+        "y_cm": 2.8543942,
+        "reach_cm": 84.0633087
+      },
+      {
+        "index": 3,
+        "d_cm": 66,
+        "pair": [
+          66,
+          66
+        ],
+        "w": 0,
+        "hit_s": 0.32,
+        "ray_samples": 2431,
+        "gap_cm": 1.7295074,
+        "z_cm": 110.8346939,
+        "y_cm": -9.3598299,
+        "reach_cm": 40.4939346
+      },
+      {
+        "index": 3,
+        "d_cm": 74,
+        "pair": [
+          66,
+          82
+        ],
+        "w": 0.5,
+        "hit_s": 0.32,
+        "ray_samples": 2431,
+        "gap_cm": 1.6662903,
+        "z_cm": 111.4998627,
+        "y_cm": -8.2866421,
+        "reach_cm": 48.3885765
+      },
+      {
+        "index": 3,
+        "d_cm": 82,
+        "pair": [
+          82,
+          82
+        ],
+        "w": 0,
+        "hit_s": 0.32,
+        "ray_samples": 2431,
+        "gap_cm": 1.7225723,
+        "z_cm": 112.9917755,
+        "y_cm": -7.1368923,
+        "reach_cm": 55.7428932
+      },
+      {
+        "index": 3,
+        "d_cm": 89,
+        "pair": [
+          82,
+          95
+        ],
+        "w": 0.5384615,
+        "hit_s": 0.32,
+        "ray_samples": 2431,
+        "gap_cm": 1.5536385,
+        "z_cm": 113.4562378,
+        "y_cm": -6.1190453,
+        "reach_cm": 62.5923767
+      },
+      {
+        "index": 3,
+        "d_cm": 95,
+        "pair": [
+          95,
+          95
+        ],
+        "w": 0,
+        "hit_s": 0.32,
+        "ray_samples": 2431,
+        "gap_cm": 1.7804756,
+        "z_cm": 113.794075,
+        "y_cm": -5.308569,
+        "reach_cm": 68.02491
+      },
+      {
+        "index": 3,
+        "d_cm": 100,
+        "pair": [
+          95,
+          108
+        ],
+        "w": 0.3846154,
+        "hit_s": 0.32,
+        "ray_samples": 2431,
+        "gap_cm": 1.3856659,
+        "z_cm": 113.6081619,
+        "y_cm": -4.9340663,
+        "reach_cm": 73.3389816
+      },
+      {
+        "index": 3,
+        "d_cm": 108,
+        "pair": [
+          108,
+          108
+        ],
+        "w": 0,
+        "hit_s": 0.32,
+        "ray_samples": 2431,
+        "gap_cm": 1.757946,
+        "z_cm": 113.5427933,
+        "y_cm": -4.1813211,
+        "reach_cm": 80.769928
+      },
+      {
+        "index": 3,
+        "d_cm": 110,
+        "pair": [
+          108,
+          112
+        ],
+        "w": 0.5,
+        "hit_s": 0.32,
+        "ray_samples": 2431,
+        "gap_cm": 1.8321877,
+        "z_cm": 113.3512573,
+        "y_cm": -4.0475965,
+        "reach_cm": 82.7213898
+      },
+      {
+        "index": 3,
+        "d_cm": 112,
+        "pair": [
+          112,
+          112
+        ],
+        "w": 0,
+        "hit_s": 0.32,
+        "ray_samples": 2431,
+        "gap_cm": 2.0157471,
+        "z_cm": 113.4363708,
+        "y_cm": -2.0748639,
+        "reach_cm": 84.5534058
+      }
+    ]
+  },
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "readback": {
+    "level": "/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit",
+    "actors": 15,
+    "assets": {
+      "M_Ancient": "Material",
+      "M_Court": "Material",
+      "M_Crags": "Material",
+      "M_Crescent": "Material",
+      "M_Crown": "Material",
+      "M_Hill": "Material",
+      "M_Ridges": "Material",
+      "M_Stars": "Material",
+      "M_TrainingTarget": "Material",
+      "M_Verge": "Material",
+      "M_Village": "Material",
+      "M_Windows": "Material",
+      "SM_Ancient": "StaticMesh",
+      "SM_Court": "StaticMesh",
+      "SM_Crags": "StaticMesh",
+      "SM_Crescent": "StaticMesh",
+      "SM_Crown": "StaticMesh",
+      "SM_Hill": "StaticMesh",
+      "SM_Ridges": "StaticMesh",
+      "SM_Stars": "StaticMesh",
+      "SM_TrainingTarget": "StaticMesh",
+      "SM_Verge": "StaticMesh",
+      "SM_Village": "StaticMesh",
+      "SM_Windows": "StaticMesh",
+      "T_Bark": "Texture2D",
+      "T_Cedar": "Texture2D",
+      "T_Loam": "Texture2D",
+      "T_Sky": "Texture2D",
+      "T_Stone": "Texture2D",
+      "T_Summits": "Texture2D"
+    },
+    "training": [],
+    "bounds_cm": [
+      [
+        -25.998672485351562,
+        -25.972139358520508,
+        -7.450580596923828e-08
+      ],
+      [
+        25.976627349853516,
+        25.991634368896484,
+        160.0
+      ]
+    ],
+    "triangles": 5364,
+    "placed": [
+      "SM_Hill",
+      "SM_Crags",
+      "SM_Verge",
+      "SM_Ancient",
+      "SM_Crown",
+      "SM_Ridges",
+      "SM_Village",
+      "SM_Windows",
+      "SM_Court",
+      "SM_Stars",
+      "SM_Crescent"
+    ],
+    "dynamic_target_material": "M_TrainingTarget",
+    "materials": {
+      "Slot_Head": "M_FitA_Head",
+      "Slot_Cloth": "M_FitA_Cloth",
+      "Slot_Detail": "M_FitA_Detail"
+    }
+  },
+  "commandlet": {
+    "reload": {
+      "errors": 0,
+      "warnings": 3,
+      "bind_pose_rebuilt": false
+    }
+  }
+}

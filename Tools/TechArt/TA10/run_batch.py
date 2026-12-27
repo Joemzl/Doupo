@@ -30,6 +30,9 @@ def main():
     parser.add_argument("--ue",required=True,type=Path)
     parser.add_argument("--film", action="store_true", help="render the head proof with local ffmpeg")
     variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--verify-fit",action="store_true",help="only load the delivered 52 + ENV 31 packages")
+    variants.add_argument("--short",action="store_true",help="15 extra clips, preserve the 37 FitA packages")
+    variants.add_argument("--fit-a",action="store_true",help="real FitA v01 temporary migration packages")
     variants.add_argument("--head",action="store_true",help="prepared diagnostic head, no body mesh")
     variants.add_argument("--back-c2",action="store_true",help="d0610ba paired take.json")
     variants.add_argument("--back-c",action="store_true",help="30 clips, ground and JumpB, C guard + B settle")
@@ -37,7 +40,9 @@ def main():
     args = parser.parse_args()
     if args.film and not args.head:
         parser.error("--film needs --head")
-    take = "C2" if args.back_c2 else "C" if args.back_c else "B" if args.back_b else "A"
+    args.short = args.short or args.verify_fit
+    args.fit_a = args.fit_a or args.short
+    take = "C2" if args.back_c2 or args.fit_a else "C" if args.back_c else "B" if args.back_b else "A"
     if not args.blender.is_file() or not args.ue.is_file() or args.ue.name.lower()!="unrealeditor-cmd.exe":
         parser.error("supply Blender and UnrealEditor-Cmd executables")
     if WORK.resolve()!=WORK:
@@ -45,7 +50,7 @@ def main():
     WORK.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(dir=WORK,prefix="job_") as temp:
         stage = Path(temp)/"QYTest"
-        env = dict(os.environ,TA10_TAKE=take,TA10_STAGE=str(stage),TEMP=temp,TMP=temp,
+        env = dict(os.environ,TA10_TAKE=take,TA10_FIT=str(int(args.fit_a)),TA10_SHORT=str(int(args.short)),TA10_STAGE=str(stage),TEMP=temp,TMP=temp,
                    BLENDER_USER_RESOURCES=str(Path(temp)/"bluser"),PYTHONDONTWRITEBYTECODE="1")
         blender = [args.blender.resolve(),"--background","--factory-startup","--offline-mode",
                    "--disable-autoexec","--python-exit-code","1","--threads","4","-P"]
@@ -62,7 +67,7 @@ def main():
             run(env,"head_prep",[*blender,HERE/"head_trial.py","--","prepare"],"HEAD PREP PASS")
             run(env,"head_stage",[*blender,HERE/"head_trial.py","--","export"],"TA10 HEAD FBX PASS")
         else:
-            run(env,"stage",[*blender,HERE/"batch.py"],"TA10 BATCH PASS "+dict(A="23",B="24",C="30",C2="30")[take])
+            run(env,"stage",[*blender,HERE/"batch.py"],"TA10 BATCH PASS "+dict(A="23",B="24",C="30",C2="45" if args.short else "30")[take])
         ue = [args.ue.resolve(),stage/"QYTest.uproject","-run=pythonscript",
               "-script="+str(HERE/"ue_read.py"),"-nullrhi","-NoShaderCompile","-unattended",
               "-nosplash","-nosound","-NoAudio","-nop4","-NoLiveCoding","-NoCrashDialog",
@@ -70,7 +75,40 @@ def main():
               "-stdout","-FullStdOutLogOutput","-NoLogTimes","-NoAssetRegistryCache",
               "-NoPythonSitePackages","-NoSharedDDC","-corelimit=4"]
         phases = {}
-        for label in ("import","reload"):
+        if args.verify_fit:
+            from hashlib import sha256
+            import shutil
+            import subprocess as sp
+            rig = BASE/"SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE"
+            proof = json.loads((rig/"ue_short.json").read_text("utf8"))
+            for k,h in proof["packages"].items():
+                path = Path("Content")/proof["destination"]/(k+".uasset")
+                if sha256((rig/path).read_bytes()).hexdigest()!=h:
+                    raise RuntimeError(str(path))
+                if not (stage/path).exists():
+                    shutil.copyfile(rig/path,stage/path)
+            (stage/"import.json").write_text(json.dumps(dict(packages=proof["packages"])))
+            origin = BASE.parent/"ENV-03"
+            part = "Doupo/Environments/XiaoFamily/HillCourt/Moonlit"
+            dst = stage/"Content"/part
+            dst.mkdir(parents=True)
+            scene = {}
+            tree = sp.check_output(["git","-C",origin,"ls-tree","-r","5752e87","--","Content/"+part],text=True)
+            for row in tree.splitlines():
+                fields,path = row.split("\t")
+                source = origin/path
+                pointer = sp.check_output(["git","-C",origin,"cat-file","blob",fields.split()[-1]])
+                h = sha256(source.read_bytes()).hexdigest()
+                if ("sha256:"+h).encode() not in pointer:
+                    raise RuntimeError(path)
+                scene[path[8:]] = h
+                shutil.copyfile(source,dst/source.name)
+            if len(scene)!=31:
+                raise RuntimeError("ENV inventory")
+            (stage/"env_packages.json").write_text(json.dumps(scene))
+            shutil.copyfile(origin/"SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE03/SM_TrainingTarget.glb",
+                            stage/"UE03.glb")
+        for label in (("reload",) if args.verify_fit else ("import","reload")):
             text = run(env,("head_" if args.head else "batch_")+label,ue,"TA10 "+label.upper()+" PASS")
             summary = re.search(r"Success - 0 error\(s\), (\d+) warning\(s\)",text)
             if not summary or not (stage/(label+".json")).exists():
@@ -86,6 +124,26 @@ def main():
             out = trial/"ue.json"
         else:
             out = WORK/dict(A="ue_audit.json",B="ue_back_b.json",C="ue_back_c.json",C2="ue_back_c2.json")[take]
+        if args.verify_fit:
+            assert all(sha256((stage/"Content"/p).read_bytes()).hexdigest()==v for p,v in scene.items())
+            out = WORK/"FitA/compat.json"
+            for filename in ("anchors.json","tracks.csv"):
+                shutil.copyfile(stage/filename,out.parent/filename)
+            report = dict(scene=scene,character=report["packages"],ue03=report["ue03"],engine=report["engine"],
+                          readback=json.loads((stage/"compat.json").read_text()),commandlet=phases)
+        elif args.fit_a:
+            import shutil
+            out = WORK/("FitA/ue_short.json" if args.short else "FitA/ue_fit.json")
+            src = stage/"Content"/report["destination"]
+            target = WORK/("FitA/Short" if args.short else "FitA/Migration")/report["destination"]
+            if target.resolve()!=target or target.exists():
+                raise RuntimeError("use fresh migration location")
+            if args.short:
+                target.mkdir(parents=True)
+                for p in src.glob("A_QY_Close*.uasset"):
+                    shutil.copyfile(p,target/p.name)
+            else:
+                shutil.copytree(src,target)
         out.write_text(json.dumps(report,indent=2,allow_nan=False)+"\n",encoding="utf8")
         if args.head:
             run(env,"rays",[*blender,HERE/"head_rays.py"],"RAYS DONE")
