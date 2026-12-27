@@ -286,13 +286,14 @@ def player(raw, build, *, hill_court=False, params=None, pie=False, history=Fals
         if not plain:
             require(re.fullmatch(r"[a-f0-9]{32}",one(re.findall(r"-m1runid=(\S+)",cmd),"启动场次")),
                     "缺启动场次")
-        framing = live.court_source(raw,tags,False,params,plain=plain)
+        passive = slate is not None and role=="PlayOnly"
+        framing = live.court_source(raw,tags,False,params,plain=plain,play_only=passive)
         require(framing["current"]!=history,"历史 11 项仅可用 --history 复核，候选须 16 项")
         if slate is not None:
             live.provenance(raw,tags,build,framing,receipt,pie=True,realtime=False,slate=slate,editor_role=role)
         elif not history:
             live.provenance(raw,tags,build,framing,receipt,pie=pie,realtime=False)
-        if slate is not None and role=="PlayOnly":
+        if passive:
             print("A 普通渲染窗口零输入，仅核启动和视口原帧，教学未验")
         else:
             number,frames = lesson(tags)
