@@ -724,9 +724,8 @@ struct FPoseSampler : FAnimInstanceProxy
             {
                 const auto Actual=LocalToComponent(Pose,Foot);
                 const FVector Delta=BodyFrame.InverseTransformPosition(RestingFoot.GetLocation())-Actual.GetLocation();
-                const double T=FMath::SmoothStep(0.,.05,CircleRelease);
-                const double Lift=1.6*FMath::Square(FMath::Sin(PI*CircleRelease/.05));
-                FitAnkle(Pose,Leg,Delta*(1.-T)+FVector(0,0,Lift));
+                const double T=FMath::SmoothStep(0.,.043,CircleRelease);
+                FitAnkle(Pose,Leg,FVector(Delta.X,Delta.Y,0)*(1.-T));
                 return;
             }
         }
@@ -884,6 +883,13 @@ struct FPoseSampler : FAnimInstanceProxy
         if (Brace<0 && !SideStep(Output,Entering)) CarrySupport(Output.Pose,Entering);
         else { PassSupport=-1; CircleRelease=0.; }
         if (Stopping) GroundStop(Output.Pose);
+        if (CircleRelease>0. && PassSupport>=0)
+        {
+            // GroundStop already established the sole clearance. Lift the
+            // departing foot from that surface, not from the raw ankle.
+            const double Lift=1.45*FMath::Square(FMath::Sin(PI*CircleRelease/.05));
+            FitAnkle(Output.Pose,PassSupport,FVector(0,0,Lift));
+        }
         ShortLanding(Output);
         // Correct after the crossfade and keep that pose for interrupted starts.
         if (Starting && Step.Blend<=0. && PassPhase<0 && StartAge<.29 && From.Num()==Num)

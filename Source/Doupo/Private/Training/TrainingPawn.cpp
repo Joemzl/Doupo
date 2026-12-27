@@ -927,7 +927,7 @@ void ATrainingPawn::Capture(double Delta)
             Snap=(Slot<2 && T>=.16 && T<=1.05) || (Slot==2 && T>=.64 && T<1.7) ||
                 ((Slot==8 || Slot==11) && T>=.35 && T<=.88);
         else if (StepReview) Snap=(Slot<2 || Slot>=4) && T>=.13 && T<1.1;
-        else Snap=Slot>=4 ? T>=.05 && T<=1.8 : T>=.78 && T<1.36;
+        else Snap=Slot>=4 ? T>=.05 && T<=1.8 : T>=.78 && T<1.41;
     }
     if (Motion && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1Feedback")))
     {
