@@ -405,8 +405,11 @@ void ATrainingPawn::PrepareScene()
             WaveMaterial = Wave->CreateDynamicMaterialInstance(0,Ground);
         }
     }
+    bool UseStroke=Official;
 #if WITH_EDITOR
-    if (PalmTrial && !NoFX && Wave->GetStaticMesh())
+    UseStroke |= PalmTrial;
+#endif
+    if (UseStroke && !NoFX && Wave->GetStaticMesh())
     {
         if (auto* Stroke=TrainingAsset<UMaterialInterface>(Effect,TEXT("M_BurstPalm")))
         {
@@ -420,9 +423,9 @@ void ATrainingPawn::PrepareScene()
             StrokeMaterial=PalmStroke->CreateDynamicMaterialInstance(0,Stroke);
             PalmStroke->RegisterComponent();
         }
-        UE_LOG(LogTemp,Display,TEXT("M1StrokeTrial ready=%d"),StrokeMaterial!=nullptr);
+        UE_LOG(LogTemp,Display,TEXT("M1StrokeTrial ready=%d official=%d run=%s"),StrokeMaterial!=nullptr,Official,*RunIdentity);
     }
-#endif
+    if (UseStroke && !NoFX && !StrokeMaterial) { FailEntry(ETrainingEntry::Effects); return; }
     auto* Line = NoFX ? nullptr : TrainingAsset<UMaterialInterface>(Effect,TEXT("M_PullThread"));
     if (Line)
     {

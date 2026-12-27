@@ -144,9 +144,13 @@ void ATrainingPawn::BeginPlay()
         }
         if (StrokeMaterial)
         {
+            // Use a real, front-facing footprint while the opaque loading
+            // HUD is up. A subpixel plane can be culled before its first draw.
             StrokeMaterial->SetScalarParameterValue(TEXT("Gain"),0.f);
-            PalmStroke->SetWorldLocation(Prime);
-            PalmStroke->SetWorldScale3D(FVector(.001));
+            StrokeMaterial->SetScalarParameterValue(TEXT("Phase"),0.f);
+            PalmStroke->SetWorldTransform(FTransform(
+                FRotationMatrix::MakeFromXZ(Loop.Camera.Angles.RotateVector(FVector::RightVector),
+                    -Loop.Camera.Angles.Vector()).ToQuat(),Prime,FVector(.46,.24,1.)));
             PalmStroke->SetVisibility(true);
         }
         Thread->SetWorldLocation(FVector(0,100,4));
@@ -671,6 +675,15 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
     {
         if (PrewarmFrames==6)
         {
+            if (StrokeMaterial)
+            {
+                // Prime behind the loading HUD. No combat ID or cue is
+                // allocated. The first Hit resets phase and projected gain.
+                StrokeMaterial->SetScalarParameterValue(TEXT("Gain"),1.f);
+                StrokeMaterial->SetScalarParameterValue(TEXT("Phase"),.12f);
+                PalmStroke->SetVisibility(true);
+                UE_LOG(LogTemp,Display,TEXT("M1StrokeWarm run=%s frames=6"),*RunIdentity);
+            }
             // Re-prime once after streaming. A long load can outlive a burst.
             for (auto& Part : FX)
             {
