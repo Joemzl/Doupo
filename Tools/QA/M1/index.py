@@ -1,5 +1,5 @@
 """QA-02 后山证据索引。只读 CL-12 单批目录，适配 b6df0c4 的 39 段格式。
-python -X utf8 -B Tools/QA/M1/index.py <批次目录> --build <候选完整提交> --receipt <Build-ID.json>
+python -X utf8 -B Tools/QA/M1/index.py <批次目录> --build <候选完整提交> --receipt <Build-ID.json> --rig <TA冷读.json> --content <Content>
 同目录附实时与普通入口各自的 Receipt-Editor-运行号.json。自动化和固定步长仅核构建和日志。
 --player <独立 -game 日志> 或 --pie <普通编辑器单场日志> 另核完整教学，不能代签真人操作。
 可省略批次目录单核普通入口。旧 11 项及更早证据需显式 --history。
@@ -378,9 +378,15 @@ def replay(tags, hz):
 
 
 def test_build(raw,tags,build,framing,receipt,role):
-    live.bind_build(raw,tags,live.build_record(receipt,build,framing))
+    live.bind_build(raw,tags,live.build_record(receipt,build,framing),receipt)
     ids = [r["run"] for r in tags["Run"]]
     auto = role=="AutoPIE"
+    if auto:
+        # 三次独立建场，禁止把不同场次的动作拼为一套。
+        lines = raw.splitlines()
+        for run,start in zip(tags["Run"],tags["Start"],strict=True):
+            part = "\n".join(lines[run["_line"]-1:start["_line"]])
+            live.source(part,False,court=True)
     for name in ("Sources","SourcePolicy","Start","HillCourt","Ready"):
         tokens = [r.get("run") for r in live.rows(raw,name)]
         if auto and name=="HillCourt":
@@ -495,21 +501,23 @@ if __name__=="__main__":
     source.add_argument("--pie",type=Path,help="普通编辑器 PIE 单场原始日志")
     parser.add_argument("--history",action="store_true",help="只复查旧版，不能签当前候选")
     parser.add_argument("--receipt",type=Path,help="干净构建回执")
+    live.asset_options(parser)
     parser.add_argument("--params",type=Path,help="本批 combat_params.json 原件，强制后山集成版")
     args = parser.parse_args()
     try:
         normal = args.player or args.pie
         require(not args.history or not (args.receipt or args.pie),"历史复查不核现行回执或普通 PIE")
+        evidence = live.release(args)
         if args.root is None:
             require(normal and not args.recordings and re.fullmatch("[a-f0-9]{40}",args.build),
                     "单独复核请传 --player 或 --pie 和 --build")
             run = player(normal.read_bytes().decode("utf-8"),args.build,hill_court=True,params=args.params,
-                         pie=bool(args.pie),history=args.history,receipt=args.receipt)
+                         pie=bool(args.pie),history=args.history,receipt=evidence)
             print("入口日志",run,qa.hash_file(normal),"｜ 画面、实际输入者及手感待验")
             raise SystemExit(0)
         issues = review(args.root,args.build,args.recordings,normal,params=args.params,
-                        pie=bool(args.pie),history=args.history,receipt=args.receipt)
-    except (OSError,ValueError,KeyError,IndexError) as ex:
+                        pie=bool(args.pie),history=args.history,receipt=evidence)
+    except (OSError,ValueError,KeyError,IndexError,TypeError) as ex:
         parser.error(str(ex))
     for problem in issues:
         print("异常",problem)

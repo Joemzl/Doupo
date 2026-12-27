@@ -1,6 +1,8 @@
 """QA-02 只读核对 CL-12 Realtime 游戏窗口自动回放（167e22f 起）。
 
-python -X utf8 -B Tools/QA/M1/live.py <单批目录> --build <40 位候选提交> --receipt <Build-ID.json>
+python -X utf8 -B Tools/QA/M1/live.py <单批目录> --build <40 位候选提交> --receipt <Build-ID.json> --rig <TA冷读.json> --content <Content>
+独立验包只传 --rig <cold.json 或 Body04.json> --content <Content>，不签正式入口。
+正式 --content 和 --rig 默认取参数文件所在工程的 Content 与 Rig/TA10/UE/Release.json。
 构建原件旁保留每场 Receipt-Editor-运行号.json。按日志原字节校验，不能重存或截取。
 正式双档核对 JSON、同场模块、实装来源与终点。旧样本需显式 --history，不能签当前候选。
 --params 指定拍摄时原样归档的 combat_params.json，默认用本工作树文件。换行和 BOM 均计入摘要。
@@ -11,6 +13,7 @@ python -X utf8 -B Tools/QA/M1/live.py <单批目录> --build <40 位候选提交
 """
 import argparse
 import csv
+from dataclasses import dataclass
 from datetime import datetime
 import hashlib
 import json
@@ -40,9 +43,147 @@ RunRightStart RunBackStart RunStop RunLeftStop RunRightStop RunBackStop RunLeft 
 
 
 BANDS = (66,79,82,92,95,105,106,107,108)
+ROOT = "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/"
+SKIN = "SK_XiaoYan_Teen_QingYi"
+ARCS = {f"Arc{i}_{d:03}" for i in (1,2,3) for d in BANDS}
+SIDE = {"PassSideL","PassSideR","CircleR066","CircleL066","CircleR108","CircleL108"}
+CLIPS = {"A_QY_"+name for name in TAKES | ARCS | SIDE}
+# TA-10 QY_01 骨序和 Stage4 沿用的 Wear03f 形态名。试装网格本身不能签正式包。
+BONES = """root pelvis spine_01 spine_02 neck head clavicle_l upperarm_l lowerarm_l hand_l
+clavicle_r upperarm_r lowerarm_r hand_r thigh_l calf_l foot_l ball_l thigh_r calf_r foot_r ball_r""".split()
+MORPHS = {f"{key}_{side}" for key in ("Arc25","Arc50","Arc75","Back25","Back50","Fist","Lift20",
+           "Lift40","Lift60","Lift80","Lift100","Spread") for side in "LR"} | set(
+    "Blink CollarFront CollarRear Collar_L HemDrop HemFold Pass_L Look00 Look01 Look02 Look10 Look11 Look12 Look21 Look22".split())
 
 
-def source(raw, trial, *, court=False):
+@dataclass(frozen=True)
+class Release:
+    path: Path
+    digest: str
+    skeleton: str
+    engine: str
+
+
+SKELETON = SKIN+"_Skeleton"
+PACKAGES = {n:"Content/"+ROOT[6:]+n+".uasset" for n in CLIPS | {SKIN,SKELETON}}
+# 60 Hz 采样含首尾。source_s 是创作时长，UE 回读时长按采样间隔复算。
+TIMING = {"Idle":(217,3.6,-1),"Pull":(45,.733125,.18),"Burst":(55,.9,.28),
+          "Jump":(34,.55,-1),"Land":(13,.2,-1),"DodgeBackSettle":(13,.2,-1),
+          "Punch1":(38,.62,.22),"Punch2":(38,.62,.20),"Punch3":(54,.88,.32)}
+
+
+def timing(name):
+    key = name.removeprefix("A_QY_").removeprefix("Air")
+    if key.startswith("Arc"):
+        key = "Punch"+key[3]
+    if key in TIMING:
+        return TIMING[key]
+    if key.startswith("Run"):
+        return (13,.2,-1) if key.endswith(("Start","Stop")) else (37,.6,-1)
+    if key.startswith("Dodge"):
+        return 18,.28,-1
+    require(key in SIDE,"未知片段 "+name)
+    return (31,.5,-1) if key.endswith("066") else (25,.4,-1)
+
+
+def check_cold(data):
+    """TA-10 Assembly04 原始 cold.json 与 TA10.1 同源交接表。"""
+    missing = set("root engine bones morphs slots clips packages external dependency_checked".split())-data.keys()
+    require(not missing,f"冷读字段缺项 {sorted(missing)}")
+    require(data["root"]==ROOT and data["engine"],"试装路径或引擎标识错误")
+    require(data["bones"]==BONES and sorted(data["morphs"])==sorted(MORPHS),
+            "TA 冷读 22 骨顺序或 39 形态键不符")
+    require(data["slots"]==["Slot_Head","Slot_Cloth","Slot_Detail"],"三材质槽顺序不符")
+    clips = data["clips"]
+    require(len(clips)!=57,"旧 57 段表，缺 PassSide 或 Circle")
+    require(clips.keys()==CLIPS,f"63 段动作错漏 {sorted(CLIPS ^ clips.keys())}")
+    for name,row in clips.items():
+        keys,seconds,contact = timing(name)
+        required = "nodes sampled_keys read_times source_s ue_s contact_s peak_cm root_cm root_deg scale_error".split()
+        require(all(type(row.get(k)) in (float,int) and math.isfinite(row[k]) for k in required),
+                name+" 缺冷读字段或数值无效")
+        require(row["nodes"]==row["sampled_keys"]==keys and type(row["read_times"]) is int
+                and row["read_times"]>=keys and abs(row["ue_s"]-(keys-1)/60)<1e-5
+                and abs(row["source_s"]-seconds)<1e-6 and abs(row["contact_s"]-contact)<1e-6,
+                name+" 样本数、接触点或时长不符")
+        require(0<=row["peak_cm"]<.5 and 0<=row["root_cm"]<.001 and 0<=row["root_deg"]<.01
+                and row["scale_error"]>=0,name+" 压缩回读或根位移异常")
+    packages = data["packages"]
+    require(packages.keys()==PACKAGES.keys() and data["dependency_checked"]==len(PACKAGES),
+            "主包缺件或依赖检查不全，需网格、骨架及 63 段")
+    require(all(re.fullmatch("[0-9a-fA-F]{64}",v) for v in packages.values())
+            and len({v.lower() for v in packages.values()})==65,"包摘要重复或无效")
+    acl = {"/ACLPlugin/ACLAnimBoneCompressionSettings","/ACLPlugin/ACLAnimCurveCompressionSettings"}
+    require(isinstance(data["external"],list) and all(
+        (p.startswith(("/Engine/","/Script/")) or p in acl)
+        and not re.search("trials|fita|fitb|saved",p,re.I) for p in data["external"]),
+        "外部依赖含试装或非核准包")
+    keys = sum(row["sampled_keys"] for row in clips.values())
+    samples = sum(row["read_times"] for row in clips.values())
+    if any(k in data for k in ("schema","stage","package_paths")):
+        missing = set("schema stage mesh skeleton package_paths package_count keys samples".split())-data.keys()
+        require(not missing,f"TA10.1 字段缺项 {sorted(missing)}")
+        require(data["stage"] in ("rehearsal","release"),"TA10.1 交接阶段未知")
+        require(not any(re.search(r"(?i)(?:^|[/\\])(?:Trials|Saved)(?:[/\\]|$)",p)
+                        for p in data["package_paths"].values()),"包路径含试装或 Saved 依赖")
+        expected = dict(schema="TA10.1",mesh=SKIN,skeleton=SKELETON,package_paths=PACKAGES,
+                        package_count=len(PACKAGES),keys=keys,samples=samples)
+        require(all(data.get(k)==v for k,v in expected.items()) and data.get("stage"),
+                "TA10.1 交接字段、路径或采样合计不符")
+    return keys,samples
+
+
+def package_digest(package,name):
+    """只查未烹饪 UE 包的路径和骨架注册标签。骨序与形态仍由同摘要的冷读负责。"""
+    require(package.is_file(),"主包缺件 "+str(package))
+    raw = package.read_bytes()
+    require(raw.startswith(b"\xc1\x83\x2a\x9e"),f"{name} 不是 UE 包，检查 LFS 实物")
+    require((ROOT+name+"\0").encode() in raw,f"{name} 包内路径不同")
+    if name!=SKELETON:
+        refs = re.findall(rb"/Script/Engine\.Skeleton'([^'\0]+)'",raw)
+        require(set(refs)=={(ROOT+SKELETON+"."+SKELETON).encode()},name+" 未引用同一正式骨架")
+    if name==SKIN:
+        require(all((s+"\0").encode() in raw for s in BONES+sorted(MORPHS)),"网格名表缺骨或形态键")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def verify_assets(rig, content, path=None):
+    """无构建回执时仅验冷读实物，不能判为主工程发布。"""
+    data = json.loads(rig.read_bytes(),object_pairs_hook=qa.fields)
+    keys,samples = check_cold(data)
+    stage = data.get("stage","cold")
+    if path is not None:
+        require(stage=="release",f"试装或未确认发布阶段 {stage}，正式复核须 TA10.1 release")
+        record = json.loads(path.read_bytes(),object_pairs_hook=qa.fields)
+        packed = json.dumps(record["files"],ensure_ascii=False,separators=(",",":")).encode()
+        require(hashlib.sha256(packed).hexdigest()==str(record["digest"]).lower(),"实物清单摘要不符")
+    for name,relative in sorted(PACKAGES.items()):
+        package = content/relative.removeprefix("Content/")
+        digest = package_digest(package,name)
+        require(digest==data["packages"][name].lower(),name+" 实物与 TA 冷读摘要不符")
+        if path is not None:
+            require(digest==str(record["files"].get(relative,"")).lower(),name+" 主构建缺包或摘要不符")
+    print("青衣",stage,"22 骨、39 键、三槽、63 段、65 包",keys,"采样键",samples,"回读点",qa.hash_file(rig))
+    if path is not None:
+        return Release(path,record["digest"],ROOT+SKELETON+"."+SKELETON,data["engine"])
+
+
+def asset_options(parser):
+    parser.add_argument("--rig",type=Path,help="TA 冷读或 TA10.1 回执，正式默认取 Release.json")
+    parser.add_argument("--content",type=Path,help="主工程或独立验包的 Content 目录")
+
+
+def release(args):
+    if args.history:
+        require(not (args.receipt or args.rig or args.content),"历史复查不能混入正式发布包")
+        return None
+    require(args.receipt,"缺同版构建回执")
+    project = (args.params or PARAMS).resolve().parents[1]
+    rig = args.rig or project/"SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.json"
+    return verify_assets(rig,args.content or project/"Content",args.receipt)
+
+
+def source(raw, trial, *, court=False, legacy=False):
     """独立核实装载路径，不能只看命令行。普通入口也必须有来源。"""
     src = one(rows(raw,"Sources"),"M1Sources")
     require(src["fixture"]=="0" and src["trial"]==str(int(trial)) and src["short"]=="0"
@@ -57,17 +198,18 @@ def source(raw, trial, *, court=False):
             and src["target"]==src["court"]+"/SM_TrainingTarget.SM_TrainingTarget", "角色或木桩来源缺失")
     takes = [p for p in actual if "/A_QY_" in p]
     if court:
-        folder = "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/"
-        require(src["skin"]==folder+"SK_XiaoYan_Teen_QingYi.SK_XiaoYan_Teen_QingYi"
+        require(src["skin"]==ROOT+SKIN+"."+SKIN
                 and src["court"]=="/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit"
-                and all(p.startswith(folder) for p in takes), "正式青衣或场景来源不符")
-        arcs = {f"A_QY_Arc{i}_{d:03}" for i in (1,2,3) for d in BANDS}
-        extra = [p for p in takes if "/A_QY_Arc" in p]
-        require(len(extra)==27 and {p.rsplit("/",1)[1].split(".")[0] for p in extra}==arcs,
-                "缺九档三拳实装动作")
-        takes = [p for p in takes if p not in extra]
-    require(len(takes)==30 and {p.rsplit("/",1)[-1].split(".")[0][5:] for p in takes}==TAKES,
-            "三十段实装来源不全")
+                and all(p.startswith(ROOT) for p in takes), "正式青衣或场景来源不符")
+        expected = CLIPS-{"A_QY_"+n for n in SIDE} if legacy else CLIPS
+        requested = [a["requested"] for a in loaded if "/A_QY_" in a["requested"]]
+        require(len(requested)==len(expected) and set(requested)=={ROOT+n for n in expected},
+                f"青衣 {len(expected)} 段实装路径缺失、重复或混用")
+        if not legacy:
+            library(raw,src)
+    else:
+        require(len(takes)==30 and {p.rsplit("/",1)[-1].split(".")[0][5:] for p in takes}==TAKES,
+                "三十段实装来源不全")
     if trial:
         folder = "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/"
         require(src["skin"]==folder+"SK_QY_FitA.SK_QY_FitA" and all(p.startswith(folder) for p in takes),
@@ -76,6 +218,26 @@ def source(raw, trial, *, court=False):
         require(all(not re.search(r"/trials/|fit[ab]|/saved/",p,re.I) for p in actual),
                 "普通入口载入试件")
     return src
+
+
+def library(raw,src):
+    token = one(rows(raw,"Run"),"动作库运行号")["run"]
+    require(src.get("run")==one(rows(raw,"SourcePolicy"),"来源策略").get("run")==token,"角色来源跨场")
+    for tag,expected in (
+        ("Library",{"run":token,"core":"30","arc":"27","pass":"2","circle":"4","official":"1"}),
+        ("Takes",dict(total="30",edges="8",backPair="1")),
+        ("Rig",dict(driver="307af89",valid="1")),
+        ("Arc",dict(clips="27",body=SKIN,query="Hand02",post="12f3bdd",pose="6698822",yield66="1")),
+        ("Pass",dict(clips="2",source="8823a89")),
+        ("Circle",dict(clips="4",source="14bbe0b")),
+        ("MotionC3",dict(back="18",settle="13",jump="34",land="13",static="1"))):
+        row = one(rows(raw,tag),"M1"+tag)
+        require(all(row.get(k)==v for k,v in expected.items()) and row.get("run",token)==token,
+                "动作库字段或场次不符 M1"+tag)
+        if tag=="Rig":
+            require(row["skeleton"]==ROOT+SKELETON+"."+SKELETON
+                    and all(row[k]==v for k,v in (("bones","22"),("morphs","39")) if k in row),
+                    "M1Rig 混入其他骨架或骨骼、形态键数量不符")
 
 
 def contacts(raw, tags):
@@ -157,9 +319,10 @@ def session(raw,tags,*,pie=False,realtime=False):
     return binary
 
 
-def build_record(path, build, framing):
-    require(path is not None,"缺客户端 Build-ID.json 干净构建回执")
-    record = json.loads(path.read_bytes(),object_pairs_hook=qa.fields)
+def build_record(proof, build, framing):
+    require(isinstance(proof,Release),"缺客户端构建及青衣实物核验")
+    record = json.loads(proof.path.read_bytes(),object_pairs_hook=qa.fields)
+    require(record["digest"]==proof.digest,"动作库与当前构建输入清单不同")
     require(record["build"]==build and record["changes"]==[]
             and re.fullmatch("[0-9a-f]{32}",record["id"]),"非干净构建或版本不符")
     files = record["files"]
@@ -178,7 +341,7 @@ def build_record(path, build, framing):
     return record
 
 
-def bind_build(raw, tags, record):
+def bind_build(raw, tags, record, proof):
     """固定步长和自动化也需核对每个场次。测试入口不作为普通入口。"""
     cmd = one(tags["engine"],"启动行")
     ids = re.findall(r"(?:^|\s)-m1receipt=(\S+)",cmd)
@@ -192,6 +355,10 @@ def bind_build(raw, tags, record):
     runs = tags["Run"]
     origins = rows(raw,"Origin")
     require(runs and len(runs)==len(origins)==len(tags["Binary"]),"场次与来源或模块数量不符")
+    rigs = rows(raw,"Rig")
+    require(len(rigs)==len(runs)==len(rows(raw,"Library")) and all(
+        rig["skeleton"]==proof.skeleton and run["engine"]==proof.engine for rig,run in zip(rigs,runs)),
+        "运行骨架、动作库场数或引擎与 TA 冷读不符")
     built = datetime.fromisoformat(record["builtUtc"])
     for run,origin,binary in zip(runs,origins,tags["Binary"],strict=True):
         require(run["run"]==origin["run"]==binary["run"] and run["dirty"]=="0"
@@ -205,12 +372,12 @@ def bind_build(raw, tags, record):
                 "运行模块与构建回执不符")
 
 
-def provenance(raw,tags,build,framing,path,*,pie=False,realtime=True):
+def provenance(raw,tags,build,framing,proof,*,pie=False,realtime=True):
     binary = session(raw,tags,pie=pie,realtime=realtime)
-    record = build_record(path,build,framing)
-    bind_build(raw,tags,record)
+    record = build_record(proof,build,framing)
+    bind_build(raw,tags,record,proof)
     token = binary["run"]
-    cert = json.loads(path.with_name(f"Receipt-Editor-{token}.json").read_bytes(),object_pairs_hook=qa.fields)
+    cert = json.loads(proof.path.with_name(f"Receipt-Editor-{token}.json").read_bytes(),object_pairs_hook=qa.fields)
     origin = one(rows(raw,"Origin"),"来源")
     require(str(cert["run"]).lower()==token.lower() and cert["receipt"]==record["id"] and cert["role"]==origin["role"]
             and cert["unassisted"] is (not realtime)
@@ -298,7 +465,7 @@ def court_source(raw, tags, replay, params=None, *, motion=False, plain=False):
             "回放来源或流送状态错误")
     qa.check_setup(tags)
     close(start["shoulder"],framing["shoulder"])
-    source(raw,False,court=True)
+    source(raw,False,court=True,legacy=not framing["current"])
     motion = one(rows(raw,"MotionC3"),"后撤与跳跃动作")
     require(all(motion[k]==v for k,v in dict(back="18",settle="13",jump="34",land="13",static="1").items()),
             "后撤、回架或跳跃动作与 C3 不符")
@@ -634,17 +801,25 @@ def audit(root, build, *, hill_court=False, params=None, history=False, proof=No
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path)
-    parser.add_argument("--build", required=True)
+    parser.add_argument("root", type=Path, nargs="?")
+    parser.add_argument("--build")
+    asset_options(parser)
     parser.add_argument("--hill-court", action="store_true")
     parser.add_argument("--receipt", type=Path, help="同版干净构建回执")
     parser.add_argument("--history", action="store_true", help="仅复核历史样本")
     parser.add_argument("--params", type=Path, help="本批 combat_params.json 原件，强制后山集成版")
     args = parser.parse_args()
     try:
+        if args.root is None:
+            require(args.rig and args.content and not (args.build or args.history or args.receipt or args.params
+                    or args.hill_court),"独立验包仅传 --rig 和 --content，双档复核需批次路径及 --build")
+            verify_assets(args.rig,args.content)
+            print("仅核对冷读与包，未核正式入口、正式发布或实机效果")
+            raise SystemExit(0)
+        require(args.build,"双档复核需 --build")
         issues = audit(args.root, args.build, hill_court=args.hill_court, params=args.params,
-                       history=args.history,proof=args.receipt)
-    except (OSError, ValueError) as exc:
+                       history=args.history,proof=release(args))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.error(str(exc))
     for issue in issues:
         print("需复核", issue)
