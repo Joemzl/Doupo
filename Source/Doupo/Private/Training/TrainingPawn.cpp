@@ -65,6 +65,7 @@ void ATrainingPawn::BeginPlay()
     LogRun();
     Motion = Replay && FParse::Param(Args,TEXT("M1Motion"));
     Study = Motion && FParse::Param(Args,TEXT("M1Study"));
+    StepReview=Study && FParse::Param(Args,TEXT("M1Footwork"));
     Trace = Motion || FParse::Param(Args,TEXT("M1Trace"));
     Audit = FParse::Param(Args,TEXT("M1Audit"));
     Profile = FParse::Param(Args,TEXT("M1Profile"));
@@ -174,7 +175,15 @@ void ATrainingPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
         const double Clearance = FMath::Clamp(Depth-105.,10.,340.);
         OutResult.PerspectiveNearClipPlane = FMath::Lerp(8.,Clearance,FMath::SmoothStep(0.,70.,Loop.Camera.Rise));
     }
-    if (Side)
+    if (StepReview && Loop.Round<=2)
+    {
+        const FVector Direction=Loop.Facing.RotateAngleAxis(-50.,FVector::UpVector);
+        const FVector Point=Loop.P+FVector(0,0,75);
+        OutResult.Location=Point-Direction*218.+FVector(0,0,55.);
+        OutResult.Rotation=(Point-OutResult.Location).Rotation();
+        OutResult.PerspectiveNearClipPlane=8;
+    }
+    else if (Side)
     {
         const FVector Point = (Loop.P+Loop.T)*.5+FVector(0,0,95);
         OutResult.Location = Point+FVector(560,0,45);

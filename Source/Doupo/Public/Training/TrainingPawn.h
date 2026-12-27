@@ -34,6 +34,7 @@ public:
     FVector ImpactPoint = FVector::ZeroVector;
     bool IsReady() const { return Entry==ETrainingEntry::Ready; }
     ETrainingEntry GetEntry() const { return Entry; }
+    bool StepReview = false;
     bool TrialBody = false;
     void LogProjection() const;
     bool HideOverlay = false;

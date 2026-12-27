@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -51,6 +51,10 @@ if ($Study) {
     $Tune += '-M1Study'
 }
 if ($Short -and !$FitA) { throw 'Short studies require the FitA skeleton.' }
+if ($Footwork) {
+    if (!$Study -or !$Arc) { throw 'Footwork requires -Study -Arc.' }
+    $Tune += @('-M1Footwork','-M1TravelTrace')
+}
 if ($Soles) {
     if (!$Study -or !$Arc) { throw 'Boot geometry trace requires -Study -Arc.' }
     $Tune += '-M1Soles'
@@ -197,7 +201,9 @@ if ($Mode -in 'Court','Shots','Movie','MotionMovie','Audit','Rocks','Hits','Chec
     $Dir = if ($Mode -in 'Movie','MotionMovie') { 'Frames' } elseif ($Mode -eq 'Dodge') { if ($Unlocked) { 'FreeDodge' } else { 'Dodge' } } elseif ($Mode -eq 'Checks') { 'Audit' } elseif ($Mode -in 'Audit','Rocks','Hits') { $Mode } else { 'Shots' }
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
     $Expected = if ($Mode -eq 'Court') { 6 } elseif ($Mode -eq 'MotionMovie') { 78*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
-    if ($Study -and $Mode -eq 'MotionMovie') { $Expected = 30*$FPS }
+    if ($Study -and $Mode -eq 'MotionMovie') {
+        $Expected = if ($Footwork) { 8*$FPS } elseif ($C3) { 54*$FPS } else { 30*$FPS }
+    }
     if ($Study -and $Mode -eq 'Court') {
         $Expected = @(Select-String -LiteralPath $Log -Pattern 'Display: M1Shot frame=').Count
         if ($Expected -lt 30) { throw 'Incomplete study' }

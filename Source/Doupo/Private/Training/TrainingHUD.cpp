@@ -332,14 +332,23 @@ void ATrainingHUD::DrawHUD()
             PlayerOwner->ProjectWorldLocationToScreen(S.Feet()+FVector(0,0,132),Chest,true))
         {
             const float DX=float(Chest.X/Scale)-X;
-            const float Avoid=(1.f-FMath::SmoothStep(60.f,150.f,FMath::Abs(DX)))*
+            const float Avoid=(1.f-FMath::SmoothStep(24.f,77.f,FMath::Abs(DX)))*
                 (1.f-FMath::SmoothStep(110.f,200.f,FMath::Abs(float(Chest.Y/Scale)-Y)))*
                 (1.f-FMath::SmoothStep(110.f,160.f,float(S.Distance())));
-            MarkX=FMath::Clamp(X+120.f*Avoid,55.f,W-55.f);
-            if (MarkX>X+26) Line(MarkX-12,Y,MarkX-26,Y+8,Mark,1.5f);
+            MarkX=FMath::Min(X+30.f*Avoid,W-20.f);
         }
         if (S.Camera.Locked)
         {
+            FVector2D Top;
+            if (S.Distance()<160. && PlayerOwner->ProjectWorldLocationToScreen(S.T+FVector(0,0,160),Top,true))
+            {
+                const FVector2D Origin(MarkX,Y), PostTip=Top/Scale;
+                if ((PostTip-Origin).Size()>13)
+                {
+                    const auto Start=Origin+(PostTip-Origin).GetSafeNormal()*10.;
+                    Line(Start.X,Start.Y,PostTip.X,PostTip.Y,Mark,1.2f);
+                }
+            }
             Diamond(MarkX,Y,10,Mark);
             Box(MarkX-2,Y-2,4,4,Mark);
         }
