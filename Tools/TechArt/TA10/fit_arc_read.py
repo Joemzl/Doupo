@@ -31,7 +31,7 @@ old = read(ue/"ue_short.json")["packages"]
 assert len(old)==52 and all(cold["packages"][k]==v for k,v in old.items())
 new = {k:v for k,v in cold["packages"].items() if k not in old}
 assert len(new)==27 and set(new)==set(fixed["clips"])
-frames = {label:read(work/(label+".json")) for label in ("raw","compressed")}
+frames = {label:read(work/(label+".json")) for label in (("compressed",) if __name__=="yield66" else ("raw","compressed"))}
 for k,v in chain["ref_wxyz"].items():
     assert np.allclose(v,frames["compressed"]["rest"][k])
 surfaces = {k:BVHTree.FromPolygons(part["vertices_cm"],part["triangles"],all_triangles=True)
@@ -109,23 +109,24 @@ def peak(a,b):
     return float(np.linalg.norm(a-b,axis=1).max())
 
 
-metrics = []
-for row in cases:
-    i,x,air = row["i"],row["x"],row["k"]=="air"
-    raw,packed = [evaluate(data,i,x,air) for data in frames.values()]
-    p,q = np.vstack(list(raw[0].values())),np.vstack(list(packed[0].values()))
-    joint,probe = peak(packed[1],row["joints"]),peak(q[::87],row["probes"])
-    u = min(1,(x+chain["hit_s"][i-1])/.55)
-    lift = 360*u*(1-u) if air else 0
-    hits = test(i,packed[0],108 if air else x,z=lift)
-    metrics.append(dict(k=row["k"],i=i,x=x,joint=joint,probe=probe,compression=peak(p,q),
-                        reach=float(q[:,0].max()),source=row["band"][0],foot=lift,hits=hits,
-                        contact="Palm" in hits or len(hits)>=2))
-for k in ("ground","air"):
-    print(k,[(v,max(r[v] for r in metrics if r["k"]==k)) for v in ("joint","probe","compression")])
-print([r for r in metrics if r["x"]==87])
-assert max(r["probe"] for r in metrics if r["k"]=="ground")<.5
-result = dict(inputs=hashes,engine=cold["engine"],unchanged=len(old),packages=new,
-              clips={k:cold["animations"][k] for k in new},cases=metrics,
-              commandlet=read(work/"ue_arc.json")["commandlet_nullrhi"])
-(work/"ArcProof.json").write_text(json.dumps(result,indent=2,allow_nan=False))
+if __name__=="__main__":
+    metrics = []
+    for row in cases:
+        i,x,air = row["i"],row["x"],row["k"]=="air"
+        raw,packed = [evaluate(data,i,x,air) for data in frames.values()]
+        p,q = np.vstack(list(raw[0].values())),np.vstack(list(packed[0].values()))
+        joint,probe = peak(packed[1],row["joints"]),peak(q[::87],row["probes"])
+        u = min(1,(x+chain["hit_s"][i-1])/.55)
+        lift = 360*u*(1-u) if air else 0
+        hits = test(i,packed[0],108 if air else x,z=lift)
+        metrics.append(dict(k=row["k"],i=i,x=x,joint=joint,probe=probe,compression=peak(p,q),
+                            reach=float(q[:,0].max()),source=row["band"][0],foot=lift,hits=hits,
+                            contact="Palm" in hits or len(hits)>=2))
+    for k in ("ground","air"):
+        print(k,[(v,max(r[v] for r in metrics if r["k"]==k)) for v in ("joint","probe","compression")])
+    print([r for r in metrics if r["x"]==87])
+    assert max(r["probe"] for r in metrics if r["k"]=="ground")<.5
+    result = dict(inputs=hashes,engine=cold["engine"],unchanged=len(old),packages=new,
+                  clips={k:cold["animations"][k] for k in new},cases=metrics,
+                  commandlet=read(work/"ue_arc.json")["commandlet_nullrhi"])
+    (work/"ArcProof.json").write_text(json.dumps(result,indent=2,allow_nan=False))

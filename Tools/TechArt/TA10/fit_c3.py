@@ -16,6 +16,13 @@ sha = "6ea734e98ddaa883ae0252d5dcea6330c7a769dfb2df6286a85e2a9496ba75fc"
 names = {"StudyBack":("DodgeBack",.28,17),"StudySettle":("DodgeBackSettle",.2,12),"StudyJump":("Jump",.55,33)}
 
 
+yield66 = "--yield66" in sys.argv or os.getenv("TA10_YIELD66")=="1"
+if yield66:
+    src = src.with_name("Yield.blend")
+    sha = "98cff7dad5f1cf47f662ae24c8375713e7ba43bde7e20cc01fe9474aca54160a"
+    names = {f"Yield{i}_066":(f"Arc{i}_066",.88 if i==3 else .62,53 if i==3 else 37) for i in (1,2,3)}
+
+
 def digest(f):
     return sha256(f.read_bytes()).hexdigest()
 
@@ -47,6 +54,8 @@ def stage():
         assert abs(a["duration_s"]-d)<1e-6
         spec = api["bake"](rig,a)
         assert spec["steps"]==n
+        if yield66:
+            spec["contact"] = (.22,.20,.32)[int(label[5])-1]
         clips[a.name] = spec
     oldproof = json.loads((rigdir/"UE/ue_short.json").read_bytes())
     rootold = root/"Content"/old
@@ -105,7 +114,7 @@ def execute():
     assert work.resolve()==work and Path.cwd()==base and base.name=="TA-10"
     with TemporaryDirectory(dir=work,prefix="move_") as temp:
         root = Path(temp)/"QYTest"
-        env = dict(os.environ,TA10_TAKE="C2",TA10_STAGE=str(root),TA10_ARC="0",TA10_SHORT="0",
+        env = dict(os.environ,TA10_YIELD66=str(int(yield66)),TA10_TAKE="C2",TA10_STAGE=str(root),TA10_ARC="0",TA10_SHORT="0",
                    TMP=temp,TEMP=temp,BLENDER_USER_RESOURCES=str(Path(temp)/"bluser"),PYTHONDONTWRITEBYTECODE="1")
         run(dict(env,TA10_REVIEW="stage"),"c3_stage",[bl,"--background","--factory-startup","--offline-mode",
             "--disable-autoexec","--python-exit-code","1","--threads","4","-P",Path(__file__).resolve()],"C3 STAGE PASS")
@@ -119,7 +128,7 @@ def execute():
             counts[label] = int(re.search(r"Success - 0 error\(s\), (\d+) warning",log).group(1))
         report = json.loads((root/"reload.json").read_bytes())
         report["warnings"] = counts
-        out = work/"TrialB/C3"
+        out = work/("TrialB/Yield66" if yield66 else "TrialB/C3")
         out.mkdir(parents=True,exist_ok=True)
         shutil.copytree(root/"Content"/dest,out/dest)
         shutil.copyfile(root/"c3poses.json",out/"c3poses.json")
