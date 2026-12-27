@@ -98,7 +98,7 @@ struct FLoop
     TSharedPtr<const class FContactGeometry> FistGeometry;
     uint8 EndParts = 0, SweptParts = 0;
     bool SectorPass = false;
-    double FitBias = 0;
+    double FitBias = 0, OrbitLimit = 0;
     FVector P = FVector(0,350,0), T = FVector(0,-200,0), Facing = FVector(0,-1,0);
     EDodgeDir DodgeDir = EDodgeDir::Forward;
     double DodgeBlockedAt = -1, SettleAt = -1;
