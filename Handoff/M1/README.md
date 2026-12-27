@@ -35,6 +35,7 @@
 | 整身形体 | 以 [B03f 合样](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Wear03f.md)为可动性基线。[靴口减面](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Boot04/README.md)与[右衩修形](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Body04/README.md)合并为 `cb020d9`，63 个分件、155,148 个顶点与 300,426 个三角。主美核剪影，TA 核手面与动作，制作人据此锁形。未绑定源件和[正式交接约定](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Stage4.md)分开保留。 |
 | 材质试验 | [脸颈与肩袖实烘](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Bake02/README.md)与 [UE 试导](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Bake02.md)用于排查缩小时的串色。旧试件出现形态数据为闭眼、图中仍睁开的错帧。[同步复拍](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Sync04.md)按眼窗像素及复开检查 42 组，眼睑判读使用复拍结果。另见[下颌法线](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Jaw03.md)、[颈根暗点](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Neck03.md)、[带尾暗金试验](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Bake03.md)。 |
 | 整身烘焙 | [UV05](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/UV05/README.md) → [TA 冷读](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/UV05.md) → [Bake05](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Bake05/README.md) `f553785`。[可编辑整身](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Bake05/Bake05.blend)含下颌修订，禁止叠加。[文件摘要](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Bake05/maps.sha256)列出逐角颜色和两个 2048² 图集。头部与衣装各用底色、切线法线和 ORM，细节槽读逐角颜色。两张独立 AO 只供核验。三槽分别 94,321、151,607 和 54,498 个三角。 |
+| 三槽试装 | [CL05](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/CL05.md) `066fb1e` 和[试装清单](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/CL05.sha256)包含网格、骨架、63 段动作、3 份材质与 6 张纹理。用于核验主关加载和未修订的色彩，禁止将 rehearsal 当作正式发布。 |
 
 ### 萧家后山 · 月下独练
 
@@ -46,4 +47,6 @@
 
 主美[纹理、远山及侧背设计](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/Materials/README.md)用于独立三维图层。场景岗[第六版 106 机位](../ENV03/UE06/Pass6D/README.md)复核接区，保留[背向](../ENV03/UE06/Pass6D/Shots/Turn180.png)和[贴岩](../ENV03/UE06/Pass6D/Shots/RockC.png)。这些画面不含玩家和 HUD。[活动靶实物回读](../ENV03/C3/README.md)区分 4,792 个受击实体三角和 572 个装饰三角，范围与唯一性由客户端另验。
 
-[第八版场景](../ENV03/UE08/README.md)沿用[第七版](../ENV03/UE07/README.md)地形、光照和木靶几何，更新麻绳、木纹、林缘与地表。新副本以 [35 包完整清单](../ENV03/UE08/Moonlit.sha256)复核。第七版未变清单只有 26 包，曾因漏装更新包出现灰地。第八版增量也只适用于已有第七版全部 35 包的工程。
+[第八版场景](../ENV03/UE08/README.md)沿用[第七版](../ENV03/UE07/README.md)地形、光照和木靶几何，更新麻绳、木纹、林缘与地表。原 [35 包清单](../ENV03/UE08/Moonlit.sha256)作为基底。现行版本加[木桩遮挡材质](../ENV03/VeilD/README.md)，全新副本按 **[36 包清单](../ENV03/VeilD/Moonlit.sha256)** 装齐 45,390,623 字节。第七版的 26 包差分表缺更新件，曾出现灰地。留样目录内的同名材质不装入 Content。
+
+[独立读回](../ENV03/VeilD/readback.json)确认新增材质只引用 T_Cedar，默认木桩仍为实心。试穿时背向吸掌或贴桩后闪会让木桩重新遮住角色。客户端 `59e7b1b` 保留持续遮挡的淡化，转锁、实际命中、复位恢复原槽。主美、场景、特效和制作人核过两档各 13 轮，详见[进度记录](../../docs/project/PROGRESS_LOG.md)。
