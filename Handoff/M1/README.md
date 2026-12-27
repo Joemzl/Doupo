@@ -1,6 +1,35 @@
 # M1 · 萧家后山修炼
 
-**开发中，暂未达到试玩条件。** 第一章第一关「乌坦城」1-3，`level/ch01-lv01-wutan`，启动基线 `eb4c084`。当前可复核两条美术流程、玩法试验和动作取舍。试穿包与正式版分开。正式角色接入前，普通 Play 会报告缺件。
+**主关集成中，尚未完成同版验收。** 第一章第一关「乌坦城」1-3，`level/ch01-lv01-wutan`，启动基线 `eb4c084`。主美的[确认稿、试绑与空间对照](Art/README.md)和两条美术流程可先复核。正式青衣与后山已合入。下方各次试装分别标明适用范围，正式结论以完成回归的候选为准。
+
+## 主工程入口
+
+1. Windows 使用 UE 5.8.4。按[客户端说明](../../docs/engineering/README.md)完成编辑器构建，用 [Doupo.uproject](../../Doupo.uproject) 进入 [L_Training](../../Content/Doupo/Maps/L_Training.umap)。默认关卡路径为 `/Game/Doupo/Maps/L_Training`。
+2. 在当前视口点 Play，必要时点一下游戏画面使视口接收键鼠。第一次建议只看游戏内提示，完成或卡住后再看下面的操作表。
+3. 不需要打开试装工程、安装测试插件或输入控制台命令。不要在试装目录里启动普通试玩。
+
+<details>
+<summary>查看按键与复练方法</summary>
+
+| 动作 | 默认键鼠 |
+| --- | --- |
+| 移动、转向 | W / A / S / D 移动，鼠标转镜头 |
+| 锁定或解除 | Tab 或鼠标中键 |
+| 普攻 | 鼠标左键，每次打中后再点，连续三段 |
+| 闪避、后撤 | 空格配合方向。面对木桩按住 S 再按空格后撤 |
+| 斗技 | 1 吸掌，实际拉近木桩、看到到位提示后按 2 八极崩 |
+| 跳跃 | Ctrl。空中可移动、普攻或用斗技，落地再闪避 |
+| 模式、复位 | H 切换教学和自由练习。F5 保留模式并重置本轮，教学返回第一步 |
+
+贴桩时先拉开到 2.2 米外，再在 8 米内正对木桩使用吸掌。近身吸掌即使打中，木桩没有被拉动，也不算这套连招。冷却未结束先等待，斗气不足可出拳回气。自由练习时可从出生位直接试两招，F5 后能再练。
+
+</details>
+
+## 采用版本
+
+- **角色、动作与材质**　[正式青衣网格](../../Content/Doupo/Characters/XiaoYan/Teen/QingYi/SK_XiaoYan_Teen_QingYi.uasset)由 TA 发布，见[交付回执](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.json)和 [74 包摘要](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.sha256)。`bbbf1f0` 原样采用 CL05，22 骨、39 个形态键、63 段动作、三份材质与六张纹理。`4cb6215` 固定两份回执换行。未采用[后腰及带尾试色](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/CL05P2.md)。
+- **地图与木桩**　[月下独练现行 36 包](../ENV03/VeilD/Moonlit.sha256)含独立木桩遮挡材质。活动木桩只生成一份，位置和碰撞归客户端。独立环境工作图用于审美术，试玩进入 L_Training。
+- **参数和反馈**　[战斗配置](../../data/combat_params.json) · [玩法、时间与距离](../../docs/design/GD-06.md) · [Niagara 与气痕](../VFX03/B4/README.md)。
 
 ## 复查范围
 
