@@ -34,6 +34,9 @@ public:
     FVector ImpactPoint = FVector::ZeroVector;
     bool IsReady() const { return Entry==ETrainingEntry::Ready; }
     ETrainingEntry GetEntry() const { return Entry; }
+#if WITH_EDITOR && WITH_DEV_AUTOMATION_TESTS
+    void AgeStartupForTest() { if (StreamWait>0) WaitSince-=31.; }
+#endif
     bool StepReview = false, BodyReview = false;
     bool GarmentDriver = false, DriverChecked = false;
     bool TrialBody = false;

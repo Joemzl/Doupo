@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$NearTrial, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -33,7 +33,7 @@ $Tune = @("-M1Build=$BuildId","-M1RunId=$RunId","-M1Branch=$Branch")
 if ($PSBoundParameters.ContainsKey('Reach')) { $Tune += "-M1Reach=$Reach" }
 if ($PSBoundParameters.ContainsKey('StopCm')) { $Tune += "-M1Stop=$StopCm" }
 # Include both tracked and new runtime files, and the recorder that selected them.
-$Inputs = 'Source','Config','data/combat_params.json','Tools/Training','Doupo.uproject','Content/Doupo'
+$Inputs = 'Source','Config','data/combat_params.json','Tools/Training','Tools/VFX/VFX03/TrainingFX.h','Doupo.uproject','Content/Doupo'
 $Changes = @(git -C $Root status --porcelain --untracked-files=all -- @Inputs)
 if ($LASTEXITCODE -ne 0) { throw 'Cannot determine runtime input status' }
 if ($Changes.Count) { $Tune += '-M1Dirty' }
@@ -53,6 +53,10 @@ if ($FitB) {
         }
     }
     $Tune += '-M1FitB'
+}
+if ($DodgeView) {
+    if (!$FitB -or !$Study -or !$Wear -or $StaticTest) { throw 'DodgeView requires -FitB -Study -Wear' }
+    $Tune += '-M1DodgeView'
 }
 if ($NearTrial) {
     if (!$Study -or !$FitB -or $StaticTest) { throw 'NearTrial requires a moving B study.' }
@@ -78,6 +82,10 @@ if ($UE07 -or $UE08) {
         if ((Get-FileHash -LiteralPath "$Sample/$Sub/$($File.Name)").Hash -ne $File.Value) { throw "$Version mismatch $($File.Name)" }
     }
     $Tune += "-M1$Version"
+}
+if ($JumpFollow) {
+    if (!$FitB -or !$Study -or $Footwork -or $Wear -or $ContactShots) { throw 'JumpFollow requires its own FitB study.' }
+    $Tune += @('-M1JumpFollow','-M1TravelTrace')
 }
 if ($Wear) {
     if (!$FitB -or !$Study -or $Footwork) { throw 'Wear requires -FitB -Study and no -Footwork.' }
@@ -276,7 +284,7 @@ if ($Mode -in 'Court','Shots','Movie','MotionMovie','Audit','Rocks','Hits','Chec
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
     $Expected = if ($Mode -eq 'Court') { 6 } elseif ($Mode -eq 'MotionMovie') { 78*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
     if ($Study -and $Mode -eq 'MotionMovie') {
-        $Expected = if ($Wear) { 32*$FPS } elseif ($Footwork) { (8+4*[int]$Circle.IsPresent)*$FPS } elseif ($C3) { 54*$FPS } else { 30*$FPS }
+        $Expected = if ($JumpFollow) { 12*$FPS } elseif ($Wear) { 32*$FPS } elseif ($Footwork) { (8+4*[int]$Circle.IsPresent)*$FPS } elseif ($C3) { 54*$FPS } else { 30*$FPS }
     }
     if ($Study -and $Mode -eq 'Court') {
         $Expected = @(Select-String -LiteralPath $Log -Pattern 'Display: M1Shot frame=').Count

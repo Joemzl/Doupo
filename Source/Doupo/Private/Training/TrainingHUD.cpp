@@ -54,8 +54,8 @@ const TCHAR* EntryMessage(ETrainingEntry Entry)
     case ETrainingEntry::Court: return TEXT("后山场景或木桩缺失，请补齐场景包后重开");
     case ETrainingEntry::Character: return TEXT("青衣角色或动作缺失，请补齐角色包后重开");
     case ETrainingEntry::Effects: return TEXT("斗技特效缺失，请补齐特效包后重开");
-    case ETrainingEntry::Materials: return TEXT("角色材质未就绪，请检查着色器编译后重开");
-    default: return TEXT("后山加载超时，请检查场景包后重开");
+    case ETrainingEntry::Materials: return TEXT("正在等待角色材质，若持续无响应请检查编译后重开");
+    default: return TEXT("仍在加载后山，若持续无响应请检查场景包后重开");
     }
 }
 

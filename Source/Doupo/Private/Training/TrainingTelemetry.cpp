@@ -11,6 +11,8 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Misc/Guid.h"
 #include "Misc/EngineVersion.h"
+#include "Misc/SecureHash.h"
+#include "Modules/ModuleManager.h"
 
 using namespace Doupo::Training;
 
@@ -56,6 +58,19 @@ void ATrainingPawn::LogRun()
     FParse::Value(Args,TEXT("M1Branch="),Branch);
     FParse::Value(Args,TEXT("fps="),FPS);
     if (Run.IsEmpty() || !Replay) Run = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+    // A bare editor Play has no Git command line. Join its run to the
+    // separately measured module on disk, without claiming a branch or SHA.
+    if (!Replay || Build==TEXT("unversioned"))
+    {
+#if WITH_EDITOR
+        const FString Binary=FModuleManager::Get().GetModuleFilename(TEXT("Doupo"));
+#else
+        const FString Binary=FPlatformProcess::ExecutablePath();
+#endif
+        const FMD5Hash Digest=FMD5Hash::HashFile(*Binary);
+        UE_LOG(LogTemp,Display,TEXT("M1Binary run=%s md5=%s bytes=%lld module=%s"),*Run,
+            *LexToString(Digest),IFileManager::Get().FileSize(*Binary),*FPaths::GetCleanFilename(Binary));
+    }
     UE_LOG(LogTemp,Display,TEXT("M1Run build=%s run=%s fps=%d branch=%s dirty=%d engine=%s nullrhi=%d fixed=%d source=FPlatformTime"),
         *Build,*Run,FPS,*Branch,FParse::Param(Args,TEXT("M1Dirty")),*FEngineVersion::Current().ToString(),
         GUsingNullRHI,FApp::UseFixedTimeStep());
@@ -98,7 +113,8 @@ void ATrainingPawn::LogSample(const FInput& Input)
         // actual skinned LOD0 boot triangles against the unchanged post, never
         // a projected overlap, and never feed these measurements into Resolve.
         if (Study && Loop.FistGeometry && Replay && FParse::Param(FCommandLine::Get(),TEXT("M1Soles")) &&
-            (StepReview || BodyReview || Loop.Round==8 || Loop.Round==9 || (Loop.Round>=16 && Loop.Round!=27)))
+            (StepReview || BodyReview || FParse::Param(FCommandLine::Get(),TEXT("M1JumpFollow")) ||
+                Loop.Round==8 || Loop.Round==9 || (Loop.Round>=16 && Loop.Round!=27)))
         {
             auto* Mesh=Body->GetSkeletalMeshRenderData();
             auto* Weights=Body->GetSkinWeightBuffer(0);
@@ -168,7 +184,8 @@ FInput ATrainingPawn::MotionInput(double Dt)
     {
         static constexpr int Distances[] = {550,220,170,108,66,66,550,66,66,108,108,108,550,550,140};
         const bool ContactShots=FParse::Param(FCommandLine::Get(),TEXT("M1ContactShots"));
-        const int Slots=ContactShots ? 35 : BodyReview ? 16 : StepReview ? (Circles[0] ? 6 : 4) : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
+        const bool JumpFollow=FParse::Param(FCommandLine::Get(),TEXT("M1JumpFollow"));
+        const int Slots=JumpFollow ? 6 : ContactShots ? 35 : BodyReview ? 16 : StepReview ? (Circles[0] ? 6 : 4) : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
         MotionFrames=Slots*Span;
         if (Slot>=Slots) return In;
         if (Tick==0)
@@ -188,6 +205,12 @@ FInput ATrainingPawn::MotionInput(double Dt)
             if (Slot==18) { Loop.P={-90,-115,0}; Loop.T={75,105,0}; Loop.Facing=(Loop.T-Loop.P).GetSafeNormal(); Loop.Camera.Yaw=Loop.Facing.Rotation().Yaw; }
             if (Slot==21 || Slot==22) Loop.P.Y=-73;
             if (Slot==13 && !BodyReview) { Loop.P = {-50,-270,0}; Loop.T = {-50,180,0}; Loop.Camera.Yaw = 90; Loop.Facing = FVector(0,1,0); }
+            if (JumpFollow)
+            {
+                Loop.P=FVector(0,510,0);
+                Loop.T=FVector(0,-225,0);
+                if (Slot>=4) Loop.P=FVector(Slot==4 ? -455 : 455,55,0);
+            }
             if (ContactShots && Slot>=27)
             {
                 Loop.P.Y=Loop.T.Y+134;
@@ -214,6 +237,24 @@ FInput ATrainingPawn::MotionInput(double Dt)
             UE_LOG(LogTemp,Display,TEXT("M1Study slot=%d first=%d last=%d round=%d d=%.2f"),Slot,Frame,Frame+Span-1,Loop.Round,Loop.Distance());
         }
         auto AtTime = [=](double Time) { return Tick==FMath::RoundToInt(Hz*Time); };
+        if (JumpFollow)
+        {
+            const double T=Tick*Dt;
+            if (Slot>=4)
+            {
+                if (T>=.10 && T<1.60) In.Right=Slot==4 ? 1 : -1;
+                return In;
+            }
+            In.Lock=Slot%2==1 && Tick==0;
+            In.Jump=AtTime(.30);
+            In.Forward=T>=.10 && T<1.25;
+            if (T>=.95 && T<1.50)
+            {
+                In.Right=Slot<2 ? 1. : -1.;
+                if (Slot%2==0) In.Yaw=In.Right*60.*Dt;
+            }
+            return In;
+        }
         if (ContactShots && Slot>=27)
         {
             In.Lock=Tick==0;
@@ -461,6 +502,16 @@ void ATrainingPawn::CheckMotion(double Dt)
     if (Study)
     {
         if (Loop.Airborne || ((BodyReview ? Slot==3 || Slot==15 : Slot==6 || Slot==8) && Loop.LandedAt<0)) ++AuditErrors;
+        if (FParse::Param(FCommandLine::Get(),TEXT("M1JumpFollow")))
+        {
+            if (Slot>=4)
+            {
+                if (FMath::Abs(Loop.P.X-(Slot==4 ? 445. : -445.))>.01 || Loop.Camera.Locked) ++AuditErrors;
+            }
+            else if (Loop.LandedAt<.84 || Loop.LandedAt>.88 || Loop.Camera.Locked!=(Slot%2==1) ||
+                FMath::Abs(Loop.P.X)<50. || Loop.P.Y>10.) ++AuditErrors;
+            UE_LOG(LogTemp,Display,TEXT("M1JumpExit slot=%d landed=%.6f lock=%d p=%s"),Slot,Loop.LandedAt,Loop.Camera.Locked,*Loop.P.ToString());
+        }
         if (FParse::Param(FCommandLine::Get(),TEXT("M1ContactShots")))
         {
             if ((Slot==27 || Slot>=33) && Loop.Hits!=3) ++AuditErrors;

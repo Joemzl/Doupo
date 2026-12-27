@@ -176,6 +176,13 @@ void FLoop::Start(EMove Next, FVector Direction)
             FLoop Prediction=*this;
             Prediction.Slide(DodgeAxis*Rules.DodgeDistance,false);
             DodgeRoom=FVector::Dist2D(P,Prediction.P);
+            // Static obstacles only. Never feed the study lens back into
+            // steering, a collision sweep, body facing or the action clock.
+            Camera.LeadDodge=Camera.Framing.DodgeView && Camera.Locked &&
+                Front>.40 && Front<.90 && DodgeRoom<Rules.DodgeDistance-.001 &&
+                FMath::PointDistToSegment(T,P,Prediction.P)>170.;
+            Camera.LeadDuration=0;
+            Camera.LeadYaw=(T-Prediction.P).Rotation().Yaw;
             if (DodgeRoom<Rules.DodgeDistance-1.e-5)
             {
                 double Lo=0,Hi=1;
