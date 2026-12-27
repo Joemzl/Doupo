@@ -790,6 +790,10 @@ void ATrainingPawn::Capture(double Delta)
         Snap=(Slot<=2 && (Frame%MotionSpan==MotionSpan/4 || Frame%MotionSpan==3*MotionSpan/4)) ||
             ((Slot==7 || Slot==8 || Slot==24 || Slot==25) && T>=1.10) ||
             ((Slot==10 || Slot==11 || Slot==13 || Slot==18 || Slot>=27) && T>=.30);
+        if (FParse::Param(FCommandLine::Get(),TEXT("M1ControlProof")))
+            Snap=(Slot<=2 && (Frame%MotionSpan==MotionSpan/4 || Frame%MotionSpan==3*MotionSpan/4)) ||
+                ((Slot==13 || Slot==28 || Slot>=29) && ((T>=.32 && T<=.98) || (T>=1.26 && T<1.70) ||
+                 Frame%MotionSpan==MotionSpan-1));
     }
     if (Shots && BodyReview && FParse::Param(FCommandLine::Get(),TEXT("M1PalmProof")))
     {
