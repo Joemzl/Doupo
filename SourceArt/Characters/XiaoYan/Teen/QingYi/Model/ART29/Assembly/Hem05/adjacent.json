@@ -1,0 +1,656 @@
+{
+ "A": {
+  "28.0": {
+   "hands": {},
+   "right": 124,
+   "left": 0
+  },
+  "28.25": {
+   "hands": {},
+   "right": 109,
+   "left": 0
+  },
+  "28.5": {
+   "hands": {},
+   "right": 85,
+   "left": 0
+  },
+  "28.75": {
+   "hands": {},
+   "right": 73,
+   "left": 0
+  },
+  "29.0": {
+   "hands": {},
+   "right": 24,
+   "left": 0
+  },
+  "29.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "29.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "29.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "30.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "30.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "30.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "30.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "31.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "31.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "31.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "31.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "32.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "32.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "32.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "32.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "33.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "33.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "33.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "33.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "34.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "34.25": {
+   "hands": {},
+   "right": 0,
+   "left": 32
+  },
+  "34.5": {
+   "hands": {},
+   "right": 0,
+   "left": 91
+  },
+  "34.75": {
+   "hands": {},
+   "right": 0,
+   "left": 91
+  },
+  "35.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "35.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "35.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "35.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "36.0": {
+   "hands": {},
+   "right": 0,
+   "left": 48
+  },
+  "36.25": {
+   "hands": {},
+   "right": 0,
+   "left": 45
+  },
+  "36.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "36.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "37.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "37.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "37.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "37.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "38.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "38.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "38.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "38.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "39.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "39.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "39.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "39.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "40.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "40.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "40.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "40.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "41.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "41.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "41.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "41.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "42.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "42.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "42.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "42.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "43.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "43.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "43.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "43.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "44.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  }
+ },
+ "B": {
+  "28.0": {
+   "hands": {},
+   "right": 124,
+   "left": 0
+  },
+  "28.25": {
+   "hands": {},
+   "right": 109,
+   "left": 0
+  },
+  "28.5": {
+   "hands": {},
+   "right": 85,
+   "left": 0
+  },
+  "28.75": {
+   "hands": {},
+   "right": 73,
+   "left": 0
+  },
+  "29.0": {
+   "hands": {},
+   "right": 24,
+   "left": 0
+  },
+  "29.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "29.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "29.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "30.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "30.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "30.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "30.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "31.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "31.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "31.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "31.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "32.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "32.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "32.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "32.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "33.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "33.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "33.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "33.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "34.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "34.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "34.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "34.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "35.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "35.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "35.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "35.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "36.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "36.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "36.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "36.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "37.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "37.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "37.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "37.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "38.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "38.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "38.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "38.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "39.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "39.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "39.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "39.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "40.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "40.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "40.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "40.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "41.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "41.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "41.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "41.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "42.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "42.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "42.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "42.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "43.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "43.25": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "43.5": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "43.75": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  },
+  "44.0": {
+   "hands": {},
+   "right": 0,
+   "left": 0
+  }
+ }
+}
