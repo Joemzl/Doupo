@@ -26,13 +26,22 @@ sources = [
      "99a0b22791eb6f7edb7bdd5c8e560eeb97d376d3f6482e2559336c2458c7db36", "Idle Run Punch1 Punch2 Punch3 Pull Burst"),
     (PROTO/"Animation/Travel/XiaoYan_Teen_QingYi_Travel.blend",
      "7389695f59ed79c9fc357307a2bbf99ff2d22467730f3bfbaefd285325518b60", "RunLeft RunRight RunBack")]
-BACK_B = os.environ.get("TA10_TAKE","A")=="B"
-if BACK_B:
+TAKE = os.environ.get("TA10_TAKE","A")
+EXPECTED = {"A":23,"B":24,"C":30}[TAKE]
+if TAKE in ("B","C"):
     path,checksum,labels = sources[0]
     sources[0] = (path,checksum,labels.replace(" DodgeBack "," "))
     sources.append((ANI/"Back_B.blend",
                     "af150308d6be6773f4bb60c8a76275d72b7ce0757f5d40cc5af6ba21b13d03e6",
                     "DodgeBack DodgeBackSettle"))
+if TAKE=="C":
+    sources = [
+        (ANI/"Ground_JumpB.blend","1173b2297ab824fec39b3eb70d17e35d1f8b6bd924d400230882bdac31a31258",
+         "Idle Run RunLeft RunRight RunBack RunStart RunStop RunLeftStart RunLeftStop RunRightStart "
+         "RunRightStop RunBackStart RunBackStop Punch1 Punch2 Punch3 Pull Burst Jump Land"),
+        (*sources[0][:2],"Dodge DodgeLeft DodgeRight AirPunch1 AirPunch2 AirPunch3 AirPull AirBurst"),
+        (*sources[-1][:2],"DodgeBackSettle"),
+        (ANI/"Back_C.blend","992faca71537c6f1f9f49ff438dc95c4139fbfe9ab7986ed0f6c2a39bf775c61","DodgeBack")]
 model = PROTO/"Model/V04/XiaoYan_Teen_QingYi_v04.blend"
 exporter = PROTO/"Rig/export.py"
 hands = PROTO/"Animation/hands.py"
@@ -101,6 +110,8 @@ def main():
     assert script_id(exporter) == "fba4e889fdf1586b3bc612c46e3b7b89a9118daf4a630c17a281ea32744b0f92" and script_id(hands) == "915e64f6d204acaa70a078667ac03db204566761d4cc7357cf8065b3240165e0"
     assert script_id(PROTO/"Rig/rig.py")==script_id(api["api"]["DIR"]/"rig.py")
     inputs = {model.name:digest(model),api["FILE"].name:digest(api["FILE"])}
+    owners = {"A_QY_"+k:path.name for path,_,labels in sources for k in labels.split()}
+    assert len(owners)==sum(len(labels.split()) for _,_,labels in sources)==EXPECTED
     for path,expected,labels in sources:
         assert digest(path)==expected, path
         checked = api["check"](path)
@@ -135,8 +146,8 @@ def main():
         for a in lib.actions:
             assert a.name in names and a.name not in clips
             clips[a.name] = bake(rig,a)
-    assert len(clips)==23+int(BACK_B)
-    info.update(take="B" if BACK_B else "A",inputs=inputs,rest=rest,parents=parents,clips=clips,
+    assert len(clips)==EXPECTED and set(clips)==set(owners)
+    info.update(take=TAKE,owners=owners,inputs=inputs,rest=rest,parents=parents,clips=clips,
                 fbx={k:digest(OUT/(k+".fbx")) for k in [SK,*clips]})
     (OUT/"reference.json").write_text(json.dumps(info,allow_nan=False),encoding="utf8")
     for d in ("Content","Config"):

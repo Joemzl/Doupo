@@ -164,6 +164,48 @@ def angle(a,b):
     return max(difference(k) for k in a)
 
 
+def run_check(data):
+    result = {}
+    for label,axis in [("Run",(1,0)),("RunLeft",(0,-1)),("RunRight",(0,1)),("RunBack",(-1,0))]:
+        first = "l" if label in ("Run","RunLeft") else "r"
+        windows = [(first,0,2),("r" if first=="l" else "l",0,6),("l",24,36),("r",60,72),
+                   ("l",96,108),("r",132,144),("l",144,156)]
+        anchors = {}
+        worst = 0.
+        low = math.inf
+        for i in range(157):
+            if i<24:
+                p = pose(data,label+"Start",i/120)
+            elif i<132:
+                p = pose(data,label,((i+12)%72)/120)
+            else:
+                p = pose(data,label+"Stop",(i-132)/120)
+            for side in "rl":
+                low = min(low,min(v.z for v in skin("sole_"+side,p)))
+            for side,a,b in windows:
+                if a<=i<=b:
+                    ankle = p["foot_"+side].translation.xy+Vector(axis)*(5*min(i,132))
+                    worst = max(worst,(ankle-anchors.setdefault((side,a),ankle)).length)
+        result[label] = dict(max_stance_cm=worst,low_cm=low)
+    return result
+
+
+def check_c(data):
+    guard = []
+    for t in (.26,.266667,.267,.270,.275,.279,.28,.281,.283,.283333,.285,.29):
+        p = pose(data,"DodgeBack",t) if t<=D else pose(data,"DodgeBackSettle",t-D)
+        hand = p["hand_r"]
+        guard.append(dict(t=t,wrist_cm=list(hand.translation),elbow_cm=list(p["lowerarm_r"].translation),
+                          hand_axis=list((hand@inverse["hand_r"]).to_3x3() @ Vector((1,0,0)))))
+    jump = []
+    for i in range(4):
+        p = pose(data,"Jump",i/60)
+        hip,knee,ankle = [p[k+"_r"].translation for k in ("thigh","calf","foot")]
+        jump.append(math.degrees((knee-hip).angle(ankle-knee)))
+    return dict(running=run_check(data),right_knee_jump_deg=jump,guard=guard,
+                step_267_283_cm=math.dist(guard[2]["wrist_cm"],guard[8]["wrist_cm"]))
+
+
 def seams(data):
     result = {}
     for a,t,b,v in [("Jump",.55,"Land",0),("RunStart",.2,"Run",.3),
@@ -173,6 +215,12 @@ def seams(data):
     for name in ("Idle","Run","RunLeft","RunRight","RunBack"):
         p,q = pose(data,name,0),pose(data,name,ref["clips"]["A_QY_"+name]["seconds"])
         result[name] = dict(cm=gap(p,q),degrees=angle(p,q))
+    if ref["take"]=="C":
+        for k in ("Run","RunLeft","RunRight","RunBack"):
+            for a,t,b,v in [("Idle",0,k+"Start",0),(k+"Start",.2,k,.3),
+                            (k,0,k+"Stop",0),(k+"Stop",.2,"Idle",0)]:
+                p,q = pose(data,a,t),pose(data,b,v)
+                result[a+"_"+b] = dict(cm=gap(p,q),degrees=angle(p,q))
     return result
 
 
@@ -273,8 +321,8 @@ if __name__=="__main__":
     ref = read("reference")
     check = read("reload")
     assert read("import")["packages"]==check["packages"]
-    version_b = ref["take"]=="B"
-    assert len(check["packages"])==25+int(version_b)
+    count = batch["EXPECTED"]
+    assert len(check["packages"])==count+2
     for name,h in check["packages"].items():
         assert batch["digest"](folder/"Content/TA10"/(name+".uasset"))==h
     points = probes()
@@ -295,8 +343,11 @@ if __name__=="__main__":
                          for clip in AXES}
     report["braking_travel_cm"] = [450-clock["dodge"](t)[0] for t in (14*H,15*H)]
     report["back_profile"] = back_profile(packed)
-    if version_b:
+    if ref["take"]=="B":
         report["back_source"] = "ANIM-03 3793d10"
+    if ref["take"]=="C":
+        report.update(owners=ref["owners"],back_source="b1556df C + 3793d10 Settle",
+                      ground="a8f1a4d",technical=check_c(packed))
     report["raw_brake_r"] = support(raw,"DodgeBack",240)["brake_r"]
     report["travel"] = {k:dodge_trace(packed,k) for k in AXES}
     source = batch["ANI"]/"contacts.json"
@@ -308,7 +359,7 @@ if __name__=="__main__":
     print("TA10 SUPPORT",report["support"]["DodgeBack"]["240"]["brake_r"])
     print("TA10 CONTACT",[(c["clip"],round(c["world_lower_cm"],2)) for c in report["contacts"]])
     print("TA10 SEAMS",report["seams"])
-    assert len(report["contacts"])==12 and len(report["clips"])==23+int(version_b)
+    assert len(report["contacts"])==12 and len(report["clips"])==count
     assert [c["height_ok"] for c in report["contacts"] if c["clip"]=="AirPunch1"]==[False,True,True]
     assert all(v["cm"]<.5 and v["degrees"]<1 for v in report["seams"].values())
     (folder/"audit.json").write_text(json.dumps(rounded(report),indent=2,allow_nan=False)+"\n",encoding="utf8")
