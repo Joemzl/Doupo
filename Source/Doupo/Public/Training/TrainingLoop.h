@@ -31,6 +31,7 @@ TConstArrayView<FRock> Rocks();
 struct FFraming
 {
     bool Legacy = true;
+    int StaticTest = 0;
     double FreeArm = 320, LockArm = 315, Height = 119, BasePitch = -11;
     double FarAngle = 14, CloseAngle = 60, Fov = 68;
 };

@@ -220,7 +220,10 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
     const double Clearance=(1.-FMath::SmoothStep(68.,130.,ToTarget.Size2D()))*LockBlend;
     const double Goal = FMath::Lerp(Framing.FarAngle,Framing.CloseAngle+24.*Clearance,Close*Weight);
     SideAngle = FMath::Lerp(SideAngle,Goal,Smooth(4.,Dt));
-    const double OpticalYaw = Yaw-(Framing.Legacy ? 0. : SideAngle);
+    // Fixed study cameras only. Keep the steering yaw, sweep, shoulder,
+    // boom length, pitch, action and damage identical between capture sets.
+    const double StaticYaw=Locked ? Framing.StaticTest : Framing.StaticTest==60 ? 45. : 50.;
+    const double OpticalYaw = Yaw-(Framing.Legacy ? 0. : Framing.StaticTest ? StaticYaw : SideAngle);
     const FRotator R(Pitch,OpticalYaw,0);
     const FVector Right = FRotator(0,OpticalYaw+90,0).Vector();
     const FVector Anchor = Player+FVector(0,0,(Framing.Legacy ? 170. : Framing.Height)+Lift);
