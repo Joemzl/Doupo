@@ -38,12 +38,12 @@ def project_sides(col,k,theta,z,images):
         start_y=np.interp(u*x[-1],x,ridge)
         tree_y=np.interp(u*x[-1],x,grove)
         gap=tree_y-start_y
-        cut=start_y+.62*gap
+        cut=start_y+.53*gap
         lo=[tree_y-5,cut,start_y][k]
         hi=[tree_y+85,tree_y-6,cut][k]
         # Fixed world-height projection with a low-frequency offset, never warp to the mesh peaks.
-        datum=[.65,1.85,4.85][k]
-        v=lo[None,:]+(datum-z[:,order])*[14,11,10][k]
+        datum=[268.,205.,184.][k]
+        v=datum+.36*(lo[None,:]-[233.,174.,146.][k])-z[:,order]*[17,11,8.25][k]
         assert np.diff(v,axis=0).min()>=-1e-5
         yy=np.clip(v,lo,hi)
         sx=np.broadcast_to(u*(src.shape[1]-1),v.shape).astype('f')
@@ -51,9 +51,9 @@ def project_sides(col,k,theta,z,images):
         assert sx.min()>=0 and sx.max()<src.shape[1] and sy.min()>0 and sy.max()<src.shape[0]
         rgb=cv2.remap(src,sx,sy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
         # Hold dark forest gaps. Use the same air colour as the source basin on distant layers.
-        tint=np.array([[19,37,59],[33,63,99],[54,88,130]],'f')[k]
-        colour=rgb*[.89,.84,.75][k]+tint*.47
-        fade=np.clip(np.minimum(v-lo+5,hi-v)/9,0,1)
+        tint=np.array([[15,30,52],[28,50,85],[52,96,140]],'f')[k]
+        colour=rgb*[.80,.76,.63][k]+tint*.49
+        fade=np.clip(np.minimum(v-lo+2,hi-v)/12,0,1)
         # Composite as a partition of unity, with front left to its original far projection.
         alpha=fade*weights[order,j]*[.84,.91,.94][k]
         yield order,alpha.astype('f')[:,:,None],colour

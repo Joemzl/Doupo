@@ -8,7 +8,7 @@ from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[3]
 src=ROOT/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit'/version
-shots=ROOT/'Handoff/ENV03'/version/'Shots'
+shots=ROOT/'Handoff/ENV03'/('UE06/Pass6D' if version=='UE06' else version)/'Shots'
 if geometry_only:shots=ROOT/'Handoff/ENV03'/('UE05' if version=='UE06' else 'UE03')/'Shots'
 eyes={v['name']:v for v in json.loads((shots/'eyes.json').read_text())}
 f=960/np.tan(np.radians(34))

@@ -1,6 +1,9 @@
 import numpy as np
 from panorama import profiles
+import hashlib
 from pathlib import Path
+if hashlib.sha256((Path(__file__).resolve().parents[3]/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE06/SM_Ridges.glb').read_bytes()).hexdigest()!='5bf9ad8c69aeb33ab9510de6b3ff228bf23d30f30b128ff2c98d5ea24b4ee976':
+    raise SystemExit('Historical Pass6B analysis requires the 2910b74 sources. For Pass6D run final06.py.')
 from probe06 import eyes,backproject
 y,x=np.mgrid[80:391,400:1771]+.5
 d,l,t=backproject('Orbit180',x,y)

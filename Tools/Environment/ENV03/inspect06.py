@@ -22,7 +22,7 @@ assert np.allclose(weights.sum(1),1) and weights.min()>=-1e-9 and weights.max()<
 assert np.allclose(weights[0],weights[-1])
 print('Weights at 0,50,54.7,59.4,110,117.5,125,180,235,242.5,250,300.6,305.3,310')
 print(blend_zones(np.radians([0,50,54.7,59.4,110,117.5,125,180,235,242.5,250,300.6,305.3,310])).round(3))
-keys=['TrainingTarget','Court','Crags','Stars','Crescent','Grove','Windows','Village','Crown','Ancient','Verge']
+keys=['TrainingTarget','Court','Crags','Stars','Crescent','Windows','Village','Crown','Ancient','Verge']
 for key in keys:
     path='SM_'+key+'.glb'
     assert sha(now/path)==sha(prev/path),key
@@ -32,19 +32,26 @@ for tex in ('Bark','Cedar','Sky','Stone'):
     assert sha(now/path)==sha(prev/path),tex
 p,c,uv=read(now,'Ridges')
 old=read(prev,'Ridges')
-assert np.array_equal(p,old[0]) and np.array_equal(c,old[1])
-assert np.array_equal(uv[34560:],old[2][34560:])
-print('All A01 derived mountain positions/colors and far-layer UV unchanged')
+assert np.array_equal(p[:,:,:2],old[0][:,:,:2]) and np.array_equal(c,old[1])
+front=abs(uv[:,:,0]-.5)*360<50
+delta=abs(p-old[0])
+assert delta[front].max()<1e-4 and delta[abs(uv[:,:,0]-.5)*360<48].max()==0
+print('front +/-50 degrees max xyz delta mm',float(delta[front].max())*1000)
+assert np.array_equal(uv[34560:][front[34560:]],old[2][34560:][front[34560:]])
+print('A01 mountain XY/colors and 48 degree frontal profile unchanged')
+grove=read(now,'Grove')[0]
+assert np.array_equal(grove[:,:,:2],read(prev,'Grove')[0][:,:,:2])
+assert (grove[:,1,2]>grove[:,0,2]).all()
 for k,layer in enumerate(np.split(p,3)):
     height=1024 if k==2 else 512
     _,y=forest_coords(np.linspace(0,1,height,dtype='f')[:,None],a[None,:].astype('f'),k)
     low=float(y.min());high=float(y.max())
     dy=float(np.diff(y,axis=0).min())
     assert low>=0 and high<=244 and dy>0
-    fog,drift=fog_planes(a,k)
+    fog=[-1.52,-1.05,-.35][k]+.56*np.sin(a*4+2*k)+.39*np.cos(a*8-1.7*k)
     crest=np.interp(a,np.linspace(-np.pi,np.pi,1729),np.r_[layer[::10,0,2],layer[0,0,2]])
     side=np.abs(a)>=np.pi/3
-    print('layer',k,'min/max ART27 Y',round(low+438,4),round(high+438,4),'min step',round(dy,5),
+    print('layer',k,'front residual min/max ART27 Y',round(low+438,4),round(high+438,4),'min step',round(dy,5),
           'fog min/max m',np.round([fog.min(),fog.max()],3).tolist(),
           'lateral nominal fog vs world peak corr',round(float(np.corrcoef(fog[side],crest[side])[0,1]),4))
     if k<2:

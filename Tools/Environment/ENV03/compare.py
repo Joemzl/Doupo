@@ -32,6 +32,6 @@ def comparison(old,new):
     return records
 if __name__=='__main__':
     base=ROOT/'Handoff/ENV03'
-    result=comparison(base/'UE05/Shots',base/'UE06/Shots')
-    (base/'UE06/pixels.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
+    result=comparison(base/'UE05/Shots',base/'UE06/Pass6D/Shots')
+    (base/'UE06/Pass6D/pixels.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
     print('verified',len(result),'frames',result['A'])

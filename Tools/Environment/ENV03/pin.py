@@ -3,14 +3,14 @@ import hashlib,json,subprocess,shutil,sys
 from pathlib import Path
 from a01 import ROOT,OUT
 stage=sys.argv[1]
-assert stage in ('Pass6','Pass6B','Pass6C')
+assert stage in ('Pass6','Pass6B','Pass6C','Pass6D','Pass6E')
 path=Path('Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit')
 dest=ROOT/'Saved/ENV03'/stage/path
 assert (dest/'L_Moonlit.umap').is_file()
 sha=lambda x:hashlib.sha256(x.read_bytes()).hexdigest()
 pinned={}
 for filename in sorted((ROOT/path).glob('*.u*')):
-    if filename.stem=='T_Summits':continue
+    if filename.stem in ('T_Summits','SM_Grove','SM_Ridges'):continue
     if filename.stem.startswith(('SM_','T_')):
         item=OUT/(filename.stem+('.glb' if filename.stem.startswith('SM_') else '.png'))
         source=subprocess.check_output(['git','show','a82c966:'+item.relative_to(ROOT).as_posix()],cwd=ROOT)

@@ -5,7 +5,7 @@ from pathlib import Path
 import json
 
 root=Path(__file__).resolve().parents[3]/'Handoff/ENV03'
-for version in ('UE05','UE06'):
+for version in ('UE05','UE06/Pass6D'):
     folder=root/version/'Shots'
     for frame in ('A','B220','B170','A_lock','B220_lock','B170_lock'):
         im=np.asarray(Image.open(folder/(frame+'.png')).convert('RGB'),dtype='f')
@@ -15,8 +15,8 @@ for version in ('UE05','UE06'):
         print(version,frame,'window pixels',int(light.sum()),'left crown median',round(float(np.median(y[0:224,0:480])),2),
               'soil median',round(float(np.median(y[870:970,580:1360])),2))
 print('Nominal pinhole projections of target at 1920x1080, not CL runtime camera.')
-for pose in json.loads((root/'UE06/Shots/eyes.json').read_text()):
-    if pose['name'] not in ('A','A_lock','Wide','Wide_lock','Short','Short_lock'):continue
+for pose in json.loads((root/'UE06/Pass6D/Shots/eyes.json').read_text()):
+    if pose['name'] not in ('A','A_lock','Wide','Wide_lock','Short','Short_lock','ProposedA','ProposedA_lock'):continue
     pitch,yaw=np.radians([pose['pitch'],pose['yaw']])
     f=960/np.tan(np.radians(pose.get('hfov',68)/2))
     coords=[]

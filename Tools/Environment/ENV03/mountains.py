@@ -75,6 +75,15 @@ def basin(add):
         top+=peak*(.6,1.3,3.4)[k]+.3*cloud_z+.24*np.sin(a*31+k)
         top+=(1-front)*(.8+np.cos(a*7+k)*.8)
         rr=-sample(q[:,0],1)
+        # Conserve original depths. Round side/rear spikes over 1.6 to 2.3 degrees,
+        # especially the mirrored cusp of the original middle profile at +Y.
+        def shoulder(p,sigma):
+            sector=np.clip((abs(a)-.876)/.275,0,1)
+            sector=sector*sector*(3-2*sector)
+            radii=np.arange(-33,34)
+            w=np.exp(-.5*(radii/sigma)**2)
+            smooth=np.convolve(np.pad(p[:-1],33,mode='wrap'),w/w.sum(),mode='valid')
+            return p*(1-sector)+(np.r_[smooth,smooth[0]]+.044*fine)*sector
         # Match the far crest to the painted mountain/sky boundary. The UV itself
         # stays a world angle. Preserve A01 undulation and cloud relief below it.
         if k==2:
@@ -93,7 +102,7 @@ def basin(add):
             # The rear skyline uses Genesis elevations and its own wind-cut peaks.
             front_weight=np.clip((1.039-abs(a))/.268,0,1)
             unique=4.16+.74*y+.34*np.sin(7*a)+.11*fine+.17*np.cos(17*a)
-            top=top*front_weight+unique*(1-front_weight)
+            top=shoulder(top*front_weight+unique*(1-front_weight),6)
             ceiling=2.8+(.68*(top-2.8))
             ceiling=np.minimum.reduce([np.roll(ceiling[:-1],s) for s in [-9,-5,0,5,9]])
             ceiling=np.r_[ceiling,ceiling[0]]-.98
@@ -101,11 +110,13 @@ def basin(add):
             # Smooth lower envelope. Maintain leeway for independently moving layers.
             top=.5*(top+ceiling-np.hypot(top-ceiling,.46))+.027*fine
             top-=.82*np.exp(-((a-.08)/.29)**2)+.38+.25*np.sin(5*a+1.1)
+            top=shoulder(top,10)
             middle=top
         else:
             limit=2.8+(middle-2.8)*.62-.62
             top=.5*(top+limit-np.hypot(top-limit,.42))+.035*fine
             top-=.17+.16*np.cos(8*a)
+            top=shoulder(top,6)
         levels=np.stack([top,top-.33,top-depth*.52,top-depth,interp(2),interp(2)-6],1)
         radius=rr[:,None]-np.array([0,.15,.71,1.30,4.7,5.1])
         radius+=np.sin(a*19)[:,None]*np.array([0,.03,.3,.5,.55,.55])
