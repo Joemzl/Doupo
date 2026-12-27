@@ -114,6 +114,8 @@ if ($Feedback) {
     $Tune += '-M1Feedback'
 }
 if ($PSBoundParameters.ContainsKey('Orbit')) { $Tune += "-M1Orbit=$Orbit" }
+# The clothed build requires real contact. Generic fixtures only test the sector.
+if ($Mode -eq 'Tests' -and $FitB) { $ContactTest=$true }
 if ($ContactTest) {
     if (!$FitA -or $Mode -ne 'Tests') { throw 'C3 readback requires -Mode Tests -FitA.' }
     $Tune += '-M1ContactTest'
@@ -279,6 +281,20 @@ if ($Mode -in 'Tests','PIE','Editor') {
     $Results = @(Select-String -LiteralPath $Log -SimpleMatch 'Test Completed. Result=')
     $Required = if ($Mode -eq 'Editor') { 'Doupo.M1.Editor','Doupo.M1.PIE' } elseif ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else {
         'Doupo.Core.CombatRules','Doupo.M1.Boundaries','Doupo.M1.Flight','Doupo.M1.Media','Doupo.M1.Editor','Doupo.M1.PIE','Doupo.M1.Practice','Doupo.M1.Prompts','Doupo.M1.Recovery','Doupo.M1.Training'
+    }
+    if ($Mode -eq 'Tests') {
+        $Required += 'Doupo.M1.CloseOrbit'
+        if ($ContactTest) {
+            $Required += 'Doupo.M1.Contact'
+            foreach ($Hz in 30,60,120) {
+                foreach ($Locked in 0,1) {
+                    if (!(Select-String -LiteralPath $Log -SimpleMatch "M1C3Combo hz=$Hz lock=$Locked hits=3 damage=100")) { throw "Missing contact proof at $Hz Hz lock=$Locked" }
+                }
+            }
+            if ($Arc -and !(Select-String -LiteralPath $Log -Pattern 'M1C3Compressed count=[1-9]')) { throw 'No compressed contact samples' }
+        } else {
+            Write-Warning 'C3 unverified. Use -Mode Tests -FitB for the trial contact matrix.'
+        }
     }
     foreach ($Test in $Required) {
         if (!($Results.Line -like "*Result={Success}*Path={$Test}*")) { throw "$Test missing or failed, see $Log" }
