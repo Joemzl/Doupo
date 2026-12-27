@@ -1,6 +1,7 @@
 """Local detailing on A01 in UE-axis metres. Keep tall foliage outside the camera sweep."""
 from a01 import np, raw
 from mountains import strips,tau
+from foreground import tree
 rng=np.random.default_rng(2703)
 sin,cos=np.sin,np.cos
 def land(x,y):
@@ -33,7 +34,7 @@ def leaf(add,origin,direction,n,size,col,key='Crown'):
     phi=rng.uniform(0,tau,(n,1))
     vec=np.concatenate([cos(phi),sin(phi),rng.uniform(-.57,.76,(n,1))],1)
     vec=(vec+direction)*size*rng.uniform(.44,1.,(n,1))
-    side=np.cross(vec,[0,0,1])*(.163 if key=='Verge' and size==.42 else .27)
+    side=np.cross(vec,[0,0,1])*(.137 if key=='Verge' and size==.42 else .27)
     mid=origin+.44*vec+[0,0,size*.16]
     tip=origin+vec
     p=np.stack([origin,mid-side,tip,tip,mid+side,origin],1).reshape(-1,3,3)
@@ -114,7 +115,7 @@ def garden(add):
     # Grow leaflets at the exported canopy rims.
     crown=next(raw(6))[2]
     for v in crown[::11,0]:
-        leaf(add,v,[.04,0,.03],7,.31,[.046,.13,.155])
+        leaf(add,v,[.04,0,.03],7,.23+.083*sin(v[0]*5),[.046,.13,.155])
     # Tie older branch joints together with a continuous bark sleeve and forked lateral shoots.
     trunk=np.array([[-9.8,-10.4,land(-9.8,-10.4)],[-9.5,-10.55,.6],[-10,-11,2.25],
                     [-9.3,-11.8,3.63],[-8.2,-12.8,4.35],[-7.2,-13.3,4.75]])
@@ -123,6 +124,7 @@ def garden(add):
     path[:,0]+=.098*sin(np.linspace(0,3*np.pi,len(path)))
     girth=np.linspace(.699,.239,len(path))+.18*np.exp(-np.arange(len(path))*.58)
     branch(add,path,girth,[.162,.149,.154],27)
+    tree(add,path,girth,branch,leaf,rng)
     for a in np.linspace(-.2,3.46,8):
         d=np.array([cos(a),sin(a),0])
         end=trunk[0]+1.68*d
@@ -176,13 +178,19 @@ def garden(add):
         x,y=r*sin(a),-r*cos(a)
         if min(a,tau-a)<.58 or (a>tau-1.18):continue
         h=land(x,y)
+        # Seed intermittent stands, leaving clear breaks between bamboo groups.
+        density=.5+.27*sin(a*7)+.22*cos(a*13+.8)
         for q in range(3):
             base=[x+rng.uniform(-.26,.26),y+rng.uniform(-.26,.26),h-.23]
             top=np.array(base)+rng.uniform([-.48,-.39,1],[.48,.39,3.36])
+            if density<.31:
+                top[2]=h+.29+.39*density
+            elif density<.50:
+                top[2]=h+(top[2]-h)*.58
             branch(add,[base,top],[.046,.024],[.048,.122,.08],5,'Verge')
             for k in range(5):
                 v=top+(base-top)*(.1*k)
-                leaf(add,v,[(-1)**k*.54,0,-.05],8,.42,[.044,.115,.13],'Verge')
+                leaf(add,v,[(-1)**k*.54,0,-.05],8,.42,[.048,.113,.102],'Verge')
     for j in range(373):
         a=rng.uniform(0,tau)
         r=rng.uniform(8.15,16.9)
@@ -195,7 +203,7 @@ def garden(add):
             o=np.array([x+d[0],y+d[1],z])
             top=o+[0,0,height*rng.uniform(.4,.83)]
             branch(add,[o,top],[.025,.007],[.033,.059,.066],3,'Verge')
-            leaf(add,top,[0,0,.13],10,.41,[.059,.154,.158],'Verge')
+            leaf(add,top,[0,0,.13],10,.34+.08*cos(3*a+r),[.049,.129,.112],'Verge')
 
 def village(add):
     for i in range(11,39):

@@ -1,4 +1,5 @@
 """Paint original tiling modulation and a UV sky on the A01 night vault."""
+import foreground
 from a01 import ROOT, OUT, np
 from hashlib import sha256
 
@@ -158,7 +159,7 @@ def paint():
         return result.astype('f')
     atlas=atlas*(1-rear)+massif(2,1024)*rear
     save('Summits',np.concatenate((atlas,massif(0,512),massif(1,512))))
-    save("Bark",198+bark*.86)
+    save("Bark",foreground.bark(193+bark*1.04))
     n=1024
     y,x=np.mgrid[:n,:n].astype('f')/n
     f=lambda a,b:noise(a,b,(n,n))
@@ -176,7 +177,7 @@ def paint():
     # Tube UV runs eight turns, 96 diagonal plies per helix length.
     strand=rope[(y*1023).astype(int),((x*12%1)*1023).astype(int)]
     atlas[:n,n:]+=strand*.76
-    save('Cedar',atlas)
+    save('Cedar',foreground.cedar(atlas,x,y))
     stone=211+13*f(10,11)+10*f(44,35)+8*f(170,154)+6*f(720,760)
     stone-=np.clip(1-abs(f(8,8)+.14*f(38,37))/.018,0,1)*21
     shear=(x+.32*y+.008*np.sin(y*14+x*17))*n
@@ -232,6 +233,7 @@ def paint():
     soil+=wear[:,:,None]*(.69+shell*.31)[:,:,None]
     soil=soil*(1-patch[:,:,None])+patch[:,:,None]*np.array([146,158,101])
     loam=soil*(1-edge[:,:,None]*[.146,.078,.086])
+    loam=foreground.loam(loam,x,y)
     # Match a narrow border at the cardinal points where the apron exceeds one UV tile.
     for arr in (loam,loam.swapaxes(0,1)):
         ends=(arr[:28]+arr[:-29:-1])*.5
@@ -244,7 +246,6 @@ def paint():
     y,x=np.mgrid[:h,:w].astype('f')
     alt=(.5-y/h)*np.pi
     horizon=np.exp(-np.maximum(alt+.035,0)*5.4)
-    halo=np.hypot(x/w-.5-np.arctan2(16.8,54)/(2*np.pi),(.5-y/h-.041)*.5)
     stars=np.zeros_like(horizon)
     for i in range(6900):
         u,v=rng.integers(w),rng.integers(95,980)
@@ -263,6 +264,6 @@ def paint():
     for edge in (haze[:,:36],haze[:,-1:-37:-1]):
         edge[:]*=np.sin(np.linspace(0,np.pi/2,36))**2
     sky=np.stack([6+63*horizon,15+97*horizon,43+134*horizon],2)
-    sky+=(haze+stars)[:,:,None]+(np.exp(-halo*98)*111)[:,:,None]*np.array([.63,.83,1])
+    sky+=(haze+stars)[:,:,None]
     sky[:,-1]=sky[:,0]
     save('Sky',sky)

@@ -1,0 +1,47 @@
+identical SM_Apron d7446a8b571cb481252a1f1c6ca83a2de6e2633f209da667d70ccadc254cf126
+identical SM_Court f8bd0e6e10290842a0a5b1b91d83bb8ac0b5380db57e7a212b6bf190b08b3ad0
+identical SM_Crags f72f16ad6eeacc3e72647c1f765e2adfc83a4c7e4ac7a1f8cc3f0dce4986be1f
+identical SM_Crescent 8812a029f9511111d92a54b36f0d25a048756654d2b445525a0ea82c3e4e0e1d
+identical SM_Grove 0fc2134224d448803dfb21ad56f692397838eeb78c6a01e1207d6e0a94c04272
+identical SM_Hill 843e81fa633c9b65879b8824ac3e0e0ac300c12ce1ed70a6ad2b9d06b6e2b8ff
+identical SM_Ridges 021de11b3ebdf967e1cd93a42745dfea755ad50df4e018d498d9e2c2aad1a641
+identical SM_Stars aa32ec8d532dd51b1c92aaf72701b91c160359386a41c8b52abf4afe892d1ea4
+identical SM_TrainingTarget 5c7ec6b2bff349bf2094826bec6e53b64f48984b1070ae9e11b045ffd8f5e385
+identical SM_Village 9ac96cef810e0ac411fd6e9f204537fbffe91df8410a6958c72f838aa58a36d7
+identical SM_Windows fcf83dda5d74a213480ace8dd00cb6005100efd24c35d37f41584287bd89ee3a
+R599..601 texture channel delta p50,90,99,max [0.0, 0.0, 2.0, 3.0]
+cloth quarter unchanged
+All poses matched 27 + 3 local details.
+A Pass6D median ground RGB [126.0, 141.0, 164.0]
+A UE07 median ground RGB [137.0, 141.0, 145.0]
+Short Pass6D median ground RGB [111.0, 129.0, 156.0]
+Short UE07 median ground RGB [120.0, 129.0, 142.0]
+ProposedB170 Pass6D median ground RGB [113.0, 131.0, 156.0]
+ProposedB170 UE07 median ground RGB [124.0, 131.0, 139.0]
+ProposedB220 Pass6D median ground RGB [110.0, 128.0, 155.0]
+ProposedB220 UE07 median ground RGB [119.0, 128.0, 141.0]
+Orbit180 Pass6D median ground RGB [132.0, 135.0, 154.0]
+Orbit180 UE07 median ground RGB [142.0, 134.0, 131.0]
+Real crescent centre in UE cm [1675.828, -5400.0, 743.138]
+A Pass6D moon xy, annulus luma offset (px) [1352.0, 71.9] [13.53, -6.26]
+A UE07 moon xy, annulus luma offset (px) [1352.0, 71.9] [0.06, 2.5]
+Short Pass6D moon xy, annulus luma offset (px) [1249.3, 180.6] [16.35, -4.34]
+Short UE07 moon xy, annulus luma offset (px) [1249.3, 180.6] [-0.18, 3.39]
+ProposedA Pass6D moon xy, annulus luma offset (px) [1249.6, 180.2] [16.34, -4.37]
+ProposedA UE07 moon xy, annulus luma offset (px) [1249.6, 180.2] [-0.2, 3.34]
+ProposedA_lock Pass6D moon xy, annulus luma offset (px) [1338.8, 287.4] [16.6, -4.63]
+ProposedA_lock UE07 moon xy, annulus luma offset (px) [1338.8, 287.4] [-0.14, 3.56]
+JumpUp Pass6D moon xy, annulus luma offset (px) [1236.9, 695.4] [17.43, 0.43]
+JumpUp UE07 moon xy, annulus luma offset (px) [1236.9, 695.4] [-0.17, 3.83]
+Pass6D Plan R599 vs 601 P50/90/99 [1.85, 5.34, 9.15]
+UE07 Plan R599 vs 601 P50/90/99 [1.86, 5.25, 9.21]
+packages, bytes, triangles 35 45351921 308931
+M_Crags.uasset 93d20d0ca38cdc8b0f055cb17b105cd0f2698262393487ffb09ada9d61c6a5bb
+M_Stars.uasset 00d2c18cdaa2c1253c629dd47dcd64c2f5177cb0c7ae045eb4b8f24133c0dc5e
+SM_Ancient.uasset a297ac5e18cffd850847713c705c75684a9ddc46477c86f3ab5b887a02fce37d
+SM_Crown.uasset cb2f0340d9a346b2edfa059b5be9fdc99b77a72e8121b13856c0bf42537781d1
+SM_Verge.uasset 25b42aa2e48b64c8c067072ab4d019b685fbdef317b15fa99daac813a6eca587
+T_Bark.uasset 84f24f4f9d833646868a607887ec13404d88d42f52c2c7b5caede7152af0c901
+T_Cedar.uasset 9fe7010510b49aa6f43a2d7514e24a7dd9dfbcd4e5f6aaf84f00650aab1fc8bc
+T_Loam.uasset 151bda91c992eb95a657f4964e7d179a630e19b0638e104fd8c5af9de53f528f
+T_Sky.uasset 3d69dc99865f2e1d259a810c4f610879780c6db1bbf69f04185809b69cfb556d
