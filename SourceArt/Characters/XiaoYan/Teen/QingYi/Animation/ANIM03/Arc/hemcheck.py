@@ -7,7 +7,7 @@ import runpy
 panel=folder/'Hem03'
 assert sha(panel/'Hem03.blend')=='5db1a46a6ede520985e50fddfbc15ee063dfec6331bf29561f40cc89e42d8765'
 assert sha(panel/'index.json')=='ea801d0e0c942a82f9e56fb0419d694eabc32ca25f6a2863d213c7f1b075a29f'
-assert sha(panel/'hem_b03.py')=='e5ba7426b3933e776a338d90cfab205d8e90d713bd6bd317e82d51e4d0c992f9'
+assert sha(panel/'hem_b03.py')=='9e83c4bb40b566597478b6ddc603e8e914b750c0423513200de746256ed0c5b4'
 lib=runpy.run_path(str(panel/'hem_b03.py'))
 delta=lib['prepare'](base,panel)
 pieces=['QY_'+n for n in ('FrontFlap','Facing_L','Tail_L','Lining_L')]
