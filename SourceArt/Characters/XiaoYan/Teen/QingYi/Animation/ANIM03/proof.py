@@ -187,4 +187,4 @@ def verify():
     (here/'contacts.json').write_text(json.dumps(contacts,indent=2)+'\n')
     (here/'checks.json').write_text(json.dumps(report,indent=2)+'\n')
 if '--film' in sys.argv:exec((here/'film.py').read_text('utf8'))
-else:verify()
+elif __name__=='__main__':verify()

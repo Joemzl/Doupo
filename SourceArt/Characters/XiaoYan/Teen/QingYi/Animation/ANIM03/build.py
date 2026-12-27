@@ -203,44 +203,45 @@ def author(name,dur,func,extra=(),hit=-1.,recovery=-1.):
         for k in c.keyframe_points:k.interpolation='LINEAR'
     print('Wrote',a.name,a.frame_range[:],flush=True)
     return a
-new={}
-for k in directions:
-    new[k]=author(k,D,lambda t:make(k,t),[D*i/17 for i in range(18)],recovery=.25)
-new['Jump']=author('Jump',J,lambda t:make('Jump',t))
-touch=make('Jump',J)
-new['Land']=author('Land',.2,lambda t:blend(touch,make('Land',t),ease(t/.045)))
-new['RunStart']=author('RunStart',.2,lambda t:blend(make('RunStart',t),sample(old['Run'],.10+t),ease((t-.08)/.12)))
-new['RunStop']=author('RunStop',.2,lambda t:blend(sample(old['Run'],0),make('RunStop',t),ease(t/.076),{n for n in P.keys() if n.startswith(('clavicle','upperarm','lowerarm','hand','spine','neck','head'))}) | {n:w for n,w in make('RunStop',t).items() if n.startswith(('pelvis','thigh','calf','foot','ball'))})
-upper={'spine_01','spine_02','neck','head'}|{n for n in P.keys() if n.startswith(('clavicle','upperarm','lowerarm','hand'))}
-def airborne(t):
-    # Reuse authored arm path. Remove the ground pelvis and soften axial roll.
-    src=sample(old[attack],t)
-    pose={n:(Q(),Vec()) for n in P.keys()}
-    pose.update({n:src[n] for n in upper})
-    pel=P['pelvis'].bone.matrix_local.to_quaternion()
-    yaw=pel@src['pelvis'][0]@pel.inverted()
-    basis=P['spine_01'].bone.matrix_local.to_quaternion()
-    lead=ease((t-h+.18)/.18)*ease((h+.21-t)/.16)
-    lean=rot((16 if attack.startswith('Punch') else 10)*lead)
-    pose['spine_01']=(basis.inverted()@lean@yaw@basis@src['spine_01'][0],Vec())
-    # Advance shoulder through spinal flexion, keep striking arm orientation.
-    for key in ('clavicle_l','clavicle_r','neck'):
-        b=P[key]
-        rest=b.bone.matrix_local.to_quaternion()
-        parent=b.parent.matrix.to_quaternion()@b.parent.bone.matrix_local.to_quaternion().inverted()
-        pose[key]=(rest.inverted()@parent.inverted()@lean.inverted()@parent@rest@src[key][0],Vec())
-    return pose
-for attack in ['Punch1','Punch2','Punch3','Pull','Burst']:
-    a=old[attack]
-    h=a['contact_s']
-    new['Air'+attack]=author('Air'+attack,a['duration_s'],airborne,[h],h,a['recover_s'])
-ad.action=None
-for a in old.values():bpy.data.actions.remove(a)
-restcheck()
-ad.action=new['DodgeBack']
-ad.action_slot=ad.action.slots[0]
-s.frame_start,s.frame_end=1,18
-s.frame_set(8)
-s['ANIM03_rig']=sha(ta)
-s['ANIM03_reference']=sha(base)
-bpy.ops.wm.save_as_mainfile(filepath=str(here/'QY_TA10_ANIM03.blend'),compress=True)
+if __name__ == '__main__':
+    new={}
+    for k in directions:
+        new[k]=author(k,D,lambda t:make(k,t),[D*i/17 for i in range(18)],recovery=.25)
+    new['Jump']=author('Jump',J,lambda t:make('Jump',t))
+    touch=make('Jump',J)
+    new['Land']=author('Land',.2,lambda t:blend(touch,make('Land',t),ease(t/.045)))
+    new['RunStart']=author('RunStart',.2,lambda t:blend(make('RunStart',t),sample(old['Run'],.10+t),ease((t-.08)/.12)))
+    new['RunStop']=author('RunStop',.2,lambda t:blend(sample(old['Run'],0),make('RunStop',t),ease(t/.076),{n for n in P.keys() if n.startswith(('clavicle','upperarm','lowerarm','hand','spine','neck','head'))}) | {n:w for n,w in make('RunStop',t).items() if n.startswith(('pelvis','thigh','calf','foot','ball'))})
+    upper={'spine_01','spine_02','neck','head'}|{n for n in P.keys() if n.startswith(('clavicle','upperarm','lowerarm','hand'))}
+    def airborne(t):
+        # Reuse authored arm path. Remove the ground pelvis and soften axial roll.
+        src=sample(old[attack],t)
+        pose={n:(Q(),Vec()) for n in P.keys()}
+        pose.update({n:src[n] for n in upper})
+        pel=P['pelvis'].bone.matrix_local.to_quaternion()
+        yaw=pel@src['pelvis'][0]@pel.inverted()
+        basis=P['spine_01'].bone.matrix_local.to_quaternion()
+        lead=ease((t-h+.18)/.18)*ease((h+.21-t)/.16)
+        lean=rot((16 if attack.startswith('Punch') else 10)*lead)
+        pose['spine_01']=(basis.inverted()@lean@yaw@basis@src['spine_01'][0],Vec())
+        # Advance shoulder through spinal flexion, keep striking arm orientation.
+        for key in ('clavicle_l','clavicle_r','neck'):
+            b=P[key]
+            rest=b.bone.matrix_local.to_quaternion()
+            parent=b.parent.matrix.to_quaternion()@b.parent.bone.matrix_local.to_quaternion().inverted()
+            pose[key]=(rest.inverted()@parent.inverted()@lean.inverted()@parent@rest@src[key][0],Vec())
+        return pose
+    for attack in ['Punch1','Punch2','Punch3','Pull','Burst']:
+        a=old[attack]
+        h=a['contact_s']
+        new['Air'+attack]=author('Air'+attack,a['duration_s'],airborne,[h],h,a['recover_s'])
+    ad.action=None
+    for a in old.values():bpy.data.actions.remove(a)
+    restcheck()
+    ad.action=new['DodgeBack']
+    ad.action_slot=ad.action.slots[0]
+    s.frame_start,s.frame_end=1,18
+    s.frame_set(8)
+    s['ANIM03_rig']=sha(ta)
+    s['ANIM03_reference']=sha(base)
+    bpy.ops.wm.save_as_mainfile(filepath=str(here/'QY_TA10_ANIM03.blend'),compress=True)

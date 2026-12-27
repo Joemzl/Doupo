@@ -59,6 +59,7 @@ bpy.ops.object.camera_add()
 cam=s.camera=bpy.context.object
 jobs={'DodgeBack':24,'Dodge':24,'DodgeLeft':24,'DodgeRight':24,'RefDodge':24,
       'Jump':46,'AirPunch1':51,'AirPull':51,'AirBurst':61,'Sprint':43}
+if '--studio' in sys.argv:jobs={}
 for k,count in jobs.items():
     if '--only' in sys.argv and k not in sys.argv:continue
     for i in range(count):
