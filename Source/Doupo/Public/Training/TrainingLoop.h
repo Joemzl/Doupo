@@ -32,7 +32,7 @@ struct FFraming
 {
     bool Legacy = true;
     int StaticTest = 0;
-    bool CloseTrial = false, DodgeView = false;
+    bool CloseTrial = false, DodgeView = false, ProbeHips = false;
     double FreeArm = 320, LockArm = 315, Height = 119, BasePitch = -11;
     double FarAngle = 14, CloseAngle = 60, Fov = 68;
 };

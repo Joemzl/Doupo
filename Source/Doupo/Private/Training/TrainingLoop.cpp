@@ -179,8 +179,11 @@ void FLoop::Start(EMove Next, FVector Direction)
             // Static obstacles only. Never feed the study lens back into
             // steering, a collision sweep, body facing or the action clock.
             Camera.LeadDodge=Camera.Framing.DodgeView && Camera.Locked &&
-                Front>.40 && Front<.90 && DodgeRoom<Rules.DodgeDistance-.001 &&
-                FMath::PointDistToSegment(T,P,Prediction.P)>170.;
+                ((Front>.40 && Front<.90 && DodgeRoom<Rules.DodgeDistance-.001 &&
+                  FMath::PointDistToSegment(T,P,Prediction.P)>170.) ||
+                 (FMath::Abs(Front)<.1 && Distance()<=130. && DodgeRoom>Distance() &&
+                  FMath::Abs(FMath::FindDeltaAngleDegrees(Camera.Angles.Yaw,
+                      (T-Prediction.P).Rotation().Yaw-Camera.Framing.FarAngle))>75.));
             Camera.LeadDuration=0;
             Camera.LeadYaw=(T-Prediction.P).Rotation().Yaw;
             if (DodgeRoom<Rules.DodgeDistance-1.e-5)

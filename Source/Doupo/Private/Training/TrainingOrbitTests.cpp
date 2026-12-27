@@ -25,12 +25,18 @@ bool FTrainingOrbitControl::RunTest(const FString& Parameters)
             S.P=S.T+FVector(0,Distance,0);
             S.Camera.Follow=S.P;
         };
+        int ApproachFrame=0,ApproachSide=0;
         auto Play=[&](double Duration,FInput In)
         {
             while (Duration>1.e-9)
             {
                 const double Step=FMath::Min(Dt,Duration);
+                const bool WasBlocked=S.Guide.ApproachBlocked;
                 S.Advance(In,Step);
+                if (WasBlocked!=S.Guide.ApproachBlocked && ApproachSide)
+                    UE_LOG(LogTemp,Display,TEXT("M1Advice hz=%d side=%d frame=%d visible=%d d=%.3f bypass=%d"),
+                        Hz,ApproachSide,ApproachFrame,S.Guide.ApproachBlocked,S.Distance(),S.Guide.Bypass);
+                ++ApproachFrame;
                 Duration-=Step;
                 In={In.Forward,In.Right};
             }
@@ -40,6 +46,8 @@ bool FTrainingOrbitControl::RunTest(const FString& Parameters)
             for (int Sign : {1,-1})
             {
                 S.Reset();
+                ApproachSide=Sign;
+                ApproachFrame=0;
                 FInput Toggle,Strafe,Go,Lock;
                 Toggle.Mode=true;
                 Lock.Lock=true;
@@ -71,6 +79,7 @@ bool FTrainingOrbitControl::RunTest(const FString& Parameters)
                 UE_LOG(LogTemp,Display,TEXT("M1ApproachExit hz=%d side=%d d=%.3f blocked=%d step=%d"),
                     Hz,Sign,S.Distance(),S.Guide.ApproachBlocked,int(S.Guide.Step));
                 TestTrue(TEXT("detour clears bad approach"),!S.Guide.ApproachBlocked && S.Guide.Step==ELesson::Punch);
+                ApproachSide=0;
                 S=Stuck;
                 Play(Dt,Toggle);
                 TestFalse(TEXT("H clears blocked advice"),S.Guide.ApproachBlocked);

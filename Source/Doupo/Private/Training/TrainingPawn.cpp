@@ -702,6 +702,14 @@ void ATrainingPawn::Capture(double Delta)
             Snap |= Slot<=2 && (Frame%MotionSpan==MotionSpan/4 || Frame%MotionSpan==3*MotionSpan/4);
         }
     }
+    if (Study && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1CoverShots")))
+    {
+        const int Slot=Frame/MotionSpan;
+        const double T=2.*(Frame%MotionSpan)/MotionSpan;
+        Snap=(Slot<=2 && (Frame%MotionSpan==MotionSpan/4 || Frame%MotionSpan==3*MotionSpan/4)) ||
+            ((Slot==7 || Slot==8 || Slot==24 || Slot==25) && T>=1.10) ||
+            ((Slot==10 || Slot==11 || Slot==13 || Slot==18 || Slot>=27) && T>=.30);
+    }
     if (Shots && BodyReview && Loop.Camera.Framing.DodgeView)
     {
         const int Slot=Frame/MotionSpan;
