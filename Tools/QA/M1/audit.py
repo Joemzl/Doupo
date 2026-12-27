@@ -670,12 +670,14 @@ def pull_fixture(slot, ev, part, tags):
     return ev[-2]
 
 
-def motion(tags, fps):
+def motion(tags, fps, retry=False):
     """CL-12 fixtures. Never count a fixture reset as an F5 or a full A4."""
     sm = tags["Sample"]
     slots = SLOTS
     if len(tags["Case"])>24:
         slots = SLOTS + ["B3-Pass","B3-Clip","B3-Near","A4-ResetPull"]
+    if retry:
+        slots = slots + ["C5-Double","C5-RimRetry"]
     require(len(sm) == 2*len(slots)*fps and int(tags["Result"][0]["rounds"]) ==
             len(slots)+1+int(len(slots)>24), "专项时长或轮数不符")
     reports = []
@@ -686,7 +688,7 @@ def motion(tags, fps):
                 and (int(tag["first"]), int(tag["last"])) == (a,b), f"{slot} 缺段或错号")
         ev = [e for e in tags["Event"] if a <= e["frame"] <= b]
         part = sm[a:b+1]
-        r = i+1+int(i>12)
+        r = i+1+int(i>12)+int(i>27)
         require(ev and ev[0]["event"] == "Reset" and ev[0]["frame"] == a and
                 ev[0]["source"] == ("entry" if i == 0 else "fixture") and
                 int(tag["round"]) == r and all(e["round"] == r for e in ev if i not in (12,27)), slot)
@@ -700,7 +702,9 @@ def motion(tags, fps):
                 [int(summary[k]) for k in ("slot","frame","round","hits","expectedHits","errors")]
                 == [i,b,int(part[-1]["round"]),hits,hits,0], f"{slot} 汇总不符")
         close(summary["d"], math.dist(vector(part[-1]["p"],3)[:2],point(part[-1]["target"])))
-        if i>=24:
+        if i>=28:
+            anchor = ev[1]
+        elif i>=24:
             anchor = pull_fixture(slot,ev,part,tags)
         elif case == "A4":
             jump, reset = ev[1:]
@@ -730,7 +734,7 @@ def motion(tags, fps):
                 start = one([e for e in ev if e["event"]=="Start"], "首拳")
                 close(start["t"], math.floor((.65 if name=="landAttack" else .355)*fps+.5)/fps, .00001)
                 require(sm[start["frame"]]["keys"][4] == 3, "缺左键")
-        if case == "C5":
+        if case == "C5" and i<28:
             end = one([e for e in ev if e["event"]=="DodgeEnd"], "闪避结束")
             dx,dy = (p-q for p,q in zip(point(end["p"]),point(anchor["p"])))
             close(dx, -450 if i==8 else 450 if i==9 else 0)
@@ -816,7 +820,7 @@ def check_current(text):
     print("三档跨落地顺序与受击数、锁定和自由后闪逐帧逻辑朝向及制动符合。")
 
 
-def check_rules(text, court=False, build=None):
+def check_rules(text, court=False, build=None, retry=False):
     exits = re.findall(r"RequestExitWithStatus\(1, (\d+), FEngineLoop::Tick.GScopedTestExit\)",text)
     require(exits == ["0"] and "LogCore: Engine exit requested" in text, "缺正常退出记录")
     tags = read_log(text)
@@ -834,7 +838,7 @@ def check_rules(text, court=False, build=None):
     require(all(status == "Success" and path.endswith("."+name) for status,name,path in tests)
             and all(sum(t[2] == path for t in tests) == 1 for path in expected), "九项失败、重复或缺失")
     for key, pattern in [
-        ("M1Boundary", "reset=50 through=1 dodge=450 pull=8 chain=1/0 buffer=3"),
+        ("M1Boundary", f"reset={60 if retry else 50} through=1 dodge=450 pull=8 chain=1/0 buffer=3"),
         ("M1Practice", "arcs=1 break=1 expired=1 recovered=1 resets=1 chains=2"),
         ("M1PIE Ctrl", "landed=0.550000"), ("M1PIE", "steps=5 hits=5 damage=185 chains=1")]:
         pie = key.startswith("M1PIE")
@@ -848,7 +852,7 @@ def check_rules(text, court=False, build=None):
         check_court(text)
     if court or telemetry(text,"M1Retreat"):
         check_current(text)
-    print("九项成功记录唯一，三档边界与补练摘要、24 组拳距、两场 PIE 摘要相符。")
+    print("基础九项成功记录唯一，三档边界与补练摘要、24 组拳距、两场 PIE 摘要相符。")
     for flag in ("TravelStep skipped", "M1Assets environment=0", "mesh=unverified"):
         if flag in text:
             print("待验", flag)
