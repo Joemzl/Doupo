@@ -26,6 +26,13 @@ sources = [
      "99a0b22791eb6f7edb7bdd5c8e560eeb97d376d3f6482e2559336c2458c7db36", "Idle Run Punch1 Punch2 Punch3 Pull Burst"),
     (PROTO/"Animation/Travel/XiaoYan_Teen_QingYi_Travel.blend",
      "7389695f59ed79c9fc357307a2bbf99ff2d22467730f3bfbaefd285325518b60", "RunLeft RunRight RunBack")]
+BACK_B = os.environ.get("TA10_TAKE","A")=="B"
+if BACK_B:
+    path,checksum,labels = sources[0]
+    sources[0] = (path,checksum,labels.replace(" DodgeBack "," "))
+    sources.append((ANI/"Back_B.blend",
+                    "af150308d6be6773f4bb60c8a76275d72b7ce0757f5d40cc5af6ba21b13d03e6",
+                    "DodgeBack DodgeBackSettle"))
 model = PROTO/"Model/V04/XiaoYan_Teen_QingYi_v04.blend"
 exporter = PROTO/"Rig/export.py"
 hands = PROTO/"Animation/hands.py"
@@ -128,8 +135,8 @@ def main():
         for a in lib.actions:
             assert a.name in names and a.name not in clips
             clips[a.name] = bake(rig,a)
-    assert len(clips)==23
-    info.update(inputs=inputs,rest=rest,parents=parents,clips=clips,
+    assert len(clips)==23+int(BACK_B)
+    info.update(take="B" if BACK_B else "A",inputs=inputs,rest=rest,parents=parents,clips=clips,
                 fbx={k:digest(OUT/(k+".fbx")) for k in [SK,*clips]})
     (OUT/"reference.json").write_text(json.dumps(info,allow_nan=False),encoding="utf8")
     for d in ("Content","Config"):

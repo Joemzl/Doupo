@@ -71,7 +71,9 @@ def transform(tr):
 def times(name,spec):
     d,n = spec["seconds"],spec["steps"]
     extra = {spec["contact"],.30}
-    if "Dodge" in name:
+    if name.endswith("DodgeBackSettle"):
+        extra.update(i/240-.28 for i in range(68,116))
+    elif "Dodge" in name:
         extra.update(i/240 for i in range(68))
     if name.endswith("Jump"):
         extra.update((.275,.5,.30,.42,.38,.28,.383125,.549,.483125))
@@ -116,7 +118,9 @@ def sample(seq,spec,bones,mode,save):
 def main():
     names = list(ref["clips"])
     assets = {SK,SK+"_Skeleton",*names}
-    assert len(names)==23 and set(ref["fbx"])==assets-{SK+"_Skeleton"}
+    assert ref["take"] in ("A","B")
+    assert ("A_QY_DodgeBackSettle" in names)==(ref["take"]=="B")
+    assert len(names)==23+int(ref["take"]=="B") and set(ref["fbx"])==assets-{SK+"_Skeleton"}
     assert all(n.startswith("A_QY_") and n[5:].isalnum() for n in names)
     for name,h in ref["fbx"].items():
         assert file_hash(ROOT/(name+".fbx"))==h,name
