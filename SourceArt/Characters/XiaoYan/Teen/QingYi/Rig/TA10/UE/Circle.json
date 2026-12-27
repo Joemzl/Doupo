@@ -1,0 +1,114 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "source": "7a5ddd6247b23b5fd130b4b76d39752ef23529254265389b729e25360d2dff86",
+  "packages": {
+    "A_QY_CircleL066": "4033df787d4b02a06684326513d5866f9c1537a0b6c3f9ae074935e94814f669",
+    "A_QY_CircleL108": "5dd5f203c5e2937bf4b66013e2682ebfd4af34c140ee24f2b51b5307f6c0062b",
+    "A_QY_CircleR066": "43df921865023f203bcde8a7ae3032431179b0a1924537e07b745cde499e55ba",
+    "A_QY_CircleR108": "f50f8946325ea5234b8d43232880ad6969913a5c099103402767db4268de9a8b"
+  },
+  "clips": {
+    "A_QY_CircleL066": {
+      "raw": {
+        "nodes": 31,
+        "read_times": 31,
+        "source_s": 0.5,
+        "ue_s": 0.5,
+        "contact_s": -1.0,
+        "peak_cm": 0.002205960710106465,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 5.245208740234375e-06
+      },
+      "compressed": {
+        "nodes": 31,
+        "read_times": 31,
+        "source_s": 0.5,
+        "ue_s": 0.5,
+        "contact_s": -1.0,
+        "peak_cm": 0.008374625679547063,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_CircleL108": {
+      "raw": {
+        "nodes": 25,
+        "read_times": 25,
+        "source_s": 0.4,
+        "ue_s": 0.4000000059604645,
+        "contact_s": -1.0,
+        "peak_cm": 0.0022434832758371605,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 5.125999450683594e-06
+      },
+      "compressed": {
+        "nodes": 25,
+        "read_times": 25,
+        "source_s": 0.4,
+        "ue_s": 0.4000000059604645,
+        "contact_s": -1.0,
+        "peak_cm": 0.007344108290089025,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_CircleR066": {
+      "raw": {
+        "nodes": 31,
+        "read_times": 31,
+        "source_s": 0.5,
+        "ue_s": 0.5,
+        "contact_s": -1.0,
+        "peak_cm": 0.0021534466478296097,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.020068759937658e-06
+      },
+      "compressed": {
+        "nodes": 31,
+        "read_times": 31,
+        "source_s": 0.5,
+        "ue_s": 0.5,
+        "contact_s": -1.0,
+        "peak_cm": 0.009543574897369506,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_CircleR108": {
+      "raw": {
+        "nodes": 25,
+        "read_times": 25,
+        "source_s": 0.4,
+        "ue_s": 0.4000000059604645,
+        "contact_s": -1.0,
+        "peak_cm": 0.002196236749039739,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 5.78165019504695e-06
+      },
+      "compressed": {
+        "nodes": 25,
+        "read_times": 25,
+        "source_s": 0.4,
+        "ue_s": 0.4000000059604645,
+        "contact_s": -1.0,
+        "peak_cm": 0.00964501404294809,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    }
+  },
+  "skeleton": "f3089d9884bb633dbb88ffafa38483b1568003743d9bc1d4534cfd581f63083f",
+  "destination": "Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v01",
+  "warnings": {
+    "import": 3,
+    "reload": 3
+  }
+}
