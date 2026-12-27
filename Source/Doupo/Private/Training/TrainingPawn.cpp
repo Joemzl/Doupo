@@ -847,6 +847,11 @@ void ATrainingPawn::Capture(double Delta)
     const int MotionSpan = 2*FMath::RoundToInt(1./Delta);
     bool Snap = Movie || (Motion && Shots && Frame/MotionSpan>=20 && Frame/MotionSpan<=22 &&
         (Frame%MotionSpan==MotionSpan/2-1 || Frame%MotionSpan==MotionSpan-2));
+    if (Motion && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1FistProof")))
+    {
+        const double Time=2.*(Frame%MotionSpan)/MotionSpan;
+        Snap=Time>=.50 && Time<=.80;
+    }
     if (Study && Shots)
     {
         const int Tick = Frame%MotionSpan;
@@ -906,6 +911,12 @@ void ATrainingPawn::Capture(double Delta)
                 (Case<2 && ((Age>=1.62 && Age<2.10) || (Age>=3. && Age<3.50))) ||
                 (Case==2 && Age>=4. && Age<4.50) || (Case==3 && Age>=.3 && Age<2.10);
         }
+    }
+    if (Study && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1ResetProof")))
+    {
+        const double T=2.*Frame/MotionSpan;
+        Snap=T<=1. || Frame%(MotionSpan/4)==0 || (T>=5.4 && T<=6.) || (T>=7. && T<7.7) ||
+            (T>=10.9 && T<=11.5) || (T>=12.5 && FMath::Fmod(T-12.5,2.)<1.1);
     }
     if (Study && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1OmitProof")))
     {
