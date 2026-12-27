@@ -448,6 +448,19 @@ void ATrainingPawn::SyncPresentation(double Delta)
                     }
                     if (!DriverChecked)
                     {
+                        TMap<FName,float> Keys;
+                        if (!QYFitB::Weights(*Body,Keys) || Keys.Num()!=28)
+                        {
+                            FailEntry(ETrainingEntry::Character);
+                            return;
+                        }
+                        for (const auto& Key : Keys)
+                            if (!Body->GetSkeletalMeshAsset()->FindMorphTarget(Key.Key))
+                            {
+                                UE_LOG(LogTemp,Error,TEXT("M1MissingMorph %s"),*Key.Key.ToString());
+                                FailEntry(ETrainingEntry::Character);
+                                return;
+                            }
                         DriverChecked=true;
                         UE_LOG(LogTemp,Display,TEXT("M1Garment afterPose=1 driver=307af89"));
                     }

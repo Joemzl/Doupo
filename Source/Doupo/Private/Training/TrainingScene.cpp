@@ -2,6 +2,7 @@
 #include "TrainingAudio.h"
 #include "TrainingCourt.h"
 #include "TrainingContact.h"
+#include "TrainingPose.h"
 #include "Animation/AnimSequence.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -10,6 +11,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/LevelStreamingDynamic.h"
 #include "Engine/SkeletalMesh.h"
+#include "Animation/Skeleton.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/PackageName.h"
@@ -25,7 +27,8 @@ T* TrainingAsset(const FString& Folder, const FString& Asset)
     if (!FPackageName::DoesPackageExist(Package)) return nullptr;
     T* Loaded = LoadObject<T>(nullptr,*(Package+TEXT(".")+Asset));
     UE_LOG(LogTemp,Display,TEXT("M1Asset requested=%s actual=%s"),*Package,*GetPathNameSafe(Loaded));
-    return Loaded;
+    // A redirect to an earlier trial or another outfit is not a valid take.
+    return Loaded && Loaded->GetOutermost()->GetName()==Package && Loaded->GetName()==Asset ? Loaded : nullptr;
 }
 }
 
@@ -92,6 +95,11 @@ void ATrainingPawn::PrepareScene()
         UE_LOG(LogTemp,Display,TEXT("M1Trial FitA_v01 folder=%s"),*Folder);
     }
 #endif
+    bool Fixture = false;
+#if WITH_EDITOR
+    Fixture = !Trial && FParse::Param(FCommandLine::Get(),TEXT("M1Fixture"));
+#endif
+    const bool Official=!Trial && !Fixture;
     const FString Effect = TEXT("/Game/Doupo/FX/VFX03");
     bool Loaded = false;
     if (FPackageName::DoesPackageExist(Court/TEXT("L_Moonlit")))
@@ -139,7 +147,7 @@ void ATrainingPawn::PrepareScene()
         return Part;
     };
     UE_LOG(LogTemp,Display,TEXT("M1Court hull=ART27 shift=%.0f"),RockShift());
-    if (!Loaded)
+    if (Fixture && !Loaded)
     {
         Shape(Cylinder,{0,0,-12},{1200,1200,24},{.092f,.13f,.18f});
         for (const auto& R : Rocks()) Shape(Sphere,R.Center,R.Extent*2,{.055f,.08f,.12f});
@@ -169,9 +177,9 @@ void ATrainingPawn::PrepareScene()
         UE_LOG(LogTemp,Display,TEXT("M1StudyCourt target=%s"),*Source);
         if (!Source.Contains(TEXT("CL12/UE07/"))) { FailEntry(ETrainingEntry::Court); return; }
     }
-    Dummy->SetStaticMesh(Target ? Target : Cylinder);
+    Dummy->SetStaticMesh(Target ? Target : Fixture ? Cylinder : nullptr);
     DummyLift = Target ? 0 : 80;
-    if (!Target)
+    if (Fixture && !Target)
     {
         Dummy->SetWorldScale3D({.52f,.52f,1.6});
         Tint(Dummy,{.45f,.19f,.07f});
@@ -181,7 +189,7 @@ void ATrainingPawn::PrepareScene()
     }
     Dummy->SetWorldRotation(FRotator::ZeroRotator);
 
-    GarmentDriver=WearB;
+    GarmentDriver=Official || WearB;
     auto* Skin = TrainingAsset<USkeletalMesh>(WearB ? Alternate : Character,WearB ? TEXT("SK_QY_FitB") : Trial ? TEXT("SK_QY_FitA") : TEXT("SK_XiaoYan_Teen_QingYi"));
     int32 AnimCount = 0;
     if (Skin)
@@ -212,10 +220,21 @@ void ATrainingPawn::PrepareScene()
             return Seq && Seq->GetSkeleton()==Skin->GetSkeleton() &&
                 FMath::Abs(Seq->GetPlayLength()-Duration)<.01 && Seq->GetNumberOfSampledKeys()==Keys;
         };
+        if (GarmentDriver)
+        {
+            const auto* Rig=Skin->GetSkeleton();
+            bool Valid=Rig && (!Official || Rig->GetOutermost()->GetName().StartsWith(Character+TEXT("/"))) &&
+                Skin->GetRefSkeleton().GetNum()==22 && Skin->GetMorphTargets().Num()==39 &&
+                Conforms(Clips[int(EMove::Run)],.60,37);
+            for (const FName Key : FLookWeights::Names) Valid &= Skin->FindMorphTarget(Key)!=nullptr;
+            for (const TCHAR* Key : {TEXT("Fist_L"),TEXT("Fist_R"),TEXT("Blink")})
+                Valid &= Skin->FindMorphTarget(Key)!=nullptr;
+            UE_LOG(LogTemp,Display,TEXT("M1Rig skeleton=%s driver=307af89 valid=%d"),*GetPathNameSafe(Rig),Valid);
+            if (!Valid) { FailEntry(ETrainingEntry::Character); return; }
+        }
+        const bool C3=Official || WearB || (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1C3")));
 #if WITH_EDITOR
-        if (WearB && (!Conforms(Clips[int(EMove::Run)],.60,37) || Skin->GetRefSkeleton().GetNum()!=22 ||
-            Skin->GetMorphTargets().Num()!=39)) { FailEntry(ETrainingEntry::Character); return; }
-        if (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1C3")))
+        if (Trial && C3)
         {
             const FString& Folder=Alternate;
             for (int I : {0,3,10})
@@ -224,6 +243,10 @@ void ATrainingPawn::PrepareScene()
                 if (Clip) Clip->WaitOnExistingCompression();
                 Specials[I]=Clip && Clip->IsCompressedDataValid() ? Clip : nullptr;
             }
+        }
+#endif
+        if (C3)
+        {
             if (!Conforms(Specials[0],.28,18) || !Conforms(Specials[10],.20,13) ||
                 !Conforms(Specials[3],.55,34) || !Conforms(Specials[4],.20,13))
             {
@@ -233,7 +256,6 @@ void ATrainingPawn::PrepareScene()
             Loop.MotionC3=true;
             UE_LOG(LogTemp,Display,TEXT("M1MotionC3 back=18 settle=13 jump=34 land=13 static=1"));
         }
-#endif
         if (!Conforms(Specials[0],.28,18) || !Conforms(Specials[10],.20,13))
         {
             UE_LOG(LogTemp,Display,TEXT("M1BackPair incompatible keys=%d/%d"),
@@ -241,15 +263,14 @@ void ATrainingPawn::PrepareScene()
                 Specials[10] ? Specials[10]->GetNumberOfSampledKeys() : 0);
             Specials[0] = Specials[10] = nullptr;
         }
-        if (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1Arc")))
+        if (Official || WearB || (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1Arc"))))
         {
-            const bool Yield=Loop.MotionC3 && FParse::Param(FCommandLine::Get(),TEXT("M1Yield66"));
-            const FString Replacement=FPaths::GetPath(Character)/TEXT("FitB_v01");
+            const bool Yield=Official || WearB || (C3 && FParse::Param(FCommandLine::Get(),TEXT("M1Yield66")));
             int Found=0;
             for (int I=0; I<27; ++I)
             {
                 const FString Key=FString::Printf(TEXT("A_QY_Arc%d_%03d"),1+I/9,FContactGeometry::Bands[I%9]);
-                auto* Seq=TrainingAsset<UAnimSequence>(Yield && I%9==0 ? Replacement : Character,Key);
+                auto* Seq=TrainingAsset<UAnimSequence>(Trial && Yield && I%9==0 ? Alternate : Character,Key);
                 if (!Conforms(Seq,I<18 ? .62 : .88,I<18 ? 38 : 54)) continue;
 #if WITH_EDITOR
                 Seq->WaitOnExistingCompression();
@@ -283,7 +304,7 @@ void ATrainingPawn::PrepareScene()
             UseCloseStudy = Found==15;
             UE_LOG(LogTemp,Display,TEXT("M1CloseStudy valid=%d enabled=%d"),Found,UseCloseStudy);
         }
-        if (!FParse::Param(FCommandLine::Get(),TEXT("M1NoTravel")))
+        if (Official || !FParse::Param(FCommandLine::Get(),TEXT("M1NoTravel")))
         {
             const TCHAR* Directions[] = {TEXT(""),TEXT("Left"),TEXT("Right"),TEXT("Back")};
             for (int I=0; I<8; ++I)
@@ -301,7 +322,7 @@ void ATrainingPawn::PrepareScene()
             }
         }
     }
-    else
+    else if (Fixture)
     {
         const FLinearColor Jade(.025f,.23f,.21f), Ink(.015f,.035f,.064f);
         for (int Sign : {-1,1})
@@ -365,10 +386,6 @@ void ATrainingPawn::PrepareScene()
         ExtraCount,Specials[0]!=nullptr,Specials[1]!=nullptr,Specials[2]!=nullptr,Specials[3]!=nullptr,
         Specials[4]!=nullptr,Specials[10]!=nullptr,Skin && Body->DoesSocketExist(TEXT("Palm_R")));
     // Only the explicitly labelled automation fixture may use a development body.
-    bool Fixture = false;
-#if WITH_EDITOR
-    Fixture = !Trial && FParse::Param(FCommandLine::Get(),TEXT("M1Fixture"));
-#endif
     if (!Fixture)
     {
         if (!Loaded || !Target) FailEntry(ETrainingEntry::Court);
@@ -377,7 +394,9 @@ void ATrainingPawn::PrepareScene()
     }
     UE_LOG(LogTemp,Display,TEXT("M1Sources fixture=%d trial=%d short=%d skin=%s court=%s target=%s fx=%s takes=%d"),
         Fixture,Trial,UseCloseStudy,*GetPathNameSafe(Skin),*Court,*GetPathNameSafe(Target),*Effect,Total);
-    UE_LOG(LogTemp,Display,TEXT("CL12Entry technical=%d band=provisional"),Technical);
+    UE_LOG(LogTemp,Display,TEXT("M1SourcePolicy official=%d c3=%d arc=%d garment=%d root=%s"),
+        Official,Loop.MotionC3,Loop.FistGeometry.IsValid(),GarmentDriver,*Character);
+    UE_LOG(LogTemp,Display,TEXT("CL12Entry technical=%d band=%s"),Technical,Technical ? TEXT("provisional") : TEXT("none"));
     UE_LOG(LogTemp,Display,TEXT("M1Assets environment=%d target=%d skin=%d animations=%d effects=%d line=%d wave=%d"),
         Loaded,Target!=nullptr,Skin!=nullptr,AnimCount,Count,Line!=nullptr,WaveMaterial!=nullptr);
     UE_LOG(LogTemp,Display,TEXT("M1Travel left=%d right=%d back=%d"),
