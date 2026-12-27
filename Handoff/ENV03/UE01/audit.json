@@ -1,0 +1,304 @@
+{
+  "version": "5.8.4-58902052+++UE5+Release-5.8",
+  "world": "/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit.L_Moonlit",
+  "actors": [
+    {
+      "label": "SM_Hill",
+      "type": "StaticMeshActor",
+      "mesh": "SM_Hill",
+      "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+    },
+    {
+      "label": "SM_Crags",
+      "type": "StaticMeshActor",
+      "mesh": "SM_Crags",
+      "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+    },
+    {
+      "label": "SM_Verge",
+      "type": "StaticMeshActor",
+      "mesh": "SM_Verge",
+      "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+    },
+    {
+      "label": "SM_Ancient",
+      "type": "StaticMeshActor",
+      "mesh": "SM_Ancient",
+      "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+    },
+    {
+      "label": "SM_Crown",
+      "type": "StaticMeshActor",
+      "mesh": "SM_Crown",
+      "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+    },
+    {
+      "label": "SM_Ridges",
+      "type": "StaticMeshActor",
+      "mesh": "SM_Ridges",
+      "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+    },
+    {
+      "label": "SM_Village",
+      "type": "StaticMeshActor",
+      "mesh": "SM_Village",
+      "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+    },
+    {
+      "label": "SM_Windows",
+      "type": "StaticMeshActor",
+      "mesh": "SM_Windows",
+      "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+    },
+    {
+      "label": "SM_Court",
+      "type": "StaticMeshActor",
+      "mesh": "SM_Court",
+      "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+    },
+    {
+      "label": "SM_Stars",
+      "type": "StaticMeshActor",
+      "mesh": "SM_Stars",
+      "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+    },
+    {
+      "label": "SM_Crescent",
+      "type": "StaticMeshActor",
+      "mesh": "SM_Crescent",
+      "collision": "<CollisionEnabled.NO_COLLISION: 0>"
+    },
+    {
+      "label": "Moon",
+      "type": "DirectionalLight"
+    },
+    {
+      "label": "SkyFill",
+      "type": "DirectionalLight"
+    },
+    {
+      "label": "SleeveRim",
+      "type": "DirectionalLight"
+    },
+    {
+      "label": "NightExposure",
+      "type": "PostProcessVolume"
+    }
+  ],
+  "lights": {
+    "Moon": 1,
+    "SkyFill": 0,
+    "SleeveRim": 0
+  },
+  "meshes": {
+    "SM_Hill": {
+      "bounds_cm": [
+        [
+          -3721.0,
+          -3721.0,
+          -794.833
+        ],
+        [
+          3721.0,
+          3721.0,
+          -12.281
+        ]
+      ],
+      "tri": 4928,
+      "simple": 0,
+      "material": "M_Hill"
+    },
+    "SM_Crags": {
+      "bounds_cm": [
+        [
+          -370.0,
+          -475.0,
+          -12.3
+        ],
+        [
+          350.0,
+          -260.0,
+          164.0
+        ]
+      ],
+      "tri": 11178,
+      "simple": 0,
+      "material": "M_Crags"
+    },
+    "SM_Verge": {
+      "bounds_cm": [
+        [
+          -2396.031,
+          -2391.93,
+          -369.603
+        ],
+        [
+          2405.216,
+          2404.899,
+          14.222
+        ]
+      ],
+      "tri": 25895,
+      "simple": 0,
+      "material": "M_Verge"
+    },
+    "SM_Ancient": {
+      "bounds_cm": [
+        [
+          -1276.234,
+          -1655.355,
+          -119.014
+        ],
+        [
+          -487.586,
+          -890.921,
+          783.696
+        ]
+      ],
+      "tri": 2802,
+      "simple": 0,
+      "material": "M_Ancient"
+    },
+    "SM_Crown": {
+      "bounds_cm": [
+        [
+          -1382.311,
+          -1727.018,
+          358.429
+        ],
+        [
+          -367.723,
+          -821.06,
+          704.677
+        ]
+      ],
+      "tri": 10406,
+      "simple": 0,
+      "material": "M_Crown"
+    },
+    "SM_Ridges": {
+      "bounds_cm": [
+        [
+          -8660.0,
+          -6590.0,
+          -840.0
+        ],
+        [
+          8743.0,
+          -2340.156,
+          439.555
+        ]
+      ],
+      "tri": 3280,
+      "simple": 0,
+      "material": "M_Ridges"
+    },
+    "SM_Village": {
+      "bounds_cm": [
+        [
+          477.301,
+          -1562.966,
+          -153.059
+        ],
+        [
+          940.504,
+          -1198.589,
+          81.576
+        ]
+      ],
+      "tri": 2720,
+      "simple": 0,
+      "material": "M_Village"
+    },
+    "SM_Windows": {
+      "bounds_cm": [
+        [
+          611.56,
+          -1400.777,
+          -66.049
+        ],
+        [
+          845.879,
+          -1294.999,
+          -21.169
+        ]
+      ],
+      "tri": 24,
+      "simple": 0,
+      "material": "M_Windows"
+    },
+    "SM_Court": {
+      "bounds_cm": [
+        [
+          -600.0,
+          -600.0,
+          -24.0
+        ],
+        [
+          600.0,
+          600.0,
+          0.0
+        ]
+      ],
+      "tri": 31010,
+      "simple": 0,
+      "material": "M_Court"
+    },
+    "SM_Stars": {
+      "bounds_cm": [
+        [
+          -10600.0,
+          -10600.0,
+          -10600.0
+        ],
+        [
+          10600.0,
+          10600.0,
+          10600.0
+        ]
+      ],
+      "tri": 6560,
+      "simple": 0,
+      "material": "M_Stars"
+    },
+    "SM_Crescent": {
+      "bounds_cm": [
+        [
+          1596.796,
+          -5400.0,
+          640.211
+        ],
+        [
+          1754.859,
+          -5400.0,
+          846.066
+        ]
+      ],
+      "tri": 124,
+      "simple": 0,
+      "material": "M_Crescent"
+    },
+    "SM_TrainingTarget": {
+      "bounds_cm": [
+        [
+          -25.999,
+          -25.972,
+          -0.0
+        ],
+        [
+          25.977,
+          25.992,
+          160.0
+        ]
+      ],
+      "tri": 8676,
+      "simple": 0,
+      "material": "M_TrainingTarget"
+    }
+  },
+  "target_y_sample_cm": [
+    -200,
+    130,
+    -200
+  ]
+}
