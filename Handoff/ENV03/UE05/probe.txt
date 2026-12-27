@@ -1,0 +1,55 @@
+Orbit180 x820..1110 y155..250; counts sky/near/mid/far/grove/other
+[1237, 0, 0, 26699, 0, 0]
+Far depth m, pre-reflection source rows and reflected ART27 row range
+[65.386, 66.261, 67.03]
+[309.764, 352.702, 396.062]
+[530.938, 574.298, 617.236]
+far pixels flipped %, negative GLB delta V for consecutive far pixels % 100.0 0.0
+x 840 screen Y / layer / depth m / reflected ART27 row
+[(155, 2, 66.84, 587.82), (175, 2, 66.85, 576.09), (195, 2, 66.85, 564.29), (215, 2, 66.86, 552.42), (235, 2, 66.87, 540.58), (250, 2, 66.87, 531.65)]
+x 890 screen Y / layer / depth m / reflected ART27 row
+[(155, 2, 67.02, 593.11), (175, 2, 66.87, 582.11), (195, 2, 66.84, 570.19), (215, 2, 66.81, 557.76), (235, 2, 66.78, 545.69), (250, 2, 66.75, 536.59)]
+x 952 screen Y / layer / depth m / reflected ART27 row
+[(155, -1, inf, None), (175, -1, inf, None), (195, 2, 66.46, 580.21), (215, 2, 66.15, 568.05), (235, 2, 65.95, 555.66), (250, 2, 65.88, 545.8)]
+x 1010 screen Y / layer / depth m / reflected ART27 row
+[(155, 2, 66.86, 610.77), (175, 2, 66.4, 600.42), (195, 2, 66.22, 588.53), (215, 2, 66.17, 575.53), (235, 2, 66.12, 562.77), (250, 2, 66.09, 553.33)]
+x 1080 screen Y / layer / depth m / reflected ART27 row
+[(155, 2, 66.57, 616.89), (175, 2, 66.14, 606.49), (195, 2, 66.06, 594.37), (215, 2, 66.02, 580.86), (235, 2, 65.97, 567.61), (250, 2, 65.94, 557.82)]
+Per view, visible far layer samples outside ART27 front core and beyond front blend, in percent
+A 3012 0.0 0.0 0.0
+Wide 2621 8.78 0.0 0.0
+Short 2599 6.96 0.0 0.0
+Wide_lock 2031 12.16 0.0 0.0
+Short_lock 1443 12.47 0.0 0.0
+Orbit000 3248 0.0 0.0 0.0
+Orbit030 4131 36.75 12.03 12.03
+Orbit060 3964 65.62 43.84 43.84
+Orbit090 3702 100.0 89.84 89.84
+Orbit120 3250 100.0 100.0 100.0
+Orbit150 4031 100.0 100.0 100.0
+Orbit180 3670 100.0 100.0 100.0
+Orbit210 3936 100.0 100.0 100.0
+Orbit240 3725 100.0 100.0 100.0
+Orbit270 3654 100.0 90.64 90.64
+Orbit300 3653 69.53 57.21 57.21
+Orbit330 3385 38.67 16.07 16.07
+At each layer, crest vs nominal fog centre correlation and 5-95% elevation swing in atlas rows
+0 0.914 [282.98, 417.87]
+1 0.905 [253.57, 391.65]
+2 0.687 [402.84, 528.43]
+Atlas row change per screen pixel, same-layer consecutive pairs, p10/50/90, at Orbit180
+layer 0 64677 negative percent 0.1 rows/px [1.179, 1.354, 1.473]
+layer 1 111847 negative percent 0.0 rows/px [0.869, 1.429, 1.586]
+layer 2 232656 negative percent 0.0 rows/px [1.02, 1.144, 1.214]
+All UE05 Grove tip deltas from base midpoint in cm
+8268 min, max 4.799 31.134 nonpositive 0
+Top-down radius median brightness (720 angles)
+580 72.34
+590 70.84
+595 70.52
+599 68.66
+601 60.58
+605 60.3
+610 60.84
+620 60.45
+640 63.79
