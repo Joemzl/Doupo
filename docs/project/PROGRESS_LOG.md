@@ -389,3 +389,11 @@ CL-12 `5002dc3` 的首轮无窗口联调日志 `Saved/W/CL-12/Saved/CL12/FirstTe
 **按场取证**　原工具能跨场取配置和模块，`aa8820f` 改为逐场核构建与实际模块。实时回放只把 W 截止点从 2.10 秒延至 2.15 秒，避免抖帧时停在 142 cm。固定步长和教学判据不变。`02038b4` 因属性重名编译失败，`Hem05/Run.log` 一度保留 `72e84dbf` 旧场。该记录排除。`f63ece0` 修复后复核 `39ade3c3` 与 `1044ffe5` 两场 B03f，普通 PIE、自动输入与实时四轮仍须按正式版本分别核验。
 
 **青衣第 4 步**　角色岗 `14b3b18` [前摆五版](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Hem05/README.md)，TA `9d72c8c` 和 `6d74071` [B03f 合样](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Wear03f.md)。横跑 96 个和近绕 428 个样本未检出左带尾穿裤。原前摆对左裤单件 0/65，合样 1/65，早于第 73 帧 6.25 ms，范围约 2 mm，玩家方向无可见交线。客户端 `f63ece0` 三场试装共用同一模块。`Saved/W/CL-12/Saved/CL12/Hem05/` 下 Run、Step、Side 分别为 `39ade3c3`、`1044ffe5`、`4f18770f`，各保留 117、116、174 张原帧。主美与制作人复核跑动第 72–79 帧手路、前闪第 678 帧白边、横跑及近绕。动作原段保留，右衩内侧局部碎白线和带尾背面偏暗交精修。实烘小样 `ad1ff6a` 在 256² 有可见串色，512² 双线性压力测试脸颈与肩袖分别有 10、25 个核心像素偏差超过 1%。按完整缩放级别继续复测。
+
+## 2026-12-28 · PM-28 青衣正式形体与补练返修
+
+**正式形体**　`aeb01cd` [三场 B03f](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/HEM05.md)核过 407 张原帧及 1,680 帧骨点。`a2aaed6` [靴口四件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Boot04/README.md)减 2,640 个三角，`32baa83` [TA 复查](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Stage4.md)脚底和前掌 441 个动作采样位置不变。当前按 300,426 三角、22 骨、39 键、三槽、两套 2K 及 63 段动作交接。首轮[局部试烘](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Bake02.md)在 256² 出现白边漏色。主美发现半闭、闭眼部分样灯姿势与像素不符，以及低头灰带，交 TA 另存反例并复拍。正常主关与离屏的曝光和流送分别核对。
+
+**动作和镜头**　`Bridge01/Side60.log` 第 197 帧实靴有 190 对三角相交，`22944ba` 复测为零。[落地和松键](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/SHIFT.md)已有改善，自由横起仍需原速对照。`Bridge02/Hold60` 因停留段误用跳跃检查未通过，单独保留。`21ba065` 的 `Bridge03/Hold60.log` 场次 `c5d8f991` 5 段 1,800 帧重验，触岩第 1439 帧恢复 485 cm、−14°。第 1610 帧自由站在桩后持续遮身，另段按 Tab 后第 541 帧可辨躯干。场景美术试验独立遮挡材质，暂不改 35 包与木桩几何。
+
+**补练与取证**　主策和独立 QA 确认 d=220 等吸掌冷却后仍会误亮 1。近身只能命中，无法重新拉近。到位后还需看 2 的资源、冷却和剩余接招时间。客户端修复文案、高亮、接招条及离屏指示，保留主动近放与自由模式。`0c72099` 按场核对 [55 项离线反例与用例](../../Tools/QA/M1/)，`940c7fa`、`3f86f19` 改独立运行号、当次构建记录与归档。试穿包被拒收符合预期。正式双档及普通 PIE 待同版取证。
