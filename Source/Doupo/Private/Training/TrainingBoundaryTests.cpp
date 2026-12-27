@@ -179,9 +179,9 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
         for (int32 X : {0,75})
         {
             S = Initial;
-            S.P = FVector(X,-100,0);
-            S.T = FVector(X,-560,0);
-            CheckPull(X ? TEXT("Blocked") : TEXT("Obstructed"),X ? 454.13 : 460.,0);
+            S.P = FVector(X,20,0);
+            S.T = FVector(X,-530,0);
+            CheckPull(X ? TEXT("Blocked") : TEXT("Obstructed"),X ? 415.-RockShift()+(26.*FMath::Sqrt(93.*93.+50.*50.)-15.*93.)/50. : 550.,0);
         }
 
         // B5. Gap is measured in combat seconds. The input buffer instead

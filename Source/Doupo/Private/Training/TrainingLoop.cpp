@@ -26,6 +26,7 @@ static double DodgeProgress(double U)
 void FLoop::AdvanceFlight(double Slice)
 {
     if (!Airborne) return;
+    const double Previous = AirTime;
     AirTime += Slice;
     const double Duration = Rules.JumpTime;
     if (AirTime+1.e-8>=Duration)
@@ -39,7 +40,7 @@ void FLoop::AdvanceFlight(double Slice)
     const double U = AirTime/Duration;
     Height = 4.*Rules.JumpHeight*U*(1.-U);
     VerticalSpeed = 4.*Rules.JumpHeight*(1.-2.*U)/Duration;
-    if (FMath::IsNearlyEqual(U,.5,1.e-8)) Emit(TEXT("Apex"));
+    if (Previous+1.e-8<Duration*.5 && AirTime+1.e-8>=Duration*.5) Emit(TEXT("Apex"));
 }
 
 bool FLoop::Initialize(FString& Error)
@@ -149,6 +150,13 @@ void FLoop::Start(EMove Next, FVector Direction)
         DodgeAxis = Direction.IsNearlyZero() ? (Camera.Locked ? Aim() : Facing) : Direction;
         // Displacement and chest facing are independent on all four axes.
         if (Camera.Locked) Facing = Aim();
+        const double Front = Facing | DodgeAxis, Side = (Facing ^ DodgeAxis).Z;
+        DodgeDir = FMath::Abs(Front)>=FMath::Abs(Side) ?
+            (Front<0 ? EDodgeDir::Back : EDodgeDir::Forward) :
+            (Side<0 ? EDodgeDir::Left : EDodgeDir::Right);
+        DodgeOrigin = P;
+        DodgeBlockedAt = -1;
+        DodgePlanted = false;
     }
     else
     {
@@ -352,7 +360,10 @@ void FLoop::Advance(const FInput& In, double Dt)
             const double Edge = AirTime+1.e-8<Half ? Half : Rules.JumpTime;
             Slice = FMath::Min(Slice,Edge-AirTime);
         }
-        bool Blocked = false;
+        bool Blocked = false, Brake = false;
+        const double Contact = Rules.DodgeDuration*(14./17.);
+        if (Stage==EStage::Dodge && !DodgePlanted)
+            Slice = FMath::Min(Slice,Contact-Elapsed);
         if (Stage==EStage::Travel)
         {
             const FVector Delta = (P-T).GetSafeNormal()*FMath::Min(Distance()-Rules.PullStop,Rules.PullSpeed*Slice);
@@ -366,7 +377,13 @@ void FLoop::Advance(const FInput& In, double Dt)
             const double From = DodgeProgress(Elapsed/Rules.DodgeDuration);
             const double To = DodgeProgress((Elapsed+Slice)/Rules.DodgeDuration);
             // Consume this interval even if blocked. No displacement debt on release.
-            Slide(DodgeAxis*(Rules.DodgeDistance*(To-From)),false);
+            if (DodgeBlockedAt<0)
+            {
+                const FVector Before = P;
+                const double Step = Rules.DodgeDistance*(To-From);
+                Slide(DodgeAxis*Step,false);
+                Brake = (P-Before).Size2D()+1.e-6<Step;
+            }
             if (Camera.Locked) Facing = Aim();
         }
         else if ((Stage==EStage::Ready || Stage==EStage::Recovery) && !Direction.IsNearlyZero())
@@ -389,6 +406,21 @@ void FLoop::Advance(const FInput& In, double Dt)
         const double Gain = FMath::Min(Rules.QiMax-Qi,Rules.Regen*Slice);
         Qi += Gain;
         Regen += Gain;
+        if (Stage==EStage::Dodge && !DodgePushed && FVector::DistSquared2D(P,DodgeOrigin)>1.e-6)
+        {
+            DodgePushed = true;
+            Emit(TEXT("DodgePush"));
+        }
+        if (Brake)
+        {
+            DodgeBlockedAt = Elapsed;
+            Emit(TEXT("DodgeBlock"));
+        }
+        if (Stage==EStage::Dodge && !DodgePlanted && (Brake || Elapsed+1.e-8>=Contact))
+        {
+            DodgePlanted = true;
+            if (DodgePushed) Emit(TEXT("DodgePlant"));
+        }
         AdvanceFlight(Slice);
         Guide.Observe(Distance(),Walking,false,Real);
         if (Blocked)

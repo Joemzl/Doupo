@@ -95,6 +95,7 @@ bool FTrainingFlightTests::RunTest(const FString& Parameters)
                 S.P.Y = 0;
                 S.Camera.Follow = S.P;
                 Hold(Side,.28);
+                TestTrue(TEXT("lateral push"),S.DodgeDir==(Sign<0 ? EDodgeDir::Left : EDodgeDir::Right));
                 TestTrue(TEXT("C5 side dodge keeps facing"),Near(S.P.X,Sign*450) &&
                     (Lock ? (S.Facing | (S.T-S.P).GetSafeNormal2D())>.999 : S.Facing.Y<-.999));
             }
@@ -117,6 +118,34 @@ bool FTrainingFlightTests::RunTest(const FString& Parameters)
         TestTrue(TEXT("B9 air burst"),S.Hits==1 && Near(S.Distance(),170) && S.Airborne);
         Hold({},.8);
         TestTrue(TEXT("B9 burst is not replayed"),S.Hits==1 && S.Damage==55 && S.Id==1 && Near(S.Qi-S.Regen,20));
+        S.Reset();
+        S.P.Y = S.T.Y+140;
+        TArray<FCue> Trace;
+        auto Record = [&](FInput Input, double Time)
+        {
+            while (Time>1.e-9)
+            {
+                const double Dt = FMath::Min(Time,1./Hz);
+                S.Advance(Input,Dt);
+                Trace.Append(S.Events.GetData(),S.Events.Num());
+                Time -= Dt;
+                Input = {};
+            }
+        };
+        Record(Jump,.35);
+        Record(Fist,1.);
+        const FName Order[] = {"Jump","Apex","Start","Land","Hit"};
+        const double At[] = {0,.275,.35,.55,.57};
+        TestEqual(TEXT("B9 complete event trace"),Trace.Num(),5);
+        for (int I=0; I<Trace.Num() && I<5; ++I)
+        {
+            const FCue& C = Trace[I];
+            TestTrue(TEXT("B9 exact ordering and attack identity"),C.Kind==Order[I] && Near(C.Clock,At[I]) &&
+                (I<2 ? C.Id==0 : C.Id==1 && C.Move==EMove::Punch1));
+            AddInfo(FString::Printf(TEXT("M1Cross hz=%d seq=%d kind=%s id=%d t=%.6f z=%.4f hits=%d"),
+                Hz,I,*C.Kind.ToString(),C.Id,C.Clock,C.Player.Z,C.Hits));
+        }
+        TestTrue(TEXT("B9 single landed impact"),S.Hits==1 && S.Id==1 && !S.Airborne);
         for (double Start : {.055,.28,.35})
         {
             S.Reset();

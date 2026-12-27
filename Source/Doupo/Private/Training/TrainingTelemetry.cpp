@@ -74,7 +74,12 @@ FInput ATrainingPawn::MotionInput(double Dt)
             Seeding = false;
         }
         constexpr int Range[] = {127,140,168,169,550,220,170};
-        if (Slot>=16 && Slot<=22) Loop.P.Y = Loop.T.Y+Range[Slot-16];
+        if (Slot>=16 && Slot<=19) Loop.P.Y = Loop.T.Y+Range[Slot-16];
+        if (Slot==21 || Slot==22)
+        {
+            Loop.T.Y = 130;
+            Loop.P.Y = Loop.T.Y+Range[Slot-16];
+        }
         if (Slot==3) Loop.T.Y = Loop.P.Y-220;
         if (Slot==4 || Slot==5 || (Slot>=6 && Slot<=9) || Slot==14) Loop.P.Y = Loop.T.Y+140;
         if (Slot==11 || Slot==13) Loop.P.Y = 540;

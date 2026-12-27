@@ -2,54 +2,105 @@
 
 namespace Doupo::Training
 {
+// ART-27 03116a6, absolute centimetres. Only the archived comparison undoes the approved shift.
+double RockShift()
+{
+    static const double Shift = FParse::Param(FCommandLine::Get(),TEXT("M1Art27Original")) ? 0. : 40.;
+    return Shift;
+}
+
 TConstArrayView<FRock> Rocks()
 {
-    // ENV01 bounds in centimetres. The visual sublevel never decides movement.
+    static const double Y = RockShift()-40.;
     static const FRock Bounds[] = {
-        {{-265,-330,50.625}, {103.71,74.35,50.625}},
-        {{-60,-430,83.49}, {121.26,98.13,83.49}},
-        {{245,-380,38.895}, {105.29,103.13,38.895}}
+        {{-280,Y-315,56},{90,55,56},{{-370,Y-325},{-322,Y-370},{-235,Y-363},{-190,Y-305},{-235,Y-260},{-345,Y-271}}},
+        {{-50,Y-390,82},{110,85,82},{{-160,Y-400},{-109,Y-475},{10,Y-448},{60,Y-355},{-33,Y-305},{-135,Y-324}}},
+        {{260,Y-325,44},{90,65,44},{{170,Y-337},{238,Y-390},{309,Y-378},{350,Y-305},{308,Y-260},{199,Y-269}}}
     };
     return Bounds;
+}
+
+double FRock::Clearance(FVector Point) const
+{
+    const FVector2D P(Point);
+    bool Inside = true;
+    double Best = UE_DOUBLE_BIG_NUMBER;
+    for (int I=0; I<6; ++I)
+    {
+        const FVector2D E = Hull[(I+1)%6]-Hull[I], D = P-Hull[I];
+        Inside &= (E ^ D)>=0;
+        Best = FMath::Min(Best,(D-E*FMath::Clamp((D|E)/E.SizeSquared(),0.,1.)).SizeSquared());
+    }
+    return Inside ? -FMath::Sqrt(Best) : FMath::Sqrt(Best);
 }
 
 double SweepRocks(FVector Origin, FVector Delta, double Radius, FVector* Normal, bool Camera)
 {
     double Result = 1;
+    const FVector2D D(Delta);
     for (const FRock& R : Rocks())
     {
-        FVector Local = Origin-R.Center, Half = R.Extent + FVector(Radius);
-        double Enter = -1.e30, Exit = 1;
-        FVector Face = FVector::ZeroVector;
-        for (int Axis=0; Axis<(Camera ? 3 : 2); ++Axis)
+        // Clip the interval against the prism caps first. At the cap the
+        // camera may already be over the hull. Player/target stay planar.
+        double Begin = 0, End = Result;
+        if (Camera)
         {
-            if (FMath::Abs(Delta[Axis]) < 1.e-9)
+            const double Low = -Radius, High = R.Center.Z*2+Radius;
+            if (FMath::Abs(Delta.Z)<1.e-9)
             {
-                if (FMath::Abs(Local[Axis]) >= Half[Axis]) { Exit = -1; break; }
-                continue;
+                if (Origin.Z<Low || Origin.Z>High) continue;
             }
-            const double Sign = FMath::Sign(Delta[Axis]);
-            const double Near = (-Sign*Half[Axis]-Local[Axis])/Delta[Axis];
-            if (Near > Enter)
+            else
             {
-                Face = FVector::ZeroVector;
-                Face[Axis] = -Sign;
-                Enter = Near;
+                const double A = (Low-Origin.Z)/Delta.Z, B = (High-Origin.Z)/Delta.Z;
+                Begin = FMath::Max(0.,FMath::Min(A,B));
+                End = FMath::Min(End,FMath::Max(A,B));
+                if (Begin>=End) continue;
             }
-            Exit = FMath::Min(Exit,(Sign*Half[Axis]-Local[Axis])/Delta[Axis]);
         }
-        if (Exit > 1.e-8 && Enter < Exit && Enter < Result)
+        const FVector Start = Origin+Begin*Delta;
+        const FVector2D P(Start);
+        const double Speed2 = D.SizeSquared();
+        if ((Camera || Radius>40.) && R.Clearance(Start)<Radius)
         {
-            Result = FMath::Max(0.,Enter);
-            if (Normal) *Normal = Face;
+            Result = Begin;
+            continue;
+        }
+        if (Speed2<1.e-16) continue;
+        // Minkowski sum of each segment with a disc. Use finite strips and
+        // circular corner caps, so the narrow C/R route has no square ears.
+        auto Accept = [&](double Time, FVector2D N)
+        {
+            if (Time>=-1.e-8 && Begin+Time<End && Begin+Time<Result)
+            {
+                Result = Begin+FMath::Max(0.,Time);
+                if (Normal) *Normal = FVector(N,0);
+            }
+        };
+        for (int I=0; I<6; ++I)
+        {
+            const FVector2D A = R.Hull[I], Edge = R.Hull[(I+1)%6]-A;
+            const FVector2D N = FVector2D(Edge.Y,-Edge.X).GetSafeNormal();
+            const FVector2D V = P-A;
+            const double Speed = -(D|N), Gap = (V|N)-Radius;
+            if (Speed>1.e-9 && Gap>=-1.e-7)
+            {
+                const double Time = FMath::Max(0.,Gap)/Speed;
+                const double U = (V+D*Time)|Edge;
+                if (U>=-1.e-7 && U<=Edge.SizeSquared()+1.e-7) Accept(Time,N);
+            }
+            const double B = V|D;
+            const double Disc = B*B-Speed2*(V.SizeSquared()-Radius*Radius);
+            if (Radius>0 && B<0 && Disc>1.e-8)
+            {
+                const double Time = (-B-FMath::Sqrt(Disc))/Speed2;
+                Accept(Time,(V+D*Time).GetSafeNormal());
+            }
         }
     }
     return Result;
 }
 
-// Straight tangents drift away from the target by a frame-rate-dependent
-// amount. Use a true arc for unobstructed locked strafes, falling back to the
-// regular sweep wherever the chord or its sagitta might touch a solid.
 bool FLoop::OrbitTarget(double Arc)
 {
     const double Radius = Distance();
@@ -185,9 +236,9 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
         const FVector Boom = Eye-Anchor;
         if (SweepRocks(Anchor,Boom,25,nullptr,true)<1 || (Probe<1 && Safe<Arm))
         {
-            // 167 is the highest of the three blocking rocks. Keep an extra
+            // 164 is the highest of the three blocking rocks. Keep an extra
             // 25 cm probe radius and 15 cm clearance along the raised section.
-            Required = FMath::Max(0.,207.-FMath::Min(Eye.Z,Anchor.Z));
+            Required = FMath::Max(0.,204.-FMath::Min(Eye.Z,Anchor.Z));
             Required += 85.*(1.-FMath::Clamp(Safe/Arm,0.,1.));
         }
         // Ease into cover as well as out. Never interpolate the camera centre

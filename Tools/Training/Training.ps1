@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Play','Tests','Motion','MotionMovie','Replay','Shots','Movie','Profile','PIE','Audit','Rocks','Hits','Editor','Checks','Dodge')][string]$Mode = 'Play',
+    [ValidateSet('Play','Tests','Motion','Court','MotionMovie','Replay','Shots','Movie','Profile','PIE','Audit','Rocks','Hits','Editor','Checks','Dodge')][string]$Mode = 'Play',
     [string]$Engine = 'D:\Softwares\Epic Game\UE_5.8\Engine',
     [ValidateSet(30,60)][int]$FPS = 30,
     [int]$Width = 1280,
@@ -9,7 +9,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -31,7 +31,8 @@ $RunId = [guid]::NewGuid().ToString('N')
 $Tune = @("-M1Build=$BuildId","-M1RunId=$RunId","-M1Branch=$Branch","-M1Reach=$Reach","-M1Stop=$StopCm")
 if (git -C $Root status --porcelain -- Source Config Tools/Training Doupo.uproject Content/Doupo) { $Tune += '-M1Dirty' }
 if ($Trace) { $Tune += '-M1Trace' }
-if ($Mode -in 'Motion','MotionMovie') { $Tune += '-M1Motion' }
+if ($Art27Original) { $Tune += '-M1Art27Original' }
+if ($Mode -in 'Motion','MotionMovie','Court') { $Tune += '-M1Motion' }
 if ($Legacy) { $Tune += '-M1Legacy' }
 else {
     $Tune += @("-M1Shoulder=$Shoulder","-M1Arm=$Arm","-M1LockArm=$LockArm","-M1Height=$HeightCm","-M1Pitch=$Pitch","-M1Far=$FarAngle","-M1Close=$CloseAngle")
@@ -67,7 +68,7 @@ if ($Mode -in 'Tests','PIE','Editor') {
         if ($Mode -eq 'Rocks') { $Flags += @('-M1Audit','-M1Rocks') }
         if ($Mode -eq 'Audit') { $Flags += '-M1Audit' }
         if ($Mode -eq 'Hits') { $Flags += '-M1Hits' }
-        if ($Mode -eq 'Shots') { $Flags += '-M1Shots' }
+        if ($Mode -in 'Shots','Court') { $Flags += '-M1Shots' }
         if ($Mode -eq 'Profile') { $Flags += '-M1Profile' }
         if ($Mode -in 'Movie','MotionMovie') { $Flags += '-M1Movie' }
     }
@@ -101,10 +102,10 @@ if ($Mode -in 'Tests','PIE','Editor') {
 } elseif (!(Select-String -LiteralPath $Log -SimpleMatch 'M1Result PASS')) {
     throw "Replay failed, see $Log"
 }
-if ($Mode -in 'Shots','Movie','MotionMovie','Audit','Rocks','Hits','Checks','Dodge') {
+if ($Mode -in 'Court','Shots','Movie','MotionMovie','Audit','Rocks','Hits','Checks','Dodge') {
     $Dir = if ($Mode -in 'Movie','MotionMovie') { 'Frames' } elseif ($Mode -eq 'Dodge') { if ($Unlocked) { 'FreeDodge' } else { 'Dodge' } } elseif ($Mode -eq 'Checks') { 'Audit' } elseif ($Mode -in 'Audit','Rocks','Hits') { $Mode } else { 'Shots' }
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
-    $Expected = if ($Mode -eq 'MotionMovie') { 48*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
+    $Expected = if ($Mode -eq 'Court') { 6 } elseif ($Mode -eq 'MotionMovie') { 48*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
     if ($Frames.Count -ne $Expected) { throw "Expected $Expected captures, got $($Frames.Count). See $Log" }
     foreach ($Frame in $Frames) {
         $Reader = [System.IO.File]::OpenRead($Frame.FullName)
