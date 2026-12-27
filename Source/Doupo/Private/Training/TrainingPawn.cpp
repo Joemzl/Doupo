@@ -144,9 +144,16 @@ void ATrainingPawn::BeginPlay()
         }
         if (StrokeMaterial)
         {
+            // Use a real, front-facing footprint while the opaque loading
+            // HUD is up. A subpixel plane can be culled before its first draw.
             StrokeMaterial->SetScalarParameterValue(TEXT("Gain"),0.f);
-            PalmStroke->SetWorldLocation(Prime);
-            PalmStroke->SetWorldScale3D(FVector(.001));
+            StrokeMaterial->SetScalarParameterValue(TEXT("Phase"),0.f);
+            FMinimalViewInfo View;
+            CalcCamera(0,View);
+            const FVector Normal=View.Rotation.Vector();
+            PalmStroke->SetWorldTransform(FTransform(
+                FRotationMatrix::MakeFromXZ(View.Rotation.RotateVector(FVector::RightVector),
+                    -Normal).ToQuat(),View.Location+Normal*150.,FVector(.46,.24,1.)));
             PalmStroke->SetVisibility(true);
         }
         Thread->SetWorldLocation(FVector(0,100,4));
@@ -203,6 +210,43 @@ void ATrainingPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
         OutResult.Location = Point+FVector(560,0,45);
         OutResult.Rotation = (Point-OutResult.Location).Rotation();
     }
+}
+
+void ATrainingPawn::UpdatePostVisibility(double Delta,bool Reset)
+{
+    if (!Veil) return;
+    // Test the opaque wooden core, not the rope ends. Require both sight
+    // lines to pass well inside it. Never change actor or camera transforms.
+    const FVector Eye=Loop.Camera.Eye;
+    auto Occluded=[&](FName Bone)
+    {
+        const FVector Ray=Body->GetBoneLocation(Bone)-Eye;
+        const double Sq=Ray.SizeSquared2D();
+        if (Sq<1.) return false;
+        const double U=FVector::DotProduct((Loop.T-Eye)*FVector(1,1,0),Ray)/Sq;
+        if (U<=0. || U>=1.) return false;
+        const FVector Hit=Eye+Ray*U-Loop.T;
+        const double Radius=VeilAmount>0. ? 18. : 14.;
+        return Hit.Z>0. && Hit.Z<160. && Hit.SizeSquared2D()<Radius*Radius;
+    };
+    const bool Hidden=!Reset && !Loop.Camera.Locked && Loop.Stage==EStage::Ready &&
+        Occluded(TEXT("pelvis")) && Occluded(TEXT("spine_02"));
+    BlockedTime=Hidden ? BlockedTime+Delta : 0.;
+    const bool Fade=BlockedTime>=.25-1.e-6;
+    const double Prev=VeilAmount;
+    VeilAmount=Reset ? 0. : FMath::Clamp(Prev+(Fade ? Delta/.12 : -Delta/.10),0.,1.);
+    if (VeilAmount<1.e-6) VeilAmount=0.;
+    if (VeilAmount>0. && Prev==0.)
+    {
+        Veil->SetScalarParameterValue(TEXT("OcclusionFade"),0.f);
+        Dummy->SetMaterial(0,Veil);
+    }
+    const float Alpha=float(FMath::SmoothStep(0.,1.,VeilAmount));
+    if (Prev!=VeilAmount) Veil->SetScalarParameterValue(TEXT("OcclusionFade"),Alpha);
+    if (VeilAmount==0. && (Prev>0. || Reset)) Dummy->SetMaterial(0,SolidPost);
+    if (Trace)
+        UE_LOG(LogTemp,Display,TEXT("M1Veil frame=%d round=%d reset=%d blocked=%d duration=%.4f alpha=%.5f solid=%d"),
+            Frame,Loop.Round,Reset,Hidden,BlockedTime,Alpha,Dummy->GetMaterial(0)==SolidPost);
 }
 
 void ATrainingPawn::ClearFX()
@@ -397,6 +441,7 @@ void ATrainingPawn::Present(const FCue& C)
     if (C.Kind==TEXT("Reset"))
     {
         ClearFX();
+        UpdatePostVisibility(0.,true);
         CueSerial = 0;
     }
     ++CueSerial;
@@ -625,9 +670,11 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
 #if WITH_EDITOR
     if (!IsReady() && FApp::CanEverRender() && !GUsingNullRHI && Body->GetSkeletalMeshAsset())
     {
-        for (int I=0; I<Body->GetNumMaterials(); ++I)
+        const int BodySlots=Body->GetNumMaterials();
+        for (int I=0; I<BodySlots+int(Veil!=nullptr)+int(StrokeMaterial!=nullptr); ++I)
         {
-            UMaterialInterface* Material = Body->GetMaterial(I);
+            UMaterialInterface* Material = I<BodySlots ? Body->GetMaterial(I) :
+                (I==BodySlots && Veil) ? Veil.Get() : StrokeMaterial.Get();
             UMaterial* Base = Material ? Material->GetMaterial() : nullptr;
             // A whole shader map can stay incomplete with on-demand compilation.
             // Check the current feature level and outstanding compilation instead.
@@ -671,6 +718,22 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
     {
         if (PrewarmFrames==6)
         {
+            if (Veil)
+            {
+                // First-use PSO creation can hide a freshly swapped mesh for
+                // one render. Exercise both slots before exposing the world.
+                Veil->SetScalarParameterValue(TEXT("OcclusionFade"),.5f);
+                Dummy->SetMaterial(0,Veil);
+            }
+            if (StrokeMaterial)
+            {
+                // Prime behind the loading HUD. No combat ID or cue is
+                // allocated. The first Hit resets phase and projected gain.
+                StrokeMaterial->SetScalarParameterValue(TEXT("Gain"),1.f);
+                StrokeMaterial->SetScalarParameterValue(TEXT("Phase"),.12f);
+                PalmStroke->SetVisibility(true);
+                UE_LOG(LogTemp,Display,TEXT("M1StrokeWarm run=%s frames=6 center=%s"),*RunIdentity,*PalmStroke->GetComponentLocation().ToString());
+            }
             // Re-prime once after streaming. A long load can outlive a burst.
             for (auto& Part : FX)
             {
@@ -678,6 +741,12 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
                 Part->Activate(true);
                 Part->AdvanceSimulation(1,.016f);
             }
+        }
+        if (Veil && PrewarmFrames==3)
+        {
+            Dummy->SetMaterial(0,SolidPost);
+            Veil->SetScalarParameterValue(TEXT("OcclusionFade"),0.f);
+            UE_LOG(LogTemp,Display,TEXT("M1VeilWarm run=%s restored=%d"),*RunIdentity,Dummy->GetMaterial(0)==SolidPost);
         }
         if (--PrewarmFrames>0) return;
         ClearFX();
@@ -720,6 +789,7 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
         if (C.Kind==TEXT("Chain") && Loop.Guide.Step==ELesson::Free && C.Hits==2 && C.Damage==85) ++Passes;
     }
     SyncPresentation(Delta);
+    if (Veil) UpdatePostVisibility(Delta);
     // Read-only residency snapshots. Do not pin mips or change streaming policy.
     if (GDynamicRHI && !GUsingNullRHI && (Frame==0 || Frame==30 || Frame==120 || Frame==300))
     {
@@ -825,7 +895,8 @@ void ATrainingPawn::Capture(double Delta)
         {
             const int Case=Slot/3;
             const double Age=T+2.*(Slot%3);
-            Snap=Frame%10==0 || Frame%MotionSpan==MotionSpan-1 ||
+            Snap=(Veil && ((Age>=1.65 && Age<=2.30) || (Age>=2.92 && Age<3.35) ||
+                  (Case==4 && Age>4.3 && Age<4.7))) || Frame%10==0 || Frame%MotionSpan==MotionSpan-1 ||
                 (Case<2 && ((Age>=1.62 && Age<2.10) || (Age>=3. && Age<3.50))) ||
                 (Case==2 && Age>=4. && Age<4.50) || (Case==3 && Age>=.3 && Age<2.10);
         }
@@ -856,7 +927,7 @@ void ATrainingPawn::Capture(double Delta)
             Snap=(Slot<2 && T>=.16 && T<=1.05) || (Slot==2 && T>=.64 && T<1.7) ||
                 ((Slot==8 || Slot==11) && T>=.35 && T<=.88);
         else if (StepReview) Snap=(Slot<2 || Slot>=4) && T>=.13 && T<1.1;
-        else Snap=Slot>=4 ? T>=.05 && T<=1.8 : T>=.78 && T<1.36;
+        else Snap=Slot>=4 ? T>=.05 && T<=1.8 : T>=.78 && T<1.41;
     }
     if (Motion && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1Feedback")))
     {

@@ -218,6 +218,18 @@ void ATrainingPawn::PrepareScene()
         Shape(Cylinder,{0,0,39},{103,103,3},{.93f,.54f,.15f},Dummy);
     }
     Dummy->SetWorldRotation(FRotator::ZeroRotator);
+#if WITH_EDITOR
+    if (SampleCourt && FParse::Param(FCommandLine::Get(),TEXT("M1Veil")))
+    {
+        SolidPost=Dummy->GetMaterial(0);
+        auto* SourceMat=TrainingAsset<UMaterialInterface>(Court,TEXT("M_TrainingTarget_Veil"));
+        if (SourceMat && SolidPost) Veil=UMaterialInstanceDynamic::Create(SourceMat,this);
+        if (!Veil) { FailEntry(ETrainingEntry::Court); return; }
+        Veil->SetScalarParameterValue(TEXT("OcclusionFade"),0.f);
+        UE_LOG(LogTemp,Display,TEXT("M1VeilMaterial run=%s trial=1 post=%s material=%s"),*RunIdentity,
+            *SolidPost->GetPathName(),*SourceMat->GetPathName());
+    }
+#endif
 
     GarmentDriver=Official || WearB;
     auto* Skin = TrainingAsset<USkeletalMesh>(Wear03 ? PassFolder : WearB ? Outfit : Character,Hem05 ? TEXT("SK_QY_FitB03f") : Wear03 ? TEXT("SK_QY_FitB03b") : Wear02 ? TEXT("SK_QY_FitB02") : WearB ? TEXT("SK_QY_FitB") : Trial ? TEXT("SK_QY_FitA") : TEXT("SK_XiaoYan_Teen_QingYi"));
@@ -405,8 +417,11 @@ void ATrainingPawn::PrepareScene()
             WaveMaterial = Wave->CreateDynamicMaterialInstance(0,Ground);
         }
     }
+    bool UseStroke=Official;
 #if WITH_EDITOR
-    if (PalmTrial && !NoFX && Wave->GetStaticMesh())
+    UseStroke |= PalmTrial;
+#endif
+    if (UseStroke && !NoFX && Wave->GetStaticMesh())
     {
         if (auto* Stroke=TrainingAsset<UMaterialInterface>(Effect,TEXT("M_BurstPalm")))
         {
@@ -420,9 +435,9 @@ void ATrainingPawn::PrepareScene()
             StrokeMaterial=PalmStroke->CreateDynamicMaterialInstance(0,Stroke);
             PalmStroke->RegisterComponent();
         }
-        UE_LOG(LogTemp,Display,TEXT("M1StrokeTrial ready=%d"),StrokeMaterial!=nullptr);
+        UE_LOG(LogTemp,Display,TEXT("M1StrokeTrial ready=%d official=%d run=%s"),StrokeMaterial!=nullptr,Official,*RunIdentity);
     }
-#endif
+    if (UseStroke && !NoFX && !StrokeMaterial) { FailEntry(ETrainingEntry::Effects); return; }
     auto* Line = NoFX ? nullptr : TrainingAsset<UMaterialInterface>(Effect,TEXT("M_PullThread"));
     if (Line)
     {

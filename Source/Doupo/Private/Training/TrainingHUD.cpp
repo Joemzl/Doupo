@@ -371,7 +371,19 @@ void ATrainingHUD::DrawHUD()
         Screen.Y>0 && Screen.Y<(H-130)*Scale;
     if (InView)
     {
-        const float X = Screen.X/Scale, Y = FMath::Max(60.f,float(Screen.Y/Scale));
+        const float X = Screen.X/Scale;
+        float Y = FMath::Max(60.f,float(Screen.Y/Scale));
+        if (!S.Camera.Locked && S.Distance()<180.)
+        {
+            FVector2D Crown;
+            if (PlayerOwner->ProjectWorldLocationToScreen(S.Feet()+FVector(0,0,185),Crown,true))
+            {
+                const float DX=FMath::Abs(float(Crown.X/Scale)-X);
+                const float Avoid=1.f-FMath::SmoothStep(30.f,85.f,DX);
+                const float Up=FMath::Clamp(Y-float(Crown.Y/Scale)+18.f,0.f,60.f);
+                Y=FMath::Max(60.f,Y-Up*Avoid);
+            }
+        }
         const FLinearColor Mark = S.Camera.Locked ? Gold : Ivory;
         const bool Beside = Compact && !Free && X<477 && Y<176;
         float MarkX=X;

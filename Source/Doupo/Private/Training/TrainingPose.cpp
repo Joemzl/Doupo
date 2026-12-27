@@ -639,7 +639,7 @@ struct FPoseSampler : FAnimInstanceProxy
         }
     }
 
-    // SHIFT study: the first free lateral step replaces, never stacks
+    // The first free lateral step replaces, never stacks
     // with, CarrySupport. Retain the measured stride including tick one.
     int LateralStart=0;
     double SideAge=0;
@@ -679,15 +679,24 @@ struct FPoseSampler : FAnimInstanceProxy
             const double Y1=Touchdown[I].GetLocation().Y;
             V.Y=FMath::Lerp(Y0,Y1,FMath::SmoothStep(0.,1.,U))-S*600.*Span*U*FMath::Square(1.-U);
             if (I==1) V.Y+=S*600.*Span*U*U*(1.-U);
-            if (S>0) V.Y+=(I==0 ? 16.4 : -16.4)*Wave;
+            if (S>0)
+            {
+                // Feet are indexed right, left. Keep the insteps apart
+                // during the swing and ease back before the phase handoff.
+                const double Arc=FMath::Clamp((SideAge-(I==0 ? .05 : 1./30.))/(I==0 ? .10 : .12),0.,1.);
+                V.Y+=(I==0 ? 16.4 : -16.4)*Wave+(I==0 ? 6. : -5.)*FMath::Square(FMath::Sin(PI*Arc));
+            }
             else if (I==1)
             {
                 constexpr double Ramp=.19;
                 const double F=(U<Ramp ? U*U/(2*Ramp) : U>1.-Ramp ?
                     1.-Ramp-FMath::Square(1.-U)/(2*Ramp) : U-.5*Ramp)/(1.-Ramp);
-                V.Y=Y0+(Y1-Y0+600.*Span)*F-600.*Span*U;
+                // A travels along local -Y. Evaluate in world travel
+                // first, then subtract the capsule's signed displacement.
+                const double TravelY=S*600.*Span;
+                V.Y=Y0+(Y1-Y0+TravelY)*F-TravelY*U;
             }
-            V.Z+=8.7*Wave;
+            V.Z+=(I==0 ? 8.7 : S>0 ? 4.3 : 4.4)*Wave;
             const auto Calf=Pose.GetParentBoneIndex(Foot);
             const auto Thigh=Pose.GetParentBoneIndex(Calf);
             if (FVector::Dist(V,LocalToComponent(Pose,Thigh).GetLocation())>=
@@ -700,8 +709,27 @@ struct FPoseSampler : FAnimInstanceProxy
 
     int PassSupport=-1;
     FTransform RestingFoot;
+    double CircleRelease=0., SupportDt=0.;
     void CarrySupport(FCompactPose& Pose,bool Entering)
     {
+        // Release the outgoing diagonal stance once. The normal circle
+        // support takes over on its own phase, without a second anchor.
+        if (StudyFeet && Step.Active && !Step.Rim && !FreshStep && HasLastFeet &&
+            !Entering && PassSupport>=0 && (CircleRelease>0. || FootWorld[PassSupport].GetLocation().Z<=10.))
+        {
+            const int Leg=PassSupport;
+            const auto Foot=Pose.GetBoneContainer().MakeCompactPoseIndex(FMeshPoseBoneIndex(FootIndex[Leg]));
+            CircleRelease+=SupportDt;
+            if (Foot.GetInt()!=INDEX_NONE && CircleRelease<.05-1.e-6)
+            {
+                const auto Actual=LocalToComponent(Pose,Foot);
+                const FVector Delta=BodyFrame.InverseTransformPosition(RestingFoot.GetLocation())-Actual.GetLocation();
+                const double T=FMath::SmoothStep(0.,.043,CircleRelease);
+                FitAnkle(Pose,Leg,FVector(Delta.X,Delta.Y,0)*(1.-T));
+                return;
+            }
+        }
+        CircleRelease=0.;
         if (!StudyFeet || PassPhase<0 || Step.Active || !HasLastFeet)
         {
             PassSupport=-1;
@@ -812,6 +840,7 @@ struct FPoseSampler : FAnimInstanceProxy
             FitAnkle(Output.Pose,1);
         }
         const FVector Shift = StabilizeStep(Output.Pose);
+        SupportDt=SinceLast;
         SinceLast = 0;
         if (PelvisIndex!=INDEX_NONE && !Shift.IsNearlyZero())
         {
@@ -852,8 +881,15 @@ struct FPoseSampler : FAnimInstanceProxy
         if (StudyFeet) FirstStance(Output,Entering);
         BridgeFeet(Output.Pose,Entering);
         if (Brace<0 && !SideStep(Output,Entering)) CarrySupport(Output.Pose,Entering);
-        else PassSupport=-1;
+        else { PassSupport=-1; CircleRelease=0.; }
         if (Stopping) GroundStop(Output.Pose);
+        if (CircleRelease>0. && PassSupport>=0)
+        {
+            // GroundStop already established the sole clearance. Lift the
+            // departing foot from that surface, not from the raw ankle.
+            const double Lift=1.45*FMath::Square(FMath::Sin(PI*CircleRelease/.05));
+            FitAnkle(Output.Pose,PassSupport,FVector(0,0,Lift));
+        }
         ShortLanding(Output);
         // Correct after the crossfade and keep that pose for interrupted starts.
         if (Starting && Step.Blend<=0. && PassPhase<0 && StartAge<.29 && From.Num()==Num)
@@ -1058,8 +1094,7 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     const double SideDt=Loop.Clock-PreviousTime;
     const auto LocalDelta=Proxy.BodyFrame.InverseTransformVector(TravelDelta);
     const int Sign=LocalDelta.Y>0 ? 1 : -1;
-    static const bool ShiftStudy=FParse::Param(FCommandLine::Get(),TEXT("M1Shift"));
-    const bool Eligible=ShiftStudy && FootStudy && !Reset && Passing && !Step.Active && !Loop.Camera.Locked &&
+    const bool Eligible=FootStudy && !Reset && Passing && !Step.Active && !Loop.Camera.Locked &&
         !Proxy.Landing && SideDt>0 && FMath::Abs(LocalDelta.X)<.001 &&
         FMath::Abs(FMath::Abs(LocalDelta.Y)-600.*SideDt)<.001 &&
         Proxy.BodyFrame.GetRotation().Equals(Proxy.PrevBody.GetRotation(),.0001);

@@ -158,9 +158,11 @@ void ATrainingPawn::LogSample(const FInput& Input)
                 double MinZ[2]={DBL_MAX,DBL_MAX},Radius=DBL_MAX,NearestZ=0;
                 int Count=0,Overlap=0;
                 // A proxy-shoe overlap is not evidence of a skinned boot collision.
-                // Limit the pair probe to JumpFollow's second landing / orbit handoff.
-                const bool PairProbe=Loop.Round==2 && FParse::Param(FCommandLine::Get(),TEXT("M1JumpFollow"))
-                    && Loop.Real>=1.10 && Loop.Real<=1.45;
+                // Both orbit joins and both lateral starts. Only in the
+                // explicit offline sole trace, never during normal gameplay.
+                const bool PairProbe=FParse::Param(FCommandLine::Get(),TEXT("M1JumpFollow")) &&
+                    (((Loop.Round==2 || Loop.Round==4) && Loop.Real>=1.10 && Loop.Real<=1.45) ||
+                    ((Loop.Round==5 || Loop.Round==6) && Loop.Real<=.40));
                 struct FBootFace { FVector P[3]; FBox Bounds; };
                 TArray<FBootFace> Boots[2];
                 FBox FootBounds[2]={FBox(ForceInit),FBox(ForceInit)};
@@ -271,8 +273,8 @@ FInput ATrainingPawn::MotionInput(double Dt)
         {
             const int Case=Frame/(3*Span), K=Frame%(3*Span);
             const double T=K*Dt;
-            MotionFrames=5*3*Span;
-            if (Case>=5) return In;
+            MotionFrames=(Veil ? 11 : 5)*3*Span;
+            if (Frame>=MotionFrames) return In;
             if (K==0)
             {
                 if (Frame)
@@ -282,7 +284,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
                     Present(Loop.Events[0]);
                     Seeding=false;
                 }
-                if (Case<2 || Case==4) Loop.P.Y=Loop.T.Y+108.;
+                if (Case<2 || Case>=4) Loop.P.Y=Loop.T.Y+108.;
                 else if (Case==2)
                 {
                     Loop.P.Y=Loop.T.Y+120.;
@@ -300,12 +302,12 @@ FInput ATrainingPawn::MotionInput(double Dt)
                 Loop.Camera.Update(Loop.P,Loop.T,0,0,0,Loop.Shoulder);
                 UE_LOG(LogTemp,Display,TEXT("M1Hold case=%d first=%d last=%d"),Case,Frame,Frame+3*Span-1);
             }
-            if (Case<2 || Case==4)
+            if (Case<2 || Case>=4)
             {
                 In.Lock=K==0 || K==FMath::RoundToInt(.53*Hz) || (Case==1 && K==3*Hz);
                 In.Dodge=K==FMath::RoundToInt(.4*Hz);
                 if (In.Dodge) In.Right=-1;
-                if (T>=.53 && T<1.75)
+                if (T>=.53 && T<(Case==5 ? 2. : 1.75))
                 {
                     In.Forward=1;
                     if (T>=.9) In.Right=1;
@@ -313,6 +315,11 @@ FInput ATrainingPawn::MotionInput(double Dt)
                 }
                 if (Case==4 && K==FMath::CeilToInt(1.75*Hz)) In.Yaw=4.438;
                 if (Case==4 && T>=4. && T<4.5) In.Yaw=-30.*Dt;
+                if (Case==6 && T>=3. && T<3.35) In.Forward=1.;
+                if (Case==7 && K==3*Hz) In.Attack=EMove::Pull;
+                if (Case==8 && K==3*Hz) { In.Dodge=true; In.Forward=-1; }
+                if (Case==9 && K==3*Hz) In.Reset=true;
+                if (Case==10 && K==3*Hz) { In.Lock=true; In.Attack=EMove::Burst; }
                 if (Case==0 && T>=3. && T<4.) In.Yaw=70.*Dt;
             }
             else if (Case==2) In.Lock=K==4*Hz;
@@ -717,7 +724,10 @@ void ATrainingPawn::CheckMotion(double Dt)
         {
             const int Case=Slot/3;
             const bool ExpectedLock=Case==3 || (Case==1 && Slot%3>0) || (Case==2 && Slot%3==2);
-            if (Loop.Airborne || Loop.Camera.Locked!=ExpectedLock || Loop.Round!=Case+1) ++AuditErrors;
+            if (Loop.Airborne || Loop.Camera.Locked!=(ExpectedLock || (Case==10 && Slot%3>0)) ||
+                Loop.Round!=Case+1+int(Case>9 || (Case==9 && Slot%3>0))) ++AuditErrors;
+            if (Case==10 && Slot%3==2 && Loop.Hits!=1) ++AuditErrors;
+            if (Veil && (Case==5 || Loop.Camera.Locked || (Case==9 && Slot%3>0)) && VeilAmount>0.) ++AuditErrors;
             if ((Case<2 || Case==4) && Span==120 &&
                 FVector::Dist2D(Loop.P,FVector(68.166,-254.989,0))>.01) ++AuditErrors;
             if (Case==3 && Slot%3==2 && (FMath::Abs(Loop.Camera.Arm-485.)>.1 ||
