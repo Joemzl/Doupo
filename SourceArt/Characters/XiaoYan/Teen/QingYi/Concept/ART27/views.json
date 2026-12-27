@@ -1,0 +1,87 @@
+{
+  "source": "../XiaoYan_Teen_QingYi_Concept_v01.png",
+  "source_sha256": "2aec6de5092a2b4343c94ad3215059fe8fd26278f70167c8d8522b902c1a0338",
+  "tool": "OpenAI ImageGen built-in",
+  "usage": "Doupo internal design review; external release not assessed",
+  "processing": "Split native cells; centered white padding; uniform resampling only. Anchor y from hair tip to shoe sole (Full), chin plane (Head, inferred at back). No mirroring or redraw.",
+  "size_px": [1024, 1024],
+  "state": "art_review_only",
+  "sets": {
+    "Full": {
+      "master": "XiaoYan_Teen_QingYi_Full_ART27_v01.png",
+      "sha256": "8fed95b5bb56775011f820b7e39719ae9fc5ff1fdfd5d351fd7140c26df94759",
+      "ports": {
+        "main_view": {
+          "file": "Full/main_view.png",
+          "sha256": "54fa41791f6328028a088a83185afadb1c5e6fd3c1d062c887e5e71aab5048e3",
+          "crop_xywh": [74, 10, 360, 917],
+          "fit_wh": [358, 911],
+          "pad_lt": [333, 57],
+          "ink_bbox_xyxy": [367, 64, 657, 960]
+        },
+        "back_view": {
+          "file": "Full/back_view.png",
+          "sha256": "1182ef764fbd025b24301a417f1c6c66465040275ef7c3aa0f66687f86fe2bfe",
+          "crop_xywh": [478, 10, 360, 918],
+          "fit_wh": [357, 911],
+          "pad_lt": [333, 57],
+          "ink_bbox_xyxy": [367, 64, 656, 960]
+        },
+        "left_view": {
+          "file": "Full/left_view.png",
+          "sha256": "2f93be06fb5b1dc2c1afb12cd0c2587951c127d50895f3fee3bcf3ad47a1c1d5",
+          "crop_xywh": [878, 10, 360, 918],
+          "fit_wh": [357, 911],
+          "pad_lt": [333, 57],
+          "ink_bbox_xyxy": [425, 64, 600, 960]
+        },
+        "right_view": {
+          "file": "Full/right_view.png",
+          "sha256": "9705358519ecb69e51ea984774c010e1e00e323cd6b2134cfad2a76d8bae344f",
+          "crop_xywh": [1252, 10, 360, 918],
+          "fit_wh": [357, 911],
+          "pad_lt": [333, 57],
+          "ink_bbox_xyxy": [424, 64, 599, 960]
+        }
+      }
+    },
+    "Head": {
+      "master": "XiaoYan_Teen_QingYi_Head_ART27_v01.png",
+      "sha256": "c023044457bb06e75972bbeba2fc2d8611809200e8eead607d3b3944be9e5bee",
+      "ports": {
+        "main_view": {
+          "file": "Head/main_view.png",
+          "sha256": "dc3627dc28bca4e764e10c0f378bdcd3043aa485a320af9f074aef9edc13653d",
+          "crop_xywh": [25, 6, 600, 572],
+          "fit_wh": [982, 936],
+          "pad_lt": [21, 53],
+          "ink_bbox_xyxy": [45, 65, 971, 963]
+        },
+        "back_view": {
+          "file": "Head/back_view.png",
+          "sha256": "8e33abf4b0f908af9f00da167108a9bf98f966c21688ae9ddfed656937ee271d",
+          "crop_xywh": [637, 6, 600, 572],
+          "fit_wh": [982, 936],
+          "pad_lt": [21, 53],
+          "ink_bbox_xyxy": [64, 65, 977, 963]
+        },
+        "left_view": {
+          "file": "Head/left_view.png",
+          "sha256": "35eb354b606dfc95d6924f67420f2da51387cfaad889e32619f71ac6abd863a7",
+          "crop_xywh": [28, 617, 600, 580],
+          "fit_wh": [967, 935],
+          "pad_lt": [28, 53],
+          "ink_bbox_xyxy": [77, 65, 958, 970]
+        },
+        "right_view": {
+          "file": "Head/right_view.png",
+          "sha256": "2c0d99f0ab4329aa6a3d4c41bf808762efa407a5cc4078ff2dcef1c55c1b59d9",
+          "crop_xywh": [626, 619, 600, 578],
+          "fit_wh": [971, 935],
+          "pad_lt": [26, 53],
+          "ink_bbox_xyxy": [70, 64, 967, 971]
+        }
+      }
+    }
+  }
+}
