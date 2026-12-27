@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$PalmProof, [switch]$PalmTrial, [switch]$FitB03, [switch]$Rim, [switch]$PassSide, [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$ControlProof, [switch]$CoverShots, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$PalmProof, [switch]$PalmTrial, [switch]$ClothShots, [switch]$FitB03f, [switch]$FitB03, [switch]$Rim, [switch]$PassSide, [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$ControlProof, [switch]$CoverShots, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -46,11 +46,19 @@ if ($Rim) {
     if (!$PassSide -or !$Circle) { throw 'Rim requires PassSide and Circle.' }
     $Tune += '-M1Rim'
 }
+if ($ClothShots) {
+    if ($Mode -ne 'Court' -or !$Study -or !($Wear -or $JumpFollow -or $Footwork)) { throw 'Use a clothing study in Court' }
+    $Tune += '-M1ClothShots'
+}
+if ($FitB03f) { $FitB03=$true }
 if ($FitB03 -or $PassSide) {
     $FitB02 = $true
     $Sub = 'Content/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v03'
     if (Test-Path "$Root/$Sub") { throw 'FitB03 mount conflict' }
-    if ($FitB03) {
+    if ($FitB03f) {
+        if ((Get-FileHash -LiteralPath "$Root/Saved/FitA/$Sub/SK_QY_FitB03f.uasset").Hash -ne 'da75e2a8a6d93e3f8207974ca68aaa592a270b99af65d999cd4d9b2da661aa05') { throw 'B03f mismatch' }
+        $Tune += '-M1FitB03','-M1FitB03f'
+    } elseif ($FitB03) {
         $Card = Get-Content -LiteralPath "$Root/Saved/FitA/ue_wear03.json" -Raw | ConvertFrom-Json
         if ((Get-FileHash -LiteralPath "$Root/Saved/FitA/$Sub/SK_QY_FitB03b.uasset").Hash -ne $Card.mesh.sha) { throw 'B03b mismatch' }
         $Tune += '-M1FitB03'

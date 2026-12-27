@@ -810,6 +810,16 @@ void ATrainingPawn::Capture(double Delta)
         const double At=2.*(Frame%MotionSpan)/MotionSpan;
         Snap=Slot>=4 && Slot<=12 && At>=.30 && At<=1.20;
     }
+    if (Study && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1ClothShots")))
+    {
+        const int Slot=Frame/MotionSpan;
+        const double T=2.*(Frame%MotionSpan)/MotionSpan;
+        if (BodyReview)
+            Snap=(Slot<2 && T>=.16 && T<=1.05) || (Slot==2 && T>=.64 && T<1.7) ||
+                ((Slot==8 || Slot==11) && T>=.35 && T<=.88);
+        else if (StepReview) Snap=(Slot<2 || Slot>=4) && T>=.13 && T<1.1;
+        else Snap=Slot>=4 ? T>=.05 && T<=1.8 : T>=.78 && T<1.36;
+    }
     if (Motion && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1Feedback")))
     {
         // Deliberately keep the six framing shots. Add the live palm and
