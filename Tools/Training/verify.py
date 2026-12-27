@@ -40,7 +40,7 @@ for path in sorted(root.glob("*.log")):
     require(f"-M1RunId={token}" in text and "M1Result PASS" in text, "launch ID/result")
     runs[token] = path.stem
     motion = path.stem.startswith(("Motion", "Court"))
-    size = round(hz * (60 if motion else 15.2))
+    size = round(hz * (76 if motion else 15.2))
     samples = list(rows("Sample"))
     require([int(s["frame"]) for s in samples] == list(range(size)), "frame sequence")
     data = list(rows("Event"))
@@ -53,8 +53,8 @@ for path in sorted(root.glob("*.log")):
     require(int(wall["n"]) == size - 1, "wall samples")
     if motion:
         checks = list(rows("Motion"))
-        require(len(checks) == 30 and all(c["errors"] == "0" for c in checks), "fixtures")
-        require(len(events("AirDodgeDenied")) == 1 and resets.count("F5") == 2, "air/reset")
+        require(len(checks) == 38 and all(c["errors"] == "0" for c in checks), "fixtures")
+        require(len(events("AirDodgeDenied")) == 1 and resets.count("F5") == 6, "air/reset")
         require(len(events("Blocked")) == 1 and
                 events("Blocked")[0]["target"] == "(75.000,-382.006)", "rock")
         require(max(float(s["p"].rstrip(")").split(",")[2]) for s in samples) >= 89.8, "jump apex")
@@ -89,12 +89,29 @@ for path in sorted(root.glob("*.log")):
                 require(state["line"] == "1", "H cut travel")
             if e["event"] == "Arrive":
                 require(state["line"] == "0", "late line")
+        if motion:
+            for case in rows("Case"):
+                kind = case["case"]
+                bits = {"A4-Qi":1,"A4-Arrive":16,"A4-Wave":132,"A4-Step":32,"A4-ResetPull":66}
+                first, last = int(case["first"]), int(case["last"])
+                if kind in bits:
+                    reset, = [int(d["frame"]) for d in detail if d["source"]=="F5" and first<int(d["frame"])<=last]
+                    require(int(states[str(reset-1)]["mask"])==bits[kind] and int(states[str(reset)]["active"])==0,kind)
+                    if kind!="A4-ResetPull":
+                        require(int(states[str(reset+1)]["mask"])==1, "fresh cast "+kind)
+                if kind=="B6-BackBurst":
+                    require(all(states[str(i)]["mask"]=="0" for i in range(first,last+1)), "miss created FX")
+                if kind=="B2-RefuseCast":
+                    deny=[e for e in events("DodgeDenied") if first<=int(e["frame"])<=last]
+                    require(len(deny)==2 and [int(states[e["frame"]]["mask"]) for e in deny]==[1,66], "denial cut active cast")
         if run["nullrhi"] == "0":
             require(text.count("M1FX ready=1") == 6, "Niagara readiness")
             hits = [(fx["frame"], fx["index"]) for fx in rows("FX") if fx.get("index") in ("2","3","4")]
             require(hits == [(e["frame"], {"Pull":"4", "Burst":"2"}.get(e["action"],"3")) for e in events("Hit")], "impact mapping")
     if "M1Audio clips=" in text:
         require("M1Audio clips=13 ambient=1" in text, "audio bed")
+        voices = re.findall(r"M1Voices round=\d+ event=Reset voices=0 ambient=1", text)
+        require(len(voices)==len(resets),"audio reset count")
         sounds = re.findall(r"M1Audio cue=(Tap|Hook|Strike|Burst|Catch) ", text)
         require(sounds == [{"Punch1":"Tap","Punch2":"Hook","Punch3":"Strike","Burst":"Burst","Pull":"Catch"}[e["action"]] for e in events("Hit")], "audio impact mapping")
     summary[path.stem] = dict(run=token, hz=hz, frames=size, wall=wall, timing=timing,

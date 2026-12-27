@@ -122,6 +122,8 @@ void UTrainingAudio::OnCue(FName Event, FName Move, int32 Round, int32 Action, F
     if (Event == TEXT("Reset"))
     {
         StopActions();
+        UE_LOG(LogTemp,Verbose,TEXT("M1Voices round=%d event=Reset voices=%d ambient=%d"),
+            Round,OneShots.Num(),IsValid(Ambience.Get()));
     }
     else if (Event == TEXT("Jump") || Event == TEXT("Land"))
     {

@@ -126,7 +126,7 @@ if ($Mode -in 'Tests','PIE','Editor') {
 if ($Mode -in 'Court','Shots','Movie','MotionMovie','Audit','Rocks','Hits','Checks','Dodge') {
     $Dir = if ($Mode -in 'Movie','MotionMovie') { 'Frames' } elseif ($Mode -eq 'Dodge') { if ($Unlocked) { 'FreeDodge' } else { 'Dodge' } } elseif ($Mode -eq 'Checks') { 'Audit' } elseif ($Mode -in 'Audit','Rocks','Hits') { $Mode } else { 'Shots' }
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
-    $Expected = if ($Mode -eq 'Court') { 6 } elseif ($Mode -eq 'MotionMovie') { 60*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
+    $Expected = if ($Mode -eq 'Court') { 6 } elseif ($Mode -eq 'MotionMovie') { 76*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
     if ($Feedback) {
         $Events = @(Select-String -LiteralPath $Log -Pattern 'Display: M1Shot frame=')
         $Expected = $Events.Count

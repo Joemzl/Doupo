@@ -420,8 +420,22 @@ void ATrainingPawn::SyncPresentation(double Delta)
     for (const auto& Part : FX)
         if (Part && Part->IsActive()) Part->SetCustomTimeDilation(Rate);
     if (Trace && !NoFX && Delta>0)
-        UE_LOG(LogTemp,Display,TEXT("M1FXState frame=%d mask=%u line=%d wave=%d"),
-            Frame,FXRouter.Active(),Thread->IsVisible(),Wave->IsVisible());
+    {
+        unsigned Active = 0;
+        for (int I=0; I<FX.Num(); ++I)
+            if (FX[I] && FX[I]->IsActive() && FX[I]->IsVisible()) Active |= 1u<<I;
+        UE_LOG(LogTemp,Display,TEXT("M1FXState frame=%d mask=%u line=%d wave=%d active=%u"),
+            Frame,FXRouter.Active(),Thread->IsVisible(),Wave->IsVisible(),Active);
+        if (Linked)
+        {
+            const FVector End = Loop.T-N*26+FVector(0,0,104);
+            FVector2D A = FVector2D::ZeroVector, B = FVector2D::ZeroVector;
+            const auto* PC = Cast<APlayerController>(Controller);
+            const bool Visible = PC && PC->ProjectWorldLocationToScreen(Hand,A,true) && PC->ProjectWorldLocationToScreen(End,B,true);
+            UE_LOG(LogTemp,Display,TEXT("M1Thread frame=%d start=(%.3f,%.3f,%.3f) end=(%.3f,%.3f,%.3f) projected=%d a=(%.2f,%.2f) b=(%.2f,%.2f)"),
+                Frame,Hand.X,Hand.Y,Hand.Z,End.X,End.Y,End.Z,Visible,A.X,A.Y,B.X,B.Y);
+        }
+    }
     LastCombat = Loop.Clock;
 }
 
@@ -507,6 +521,14 @@ void ATrainingPawn::Capture(double Delta)
         // Deliberately keep the six framing shots. Add the live palm and
         // blocking transitions, then every step of the same-round retry.
         const int Slot = Frame/MotionSpan;
+        if (Slot>=30)
+        {
+            const int Hz = MotionSpan/2, Tick = Frame%MotionSpan;
+            constexpr double Sample[] = {.50,.70,.76667,.46667,.68,.60,.65,.48};
+            const int Center = FMath::RoundToInt(Sample[Slot-30]*Hz);
+            Snap |= FMath::Abs(Tick-Center)<=1 || Tick==MotionSpan-2;
+            if (Slot==36) Snap |= Tick==Hz || Tick==FMath::RoundToInt(1.6*Hz);
+        }
         if (Slot>=24)
         {
             for (const auto& C : Loop.Events)
