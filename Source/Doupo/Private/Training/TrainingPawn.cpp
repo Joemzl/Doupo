@@ -797,6 +797,14 @@ void ATrainingPawn::Capture(double Delta)
                 ((Slot==13 || Slot==28 || Slot>=29) && ((T>=.32 && T<=.98) || (T>=1.26 && T<1.70) ||
                  Frame%MotionSpan==MotionSpan-1 || (Slot==39 && T>=1.60) ||
                  (Slot==36 && T>=.965 && T<1.26) || Slot==28));
+        if (FParse::Param(FCommandLine::Get(),TEXT("M1HoldProof")))
+        {
+            const int Case=Slot/3;
+            const double Age=T+2.*(Slot%3);
+            Snap=Frame%10==0 || Frame%MotionSpan==MotionSpan-1 ||
+                (Case<2 && ((Age>=1.62 && Age<2.10) || (Age>=3. && Age<3.50))) ||
+                (Case==2 && Age>=4. && Age<4.50) || (Case==3 && Age>=.3 && Age<2.10);
+        }
     }
     if (Shots && BodyReview && FParse::Param(FCommandLine::Get(),TEXT("M1PalmProof")))
     {

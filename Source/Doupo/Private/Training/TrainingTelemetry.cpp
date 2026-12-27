@@ -178,10 +178,10 @@ void ATrainingPawn::LogSample(const FInput& Input)
                     ++Count;
                     if (PairProbe)
                     {
-                        const int Side=Basis.VertexPosition(Indices[J]).Y>0 ? 1 : 0;
+                        const int BootSide=Basis.VertexPosition(Indices[J]).Y>0 ? 1 : 0;
                         const FBox Bounds(V,3);
-                        Boots[Side].Add(FBootFace{{V[0],V[1],V[2]},Bounds});
-                        FootBounds[Side]+=Bounds;
+                        Boots[BootSide].Add(FBootFace{{V[0],V[1],V[2]},Bounds});
+                        FootBounds[BootSide]+=Bounds;
                     }
                     for (int N=0; N<3; ++N)
                     {
@@ -244,6 +244,64 @@ FInput ATrainingPawn::MotionInput(double Dt)
         const bool Cover=FParse::Param(FCommandLine::Get(),TEXT("M1CoverShots"));
         const bool PalmProof=BodyReview && FParse::Param(FCommandLine::Get(),TEXT("M1PalmProof"));
         const bool Controls=Cover && FParse::Param(FCommandLine::Get(),TEXT("M1ControlProof"));
+        // Six seconds per case. Keep the original 60 Hz steering sequence
+        // through frame 4784 (case-local frame 104), then release all keys.
+        if (Controls && FParse::Param(FCommandLine::Get(),TEXT("M1HoldProof")))
+        {
+            const int Case=Frame/(3*Span), K=Frame%(3*Span);
+            const double T=K*Dt;
+            MotionFrames=4*3*Span;
+            if (Case>=4) return In;
+            if (K==0)
+            {
+                if (Frame)
+                {
+                    Loop.Reset();
+                    Seeding=true;
+                    Present(Loop.Events[0]);
+                    Seeding=false;
+                }
+                if (Case<2) Loop.P.Y=Loop.T.Y+108.;
+                else if (Case==2)
+                {
+                    Loop.P.Y=Loop.T.Y+120.;
+                    Loop.Camera.Yaw=-101.5;
+                    Loop.Facing=FRotator(0,Loop.Camera.Yaw,0).Vector();
+                }
+                else
+                {
+                    Loop.P={-90,-115,0};
+                    Loop.T={75,105,0};
+                    Loop.Facing=(Loop.T-Loop.P).GetSafeNormal();
+                    Loop.Camera.Yaw=Loop.Facing.Rotation().Yaw;
+                }
+                Loop.Camera.Follow=Loop.P;
+                Loop.Camera.Update(Loop.P,Loop.T,0,0,0,Loop.Shoulder);
+                UE_LOG(LogTemp,Display,TEXT("M1Hold case=%d first=%d last=%d"),Case,Frame,Frame+3*Span-1);
+            }
+            if (Case<2)
+            {
+                In.Lock=K==0 || K==FMath::RoundToInt(.53*Hz) || (Case==1 && K==3*Hz);
+                In.Dodge=K==FMath::RoundToInt(.4*Hz);
+                if (In.Dodge) In.Right=-1;
+                if (T>=.53 && T<1.75)
+                {
+                    In.Forward=1;
+                    if (T>=.9) In.Right=1;
+                    if (T>=1.25) In.Yaw=75.*Dt;
+                }
+                if (Case==0 && T>=3. && T<4.) In.Yaw=70.*Dt;
+            }
+            else if (Case==2) In.Lock=K==4*Hz;
+            else
+            {
+                In.Lock=K==0;
+                In.Dodge=K==FMath::RoundToInt(.4*Hz);
+                if (In.Dodge) In.Forward=-1;
+                if (T>=1.1 && T<1.6) In.Forward=1;
+            }
+            return In;
+        }
         const int Slots=Controls ? 40 : PalmProof ? 25 : Cover ? 37 : JumpFollow ? 6 : ContactShots ? 35 : BodyReview ? 16 : StepReview ? (Circles[0] ? 6 : 4) : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
         MotionFrames=Slots*Span;
         if (Slot>=Slots) return In;
