@@ -639,7 +639,7 @@ struct FPoseSampler : FAnimInstanceProxy
         }
     }
 
-    // SHIFT study: the first free lateral step replaces, never stacks
+    // The first free lateral step replaces, never stacks
     // with, CarrySupport. Retain the measured stride including tick one.
     int LateralStart=0;
     double SideAge=0;
@@ -1088,8 +1088,7 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     const double SideDt=Loop.Clock-PreviousTime;
     const auto LocalDelta=Proxy.BodyFrame.InverseTransformVector(TravelDelta);
     const int Sign=LocalDelta.Y>0 ? 1 : -1;
-    static const bool ShiftStudy=FParse::Param(FCommandLine::Get(),TEXT("M1Shift"));
-    const bool Eligible=ShiftStudy && FootStudy && !Reset && Passing && !Step.Active && !Loop.Camera.Locked &&
+    const bool Eligible=FootStudy && !Reset && Passing && !Step.Active && !Loop.Camera.Locked &&
         !Proxy.Landing && SideDt>0 && FMath::Abs(LocalDelta.X)<.001 &&
         FMath::Abs(FMath::Abs(LocalDelta.Y)-600.*SideDt)<.001 &&
         Proxy.BodyFrame.GetRotation().Equals(Proxy.PrevBody.GetRotation(),.0001);

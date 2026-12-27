@@ -117,7 +117,7 @@ if ($Veil) {
 }
 if ($ShiftStudy) {
     if (!$Rim -or !$Study -or !$JumpFollow) { throw 'ShiftStudy requires the separate Rim JumpFollow study.' }
-    $Tune += '-M1Shift'
+    Write-Verbose 'Shift02 is active on normal PassSide starts. ShiftStudy is a compatibility alias.'
 }
 if ($RetryProof) {
     if (!$Study -or $Mode -notin 'Motion','Court' -or $Wear -or $ControlProof -or $Footwork -or $JumpFollow -or $HoldProof) { throw 'Use a separate -Study -RetryProof session.' }
