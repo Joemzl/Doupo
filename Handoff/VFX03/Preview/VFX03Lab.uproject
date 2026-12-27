@@ -1,0 +1,6 @@
+{
+ "FileVersion":3,
+ "EngineAssociation":"5.8",
+ "Modules":[{"Name":"VFX03Lab","Type":"Editor","LoadingPhase":"Default"}],
+ "Plugins":[{"Name":"Niagara","Enabled":true},{"Name":"AndroidFileServer","Enabled":false}]
+}

@@ -1,0 +1,90 @@
+{
+  "systems": {
+    "NS_Qi": {
+      "bursts": [
+        [
+          0.0,
+          8
+        ],
+        [
+          0.03,
+          8
+        ],
+        [
+          0.06,
+          8
+        ]
+      ],
+      "end": 0.18
+    },
+    "NS_Pull": {
+      "bursts": [
+        [
+          0.0,
+          7
+        ],
+        [
+          0.005,
+          7
+        ],
+        [
+          0.01,
+          7
+        ]
+      ],
+      "end": 0.103
+    },
+    "NS_Punch": {
+      "bursts": [
+        [
+          0.0,
+          1
+        ]
+      ],
+      "end": 0.125
+    },
+    "NS_Impact": {
+      "bursts": [
+        [
+          0.0,
+          1
+        ]
+      ],
+      "end": 0.21
+    },
+    "NS_Palm": {
+      "bursts": [
+        [
+          0.0,
+          1
+        ]
+      ],
+      "end": 0.09
+    },
+    "NS_Step": {
+      "bursts": [
+        [
+          0.0,
+          1
+        ]
+      ],
+      "end": 0.145
+    }
+  },
+  "sha256": {
+    "M_GroundWave": "b36e912432c8fd812741de51844bbd52a15e9fdf0f399155c0e27fd0ef619ac0",
+    "M_ImpactStroke": "37a2990a67a4367e5b4e28f67d24a896489a423442a8bc9206f884ffc84c4cd8",
+    "M_PalmStroke": "beadcef48e911cb30154b8680905c0ddbae296704aabc3127bb4198a3168e655",
+    "M_PullStroke": "6a66a42b5e6774fa21b94994457641851c9b6ba41cb1a4cf55ac67de9756170f",
+    "M_PullThread": "8fe273c98ced7cdaf9a0098718db78f228707adaa14166e5a0082f5dd99ed2cb",
+    "M_PunchStroke": "178f37640020efef99c8e5b12bcc920bd7949fcb6aa89bf48e1629a9bd5c90d4",
+    "M_QiStroke": "27096a6af4d25296a6fd29f6f03efcd09d3cfd51fab5efc6369ae44979a53b4b",
+    "M_StepStroke": "014befd866c7dcc9cdff380dee64e4028294a8e395360e5bca4f20ef7ac92e81",
+    "NS_Impact": "d92c6fd1096aa02ee44a4531fc55cb8c223b57a48819a35f3dc521eb96106a2f",
+    "NS_Palm": "c975cbfc39e5fbfb87c42060255df16d37b245ec085d59ec37dfb88ee2349eef",
+    "NS_Pull": "ae62a6720bbfcc7ca4d8b7d3920a2685f0a6baf7e38dc443bca4079ad57a350e",
+    "NS_Punch": "d3b4b8c96004e22eb832d2a141a16f60d5eaa6a8796021b4f3352f82689f6123",
+    "NS_Qi": "ce700ed334db1b51afee7a08a094c467dfacdcd71490e43726f28cf2765d3ebc",
+    "NS_Step": "015946f96814e9e711d4fc6f8edf068ccdab8c6eba9f6a28424ce6d173c832ff"
+  }
+}
