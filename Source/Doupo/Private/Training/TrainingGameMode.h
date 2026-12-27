@@ -23,6 +23,7 @@ public:
     virtual void PlayerTick(float DeltaTime) override;
 private:
     Doupo::Training::FInput Pending;
+    uint8 ChangedAxes=0, HeldAxes=0;
 };
 
 UCLASS()

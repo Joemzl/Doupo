@@ -12,7 +12,21 @@ ATrainingGameMode::ATrainingGameMode()
 bool ATrainingController::InputKey(const FInputKeyEventArgs& Params)
 {
     using namespace Doupo::Training;
-    if (Params.Event==IE_Pressed || Params.Event==IE_DoubleClick)
+    // PlayerInput resolves queued edges in PlayerTick. Overlay changes from
+    // this tick only, including releases before Space, then forget the mask.
+    const FKey* Axes[]={&EKeys::W,&EKeys::S,&EKeys::D,&EKeys::A};
+    const bool Press=Params.Event==IE_Pressed || Params.Event==IE_DoubleClick;
+    if (Press || Params.Event==IE_Released)
+    {
+        for (int I=0; I<4; ++I)
+        {
+            if (Params.Key!=*Axes[I]) continue;
+            ChangedAxes|=1<<I;
+            if (Press) HeldAxes|=1<<I;
+            else HeldAxes&=~(1<<I);
+        }
+    }
+    if (Press)
     {
         const ATrainingPawn* Body = Cast<ATrainingPawn>(GetPawn());
         if (!Body || !Body->IsReady())
@@ -23,7 +37,17 @@ bool ATrainingController::InputKey(const FInputKeyEventArgs& Params)
         if (Key==EKeys::Two) Pending.Attack = EMove::Burst;
         Pending.Lock |= Key==EKeys::Tab || Key==EKeys::MiddleMouseButton;
         Pending.Jump |= Key==EKeys::LeftControl || Key==EKeys::RightControl;
-        Pending.Dodge |= Key==EKeys::SpaceBar;
+        if (Key==EKeys::SpaceBar && !Pending.Dodge)
+        {
+            auto Held=[&](int I) -> int
+            {
+                const uint8 Mask=1<<I;
+                return ChangedAxes&Mask ? int((HeldAxes&Mask)!=0) : int(IsInputKeyDown(*Axes[I]));
+            };
+            Pending.Dodge=Pending.HasDodgeInput=true;
+            Pending.DodgeForward=Held(0)-Held(1);
+            Pending.DodgeRight=Held(2)-Held(3);
+        }
         Pending.Mode |= Key==EKeys::H;
         Pending.Reset |= Key==EKeys::F5;
     }
@@ -48,5 +72,6 @@ void ATrainingController::PlayerTick(float DeltaTime)
         Pending.Pitch = Y*FMath::RadiansToDegrees(.0026);
         Body->PlayFrame(Pending,DeltaTime);
     }
+    ChangedAxes=HeldAxes=0;
     Pending = {};
 }

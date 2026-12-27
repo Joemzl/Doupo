@@ -18,6 +18,9 @@ struct FInput
     double Forward = 0, Right = 0, Yaw = 0, Pitch = 0;
     EMove Attack = EMove::Idle;
     bool Jump = false, Dodge = false, Lock = false, Mode = false, Reset = false;
+    // Optional axes at the Space edge. Movement continues to use the live axes.
+    bool HasDodgeInput = false;
+    double DodgeForward = 0, DodgeRight = 0;
 };
 
 struct FRock

@@ -135,6 +135,14 @@ FString Objective(const Doupo::Training::FLoop& S)
     using namespace Doupo::Training;
     const FGuide& G = S.Guide;
     const double Distance = S.Distance();
+    // An early combat chain is optional. Keep the missing lesson visible,
+    // but don't ask for a dodge during an open follow-up window.
+    if (G.Step!=ELesson::Free && G.Step!=ELesson::Finish && G.Step!=ELesson::Complete &&
+        (S.ChainUntil>=0. || S.Following || (S.Move==EMove::Pull && S.Stage==EStage::Travel)))
+    {
+        if (G.Step==ELesson::Retreat && !G.Dodged) return TEXT("可先完成连招，教学还缺后闪");
+        return TEXT("本次接招不推进当前教学");
+    }
     if (G.Step==ELesson::Approach)
     {
         if (!S.Camera.Locked && G.Walked && !G.Turned && Distance<=G.LessonDistance+.0001)
@@ -503,7 +511,7 @@ void ATrainingHUD::DrawHUD()
             Text(TEXT("落地后可闪避"),Center+15,HintY-9,19,Ivory);
         else
         {
-            Key(Center+15,HintY-12,61,TEXT("空格"),Display==ELesson::Retreat);
+            Key(Center+15,HintY-12,61,TEXT("空格"),Display==ELesson::Retreat && !S.Following && S.Stage!=EStage::Travel);
             Text(S.DodgeCD>0 ? FString::Printf(TEXT("%.1f 秒"),FMath::CeilToInt(S.DodgeCD*10)/10.) :
                 FString(TEXT("闪避")),Center+88,HintY-9,19,S.DodgeCD>0 ? Gold : Ivory);
         }
@@ -617,6 +625,24 @@ bool FTrainingPrompts::RunTest(const FString& Parameters)
         Back.Forward = Dodge.Forward = -1;
         Dodge.Dodge = Approach.Lock = true;
         Approach.Forward = Orbit.Right = 1;
+        S.Reset();
+        Play(1.,Approach);
+        Play(.64,Punch); Play(.68,Punch); Play(1.1,Punch);
+        Play(.72,Back);
+        Play(.45,Pull);
+        TestTrue(TEXT("Early Pull cannot simultaneously request a dodge and Burst"),
+            S.Guide.Step==ELesson::Retreat && S.ChainUntil>=0 && RecommendBurst(S) &&
+            !Objective(S).Contains(TEXT("空格")) && Objective(S).Contains(TEXT("缺后闪")));
+        Play(.6,Burst);
+        TestTrue(TEXT("Early chain names the missing tutorial step"),
+            S.Chains==1 && S.Guide.Step==ELesson::Retreat && !S.Guide.Dodged &&
+            S.Guide.Hint.Contains(TEXT("教学还缺后闪")));
+        Play(.6);
+        Play(Dt,Dodge); Play(8.);
+        TestTrue(TEXT("Complete the missing dodge without F5"),RecommendPull(S));
+        Play(.45,Pull); Play(.6,Burst);
+        TestTrue(TEXT("Only the second chain completes the tutorial"),
+            S.Chains==2 && S.Guide.Step==ELesson::Complete);
         // Repeat the real tutorial without F5. A ready skill can still be
         // the wrong recommendation. Near pays the cost but never arrives.
         S.Reset();
