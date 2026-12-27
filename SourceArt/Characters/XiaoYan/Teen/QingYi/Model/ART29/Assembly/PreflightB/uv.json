@@ -1,0 +1,644 @@
+{
+  "max_roundtrip": 0.003242671489715576,
+  "slots": {
+    "Head": 77463,
+    "Cloth": 161653,
+    "Detail": 63950
+  },
+  "source_map": {
+    "Brow_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 288,
+      "has_uv": true
+    },
+    "Brow_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 288,
+      "has_uv": true
+    },
+    "Digit_Index_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 360,
+      "has_uv": true
+    },
+    "Digit_Index_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 360,
+      "has_uv": true
+    },
+    "Digit_Middle_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 360,
+      "has_uv": true
+    },
+    "Digit_Middle_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 360,
+      "has_uv": true
+    },
+    "Digit_Pinky_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 360,
+      "has_uv": true
+    },
+    "Digit_Pinky_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 360,
+      "has_uv": true
+    },
+    "Digit_Ring_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 360,
+      "has_uv": true
+    },
+    "Digit_Ring_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 360,
+      "has_uv": true
+    },
+    "Digit_Thumb_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 276,
+      "has_uv": true
+    },
+    "Digit_Thumb_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 276,
+      "has_uv": true
+    },
+    "Glint_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 1288,
+      "has_uv": true
+    },
+    "Glint_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 1288,
+      "has_uv": true
+    },
+    "Iris_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 1288,
+      "has_uv": true
+    },
+    "Iris_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 1288,
+      "has_uv": true
+    },
+    "LidLower_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 1872,
+      "has_uv": true
+    },
+    "LidLower_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 1872,
+      "has_uv": true
+    },
+    "LidUpper_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 1872,
+      "has_uv": true
+    },
+    "LidUpper_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 1872,
+      "has_uv": true
+    },
+    "Limbus_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 1288,
+      "has_uv": true
+    },
+    "Limbus_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 1288,
+      "has_uv": true
+    },
+    "LipLine": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 288,
+      "has_uv": true
+    },
+    "OrbitalWall_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 3600,
+      "has_uv": true
+    },
+    "OrbitalWall_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 3600,
+      "has_uv": true
+    },
+    "Pupil_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 1288,
+      "has_uv": true
+    },
+    "Pupil_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 1288,
+      "has_uv": true
+    },
+    "QY_BackFlap": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 9792,
+      "has_uv": true
+    },
+    "QY_Belt": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 2983,
+      "has_uv": true
+    },
+    "QY_BootCuff_L": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 5074,
+      "has_uv": true
+    },
+    "QY_BootCuff_R": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 5011,
+      "has_uv": true
+    },
+    "QY_Boot_L": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 10363,
+      "has_uv": true
+    },
+    "QY_Boot_R": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 10111,
+      "has_uv": true
+    },
+    "QY_Collar": {
+      "slots": [
+        "Cloth",
+        "Detail"
+      ],
+      "triangles": 6664,
+      "has_uv": true
+    },
+    "QY_Cord_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 332,
+      "has_uv": true
+    },
+    "QY_Cord_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 332,
+      "has_uv": true
+    },
+    "QY_Cuff_L": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 5308,
+      "has_uv": true
+    },
+    "QY_Cuff_R": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 5310,
+      "has_uv": true
+    },
+    "QY_FacingRear_L": {
+      "slots": [
+        "Detail",
+        "Detail"
+      ],
+      "triangles": 840,
+      "has_uv": true
+    },
+    "QY_Facing_L": {
+      "slots": [
+        "Detail",
+        "Detail"
+      ],
+      "triangles": 840,
+      "has_uv": true
+    },
+    "QY_Forearm_L": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 3226,
+      "has_uv": true
+    },
+    "QY_Forearm_R": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 3312,
+      "has_uv": true
+    },
+    "QY_FrontFlap": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 13766,
+      "has_uv": true
+    },
+    "QY_Head_H35": {
+      "slots": [
+        "Head",
+        "Detail"
+      ],
+      "triangles": 79770,
+      "has_uv": true
+    },
+    "QY_Lining_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 960,
+      "has_uv": true
+    },
+    "QY_Neck": {
+      "slots": [
+        "Cloth",
+        "Detail"
+      ],
+      "triangles": 3483,
+      "has_uv": true
+    },
+    "QY_Palm_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 3058,
+      "has_uv": true
+    },
+    "QY_Palm_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 2972,
+      "has_uv": true
+    },
+    "QY_Ring": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 3200,
+      "has_uv": true
+    },
+    "QY_Sleeve_L": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 7890,
+      "has_uv": true
+    },
+    "QY_Sleeve_R": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 8174,
+      "has_uv": true
+    },
+    "QY_Tail_L": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 7945,
+      "has_uv": true
+    },
+    "QY_Trouser_L": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 20024,
+      "has_uv": true
+    },
+    "QY_Trouser_R": {
+      "slots": [
+        "Cloth"
+      ],
+      "triangles": 20919,
+      "has_uv": true
+    },
+    "QY_Tunic": {
+      "slots": [
+        "Cloth",
+        "Detail"
+      ],
+      "triangles": 18407,
+      "has_uv": true
+    },
+    "RimLower_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 288,
+      "has_uv": true
+    },
+    "RimLower_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 288,
+      "has_uv": true
+    },
+    "RimUpper_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 288,
+      "has_uv": true
+    },
+    "RimUpper_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 288,
+      "has_uv": true
+    },
+    "Sclera_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 4992,
+      "has_uv": true
+    },
+    "Sclera_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 4992,
+      "has_uv": true
+    },
+    "Spark_L": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 1288,
+      "has_uv": true
+    },
+    "Spark_R": {
+      "slots": [
+        "Detail"
+      ],
+      "triangles": 1288,
+      "has_uv": true
+    }
+  },
+  "pieces": {
+    "Sleeve_R": {
+      "first_face": 7614,
+      "near_zero": 560,
+      "routes": 2,
+      "total_mm": 2377.465,
+      "min_px2": 6.0,
+      "negative_winding": 0,
+      "remaining": 0
+    },
+    "Sleeve_L": {
+      "first_face": 7338,
+      "near_zero": 552,
+      "routes": 2,
+      "total_mm": 2122.757,
+      "min_px2": 6.0,
+      "negative_winding": 0,
+      "remaining": 0
+    },
+    "Cuff_R": {
+      "first_face": 4766,
+      "near_zero": 544,
+      "routes": 2,
+      "total_mm": 1486.572,
+      "min_px2": 6.0,
+      "negative_winding": 0,
+      "remaining": 0
+    },
+    "Cuff_L": {
+      "first_face": 4764,
+      "near_zero": 544,
+      "routes": 2,
+      "total_mm": 1486.838,
+      "min_px2": 6.0,
+      "negative_winding": 0,
+      "remaining": 0
+    },
+    "Collar": {
+      "first_face": 5788,
+      "near_zero": 876,
+      "routes": 3,
+      "total_mm": 2035.108,
+      "min_px2": 6.0,
+      "negative_winding": 0,
+      "remaining": 0
+    },
+    "Tail_L": {
+      "first_face": 7555,
+      "near_zero": 390,
+      "routes": 2,
+      "total_mm": 758.917,
+      "min_px2": 6.0,
+      "negative_winding": 0,
+      "remaining": 0
+    },
+    "FrontFlap": {
+      "first_face": 12470,
+      "near_zero": 1296,
+      "routes": 2,
+      "total_mm": 3222.714,
+      "min_px2": 6.0,
+      "negative_winding": 0,
+      "remaining": 0
+    },
+    "BackFlap": {
+      "first_face": 8860,
+      "near_zero": 932,
+      "routes": 1,
+      "total_mm": 2749.08,
+      "min_px2": 6.0,
+      "negative_winding": 0,
+      "remaining": 0
+    }
+  },
+  "rectangles": [
+    {
+      "piece": "Sleeve_R",
+      "x": 8,
+      "y": 8,
+      "width": 2014
+    },
+    {
+      "piece": "FrontFlap",
+      "x": 8,
+      "y": 28,
+      "width": 2013
+    },
+    {
+      "piece": "BackFlap",
+      "x": 8,
+      "y": 48,
+      "width": 2006
+    },
+    {
+      "piece": "Collar",
+      "x": 8,
+      "y": 68,
+      "width": 1873
+    },
+    {
+      "piece": "Sleeve_L",
+      "x": 8,
+      "y": 88,
+      "width": 1795
+    },
+    {
+      "piece": "FrontFlap",
+      "x": 8,
+      "y": 108,
+      "width": 1596
+    },
+    {
+      "piece": "BackFlap",
+      "x": 8,
+      "y": 128,
+      "width": 1272
+    },
+    {
+      "piece": "Cuff_L",
+      "x": 8,
+      "y": 148,
+      "width": 1106
+    },
+    {
+      "piece": "Cuff_R",
+      "x": 8,
+      "y": 168,
+      "width": 1022
+    },
+    {
+      "piece": "Tail_L",
+      "x": 1046,
+      "y": 168,
+      "width": 930
+    },
+    {
+      "piece": "Sleeve_R",
+      "x": 1130,
+      "y": 148,
+      "width": 753
+    },
+    {
+      "piece": "Cuff_R",
+      "x": 8,
+      "y": 188,
+      "width": 753
+    },
+    {
+      "piece": "Sleeve_L",
+      "x": 1296,
+      "y": 128,
+      "width": 689
+    },
+    {
+      "piece": "Cuff_L",
+      "x": 777,
+      "y": 188,
+      "width": 689
+    },
+    {
+      "piece": "Collar",
+      "x": 8,
+      "y": 208,
+      "width": 602
+    },
+    {
+      "piece": "FrontFlap",
+      "x": 1620,
+      "y": 108,
+      "width": 307
+    },
+    {
+      "piece": "Collar",
+      "x": 1897,
+      "y": 68,
+      "width": 44
+    },
+    {
+      "piece": "Tail_L",
+      "x": 1957,
+      "y": 68,
+      "width": 32
+    }
+  ],
+  "shelf_height": 220,
+  "reserved_px": 395680,
+  "seconds": 1.105
+}
