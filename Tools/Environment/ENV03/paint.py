@@ -23,6 +23,7 @@ def repeat(src,width=28):
 def detail(src,n=1024):
     tile=cv2.resize(src,(n,n),interpolation=cv2.INTER_CUBIC)
     return repeat(tile-tile.mean((0,1)))
+from banks import forest_coords, fog_planes, blend_zones
 import cv2
 from PIL import Image
 
@@ -49,20 +50,31 @@ def paint():
     scan=cv2.resize(ridge,(2172,1024),interpolation=cv2.INTER_CUBIC)
     atlas=scan[:,np.rint(u*2171).astype(int)]
     lum=atlas.mean(axis=2,keepdims=True)
-    rear=np.clip((abs(a)-.123)/.042,0,1)[None,:,None].astype('f')
-    rear=rear*rear*(3-2*rear)
+    rear=(1-blend_zones(a*2*np.pi)[:,0])[None,:,None].astype('f')
     haze=np.array([75,115,164],dtype='f')
     atlas=(atlas*.83+lum*.17)*.75+haze*.25
     # Local relief from the insides of painted rock faces and forest slopes.
-    # No painted silhouette is transferred onto another ridge. Fog follows
-    # the measured crest and spills through low saddles; details use fixed angular UV.
-    from mountains import traces
+    # Valley banks are independent of the skyline. Trace positions only clip fog outside the rock.
+    from mountains import traces,height_grid
     def massif(k,height):
         width=8192
         y=np.linspace(0,1,height,dtype='f')[:,None]
         angle=(a*2*np.pi).astype('f')[None,:]
         crest=np.interp(a+.5,np.linspace(0,1,len(traces[k])),traces[k]).astype('f')[None,:]
         delta=y-crest
+        if k!=2:
+            z=5.7-y*21.
+        else:
+            # Front layer uses its preserved ART27 angular mapping; invert the
+            # original six control rows at each azimuth for physical haze height.
+            table=height_grid[k]
+            z=np.empty((height,width),dtype='f')
+            for xi,index in enumerate(np.linspace(0,len(table)-1,width)):
+                j=min(int(index),len(table)-2)
+                t=index-j
+                rows=table[j]*(1-t)+table[j+1]*t
+                assert np.all(np.diff(rows[:,0])>0)
+                z[:,xi]=np.interp(y[:,0],rows[:,0],rows[:,1])
         # All samples are inside ART27 body material. High pass removes any existing horizon.
         forest=ridge[438:683]
         cliff=surfaces[627:,0:627].mean(2)
@@ -78,22 +90,32 @@ def paint():
         u=angle*width/(2*np.pi)
         # Tie rock shear direction and forest frequency to each depth layer.
         strata=project(grain(cliff,19),u*.77+y*275+437*k,820*y-.25*u+210*k)
-        brush=project(grain(forest,12),u*(1.04+k*.18)+232*k,510*y+62*k+15*np.sin(angle*15))
+        bx,by=forest_coords(y,angle,k)
+        leaf_detail=grain(forest,12)
+        margin=np.sin(np.linspace(0,np.pi/2,59))**2
+        ends=(leaf_detail[:,:59]+leaf_detail[:,-1:-60:-1])*.5
+        for border in (leaf_detail[:,:59],leaf_detail[:,-1:-60:-1]):
+            border[:]=ends+(border-ends)*margin
+        # U wraps periodically. V stays in range and is strictly increasing even at the joins.
+        brush=cv2.remap(leaf_detail,np.broadcast_to(bx,by.shape).copy(),by,
+                        cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
         deep=cyclic(32,5,width,height,889+k)
         plane=np.clip(.38+.32*np.sin(angle*7+1.32*k)+.23*deep+.14*fy,0,1)
         face=(strata*13+fx*4)*plane+brush*(1-plane)*10
         lights=13*np.sin(12*angle+k+3*y)+5*deep
         base=np.array([[29,64,103],[42,84,131],[58,102,155]],dtype='f')[k]
         col=base+(face+lights)[:,:,None]*np.array([.72,.93,1.],dtype='f')
-        crest_blur=cv2.GaussianBlur(np.tile(crest,3),(0,1),44)[:,width:2*width]
-        valley=np.clip((crest_blur-crest.mean())*6+.47,0,1)
-        d=y-crest_blur
-        # Use intermittent banks, offsetting the toes of the three slopes.
-        center=[.138,.129,.065][k]+.033*np.sin(angle*9+k)+.009*fy
-        pull=.5+.5*np.cos(angle*7+1.15*k)
-        amount=(.19+.37*pull+.28*valley)*np.exp(-((d-center)/(.056+.027*pull))**2)
-        amount+=.13*np.exp(-((d-center*.44+.035*np.cos(14*angle))/.025)**2)
-        amount=np.clip(amount,0,.79)*np.clip((delta+.007)/.038,0,1)
+        center,drift=fog_planes(angle,k)
+        # Low-frequency cloud banks drift through slopes. Vary density and break
+        # the veil, not its direction. A narrow ramp keeps crests clear.
+        d=z-center
+        depth=.83+.35*drift
+        eddy=cyclic(64,45,width,height,651+k)
+        vapor=cyclic(128,78,width,height,675+k)
+        band=np.exp(-((d+.115*eddy)/depth)**2)
+        density=np.clip(.11+.65*drift+.129*eddy+.077*vapor,0,.78)
+        amount=band*density+.28*np.exp(-((d+1.35+.195*fy)/.63)**2)*(1-drift)
+        amount*=np.clip(delta/(.009 if k!=2 else .019),0,1)
         mist=np.array([[98,146,185],[131,178,212],[121,164,205]],dtype='f')[k]
         result=col*(1-amount[:,:,None])+mist*amount[:,:,None]
         result[:,:8]=result[:,-1:-9:-1]=(result[:,:8]+result[:,-1:-9:-1])*.5
@@ -173,7 +195,14 @@ def paint():
     wear=cv2.GaussianBlur(pore,(3,3),.55)
     soil+=wear[:,:,None]*(.69+shell*.31)[:,:,None]
     soil=soil*(1-patch[:,:,None])+patch[:,:,None]*np.array([146,158,101])
-    save('Loam',soil*(1-edge[:,:,None]*[.146,.078,.086]))
+    loam=soil*(1-edge[:,:,None]*[.146,.078,.086])
+    # Match a narrow border at the cardinal points where the apron exceeds one UV tile.
+    for arr in (loam,loam.swapaxes(0,1)):
+        ends=(arr[:28]+arr[:-29:-1])*.5
+        ramp=np.sin(np.linspace(0,np.pi/2,28))[:,None,None]**2
+        for part in [arr[:28],arr[:-29:-1]]:
+            part[:]=ends+(part-ends)*ramp
+    save('Loam',loam)
 
     w,h=4096,2048
     y,x=np.mgrid[:h,:w].astype('f')

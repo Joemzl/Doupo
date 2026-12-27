@@ -1,0 +1,41 @@
+Orbit180 x820..1110 y155..250; counts sky/near/mid/far/grove/other
+[1237, 0, 0, 26699, 0, 0]
+Far depth m, source rows in patch and absolute ART27 row range
+[65.386, 66.261, 67.03]
+[90.602, 106.151, 122.123]
+[528.602, 544.151, 560.123]
+far pixels out of range %, negative GLB delta V for consecutive far pixels % 0.0 0.0
+x 840 screen Y / layer / depth m / direct ART27 row
+[(155, 2, 66.84, 528.92), (175, 2, 66.85, 534.18), (195, 2, 66.85, 539.43), (215, 2, 66.86, 544.69), (235, 2, 66.87, 549.95), (250, 2, 66.87, 553.89)]
+x 890 screen Y / layer / depth m / direct ART27 row
+[(155, 2, 67.02, 529.09), (175, 2, 66.87, 534.19), (195, 2, 66.84, 539.51), (215, 2, 66.81, 544.84), (235, 2, 66.78, 550.18), (250, 2, 66.75, 554.17)]
+x 952 screen Y / layer / depth m / direct ART27 row
+[(155, -1, inf, None), (175, -1, inf, None), (195, 2, 66.46, 540.64), (215, 2, 66.15, 545.83), (235, 2, 65.95, 551.14), (250, 2, 65.88, 555.22)]
+x 1010 screen Y / layer / depth m / direct ART27 row
+[(155, 2, 66.86, 532.07), (175, 2, 66.4, 537.19), (195, 2, 66.22, 542.47), (215, 2, 66.17, 547.84), (235, 2, 66.12, 553.22), (250, 2, 66.09, 557.24)]
+x 1080 screen Y / layer / depth m / direct ART27 row
+[(155, 2, 66.57, 534.27), (175, 2, 66.14, 539.37), (195, 2, 66.06, 544.7), (215, 2, 66.02, 550.05), (235, 2, 65.97, 555.39), (250, 2, 65.94, 559.38)]
+Per view, visible far layer samples outside ART27 front core and beyond front blend, in percent
+A 3012 0.0 0.0 0.0
+Wide 2621 8.78 0.0 0.0
+Short 2599 6.96 0.0 0.0
+Wide_lock 2031 12.16 0.0 0.0
+Short_lock 1443 12.47 0.0 0.0
+Orbit000 3248 0.0 0.0 0.0
+Orbit030 4131 36.75 12.03 0.0
+Orbit060 3964 65.62 43.84 0.0
+Orbit090 3702 100.0 89.84 0.0
+Orbit120 3250 100.0 100.0 0.0
+Orbit150 4031 100.0 100.0 0.0
+Orbit180 3670 100.0 100.0 0.0
+Orbit210 3936 100.0 100.0 0.0
+Orbit240 3725 100.0 100.0 0.0
+Orbit270 3654 100.0 90.64 0.0
+Orbit300 3653 69.53 57.21 0.0
+Orbit330 3385 38.67 16.07 0.0
+Atlas row change per screen pixel, same-layer consecutive pairs, p10/50/90, at Orbit180
+layer 0 64677 negative percent 0.0 rows/px [0.455, 0.495, 0.538]
+layer 1 111847 negative percent 0.0 rows/px [0.686, 0.78, 0.823]
+layer 2 232656 negative percent 0.0 rows/px [1.02, 1.144, 1.214]
+All UE06 Grove tip deltas from base midpoint in cm
+8268 min, max 4.799 31.134 nonpositive 0

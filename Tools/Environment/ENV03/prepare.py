@@ -132,7 +132,7 @@ for i in range(44):
             add('Stars',p,[1,1,1],np.stack([u,v],2))
         elif i==42:add('Crescent',p,[.74,.9,1.])
 
-shoulder(add)
+shoulder(add,parts['Court'][-1])
 garden(add)
 for x in [-.15,.15]:
     for y in [-.136,.136]:

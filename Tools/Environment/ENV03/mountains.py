@@ -18,6 +18,7 @@ def profile(i):
 
 # UV traces for masks painted from the same physical slopes; do not deform the projected detail.
 traces={}
+height_grid={}
 
 def woodlot(add,grid,k):
     """Short, irregular fir tips on the physical ridges, clustered in saddles."""
@@ -116,8 +117,10 @@ def basin(add):
         assert v.min()>.05 and v.max()<1
         # Separate strips avoid painting distant bright fog on foreground crests.
         if k!=2:
-            v=.48+.454*np.tanh((v-[.723,.567][k])*6.8)
+            v=(5.7-levels)/21.0
+            assert v.min()>.02 and v.max()<.98
         traces[k]=v[:,0].copy()
+        height_grid[k]=np.stack((v,levels),-1)
         v=(v*.5 if k==2 else .5+.25*k+.25*v)
         grid=np.stack((radius*np.sin(a[:,None]),-radius*np.cos(a[:,None]),levels),2)
         grid[-1]=grid[0]

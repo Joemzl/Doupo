@@ -1,6 +1,6 @@
 """Offline seam inspection of immutable UE03 GLBs and actual captured pixels. No engine or device."""
 import json,struct,sys
-version='UE05' if '--ue05' in sys.argv else 'UE04' if '--ue04' in sys.argv else 'UE03'
+version='UE06' if '--ue06' in sys.argv else 'UE05' if '--ue05' in sys.argv else 'UE04' if '--ue04' in sys.argv else 'UE03'
 geometry_only="--geometry-only" in sys.argv
 from pathlib import Path
 import numpy as np
@@ -9,7 +9,7 @@ from PIL import Image
 ROOT=Path(__file__).resolve().parents[3]
 src=ROOT/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit'/version
 shots=ROOT/'Handoff/ENV03'/version/'Shots'
-if geometry_only:shots=ROOT/'Handoff/ENV03/UE03/Shots'
+if geometry_only:shots=ROOT/'Handoff/ENV03'/('UE05' if version=='UE06' else 'UE03')/'Shots'
 eyes={v['name']:v for v in json.loads((shots/'eyes.json').read_text())}
 f=960/np.tan(np.radians(34))
 

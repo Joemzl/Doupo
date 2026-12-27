@@ -5,8 +5,8 @@ from pathlib import Path
 
 root=Path(__file__).resolve().parents[3]
 stage=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
-assert stage.parent==root/'Saved/ENV03' and stage.name in ('Stage','StageB','Night','Night2','Night3','Pass4','Pass4B','Pass4C','Pass5','Pass5B','Pass5C')
-src=root/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE05'
+assert stage.parent==root/'Saved/ENV03' and stage.name in ('Stage','StageB','Night','Night2','Night3','Pass4','Pass4B','Pass4C','Pass5','Pass5B','Pass5C','Pass6','Pass6B','Pass6C')
+src=root/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/UE06'
 dst='/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit'
 manifest=json.loads((src/'manifest.json').read_text())['meshes']
 editor=u.EditorAssetLibrary
@@ -14,7 +14,7 @@ tools=u.AssetToolsHelpers.get_asset_tools()
 levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
 actors=u.get_editor_subsystem(u.EditorActorSubsystem)
 M=u.MaterialEditingLibrary
-textures={'Stone':['Crags','Village','Crown','Hill'],'Summits':['Ridges'],'Bark':['Ancient'],'Loam':['Court'],'Cedar':['TrainingTarget'],'Sky':['Stars']}
+textures={'Stone':['Crags','Village','Crown','Hill'],'Summits':['Ridges'],'Bark':['Ancient'],'Loam':['Court','Apron'],'Cedar':['TrainingTarget'],'Sky':['Stars']}
 emit={'Grove':.84,'Ridges':.69,'Crescent':5.6,'Windows':2.9,'Stars':1.}
 def fetch(name,ext):
     if editor.does_asset_exist(dst+'/'+name):
@@ -67,7 +67,7 @@ def material(key):
         rough.set_editor_property('r',.83)
         assert M.connect_material_property(rough,'',u.MaterialProperty.MP_ROUGHNESS)
         ambient=node(u.MaterialExpressionMultiply,-250,430)
-        ambient.set_editor_property('const_b',{'TrainingTarget':.37,'Crags':.29,'Ancient':.265,'Crown':.28,'Court':.186,'Verge':.23}.get(key,.152))
+        ambient.set_editor_property('const_b',{'TrainingTarget':.37,'Crags':.29,'Ancient':.265,'Crown':.28,'Court':.186,'Apron':.186,'Verge':.23}.get(key,.152))
         assert M.connect_material_expressions(value,'',ambient,'A')
         assert M.connect_material_property(ambient,'',u.MaterialProperty.MP_EMISSIVE_COLOR)
     M.recompile_material(mat)
