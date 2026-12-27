@@ -5,12 +5,16 @@ import json,unreal as u
 
 root = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
 assert root==Path(__file__).resolve().parents[3]/"Saved/TA10/BWear/Wear/QYTest"
-ref = json.loads((root/"reference.json").read_bytes())
+import os
+variant = os.getenv("TA10_SKIN","")
+assert variant in ("","SkinB","SkinD","FaceP1")
+name = "SK_QY_FitB03b" if variant=="FaceP1" else "SK_QY_FitB02" if variant=="SkinD" else "SK_QY_"+(variant or "FitB")
+if variant=="FaceP1":variant="FaceP1b"
+ref = json.loads((root/((name if variant else "reference")+".json")).read_bytes())
 pins = json.loads((root/"pins.json").read_bytes())
 lib = u.EditorAssetLibrary
 dst = "/Game/"+ref["destination"]+"/"
-old = dst.replace("FitB_v01","FitA_v01")
-name = "SK_QY_FitB"
+old = dst.replace("FitB_v01","FitA_v01").replace("FitB_v02","FitA_v01").replace("FitB_v03","FitA_v01")
 file = root/"Content"/ref["destination"]/(name+".uasset")
 sk = lib.load_asset(old+"SK_QY_FitA_Skeleton")
 assert sk
@@ -72,6 +76,6 @@ for f,h in pins.items():
 info = dict(engine=u.SystemLibrary.get_engine_version(),bones=bones,morphs=names,materials=mapping,
             pins=len(pins),sha=sha256(file.read_bytes()).hexdigest(),fbx=ref["fbx"],skeleton=sk.get_path_name())
 if cold:
-    assert info==json.loads((root/"first.json").read_bytes())
-(root/("cold.json" if cold else "first.json")).write_text(json.dumps(info,indent=2))
+    assert info==json.loads((root/(variant+"first.json")).read_bytes())
+(root/(variant+("cold.json" if cold else "first.json"))).write_text(json.dumps(info,indent=2))
 u.log("WEAR PASS cold="+str(cold))

@@ -141,7 +141,7 @@ def readback(rows):
                 m = p.bone.matrix_local.inverted()@v
                 local[p.name] = m.to_quaternion(),m.translation
             poses.append(local)
-        assert len(poses)==round(dur*(60 if k.startswith("Circle") else 120))+1,(label,len(poses))
+        assert len(poses)==round(dur*(60 if k.startswith(("Circle","FreeSide","PassSide")) else 120))+1,(label,len(poses))
         tracks[k] = dur,poses
 
 
