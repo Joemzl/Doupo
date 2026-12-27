@@ -1,0 +1,26 @@
+{
+  "QY_Natural.blend": {
+    "meshes": 60,
+    "keys": {
+      "Digit_Index_L": "Flex_L",
+      "Digit_Middle_L": "Flex_L",
+      "Digit_Ring_L": "Flex_L",
+      "Digit_Pinky_L": "Flex_L",
+      "Digit_Thumb_L": "Flex_L",
+      "Digit_Index_R": "Flex_R",
+      "Digit_Middle_R": "Flex_R",
+      "Digit_Ring_R": "Flex_R",
+      "Digit_Pinky_R": "Flex_R",
+      "Digit_Thumb_R": "Flex_R",
+      "RimUpper_R": "Blink",
+      "RimUpper_L": "Blink",
+      "RimLower_R": "Blink",
+      "RimLower_L": "Blink",
+      "LidUpper_R": "Blink",
+      "LidUpper_L": "Blink",
+      "LidLower_R": "Blink",
+      "LidLower_L": "Blink"
+    },
+    "packed_maps": 6
+  }
+}
