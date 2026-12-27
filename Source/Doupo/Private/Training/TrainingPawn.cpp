@@ -148,9 +148,12 @@ void ATrainingPawn::BeginPlay()
             // HUD is up. A subpixel plane can be culled before its first draw.
             StrokeMaterial->SetScalarParameterValue(TEXT("Gain"),0.f);
             StrokeMaterial->SetScalarParameterValue(TEXT("Phase"),0.f);
+            FMinimalViewInfo View;
+            CalcCamera(0,View);
+            const FVector Normal=View.Rotation.Vector();
             PalmStroke->SetWorldTransform(FTransform(
-                FRotationMatrix::MakeFromXZ(Loop.Camera.Angles.RotateVector(FVector::RightVector),
-                    -Loop.Camera.Angles.Vector()).ToQuat(),Prime,FVector(.46,.24,1.)));
+                FRotationMatrix::MakeFromXZ(View.Rotation.RotateVector(FVector::RightVector),
+                    -Normal).ToQuat(),View.Location+Normal*150.,FVector(.46,.24,1.)));
             PalmStroke->SetVisibility(true);
         }
         Thread->SetWorldLocation(FVector(0,100,4));
@@ -299,14 +302,7 @@ void ATrainingPawn::EndStroke(const TCHAR* Reason)
     if (StrokeBorn>=0 && Replay)
         UE_LOG(LogTemp,Display,TEXT("M1Stroke frame=%d visible=0 reason=%s born=%.6f"),Frame,Reason,StrokeBorn);
     StrokeBorn=-1;
-    if (PalmStroke)
-    {
-        // Diagnostic A/B for the first visible Burst. Keep the primed
-        // scene proxy at zero gain only up to the first emitted stroke.
-        if (RetainStroke && StrokeMaterial)
-            StrokeMaterial->SetScalarParameterValue(TEXT("Gain"),0.f);
-        else PalmStroke->SetVisibility(false);
-    }
+    if (PalmStroke) PalmStroke->SetVisibility(false);
 }
 
 void ATrainingPawn::StartStroke(const FCue& C, FVector End)
@@ -343,7 +339,6 @@ void ATrainingPawn::StartStroke(const FCue& C, FVector End)
     const double Span=FMath::Min(D-14.,52.)*(.70+.30*Weight);
     const FVector X=(End-Hand)/D, Center=Hand+X*(9.+Span*.5);
     PalmStroke->SetWorldTransform(FTransform(FRotationMatrix::MakeFromXZ(X,POV.Location-Center).ToQuat(),Center,FVector(.01*Span,.24,1.)));
-    RetainStroke=false;
     StrokeBorn=Loop.Real;
     StrokeMaterial->SetScalarParameterValue(TEXT("Gain"),Gain);
     StrokeMaterial->SetScalarParameterValue(TEXT("Phase"),0);
@@ -737,8 +732,7 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
                 StrokeMaterial->SetScalarParameterValue(TEXT("Gain"),1.f);
                 StrokeMaterial->SetScalarParameterValue(TEXT("Phase"),.12f);
                 PalmStroke->SetVisibility(true);
-                RetainStroke=Replay && Study && FParse::Param(FCommandLine::Get(),TEXT("M1KeepStroke"));
-                UE_LOG(LogTemp,Display,TEXT("M1StrokeWarm run=%s frames=6 keep=%d"),*RunIdentity,RetainStroke);
+                UE_LOG(LogTemp,Display,TEXT("M1StrokeWarm run=%s frames=6 center=%s"),*RunIdentity,*PalmStroke->GetComponentLocation().ToString());
             }
             // Re-prime once after streaming. A long load can outlive a burst.
             for (auto& Part : FX)
