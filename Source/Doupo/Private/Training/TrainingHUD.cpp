@@ -130,6 +130,13 @@ FVector2D EdgeDirection(bool InFront,FVector2D Point,double W,double H,bool Righ
         FVector2D(X<0 ? -1. : 1.,0.);
 }
 
+bool RecommendDodge(const Doupo::Training::FLoop& S)
+{
+    using namespace Doupo::Training;
+    return S.Guide.Step==ELesson::Retreat && !S.Guide.Dodged && S.CanDodge() &&
+        S.ChainUntil<0. && !S.Following && (S.Camera.Locked || (S.Aim() | (S.T-S.P).GetSafeNormal2D())>=.77);
+}
+
 FString Objective(const Doupo::Training::FLoop& S)
 {
     using namespace Doupo::Training;
@@ -172,9 +179,15 @@ FString Objective(const Doupo::Training::FLoop& S)
             return TEXT("按 Tab 对准木桩，再点左键出拳");
         return TEXT("面向木桩，每拳命中后再点左键");
     }
-    if (G.Step==ELesson::Retreat && S.Airborne) return TEXT("落地后再按空格闪避");
+    if (G.Step==ELesson::Retreat && !G.Dodged && S.Airborne) return TEXT("落地后补后闪");
     if (DisplayLesson(S)==ELesson::Punch)
         return TEXT("三拳命中，准备向后闪避");
+    if (G.Step==ELesson::Retreat && !G.Dodged && !S.CanDodge())
+    {
+        if (S.Stage==EStage::Dodge) return TEXT("闪避中");
+        return S.Stage==EStage::Ready || S.Stage==EStage::Recovery ?
+            TEXT("等待闪避冷却结束，再补后闪") : TEXT("收招后补后闪");
+    }
     if (G.Step==ELesson::Retreat || G.Step==ELesson::Pull)
     {
         const auto Advice=PullHint(S);
@@ -501,7 +514,9 @@ void ATrainingHUD::DrawHUD()
     }
     else if (!G.Hint.IsEmpty())
     {
-        Text(G.Hint,Center,HintY-11,21,Complete ? Jade : Ivory,true);
+        const bool ShowDodge = G.HintEvent=="MissedDodge" && RecommendDodge(S);
+        Text(G.Hint,Center-(ShowDodge ? 36 : 0),HintY-11,ShowDodge ? 18 : 21,Complete ? Jade : Ivory,true);
+        if (ShowDodge) Key(Center+99,HintY-12,61,TEXT("空格"),true);
     }
     else
     {
@@ -511,7 +526,7 @@ void ATrainingHUD::DrawHUD()
             Text(TEXT("落地后可闪避"),Center+15,HintY-9,19,Ivory);
         else
         {
-            Key(Center+15,HintY-12,61,TEXT("空格"),Display==ELesson::Retreat && !S.Following && S.Stage!=EStage::Travel);
+            Key(Center+15,HintY-12,61,TEXT("空格"),RecommendDodge(S));
             Text(S.DodgeCD>0 ? FString::Printf(TEXT("%.1f 秒"),FMath::CeilToInt(S.DodgeCD*10)/10.) :
                 FString(TEXT("闪避")),Center+88,HintY-9,19,S.DodgeCD>0 ? Gold : Ivory);
         }
@@ -633,7 +648,34 @@ bool FTrainingPrompts::RunTest(const FString& Parameters)
         TestTrue(TEXT("Early Pull cannot simultaneously request a dodge and Burst"),
             S.Guide.Step==ELesson::Retreat && S.ChainUntil>=0 && RecommendBurst(S) &&
             !Objective(S).Contains(TEXT("空格")) && Objective(S).Contains(TEXT("缺后闪")));
-        Play(.6,Burst);
+        Play(Dt,Burst);
+        for (int N=0; !S.Chains && N<Hz; ++N) Play(Dt);
+        TestTrue(TEXT("No Space prompt during an early Burst hit"),
+            S.Stage==EStage::Active && !RecommendDodge(S) && Objective(S).Contains(TEXT("收招后")));
+        FLoop Previous=S;
+        for (int N=0; !S.CanDodge() && N<Hz; ++N) { Previous=S; Play(Dt); }
+        TestTrue(TEXT("Exact HUD edge for the missed dodge"),
+            !RecommendDodge(Previous) && !Objective(Previous).Contains(TEXT("空格")) &&
+            S.Stage==EStage::Recovery && RecommendDodge(S) && Objective(S).Contains(TEXT("空格")));
+        Previous.Advance(Dodge,Dt);
+        FLoop Accepted=S;
+        Accepted.Advance(Dodge,Dt);
+        TestTrue(TEXT("Last active edge rejected without buffering, first recovery edge accepted"),
+            Previous.Stage==EStage::Recovery && Previous.DodgeCD==0 && Previous.Buffer==EMove::Idle &&
+            Previous.Events.ContainsByPredicate([](const FCue& C){ return C.Kind=="DodgeDenied"; }) &&
+            Accepted.Stage==EStage::Dodge && Accepted.DodgeCD>0);
+        TestTrue(TEXT("Do not ask for another dodge during the retreat"),
+            !RecommendDodge(Accepted) && Objective(Accepted)==TEXT("闪避中"));
+        Previous.Advance({},Dt);
+        TestTrue(TEXT("Rejected dodge cannot fire later"),Previous.Stage!=EStage::Dodge && Previous.Guide.Hint.IsEmpty());
+        FLoop Blocked=S;
+        Blocked.DodgeCD=.2;
+        TestTrue(TEXT("Cooldown suppresses Space"),!RecommendDodge(Blocked) && Objective(Blocked).Contains(TEXT("冷却")));
+        Blocked=S;
+        Blocked.Airborne=true;
+        TestTrue(TEXT("Air suppresses Space"),!RecommendDodge(Blocked) && Objective(Blocked).Contains(TEXT("落地")));
+        UE_LOG(LogTemp,Display,TEXT("M1DodgeGate hz=%d recovery=%.6f activeDenied=%d firstAccepted=%d"),
+            Hz,S.Real,Previous.DodgeCD==0,Accepted.Stage==EStage::Dodge);
         TestTrue(TEXT("Early chain names the missing tutorial step"),
             S.Chains==1 && S.Guide.Step==ELesson::Retreat && !S.Guide.Dodged &&
             S.Guide.Hint.Contains(TEXT("教学还缺后闪")));

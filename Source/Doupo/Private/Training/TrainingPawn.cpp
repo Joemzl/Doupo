@@ -907,6 +907,11 @@ void ATrainingPawn::Capture(double Delta)
                 (Case==2 && Age>=4. && Age<4.50) || (Case==3 && Age>=.3 && Age<2.10);
         }
     }
+    if (Study && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1OmitProof")))
+    {
+        const double T=2.*Frame/MotionSpan;
+        Snap=Frame%(MotionSpan/4)==0 || (T>=4.7 && T<=6.4) || (T>=13. && T<=14.3);
+    }
     if (Study && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1ResourceProof")))
     {
         const double T=2.*Frame/MotionSpan;
