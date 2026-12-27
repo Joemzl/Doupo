@@ -29,6 +29,25 @@ class Index(unittest.TestCase):
         for case in ix.CASES:
             self.assertEqual(out.getvalue().split("待补反例")[0].count("\n"+case+" "), 1)
 
+    def test_approach(self):
+        # 仅用于离线错例，不能证明普通入口提示或解除帧。
+        lines = []
+        for hz,x,y,d,drift in [(30,346.442,-393.019,396.583,5.0548),
+                               (60,346.475,-392.960,396.583,5.1742),
+                               (120,346.492,-392.930,396.584,5.2333)]:
+            for side,p,gap,slide in [(1,f"({x},{y})",d,drift),(-1,"(-194.034,-375.452)",261.596,0)]:
+                lines += [f"LogTemp: Display: M1Approach hz={hz} side={side} p={p} d={gap} blocked=1 drift={slide}",
+                          f"LogTemp: Display: M1ApproachExit hz={hz} side={side} d=66.000 blocked=0 step=2"]
+        raw = "\n".join(lines)
+        self.assertEqual(ix.approach(raw)[120,-1],[11,12])
+        for old,bad in [(lines[-1],""),(lines[0],lines[0]+"\n"+lines[0]),("side=-1","side=1"),
+                        ("blocked=1","blocked=0"),("blocked=0","blocked=1"),("step=2","step=1"),
+                        ("d=66.000","d=261.596"),("346.442","345.780"),("d=396.583","d=396.183"),
+                        ("drift=5.0548","drift=0"),("blocked=1","blocked=1 bypass=1")]:
+            self.assertIn(old,raw)
+            with self.subTest(old=old),self.assertRaises(ValueError):
+                ix.approach(raw.replace(old,bad,1))
+
     def test_entry(self):
         for src, bad in [("trial=1 hidden=6","trial=1 hidden=0"), ("players=1 targets=1","players=1 targets=2"),
                          ("M1Ready streamWait=7 replay=0","M1Ready streamWait=7 replay=1"),
