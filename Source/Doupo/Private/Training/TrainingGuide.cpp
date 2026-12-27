@@ -39,19 +39,24 @@ void FGuide::OnCue(const FCue& C)
     // Its own miss must not replace the explanation before it can be read.
     if (Event==TEXT("Start") && C.Move==EMove::Burst && InterruptedAt>=0 && C.Real-InterruptedAt<=.40)
     {
-        Prompt(TEXT("接招时间已过，重新牵引再接招"),C.Real);
+        Prompt(Reason==EChainBreak::Expired ? TEXT("接招时间已过，退开再用吸掌") :
+            TEXT("连招中断，退开再用吸掌"),C.Real);
     }
     else if (Event==TEXT("Start") && C.Real!=InterruptedAt)
     {
         InterruptedAt = -1;
+        Reason = EChainBreak::None;
         Hint.Reset();
     }
     if (Event==TEXT("Miss") && C.Move!=EMove::Pull && InterruptedAt<0) Prompt(TEXT("挥空了，靠近并面向木桩"),C.Real);
     if (Event==TEXT("Interrupted"))
     {
         InterruptedAt = C.Real;
+        Reason = C.Cause;
         if (Step==ELesson::Finish) Step = ELesson::Pull;
-        Prompt(TEXT("连招中断，退开再用吸掌"),C.Real);
+        Prompt(Reason==EChainBreak::Miss ? TEXT("接招挥空，靠近并面向木桩") :
+            Reason==EChainBreak::Expired ? TEXT("接招时间已过，退开再用吸掌") :
+            TEXT("连招中断，退开再用吸掌"),C.Real);
     }
     if (Step==ELesson::Punch)
     {

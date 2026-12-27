@@ -98,16 +98,16 @@ FVector FLoop::Aim() const
     return Camera.Locked ? (T-P).GetSafeNormal2D() : FRotator(0,Camera.Yaw,0).Vector();
 }
 
-void FLoop::Emit(FName Kind)
+void FLoop::Emit(FName Kind, EChainBreak Cause)
 {
-    const FCue Cue{Kind,Move,Round,Id,Clock,Real,Qi,Regen,Distance(),Feet(),T,Facing,Hits,Damage};
+    const FCue Cue{Kind,Move,Round,Id,Clock,Real,Qi,Regen,Distance(),Feet(),T,Facing,Hits,Damage,Cause};
     Events.Add(Cue);
     Guide.OnCue(Cue);
 }
 
-void FLoop::CancelChain()
+void FLoop::CancelChain(EChainBreak Cause)
 {
-    if (ChainUntil>=0 || Following) Emit(TEXT("Interrupted"));
+    if (ChainUntil>=0 || Following) Emit(TEXT("Interrupted"),Cause);
     ChainUntil = -1;
     Following = false;
 }
@@ -228,7 +228,7 @@ void FLoop::Miss(FName Reason)
 {
     Emit(Reason);
     if (Reason!=TEXT("Miss")) Emit(TEXT("Miss"));
-    CancelChain();
+    CancelChain(EChainBreak::Miss);
 }
 
 void FLoop::Resolve()
@@ -370,7 +370,7 @@ void FLoop::Advance(const FInput& In, double Dt)
     // Consume the real remainder with the new rate, including buffered starts at frame end.
     for (int Guard=0; Guard<48; ++Guard)
     {
-        if (ChainUntil>=0 && Clock>ChainUntil+Eps) CancelChain();
+        if (ChainUntil>=0 && Clock>ChainUntil+Eps) CancelChain(EChainBreak::Expired);
         if (PunchUntil>=0 && Clock>PunchUntil+Eps)
         {
             LastPunch = 0;
