@@ -1,0 +1,12 @@
+{
+  "QY_Belt": {
+    "texels": 48338,
+    "faces": 2983,
+    "normal_min": 0.9823950433041715
+  },
+  "QY_Tail_L": {
+    "texels": 154230,
+    "faces": 7945,
+    "normal_min": 0.9661054588259369
+  }
+}
