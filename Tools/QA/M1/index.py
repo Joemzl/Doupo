@@ -32,7 +32,7 @@ CASES = {
     "B5": ("M1Boundary", [], "最早接招见自由轮。补 1.00/1.01 战斗秒，0.01/0.20 真实秒、顿帧替换与 Expired 的双钟和按键"),
     "B6": ("M1Practice", [26,34,35], "近身、背向空崩与插闪。补直接空放及各空招冷却"),
     "B7": ("M1Limits", [], "阈值摘要。补冷却、缺气拒绝前后余额与计时、提示及恢复重试"),
-    "B8": ("M1Practice", [24,35], "牵引中 H、同帧打断。补锁定 H→H→侧移，提示保留/清除、背向纠错和同局补练"),
+    "B8": ("M1Practice", [24,35], "牵引中 H、同帧打断。补走近绕岩、锁定 H→H→侧移、提示清除、背向纠错和同局补练"),
     "B9": ("M1Cross", [2,3,4,5,13,14,15], "跨落地和空闪。补实衣拳带与接触画面"),
     "C1": ("", [25,34], "补同版原速、有效手、空招与断线、特效逐帧和位移来源"),
     "C2": ("M1PIE session", [], "固定回放只证明顺序。实时原片同版性见下，真人另验"),
@@ -44,6 +44,18 @@ CASES = {
 
 
 FOLLOW_UP = (
+    "B8 走近｜教学 F5→H，鼠标不动，D 2/3s、W 7/6s，松开，点 Tab、H，再 W。"
+    "30/60/120 Hz 分别为 20/40/80 和 35/70/140 帧。右岩顶住 2.5s 后 d≈396.58，"
+    "另留 10s 终点 (345.78,-394.20)。缓慢贴岩滑动仍须提示 A，A 半秒再 W 应进三拳。",
+    "B8 反侧｜起手 D 换 A，左中夹角 (-194.03,-375.45) d≈261.60。"
+    "D 0.5s 再 W 0.6s 仍堵，不能撤提示。改 A 0.5s 再 W 1.5s，另测持续 A 到提示切回 W 后再 W。",
+    "B8 中岩｜自由 D 0.2s、W 1.5s、A 0.2s。点 Tab、H 后直按 W 可滑过，不能误报。"
+    "另从同点不锁、控制 yaw≈102.78° 对准中岩背面，H 返回再 W，约 (-12.65,-494.16)。"
+    "先引导 Tab，锁定后不重复教锁定，恢复通路再走近。偏离靶向及中线直走不报绕岩。",
+    "B8 提示｜普通入口录按键、轮号、位置、d、锁定、步骤和 HUD，对齐 ApproachBlocked / ApproachClear。"
+    "顶住、错误侧移、松键不靠超时清除。可达后恢复走近，进三拳后不残留。"
+    "受阻时 H→H 分测松键与持续 W，保留锁和场面，回教学重新检测，贴靶重入先侧移。"
+    "两模式 F5 清旧提示并保留模式，脱困后完成五步。H/F5 重置提示可无 Clear 事件。",
     "B8 绕岩｜锁定 d66 三拳收招，D 0.40s 后 S+Space 持续 S。保留 (-153.54,-288.55) d177.24 附近失败点、10s 停留与 1.8s 后 HUD，D 脱困续练及普通直退对照。",
     "B5/B8 落空｜F5 后 0s 按 1，0.20s 起按住 S，1.10s 按 2。查 d430→380 与 346 上限，记录提示、空招成本，同刻不按 S 对照 85。",
     "B5/B8 晚一帧｜到位后 60Hz 1.350s 或 30Hz 1.367s 按 2，查 Interrupted→Start、85 无 Chain、提示持续与新一轮清除。时间从按 1 算。",
@@ -53,6 +65,40 @@ FOLLOW_UP = (
 
 DEFAULTS = {"reach=110", "stop=66", "shoulder=45", "arm=480", "lockarm=580",
             "height=170", "pitch=-14", "far=0", "close=0"}
+
+
+def approach(raw):
+    """CloseOrbit 两侧走近。只验两次采样，首个提示及解除帧仍需逐帧记录。"""
+    # 1.5→2.5 秒的切向漂移与 10 秒终点分开。按三岩轮廓、40 cm 胶囊和滑移独立复算。
+    right = {30:(346.442,-393.019,5.0548),60:(346.475,-392.960,5.1742),
+             120:(346.492,-392.930,5.2333)}
+    expected = {(hz,sign) for hz in right for sign in (1,-1)}
+    pairs = {}
+    for line,text in enumerate(raw.splitlines(),1):
+        m = re.search(r"LogTemp: Display: (M1Approach(?:Exit)?) (.*)",text)
+        if not m:
+            continue
+        kind,body = m.groups()
+        r = qa.fields(re.findall(r"(\w+)=(\S+)",body))
+        key = int(r["hz"]),int(r["side"])
+        require(key in expected, f"B8 L{line} 未识别的走近档位或方向")
+        if kind=="M1Approach":
+            require(key not in pairs and r["blocked"]=="1", f"B8 L{line} 重复或漏报受阻")
+            if "bypass" in r:
+                require(r["bypass"]=="-1",f"B8 L{line} 未引导 A 绕行")
+            x,y,drift = right[key[0]] if key[1]==1 else (-194.034,-375.452,0.)
+            p = point(r["p"])
+            close(math.dist(p,(x,y)),0,.02)
+            close(r["d"],math.dist(p,(0,-200)),.002)
+            close(r["drift"],drift,.02)
+            pairs[key] = [line]
+        else:
+            require(len(pairs.get(key,()))==1 and r["blocked"]=="0" and r["step"]=="2",
+                    f"B8 L{line} 脱困顺序、提示或步骤错误")
+            close(r["d"],66)
+            pairs[key].append(line)
+    require(set(pairs)==expected and all(len(v)==2 for v in pairs.values()),"B8 双侧三档走近记录缺失")
+    return pairs
 
 
 def lesson(tags):
@@ -273,6 +319,10 @@ def review(root, build, recordings=None, normal=None):
             tags = qa.read_log(raw)
             print(path.name, qa.hash_file(path))
             if "-" not in name:
+                if "Display: M1Approach" in raw:
+                    print("  B8 (Hz,侧) 受阻/脱困行号",approach(raw),"｜解除时点与 HUD 另验")
+                else:
+                    print("  B8 缺双侧走近原始记录")
                 ids.extend(entry(raw, build, name=="EnglishCI"))
                 print("  自动化视口", qa.telemetry(raw,"M1Mouse")[0], "仅模拟按键，夹具", "-m1fixture" in tags["engine"][0])
                 if name=="Automation":
