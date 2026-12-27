@@ -106,9 +106,9 @@ def preview():
     if surface:
         (folder/"player.json").write_text(json.dumps(records,indent=2))
         u.SystemLibrary.execute_console_command(world,"ListTextures")
-    if surface in ("Auto","Full","Warm") and os.getenv("TA10_TURN")=="1":
+    if surface in ("Auto","Full","Warm","MoonCold") and os.getenv("TA10_TURN")=="1":
         # Isolated yaw sweep. Keep the UE08 camera fixed while the actor rotates.
-        assert surface in ("Auto","Full","Warm")
+        assert surface in ("Auto","Full","Warm","MoonCold")
         out=folder/"Turn"
         out.mkdir(exist_ok=True)
         timeline=[]
