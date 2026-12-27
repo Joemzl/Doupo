@@ -1,6 +1,8 @@
 # TrialB 与实际 Hem03 双修 · ANIM-03 交接
 
-萧炎 · 少年期 · 青衣，第一章 1-3。供 TA-10、ART-29、CL-12 和制作人试身。**最小通过档为 16°，按近身自然摆臂优先试 CloseArm，18° Swing 留回退。** 不要叠加两条。若角色与 TA 已选用 Swing，则先保持已测组合，换档须与同版实衣一起核对。
+> PM-28 已选 TA-10 307af89 的 Swing 18°。真实连续驱动复现 16° 九处手衣相交，CloseArm 只留旧对照。见 [最新复核](STEP.md#试穿驱动索引)。
+
+萧炎 · 少年期 · 青衣，第一章 1-3。供 TA-10、ART-29、CL-12 和制作人试身。旧驱动初测结论：**最小通过档为 16°，按近身自然摆臂优先试 CloseArm，18° Swing 留回退。** 不要叠加两条。若角色与 TA 已选用 Swing，则先保持已测组合，换档须与同版实衣一起核对。
 
 - [CloseArm.blend](CloseArm.blend) SHA-256 03367a3d05ce61f60170ee7bc1787cec602b18faa885e4241d879ac985e90d73。A_QY_RunStartCloseArm → RunStart，A_QY_RunCloseArm → Run。保留原 RunStop。沿 [SWING.md](SWING.md) 的 13 / 37 样本、速度、手型和时钟。仅 upperarm_l。没有写取段表、公共骨架、角色岗和 TA 文件。
 - 输入为 7b34449 同一试身、TA 八件连续 update(14) 后对 ART-29 的 Assembly/Hem03/Hem03.blend 增量只施加一次。实物散列 5db1a46a6ede520985e50fddfbc15ee063dfec6331bf29561f40cc89e42d8765。仅前摆、补边、内衬，未额外挪带尾或腰封。腕线按 TA 帧序。 [三排双修对比](Joint.jpg) 从上至下原、16°、18°，对应 f18。16° 左腕 X 250.70 mm，较原外移 92.49 mm，比 18° 收回 11.12 mm。
