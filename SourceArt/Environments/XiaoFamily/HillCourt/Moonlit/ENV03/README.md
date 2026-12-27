@@ -10,9 +10,33 @@
 | SparkRuntime/runtime/feature-plugins/age-genesis | lazy-tools.json 列 66 项，包括 project_create、project_open、modelling_validate、modelling_run_graph、write_mtlx_material、build_scene、inspect_scene_batch、export_scene、export_scene_model，后者有 portable / age 两种 profile | runtime.json 包装清单 0.1.0，随附 genesis/server.zip 内 AGE Genesis (lite) 清单 0.1.14。ART-10 文档记录的 0.2.10 及旧导出 SDK 0.2.4 均不能证明当前会话运行版。feature list --all 无 Genesis 单项，待会话实际发现工具 |
 | sparkn provider list | openai-codex，type=openai_chatgpt，9 模型，source=oauth。当前默认 gpt-6.3-astra | 认证路径可见，未显示个人或团队结算归属。未改默认值 |
 | sparkn tasks connect 指定本目录及 openai-codex/gpt-6.2-astra | gateway、runtime、project、model 均 ready。model_call 为 unverified，code 为 model_call_not_probed | 仅检查绑定和本地认证前置，不产生付费探测；当前会话推荐状态、服务端模型权与实际扣量未核实 |
-| Codex 官方客户端用量查询 | 本机登录的 ChatGPT 账户返回计划标识 prolite，codex 7 天窗口已用 8%，余 92%，ordinaryUsageAllowed 为真；第二窗口未返回 | 此为账户共享快照。无法从 AGE 返回字段确认同一计费账户、该模型和 Genesis 是否共用此窗口。CLI 未显示本工作流额度、单价或附加用量。实际归属、成本及剩余额度均未知 |
+| Codex 官方客户端用量 | 个人类型订阅，普通用量可用 | 仅指该客户端当前工作区。未取得 AGE 的 OpenAI OAuth 所属工作区类型，无法证明这两处共享同一份个人额度 |
 
-21:16 授权仅覆盖审核后的场景设计和布局给 AGE Studio / Genesis 及其个人订阅模型。不得带仓库、漫画原件或账号资料。不得用付费试跑验证归属。由制作人核对 AGE 侧对应个人订阅工作区、模型可用性、工作流和插件是否另计、用量窗口和余额。没有明确覆盖则继续暂停。禁止团队积分、充值、购买素材、额外生成或更换渠道。
+## 订阅归属补查 · 2026-12-27 北京时间 21:32
+
+**结论：本机程序建模路径有实物支持，个人订阅结算仍待核对。** 暂不提交。缺两项证据，不要求预估精确扣量。
+
+1. AGE Studio → 账号 → 设置 → 模型。供应商区域的 OpenAI OAuth 已启用，展开可见已启用的 OpenAI Codex GPT-6.2 系列。额度区域仅列 AGE 体验额度、司内额度。这里没有展示该 OAuth 的个人 / 团队工作区，也没有把任一额度栏与此供应商绑定。不能凭并列展示认定扣司内额度，也不能凭 OAuth 认定扣个人套餐。需要该连接已有的个人工作区类型及“使用 ChatGPT 套餐”提示，或对应的官方工作区用量归属记录。只核类型，不交账号标识。
+2. AGE Studio → 场景搭建 → Genesis。账号菜单可见“员工账号”，设置页管理场景目录。随包文档说明场景工具可通过 Studio 的员工身份核验，云资产检索为另一条能力。员工身份核验与 OpenAI 模型路由分开。所查界面和随包资料没有标明本机建模、隔离检查和 portable 导出是否另扣员工、团队或体验积分。需产品方已有权益说明或对应工作区的服务范围确认这几项不另扣费。未进入司内额度中心、未查询身份资料、未触发登录或付费探测。
+
+[OpenAI 认证说明](https://developers.openai.com/codex/auth)列出 ChatGPT 订阅登录和 API 密钥两条路径。[第三方应用套餐使用说明](https://developers.openai.com/siwc/ui-ux-guidelines)区分适用请求的 ChatGPT 套餐和应用自身服务收费。两份文档均未认证此 AGE 连接或 Genesis 权益。
+
+### 旧作业实际用量来源
+
+只对历史 ART-10 修订 2 的本机 events2.txt 末次 run_finished 与 receipt2.txt 关联，未累加重复快照。唯一记用量节点为 scene，实际模型 openai-codex/gpt-6.2-astra；run.usage 与该节点 usage 完全一致。普通输入、缓存读取和输出有量，缓存创建未记量。结构化记录没有第二个模型节点、结算工作区或收费字段。仅证明工作流记录的模型用量，不能排除插件侧单独计费。ENV-03 尚无运行或用量回执。
+
+### 程序建模和云资产的边界
+
+依据安装包 SparkRuntime/genesis/server.zip 内 README.md、SCENE-DELIVERY.md、随附 feature-plugins/age-genesis/lazy-tools.json 及历史产物，复查时不执行入口。
+
+| 步骤 | 执行位置与证据 |
+| --- | --- |
+| 新建和建模 | 本机 MCP 在独立工程写 src/scene.ts 和配置。modelling_validate、modelling_run_graph 使用 Lite 节点算子，保留图、报告和加载模块。旧图实际为两个 Cylinder 和一个 Icosphere。write_mtlx_material 的 model 是表面着色模型枚举，可直接用常量或 MaterialX XML，无需再调用生成模型 |
+| 构建和预览 | build_scene 使用随包 SDK 编译本机工程，inspect_scene 对最近构建隔离渲染。旧构建 dependencies.json 的 offline 为真，asset-validation.json 的 source.assets 为空，源码入口未见云材质或云 HDRI 加载。场景预览可回传给 Agent，仍可能计入该模型输入。离线构建能力不等于工具免身份核验 |
+| 导出 | 随包 scene-delivery 和 scene-export-sdk 执行导出。指定本地候选目录及 portable 输出，保留关联文件，不执行自动 UE 导入。旧件的摘要与警告见下文 |
+| 另行服务 | MCP 支持云模型、云材质、HDRI 搜索及导入。随包说明的默认策略为模型按上下文自动、材质开启、HDRI 关闭。默认允许检索不代表本次已检索。未看到上述程序路径强制租用素材或调用第二个生成模型的要求，也未核实云资产价格和授权 |
+
+**放行后仅限已授权的场景设计与布局。** 工作流另存副本应明确仅用本机节点图、常量或自写 MaterialX、随包 SDK 和已核准的个人订阅 Agent。禁用云检索意图，跳过 search_assets、inspect_asset、import_asset、云材质/HDRI、第三方生成及采购；不修改全局设置，不代填用户授权理由。若插件要求额外登录、云资源、切换渠道、积分或结算不明则停止。project_create 明确 parentDir，后续明确 projectDir，导出显式指定 outputDirectory，均指向已核准的独立位置。禁止传仓库、漫画原件或账号资料。
 
 ## 交接和放行后步骤
 
