@@ -1,0 +1,239 @@
+{
+  "A": {
+    "sha256": "74dd82c54dabe513d8fa3c2791fe7d3d826037adcdc8063a2137a2c3e863e23b",
+    "soil": {
+      "old": [
+        59.47,
+        4.71,
+        0.048181
+      ],
+      "new": [
+        125.16,
+        9.98,
+        0.210784
+      ],
+      "display_stops": 2.129
+    },
+    "zenith_strip": {
+      "old": [
+        25.48,
+        5.88,
+        0.01322
+      ],
+      "new": [
+        28.21,
+        5.57,
+        0.016342
+      ],
+      "display_stops": 0.306
+    }
+  },
+  "B220": {
+    "sha256": "c65d03e9b8c328828dbccc7b8ae56f46e2d1af74330ae3a3c3125adec6fd4baa",
+    "soil": {
+      "old": [
+        58.46,
+        6.51,
+        0.046909
+      ],
+      "new": [
+        122.98,
+        13.06,
+        0.204262
+      ],
+      "display_stops": 2.122
+    },
+    "zenith_strip": {
+      "old": [
+        25.48,
+        5.88,
+        0.013221
+      ],
+      "new": [
+        28.21,
+        5.58,
+        0.016343
+      ],
+      "display_stops": 0.306
+    }
+  },
+  "B170": {
+    "sha256": "7d79cf48a7bae6162bae84e6199709b9e83df4aff2c6eadf3ae459ae6292a513",
+    "soil": {
+      "old": [
+        57.13,
+        9.23,
+        0.045479
+      ],
+      "new": [
+        121.54,
+        17.05,
+        0.201198
+      ],
+      "display_stops": 2.145
+    },
+    "zenith_strip": {
+      "old": [
+        25.5,
+        5.77,
+        0.013227
+      ],
+      "new": [
+        28.27,
+        5.54,
+        0.016393
+      ],
+      "display_stops": 0.31
+    }
+  },
+  "A_lock": {
+    "sha256": "0175c7738e2137b4c9528beaf2acfe03cd516b03f0043bb34b5f67717ac8896c",
+    "soil": {
+      "old": [
+        64.14,
+        5.08,
+        0.055701
+      ],
+      "new": [
+        129.91,
+        9.39,
+        0.227969
+      ],
+      "display_stops": 2.033
+    },
+    "zenith_strip": {
+      "old": [
+        15.81,
+        7.6,
+        0.007313
+      ],
+      "new": [
+        13.98,
+        3.46,
+        0.006313
+      ],
+      "display_stops": -0.212
+    }
+  },
+  "B220_lock": {
+    "sha256": "d2cc7943e425cdce0c0f748d2301e8f64e3b658bc9f44e8c09b96de5a69764bf",
+    "soil": {
+      "old": [
+        56.41,
+        4.83,
+        0.043573
+      ],
+      "new": [
+        117.74,
+        11.2,
+        0.185699
+      ],
+      "display_stops": 2.091
+    },
+    "zenith_strip": {
+      "old": [
+        26.38,
+        4.37,
+        0.013803
+      ],
+      "new": [
+        30.52,
+        4.22,
+        0.018347
+      ],
+      "display_stops": 0.411
+    }
+  },
+  "B170_lock": {
+    "sha256": "798f897e160317ef9097578695ad421c30785af5ce1d2aa1f4f20d9f6bef333c",
+    "soil": {
+      "old": [
+        55.96,
+        5.09,
+        0.043007
+      ],
+      "new": [
+        119.03,
+        11.51,
+        0.190108
+      ],
+      "display_stops": 2.144
+    },
+    "zenith_strip": {
+      "old": [
+        30.54,
+        5.42,
+        0.017287
+      ],
+      "new": [
+        37.08,
+        4.91,
+        0.02487
+      ],
+      "display_stops": 0.525
+    }
+  },
+  "Side": {
+    "sha256": "83ed85e892117b5f3ac97be8e61d03401a7bbb32985c080e2dbb63dd01325713"
+  },
+  "Face": {
+    "sha256": "306cc5ca73cf6c5d106d338e859c0f1cabd4b0d88b713ad00ba70c97137d56f0"
+  },
+  "Orbit000": {
+    "sha256": "3643e93bf6b211a9ccdca5948c0c074cc7a8b0302765c1d5e9eb32a16ef6650b"
+  },
+  "Orbit030": {
+    "sha256": "52732595e1e6afe6bcbf41f549f0943ef732a9e9835edfa8f5772b3f26d65581"
+  },
+  "Orbit060": {
+    "sha256": "854428488154c558f7421e9bfc2f2a585dc30b1ac6ca4a795878b9a01a714346"
+  },
+  "Orbit090": {
+    "sha256": "4096bd81d140b598c7ae73659987164e5aa00107f4e09239a1b5c15151fa2cfb"
+  },
+  "Orbit120": {
+    "sha256": "08f1f2e8be988dba36d3bc35a562581264e1444b6380434f7f9025ba7da7ac7e"
+  },
+  "Orbit150": {
+    "sha256": "9d478caa2b0dc3f0c15ceca5bc88813668b2f27b3b5c922d931b2d2259d0381e"
+  },
+  "Orbit180": {
+    "sha256": "fedc586816a76f8b8527d76718b2c9ab9e61524dbc53a1b2b0e5c6add34c0c12"
+  },
+  "Orbit210": {
+    "sha256": "eb0bb433aab94fde25581a29c8e22d1771a3abb8cb1de7bde21e673f7d35bcca"
+  },
+  "Orbit240": {
+    "sha256": "c6bf46dc561add43f40a1c9306fec01739d8e4625b79b5b216f9a193c57735ec"
+  },
+  "Orbit270": {
+    "sha256": "0ade4629d36e7dc4824d6b2ba9b6b8d84cfdf2c8e665af1f8b8b05b503e58386"
+  },
+  "Orbit300": {
+    "sha256": "174083a2a3b9863faf093b8351b6e1949cf02a5492dcb4ee4a3771fc4f51bde4"
+  },
+  "Orbit330": {
+    "sha256": "a89dfb87b0e5d6b986a31d390df84cf1bcbe500f920fc293047824ce2ec77345"
+  },
+  "Up": {
+    "sha256": "f829baf49887bf3ac85c2981c2285d36e507420b8aae23798ca3b34fbea4ef38"
+  },
+  "Down": {
+    "sha256": "abc80ab3e64831f300f42232c98f68ede10ca2cdb9992434c9816eb6170fa3d6"
+  },
+  "Offset85_115": {
+    "sha256": "9cecd425f615891ae25bc78cf4b40104f8992e76bc93f57081088d589697bd6d"
+  },
+  "Offset85_90": {
+    "sha256": "a252b9820d164d39bcd0c8d4060e1628255ddb797d1a3e13d434133ea8011c61"
+  },
+  "Offset85_65": {
+    "sha256": "eafb79e056746240c847d2e2a1fd46284bf8e12122ba06f59a3b5fb425a6f151"
+  },
+  "EdgeLow": {
+    "sha256": "a3636453cd0a27137dec9167677895862014cab9ef7fad36a4232ccd7df18bb1"
+  },
+  "Plan": {
+    "sha256": "55aeae464cacd777eb7b361312b305b0499473fbb6c9d39bfbaf8ff271b2f14b"
+  }
+}

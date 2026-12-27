@@ -20,11 +20,11 @@ lens.set_aspect_ratio(16/9)
 frames=[]
 def view(name,y,eye,pitch,yaw):
     frames.append(dict(name=name,eye=eye,pitch=pitch,yaw=yaw,target_y=y))
-def orbit(name,y,py,pitch,yaw,arm=480,lock=False):
+def orbit(name,y,py,pitch,yaw,arm=480,lock=False,shoulder=45):
     theta=math.radians(pitch)
     a=math.radians(yaw)
     r=arm*math.cos(theta)
-    eye=(-45*math.sin(a)-r*math.cos(a),py+45*math.cos(a)-r*math.sin(a),170-arm*math.sin(theta))
+    eye=(-shoulder*math.sin(a)-r*math.cos(a),py+shoulder*math.cos(a)-r*math.sin(a),170-arm*math.sin(theta))
     if lock:
         angle=u.MathLibrary.find_look_at_rotation(u.Vector(*eye),u.Vector(0,y,100))
         pitch,yaw=angle.pitch,angle.yaw
@@ -38,6 +38,9 @@ for az in range(0,360,30):
     orbit('Orbit%03d'%az,-200,0,-14,az-90)
 orbit('Up',-200,350,14,-90)
 orbit('Down',130,300,-62,-90)
+for yaw in [-115,-90,-65]:
+    orbit('Offset85_%d'%abs(yaw),130,300,-14,yaw,shoulder=85)
+orbit('EdgeLow',-200,560,14,-90,580)
 view('Plan',-200,(0,0,1800),-90,-90)
 (out/'eyes.json').write_text(json.dumps(frames,indent=2)+'\n',encoding='utf8')
 counter=0
