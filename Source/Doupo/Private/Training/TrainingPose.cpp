@@ -679,15 +679,24 @@ struct FPoseSampler : FAnimInstanceProxy
             const double Y1=Touchdown[I].GetLocation().Y;
             V.Y=FMath::Lerp(Y0,Y1,FMath::SmoothStep(0.,1.,U))-S*600.*Span*U*FMath::Square(1.-U);
             if (I==1) V.Y+=S*600.*Span*U*U*(1.-U);
-            if (S>0) V.Y+=(I==0 ? 16.4 : -16.4)*Wave;
+            if (S>0)
+            {
+                // Feet are indexed right, left. Keep the insteps apart
+                // during the swing and ease back before the phase handoff.
+                const double Arc=FMath::Clamp((SideAge-(I==0 ? .05 : 1./30.))/(I==0 ? .10 : .12),0.,1.);
+                V.Y+=(I==0 ? 16.4 : -16.4)*Wave+(I==0 ? 6. : -5.)*FMath::Square(FMath::Sin(PI*Arc));
+            }
             else if (I==1)
             {
                 constexpr double Ramp=.19;
                 const double F=(U<Ramp ? U*U/(2*Ramp) : U>1.-Ramp ?
                     1.-Ramp-FMath::Square(1.-U)/(2*Ramp) : U-.5*Ramp)/(1.-Ramp);
-                V.Y=Y0+(Y1-Y0+600.*Span)*F-600.*Span*U;
+                // A travels along local -Y. Evaluate in world travel
+                // first, then subtract the capsule's signed displacement.
+                const double TravelY=S*600.*Span;
+                V.Y=Y0+(Y1-Y0+TravelY)*F-TravelY*U;
             }
-            V.Z+=8.7*Wave;
+            V.Z+=(I==0 ? 8.7 : S>0 ? 4.3 : 4.4)*Wave;
             const auto Calf=Pose.GetParentBoneIndex(Foot);
             const auto Thigh=Pose.GetParentBoneIndex(Calf);
             if (FVector::Dist(V,LocalToComponent(Pose,Thigh).GetLocation())>=
