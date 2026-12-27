@@ -448,7 +448,8 @@ void ATrainingPawn::SyncPresentation(double Delta)
     {
         if (auto* Instance = Cast<UTrainingPose>(Body->GetAnimInstance()))
         {
-            EMove Current = Instance->Travel.Update(Loop,Displacement,Delta,LastClip<0);
+            for (int I=0; I<2; ++I) Instance->Pass[I]=PassClips[I];
+            EMove Current = Instance->Travel.Update(Loop,Displacement,Delta,LastClip<0,PassClips[0]!=nullptr);
             UAnimSequence* Upper = nullptr;
             if (Loop.AirAttack && Loop.Move>=EMove::Punch1)
                 Upper = Specials[5+int(Loop.Move)-int(EMove::Punch1)].Get();
@@ -490,7 +491,18 @@ void ATrainingPawn::SyncPresentation(double Delta)
                 }
                 if (Circles[0])
                 {
+                    const bool WasCircling=Instance->Step.Active;
                     Instance->Step.Advance(Loop,Displacement,Delta,Current==EMove::Run && !Upper && Phase<0,LastClip<0);
+                    // Authored support centres differ by one sample. A live
+                    // circular stride owns the clock until it is released.
+                    auto& Step=Instance->Step;
+                    auto& Travel=Instance->Travel;
+                    if (Step.Active && Travel.Passing)
+                    {
+                        if (!WasCircling && Travel.RunTime>0.)
+                            Step.Phase=FMath::Fmod(Travel.PassPhase+1./24,1.);
+                        Travel.PassPhase=FMath::Fmod(Step.Phase+23./24,1.);
+                    }
                     for (int I=0; I<4; ++I) Instance->Steps[I]=Circles[I];
                 }
                 Instance->Sample(Clip,Current,Loop,LastClip<0,TravelClips,Phase,Upper,RunEdges,Clips[0].Get(),A,B);

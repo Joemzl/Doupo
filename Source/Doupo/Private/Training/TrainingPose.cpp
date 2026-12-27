@@ -122,7 +122,7 @@ void FCircleStep::Advance(const FLoop& Loop,const FVector& Moved,double Dt,bool 
     Phase=FMath::Fmod(Phase+FMath::Abs(Angle)*R/Stride,1.);
 }
 
-EMove FTravelBlend::Update(const FLoop& Loop, const FVector& Displacement, double Dt, bool Reset)
+EMove FTravelBlend::Update(const FLoop& Loop, const FVector& Displacement, double Dt, bool Reset, bool AllowPass)
 {
     const bool OverlayWalk = Loop.AirAttack && Loop.Move>=EMove::Punch1 && Loop.Walking;
     if (Reset || (Loop.Stage!=EStage::Ready && !OverlayWalk) || Dt<=0)
@@ -181,6 +181,20 @@ EMove FTravelBlend::Update(const FLoop& Loop, const FVector& Displacement, doubl
         Weight[I] = Goal+Decay*(Weight[I]-Goal+Step*(Lead[I]-Goal));
         Lead[I] = Goal+Decay*(Lead[I]-Goal);
     }
+    // PassSide: one support clock for both directions. Blend the stride
+    // length, not the distance (a diagonal still travels the full chord).
+    if (AllowPass && !Loop.Airborne && !OverlayWalk)
+    {
+        const double Lateral=Weight[1]+Weight[2];
+        if (!Passing && Lateral>.001)
+        {
+            PassPhase=Running ? FMath::Fmod((RunTime+FirstStep+.1)/.6+1./24,1.) : 0.;
+            Passing=true;
+        }
+        if (Passing)
+            PassPhase=FMath::Fmod(PassPhase+Displacement.Size2D()/FMath::Lerp(360.,240.,Lateral),1.);
+    }
+    else Passing=false;
     if (Running)
         RunTime += Stride;
     Quiet = 0;
@@ -195,7 +209,7 @@ struct FPoseSampler : FAnimInstanceProxy
     explicit FPoseSampler(UAnimInstance* Owner) : FAnimInstanceProxy(Owner) {}
     TWeakObjectPtr<UAnimSequence> Assets[4];
     float Weights[4] = {};
-    double Phase = 0;
+    double Phase = 0, PassPhase = -1;
     FCircleStep Step;
     TWeakObjectPtr<UAnimSequence> Circle[4];
     bool Stopping=false, StopSole=false;
@@ -469,7 +483,8 @@ struct FPoseSampler : FAnimInstanceProxy
             if (Weights[I]<.001f) continue;
             const auto* Clip = Assets[I].Get();
             if (!Clip) continue;
-            const FAnimExtractContext Context(Phase*Clip->GetPlayLength());
+            const double U=PassPhase>=0 && (I==1 || I==2) ? PassPhase : Phase;
+            const FAnimExtractContext Context(U*Clip->GetPlayLength());
             if (Total==0)
             {
                 FAnimationPoseData Data(Output);
@@ -563,7 +578,7 @@ struct FPoseSampler : FAnimInstanceProxy
         if (Stopping) GroundStop(Output.Pose);
         ShortLanding(Output);
         // Correct after the crossfade and keep that pose for interrupted starts.
-        if (Starting && StartAge<.29 && From.Num()==Num)
+        if (Starting && Step.Blend<=0. && PassPhase<0 && StartAge<.29 && From.Num()==Num)
         {
             FitAnkle(Output.Pose,0,FVector::ZeroVector,true);
             FitAnkle(Output.Pose,1,FVector::ZeroVector,true);
@@ -666,14 +681,16 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     const double Elapsed = Loop.Clock-SwitchTime;
     Proxy.StartAge = Elapsed;
     const bool Stopping = StopAt>=0 && Loop.Clock-StopAt<.2 && Complete;
-    Proxy.StopSole=Stopping;
+    Proxy.StopSole=Stopping || (GroundRun && Travel.Passing);
     Proxy.Stopping=Stopping || GroundRun || (Move==EMove::Idle && BasePhase<0 && !Overlay && !Loop.Airborne);
     Proxy.FootTravel=Loop.MotionC3 && !Loop.AirAttack && !Loop.Airborne &&
         (Loop.PunchIndex() || Loop.Move==EMove::Burst) ? Loop.FootTravel : 0.;
     Proxy.ContactTime=Proxy.FootTravel>0. ? Loop.Clock-Loop.Started-Loop.Spec().Windup : 0.;
     Proxy.Step=Step;
     for (int I=0; I<4; ++I) Proxy.Circle[I]=Steps[I];
-    const double Duration = PullBlend ? .105 : GroundRun ? .033 : Stopping ? .075 :
+    const bool Passing=GroundRun && Travel.Passing && Pass[0].IsValid() && Pass[1].IsValid();
+    const double StartFade=Pass[0].IsValid() && (Step.Active || Passing) ? .10 : .033;
+    const double Duration = PullBlend ? .105 : GroundRun ? StartFade : Stopping ? .075 :
         BasePhase>=0 || Move==EMove::Dodge ? .28/17 : Move<=EMove::Run ? .13 : .085;
     const double Alpha = Reset ? 1 : FMath::SmoothStep(0.,Duration,Elapsed);
     const double Age = SourceTime(Move,Loop,Move==EMove::Run ? Travel.RunTime : Elapsed);
@@ -704,19 +721,29 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
         }
     }
     const double RunAge = Travel.RunTime+RunOffset;
-    if (Stopping || (GroundRun && RunAge<.2))
+    Proxy.PassPhase=-1;
+    if (Passing && Step.Blend<1.)
+    {
+        Proxy.Assets[1]=Pass[0];
+        Proxy.Assets[2]=Pass[1];
+        Proxy.PassPhase=Travel.PassPhase;
+        Proxy.Phase=FMath::Fmod(Travel.PassPhase+1.-1./24,1.);
+    }
+    else if (Stopping || (GroundRun && RunAge<.2))
     {
         for (int I=0; I<4; ++I) Proxy.Assets[I] = Edges[I+(Stopping ? 4 : 0)].Get();
         Proxy.Phase = (Stopping ? Loop.Clock-StopAt : RunAge)/.2;
     }
     else if (GroundRun) Proxy.Phase = FMath::Fmod(RunAge+.1,.6)/.6;
     Proxy.PelvisIndex = Pelvis;
-    Proxy.Stabilize = Step.Blend==0. && Move==EMove::Run && Loop.Camera.Locked && Compensate && Variants[0] && Variants[1] && Variants[2];
+    Proxy.Stabilize = !Passing && Step.Blend==0. && Move==EMove::Run && Loop.Camera.Locked && Compensate && Variants[0] && Variants[1] && Variants[2];
     Proxy.Turn = Travel.QuickTurn && Travel.SideTime<.25;
     Proxy.BodyFrame = FTransform(Loop.Facing.Rotation(),Loop.P);
     Proxy.SinceLast = FMath::Max(0.,Loop.Clock-PreviousTime);
     PreviousTime = Loop.Clock;
     static const bool Trace = FParse::Param(FCommandLine::Get(),TEXT("M1TravelTrace"));
+    if (Trace && Passing)
+        UE_LOG(LogTemp,Display,TEXT("M1PassPhase clock=%.5f phase=%.6f circle=%.3f"),Loop.Clock,Travel.PassPhase,Step.Blend);
     if (Trace && Step.Active)
         UE_LOG(LogTemp,Display,TEXT("M1Step clock=%.5f phase=%.6f left=%.4f radius=%.4f blend=%.4f rim=%d"),
             Loop.Clock,Step.Phase,Step.Left,Step.Radius,Step.Blend,Step.Rim);

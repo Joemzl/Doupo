@@ -26,12 +26,14 @@ struct FTravelBlend
     double Weight[4] = {1,0,0,0};
     double Lead[4] = {1,0,0,0};
     double Quiet = 0, RunTime = 0, FirstStep = 0;
+    double PassPhase = 0;
+    bool Passing = false;
     bool Running = false;
     bool QuickTurn = false;
     int LastSide = 0;
     double SideTime = 0;
 
-    EMove Update(const FLoop& Loop, const FVector& Displacement, double Dt, bool Reset);
+    EMove Update(const FLoop& Loop, const FVector& Displacement, double Dt, bool Reset, bool AllowPass=false);
 };
 }
 
@@ -44,6 +46,7 @@ public:
     Doupo::Training::FTravelBlend Travel;
     Doupo::Training::FCircleStep Step;
     TWeakObjectPtr<UAnimSequence> Steps[4];
+    TWeakObjectPtr<UAnimSequence> Pass[2];
     bool Compensate = true;
     void Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move, const Doupo::Training::FLoop& Loop,
         bool Reset, TConstArrayView<TObjectPtr<UAnimSequence>> Variants,
