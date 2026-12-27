@@ -21,22 +21,21 @@ $Out = Join-Path $Root 'Saved/M1'
 $Log = Join-Path $Out "$Mode-$FPS.log"
 $Editor = Join-Path $Engine 'Binaries/Win64/UnrealEditor-Cmd.exe'
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
-if ($Build) {
-    & (Join-Path $Engine 'Build/BatchFiles/Build.bat') DoupoEditor Win64 Development "-Project=$Project" -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=4 "-Log=$Out/UBT.log"
-    if ($LASTEXITCODE -ne 0) { throw 'DoupoEditor build failed' }
-}
+$Check = Join-Path $PSScriptRoot 'Provenance.ps1'
+$Proof = & $Check -Inspect -Target Editor -Build:$Build -Engine $Engine
 $BuildId = (git -C $Root rev-parse HEAD)
 $Branch = (git -C $Root branch --show-current)
 if (!$BuildId -or $BuildId -notmatch '^[0-9a-f]{40}$') { throw 'Cannot resolve Git HEAD' }
 $RunId = [guid]::NewGuid().ToString('N')
-$Tune = @("-M1Build=$BuildId","-M1RunId=$RunId","-M1Branch=$Branch")
+if ($Proof.build -ne $BuildId) { throw 'Build changed before launch' }
+$Tune = @("-M1Receipt=$($Proof.id)","-M1Build=$BuildId","-M1RunId=$RunId","-M1Branch=$Branch")
 if ($PSBoundParameters.ContainsKey('Reach')) { $Tune += "-M1Reach=$Reach" }
 if ($PSBoundParameters.ContainsKey('StopCm')) { $Tune += "-M1Stop=$StopCm" }
 # Include both tracked and new runtime files, and the recorder that selected them.
 $Inputs = 'Source','Config','data/combat_params.json','Tools/Training','Tools/VFX/VFX03/TrainingFX.h','Doupo.uproject','Content/Doupo'
 $Changes = @(git -C $Root status --porcelain --untracked-files=all -- @Inputs)
 if ($LASTEXITCODE -ne 0) { throw 'Cannot determine runtime input status' }
-if ($Changes.Count) { $Tune += '-M1Dirty' }
+if ($Changes.Count -or $Proof.changes.Count) { $Tune += '-M1Dirty' }
 $ParamsPath = Join-Path $Root 'data/combat_params.json'
 $ParamsSHA = (Get-FileHash -LiteralPath $ParamsPath -Algorithm SHA256).Hash
 $ParamsBytes = (Get-FileHash -LiteralPath $ParamsPath -Algorithm MD5).Hash
@@ -313,14 +312,20 @@ if ($FitA -and !(Select-String -LiteralPath $Log -SimpleMatch 'M1Takes total=30 
 if ((Get-FileHash -LiteralPath $ParamsPath -Algorithm SHA256).Hash -ne $ParamsSHA) {
     throw 'combat_params.json changed during recording'
 }
+$AfterRun = & $Check -Inspect -Target Editor
+if ($AfterRun.id -ne $Proof.id) { throw 'Build replaced during capture' }
 if ($Mode -notin 'Tests','PIE','Editor') {
     if (!(Select-String -LiteralPath $Log -SimpleMatch "M1HillCourt source=json sha256=$ParamsSHA bytesMatch=1")) {
         throw "Runtime did not consume the measured configuration, see $Log"
     }
     $ExpectedRun = "M1Run build=$BuildId run=$RunId fps=$FPS "
     $Runs = @(Select-String -LiteralPath $Log -SimpleMatch $ExpectedRun)
+    if (!(Select-String -LiteralPath $Log -SimpleMatch "M1Binary run=$RunId md5=$($Proof.md5) ") -or
+        !(Select-String -LiteralPath $Log -SimpleMatch "M1Origin run=$RunId receipt=$($Proof.id) ") -or
+        !(Select-String -LiteralPath $Log -SimpleMatch "md5=$($Proof.paramsMD5) run=$RunId")) { throw 'Run, binary or parameter proof missing' }
     if ($Runs.Count -ne 1) { throw "Run mismatch, expected $ExpectedRun in $Log" }
     Write-Output $ExpectedRun
+    Write-Output "M1BuildProof run=$RunId receipt=$($Proof.id) binary=$($Proof.sha256) inputs=$($Proof.digest)"
 }
 if ($Mode -in 'Tests','PIE','Editor') {
     $Results = @(Select-String -LiteralPath $Log -SimpleMatch 'Test Completed. Result=')

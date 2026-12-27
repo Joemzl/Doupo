@@ -44,7 +44,7 @@ static bool ApplyHillCourt(const FJsonObject& Root,FLoop& Loop)
     return Loop.Guide.LessonDistance>=Loop.StopDistance;
 }
 
-bool FLoop::ReadHillCourt()
+bool FLoop::ReadHillCourt(const FString& Context)
 {
     FString Json;
     TSharedPtr<FJsonObject> Root;
@@ -63,10 +63,10 @@ bool FLoop::ReadHillCourt()
         !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Root) || !Root.IsValid() ||
         !ApplyHillCourt(*Root,*this)) return false;
     const auto& Rig=Camera.Framing;
-    UE_LOG(LogTemp,Display,TEXT("M1HillCourt source=json sha256=%s bytesMatch=%d lesson=%.2f lock_orbit_deg_per_sec=%.2f free_arm_m=%.4f lock_arm_m=%.4f pivot_height_m=%.4f shoulder_right_m=%.4f close_yaw_deg=%.3f pitch_deg=%.3f fov_4_3_deg=%.3f punch_reach_m=%.4f post_stop_m=%.4f lesson_distance_m=%.4f near_lock_yaw_deg=%.3f near_free_yaw_deg=%.3f near_full_m=%.4f near_end_m=%.4f dodge_follow_deg_per_sec=%.3f md5=%s"),
+    UE_LOG(LogTemp,Display,TEXT("M1HillCourt source=json sha256=%s bytesMatch=%d lesson=%.2f lock_orbit_deg_per_sec=%.2f free_arm_m=%.4f lock_arm_m=%.4f pivot_height_m=%.4f shoulder_right_m=%.4f close_yaw_deg=%.3f pitch_deg=%.3f fov_4_3_deg=%.3f punch_reach_m=%.4f post_stop_m=%.4f lesson_distance_m=%.4f near_lock_yaw_deg=%.3f near_free_yaw_deg=%.3f near_full_m=%.4f near_end_m=%.4f dodge_follow_deg_per_sec=%.3f md5=%s run=%s"),
         *SHA,Measured,Guide.LessonDistance,OrbitLimit,Rig.FreeArm/100.,Rig.LockArm/100.,Rig.Height/100.,
         Shoulder/100.,Rig.CloseAngle,Rig.BasePitch,Rig.Fov,FistReach/100.,StopDistance/100.,Guide.LessonDistance/100.,
-        Rig.NearLock,Rig.NearFree,Rig.Full/100.,Rig.FadeEnd/100.,Rig.Chase,*Actual);
+        Rig.NearLock,Rig.NearFree,Rig.Full/100.,Rig.FadeEnd/100.,Rig.Chase,*Actual,*Context);
     return true;
 }
 }

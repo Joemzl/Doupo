@@ -465,10 +465,10 @@ void ATrainingPawn::PrepareScene()
         else if (!Skin || Total!=30) FailEntry(ETrainingEntry::Character);
         else if (!NoFX && (Count!=6 || !Line || !WaveMaterial)) FailEntry(ETrainingEntry::Effects);
     }
-    UE_LOG(LogTemp,Display,TEXT("M1Sources fixture=%d trial=%d short=%d skin=%s court=%s target=%s fx=%s takes=%d"),
-        Fixture,Trial,UseCloseStudy,*GetPathNameSafe(Skin),*Court,*GetPathNameSafe(Target),*Effect,Total);
-    UE_LOG(LogTemp,Display,TEXT("M1SourcePolicy official=%d c3=%d arc=%d garment=%d root=%s"),
-        Official,Loop.MotionC3,Loop.FistGeometry.IsValid(),GarmentDriver,*Character);
+    UE_LOG(LogTemp,Display,TEXT("M1Sources fixture=%d trial=%d short=%d skin=%s court=%s target=%s fx=%s takes=%d run=%s"),
+        Fixture,Trial,UseCloseStudy,*GetPathNameSafe(Skin),*Court,*GetPathNameSafe(Target),*Effect,Total,*RunIdentity);
+    UE_LOG(LogTemp,Display,TEXT("M1SourcePolicy official=%d c3=%d arc=%d garment=%d root=%s run=%s"),
+        Official,Loop.MotionC3,Loop.FistGeometry.IsValid(),GarmentDriver,*Character,*RunIdentity);
     UE_LOG(LogTemp,Display,TEXT("CL12Entry technical=%d band=%s"),Technical,Technical ? TEXT("provisional") : TEXT("none"));
     UE_LOG(LogTemp,Display,TEXT("M1Assets environment=%d target=%d skin=%d animations=%d effects=%d line=%d wave=%d"),
         Loaded,Target!=nullptr,Skin!=nullptr,AnimCount,Count,Line!=nullptr,WaveMaterial!=nullptr);

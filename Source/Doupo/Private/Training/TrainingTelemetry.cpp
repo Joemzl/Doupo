@@ -62,7 +62,23 @@ void ATrainingPawn::LogRun()
     if (Run.IsEmpty() || !Replay) Run = FGuid::NewGuid().ToString(EGuidFormats::Digits);
     // A bare editor Play has no Git command line. Join its run to the
     // separately measured module on disk, without claiming a branch or SHA.
-    if (!Replay || Build==TEXT("unversioned"))
+    RunIdentity=Run;
+    const bool PIE=GetWorld()->WorldType==EWorldType::PIE;
+    const bool Automated=GIsAutomationTesting || FCString::Strifind(Args,TEXT("Automation RunTests"))!=nullptr;
+    const bool Game=FParse::Param(Args,TEXT("game")) || !GIsEditor;
+    const bool RT=Replay && FParse::Param(Args,TEXT("M1Realtime"));
+    const TCHAR* Role=Automated ? (PIE ? TEXT("AutoPIE") : TEXT("Automation")) :
+        Replay ? (RT ? TEXT("Realtime") : TEXT("Replay")) : PIE ? TEXT("PIE") : Game ? TEXT("Game") : TEXT("Other");
+    bool Overrides=false;
+    for (auto* Param : {TEXT("-M1Fixture"),TEXT("-M1Fit"),TEXT("-M1Shoulder="),TEXT("-M1Close"),TEXT("-M1Stop="),
+         TEXT("-M1Arm="),TEXT("-M1Reach="),TEXT("-M1LockArm="),TEXT("-M1Height="),TEXT("-M1Pitch="),TEXT("-M1Far="),
+         TEXT("-M1Orbit="),TEXT("-M1Unlocked"),TEXT("-M1Side"),TEXT("-M1No"),TEXT("-M1Legacy"),TEXT("-M1Clean"),
+         TEXT("-M1NearTrial"),TEXT("-M1Study"),TEXT("-M1DodgeView"),TEXT("-M1Motion"),TEXT("-M1Audit"),TEXT("-M1Art27")})
+        Overrides |= FCString::Strifind(Args,Param)!=nullptr;
+    FString Receipt=TEXT("manual");
+    FParse::Value(Args,TEXT("M1Receipt="),Receipt);
+    UE_LOG(LogTemp,Display,TEXT("M1Origin run=%s receipt=%s utc=%s role=%s pie=%d game=%d auto=%d assisted=%d replay=%d offscreen=%d map=%s"),
+        *Run,*Receipt,*FDateTime::UtcNow().ToIso8601(),Role,PIE,Game,Automated,Overrides,Replay,FParse::Param(Args,TEXT("RenderOffscreen")),*GetWorld()->GetPackage()->GetName());
     {
 #if WITH_EDITOR
         const FString Binary=FModuleManager::Get().GetModuleFilename(TEXT("Doupo"));
