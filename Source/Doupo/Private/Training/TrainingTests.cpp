@@ -512,6 +512,35 @@ bool FTrainingTests::RunTest(const FString& Parameters)
         // reversals on the same run clock, including a one-frame key gap.
         S.Reset();
         S.P.Y = S.T.Y+108;
+        for (int Radius : {66,108})
+        {
+            FLoop Orbit=S;
+            Orbit.Reset();
+            Orbit.OrbitLimit=180;
+            Orbit.StopDistance=66;
+            Orbit.T=FVector::ZeroVector;
+            Orbit.P=FVector(0,Radius,0);
+            FCircleStep Steps;
+            FInput Turn;
+            Turn.Right=1;
+            Turn.Lock=true;
+            for (int N=0; N<FPS/2; ++N)
+            {
+                const auto PreviousPoint=Orbit.P;
+                Orbit.Advance(Turn,FrameSeconds);
+                Steps.Advance(Orbit,Orbit.P-PreviousPoint,FrameSeconds,true,false);
+                Turn.Lock=false;
+            }
+            const double Phase=FMath::Fmod(2./3+.5/(Radius==66 ? .50 : .40),1.);
+            Near(TEXT("circle actual angle to phase"),Steps.Phase,Phase);
+            Near(TEXT("circle independent radius"),Orbit.Distance(),Radius);
+            Near(TEXT("circle pure side"),Steps.Blend,1.);
+            Steps.Advance(Orbit,FVector::ZeroVector,FrameSeconds,true,false);
+            Near(TEXT("blocked step freezes"),Steps.Phase,Phase);
+            Orbit.Camera.Locked=false;
+            Steps.Advance(Orbit,FVector::ZeroVector,FrameSeconds,true,false);
+            Near(TEXT("unlock releases"),Steps.Blend,0.);
+        }
         FTravelBlend Travel;
         auto Walk = [&](double Forward, double Right, bool Toggle = false)
         {

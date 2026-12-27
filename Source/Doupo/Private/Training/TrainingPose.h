@@ -12,6 +12,14 @@ struct FLookWeights
     FLookWeights(double YawDeg,double PitchDeg);
 };
 
+// Trial stepping follows the resolved polar angle, without moving the root.
+struct FCircleStep
+{
+    double Phase=0., Blend=0., Radius=0., Left=0., Clock=0.;
+    bool Rim=false, Active=false, Returning=false;
+    void Advance(const FLoop& Loop,const FVector& Moved,double Dt,bool Running,bool Reset);
+};
+
 // Weights are ordered Run, RunLeft, RunRight and RunBack.
 struct FTravelBlend
 {
@@ -34,6 +42,8 @@ class UTrainingPose : public UAnimInstance
 public:
     virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override;
     Doupo::Training::FTravelBlend Travel;
+    Doupo::Training::FCircleStep Step;
+    TWeakObjectPtr<UAnimSequence> Steps[4];
     bool Compensate = true;
     void Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move, const Doupo::Training::FLoop& Loop,
         bool Reset, TConstArrayView<TObjectPtr<UAnimSequence>> Variants,
@@ -46,6 +56,7 @@ private:
     double SwitchTime = 0, PreviousTime = 0;
     int32 LastId = -1, Pelvis = INDEX_NONE;
     bool HasLook = false, LastBack = false, PullBlend = false, GroundRun = false;
+    bool RunningJump=false;
     double StopAt = -1, RunOffset = 0;
     FVector2D Gaze = FVector2D::ZeroVector;
     bool HasLeft = false, HasRight = false, HasBlink = false;

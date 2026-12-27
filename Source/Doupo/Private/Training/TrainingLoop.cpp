@@ -200,6 +200,14 @@ void FLoop::Start(EMove Next, FVector Direction)
     EndParts = SweptParts = 0;
     SectorPass = false;
     PunchFit = PredictPunch();
+    FootTravel=0.;
+    if (!AirAttack && PunchIndex()) FootTravel=(PunchFit.End-P).Size2D();
+    if (!AirAttack && Move==EMove::Burst)
+    {
+        FLoop Preview=*this;
+        Preview.Slide(Facing*Spec().Lunge,false);
+        FootTravel=(Preview.P-P).Size2D();
+    }
     Emit(TEXT("Start"));
 }
 
@@ -285,6 +293,7 @@ void FLoop::Resolve()
     {
         const FVector Origin=P;
         Slide(Facing*S.Lunge,false);
+        if (!AirAttack) FootTravel=(P-Origin).Size2D();
         SectorPass=SweepRocks(P,T-P,0)>=1 && Combat::FAction::Intersects(S,Facing,T-P,26.00001f);
         if (const int Index = PunchIndex(); Index && FistGeometry)
         {
@@ -386,6 +395,7 @@ void FLoop::Advance(const FInput& In, double Dt)
     const double ViewDt = Dt;
     Events.Reset();
     if (In.Reset) { Reset(); return; }
+    if (In.Forward<=0 || In.Right!=0) Guide.BlockedWalkSeconds=0.;
     if (In.Mode)
     {
         const bool WasFree = Guide.Step==ELesson::Free;
@@ -513,6 +523,35 @@ void FLoop::Advance(const FInput& In, double Dt)
             const bool Moved = Orbited || Slide(Travel,true,In.Right==0 && In.Forward>0);
             Walking |= Moved;
             if (Moved) Guide.RetreatBlocked = false;
+            if (Guide.Step==ELesson::Approach && Distance()>Guide.LessonDistance)
+            {
+                const bool Pushing=In.Forward>0 && !In.Right &&
+                    (Forward|(T-P).GetSafeNormal2D())>.95 && Before-Distance()<.02*Step;
+                Guide.BlockedWalkSeconds=Pushing ? Guide.BlockedWalkSeconds+Slice : 0.;
+                if (Guide.BlockedWalkSeconds>=.10 && !Guide.ApproachBlocked)
+                {
+                    Guide.ApproachBlocked=true;
+                    // Probe the actual two locked sidesteps once, preferring
+                    // a clear route to the lesson ring over mere tangent speed.
+                    double Best=0.;
+                    for (int Sign : {-1,1})
+                    {
+                        FLoop Check=*this;
+                        for (int I=0; I<30; ++I)
+                        {
+                            const FVector Path=(Check.T-Check.P).GetSafeNormal2D();
+                            const double ArcStep=Sign*FMath::Min(Rules.Speed,Check.Distance()*FMath::DegreesToRadians(OrbitLimit))/60.;
+                            if (!Check.OrbitTarget(ArcStep) && !Check.Slide(FVector(-Path.Y,Path.X,0)*ArcStep,true)) break;
+                            const FVector ToRing=(Check.T-Check.P).GetSafeNormal2D()*(Check.Distance()-Guide.LessonDistance);
+                            const double Clear=SweepRocks(Check.P,ToRing,Rules.Radius);
+                            const double Score=Clear>=1. ? 2.-I/60. : Clear;
+                            if (Score>Best) { Best=Score; Guide.Bypass=Sign; }
+                            if (Clear>=1.) break;
+                        }
+                    }
+                    Emit(TEXT("ApproachBlocked"));
+                }
+            }
             if (In.Forward<0 && !In.Right && Before<=Rules.PullStop+Eps && Distance()<=Before+Eps &&
                 (Forward | (T-P).GetSafeNormal2D())>.77 && Step>1.e-4)
                 Guide.RetreatBlocked = true;
@@ -550,6 +589,14 @@ void FLoop::Advance(const FInput& In, double Dt)
         // Re-entering the tutorial keeps an existing lock. Only a new
         // successful step can reuse that alignment.
         Guide.Observe(Distance(),Walking,Walking && Camera.Locked,Real);
+        if (Guide.ApproachBlocked && (Guide.Step!=ELesson::Approach || Distance()<=Guide.LessonDistance ||
+            (Walking && SweepRocks(P,(T-P).GetSafeNormal2D()*(Distance()-Guide.LessonDistance),Rules.Radius)>=1.)))
+        {
+            Guide.ApproachBlocked=false;
+            Guide.Bypass=0;
+            Guide.BlockedWalkSeconds=0.;
+            Emit(TEXT("ApproachClear"));
+        }
         if (Blocked)
         {
             Elapsed = 0;

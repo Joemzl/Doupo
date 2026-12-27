@@ -67,6 +67,7 @@ void ATrainingPawn::BeginPlay()
     Motion = Replay && FParse::Param(Args,TEXT("M1Motion"));
     Study = Motion && FParse::Param(Args,TEXT("M1Study"));
     BodyReview=Study && FParse::Param(Args,TEXT("M1Wear"));
+    Rig.CloseTrial=Study && FParse::Param(Args,TEXT("M1NearTrial"));
     if (Study && FParse::Param(Args,TEXT("M1ContactShots")))
         FParse::Value(Args,TEXT("M1StaticTest="),Rig.StaticTest);
     StepReview=Study && FParse::Param(Args,TEXT("M1Footwork"));
@@ -170,26 +171,16 @@ void ATrainingPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
     OutResult.PerspectiveNearClipPlane = 8;
     OutResult.Location = Loop.Camera.Eye;
     OutResult.Rotation = Loop.Camera.Angles;
-    // Behind the rocks the elevated boom can pass through the canopy.
-    // Cull only foreground geometry in this view, preserving the player's
-    // head, hands and any contact in front of the pawn.
-    if (!Side && !Loop.Camera.Framing.Legacy)
-    {
-        const FVector Focus = Loop.Feet()+FVector(0,0,90)-OutResult.Location;
-        const double Depth = Focus | OutResult.Rotation.Vector();
-        // A steep high-angle view can see through the foliage yet leave the
-        // lower body occluded. Keep the clip clear of the head and both hands.
-        const double Clearance = FMath::Clamp(Depth-105.,10.,340.);
-        OutResult.PerspectiveNearClipPlane = FMath::Lerp(8.,Clearance,FMath::SmoothStep(0.,70.,Loop.Camera.Rise));
-    }
-    if (BodyReview && Loop.Round<=2)
+    // Keep the physical near plane ahead of the lens only. Cutting at
+    // pawn depth sliced open the foreground boulder on the raised boom.
+    if (BodyReview && !Side && !Loop.Camera.Framing.CloseTrial && Loop.Round<=2)
     {
         const FVector Point=Loop.P+FVector(0,0,90);
         OutResult.Location=Point+FVector(Loop.Round==1 ? 250 : -220,Loop.Round==1 ? 160 : -200,20);
         OutResult.Rotation=(Point-OutResult.Location).Rotation();
         OutResult.PerspectiveNearClipPlane=8;
     }
-    else if (StepReview && Loop.Round<=2)
+    else if (StepReview && (Loop.Round!=3))
     {
         const FVector Direction=Loop.Facing.RotateAngleAxis(-50.,FVector::UpVector);
         const FVector Point=Loop.P+FVector(0,0,75);
@@ -437,6 +428,11 @@ void ATrainingPawn::SyncPresentation(double Delta)
                     A=ArcClips[K].Get();
                     B=ArcClips[K+1].Get();
                 }
+                if (Circles[0])
+                {
+                    Instance->Step.Advance(Loop,Displacement,Delta,Current==EMove::Run && !Upper && Phase<0,LastClip<0);
+                    for (int I=0; I<4; ++I) Instance->Steps[I]=Circles[I];
+                }
                 Instance->Sample(Clip,Current,Loop,LastClip<0,TravelClips,Phase,Upper,RunEdges,Clips[0].Get(),A,B);
                 LastClip = int(Current);
                 Body->TickAnimation(0.f,false);
@@ -672,6 +668,10 @@ void ATrainingPawn::Capture(double Delta)
         const bool Combo=Slot==3 || Slot==4 || Slot==14 || Slot==26 || Slot==27 || Slot==33 || Slot==34;
         Snap=(Combo && T>=.8 && T<=1.14) || (Slot==3 && T>=.35 && T<=.54) ||
             (Slot==13 && T>=.25 && T<1.28) || (Slot==8 && T>=.63 && T<1.18);
+        if (Loop.Camera.Framing.CloseTrial)
+            Snap |= ((Slot==7 || Slot==24 || Slot==25) && T>=.22 && T<1.58) ||
+                ((Slot==3 || Slot==4 || Slot==14) && T>=.10 && T<1.85) ||
+                (Slot==13 && T>=.1 && T<=1.65);
         if (Loop.Camera.Framing.StaticTest)
             Snap=Combo && T>=.84 && T<=1.06;
         else if (!Side)
