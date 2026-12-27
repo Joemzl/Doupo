@@ -1,5 +1,7 @@
 #if WITH_EDITOR && WITH_DEV_AUTOMATION_TESTS
 #include "Editor.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Engine/DirectionalLight.h"
 #include "EngineUtils.h"
@@ -23,6 +25,33 @@ bool FTrainingEditorTest::RunTest(const FString& Parameters)
         TestTrue(TEXT("Read-only environment"),Level && Level->IsLevelVisible() && Level->bLocked);
     if (Expected)
     {
+        const FString Folder(TEXT("/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit"));
+        TArray<FString> Files;
+        IFileManager::Get().FindFiles(Files,*(FPackageName::LongPackageNameToFilename(Folder)/TEXT("*.uasset")),true,false);
+        int Loaded = 0, Statics = 0;
+        for (const FString& File : Files)
+        {
+            const FString Key = FPaths::GetBaseFilename(File);
+            if (LoadObject<UObject>(nullptr,*(Folder/(Key+TEXT(".")+Key)))) ++Loaded;
+        }
+        for (const auto& Level : EditorWorld->GetStreamingLevels())
+            TestTrue(TEXT("Zero transform"),Level && Level->LevelTransform.Equals(FTransform::Identity));
+        for (TActorIterator<AActor> It(EditorWorld); It; ++It)
+        {
+            TInlineComponentArray<UStaticMeshComponent*> Meshes(*It);
+            for (const auto* Part : Meshes)
+                if (const UStaticMesh* Mesh = Part->GetStaticMesh())
+                {
+                    if (!Mesh->GetPathName().StartsWith(Folder)) continue;
+                    ++Statics;
+                    TestTrue(TEXT("Preview contains no gameplay target or collision"),
+                        Mesh->GetFName()!="SM_TrainingTarget" && Part->GetCollisionEnabled()==ECollisionEnabled::NoCollision);
+                }
+        }
+        TestEqual(TEXT("All environment packages readable"),Loaded,Files.Num());
+        TestTrue(TEXT("No empty preview"),Statics>0);
+        AddInfo(FString::Printf(TEXT("M1Environment assets=%d levels=%d statics=%d"),
+            Loaded,EditorWorld->GetStreamingLevels().Num(),Statics));
         int32 Priority = MIN_int32, Winners = 0, Count = 0;
         for (TActorIterator<ADirectionalLight> It(EditorWorld); It; ++It)
         {
