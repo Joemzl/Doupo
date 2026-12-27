@@ -1,0 +1,108 @@
+{
+ "Portrait": {
+  "496,264": {
+   "old_colors": 2,
+   "new_colors": [
+    1,
+    1
+   ],
+   "core": 6,
+   "charts": [
+    196
+   ],
+   "destinations": [
+    [
+     1384,
+     1808
+    ],
+    [
+     1384,
+     1816
+    ]
+   ]
+  },
+  "944,504": {
+   "old_colors": 1,
+   "new_colors": [],
+   "core": 0,
+   "charts": [],
+   "destinations": []
+  },
+  "792,544": {
+   "old_colors": 1,
+   "new_colors": [
+    1,
+    1
+   ],
+   "core": 20,
+   "charts": [
+    78
+   ],
+   "destinations": [
+    [
+     344,
+     928
+    ],
+    [
+     344,
+     936
+    ]
+   ]
+  }
+ },
+ "Arms": {
+  "496,264": {
+   "old_colors": 3,
+   "new_colors": [
+    1
+   ],
+   "core": 2,
+   "charts": [
+    2026
+   ],
+   "destinations": [
+    [
+     1120,
+     1008
+    ]
+   ]
+  },
+  "944,504": {
+   "old_colors": 2,
+   "new_colors": [
+    1
+   ],
+   "core": 4,
+   "charts": [
+    305
+   ],
+   "destinations": [
+    [
+     1192,
+     1160
+    ]
+   ]
+  },
+  "792,544": {
+   "old_colors": 2,
+   "new_colors": [
+    1,
+    1
+   ],
+   "core": 12,
+   "charts": [
+    152
+   ],
+   "destinations": [
+    [
+     1472,
+     872
+    ],
+    [
+     1472,
+     880
+    ]
+   ]
+  }
+ }
+}
