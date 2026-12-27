@@ -7,6 +7,6 @@ public class Doupo : ModuleRules
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         if (Target.bBuildEditor) PrivateDependencyModuleNames.Add("UnrealEd");
         PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine" });
-        PrivateDependencyModuleNames.AddRange(new[] { "Json", "InputCore", "Niagara", "SlateCore", "RHI", "RenderCore" });
+        PrivateDependencyModuleNames.AddRange(new[] { "Json", "InputCore", "Niagara", "Slate", "SlateCore", "RHI", "RenderCore" });
     }
 }
