@@ -101,7 +101,7 @@ def script_id(p):
     return sha256(p.read_bytes().replace(b"\r\n",b"\n")).hexdigest()
 
 
-def save(obj, name, mesh=None):
+def save(obj, name, mesh=None, *, tangents=False):
     bpy.ops.object.select_all(action='DESELECT')
     bpy.context.view_layer.objects.active = obj
     obj.select_set(True)
@@ -112,7 +112,7 @@ def save(obj, name, mesh=None):
         bake_anim=mesh is None,bake_anim_use_all_actions=False,bake_anim_use_nla_strips=False,
         bake_anim_step=1,bake_anim_simplify_factor=0,bake_anim_force_startend_keying=True,
         use_custom_props=False,use_mesh_modifiers=False,use_triangles=True,mesh_smooth_type="FACE",
-        colors_type="SRGB",prioritize_active_color=True)
+        colors_type="SRGB",prioritize_active_color=True,use_tspace=tangents)
     assert result=={'FINISHED'}, name
 
 

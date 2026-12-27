@@ -1,0 +1,388 @@
+{
+  "mesh": {
+    "engine": "5.8.4-58902052+++UE5+Release-5.8",
+    "bones": [
+      "root",
+      "pelvis",
+      "spine_01",
+      "spine_02",
+      "neck",
+      "head",
+      "clavicle_l",
+      "upperarm_l",
+      "lowerarm_l",
+      "hand_l",
+      "clavicle_r",
+      "upperarm_r",
+      "lowerarm_r",
+      "hand_r",
+      "thigh_l",
+      "calf_l",
+      "foot_l",
+      "ball_l",
+      "thigh_r",
+      "calf_r",
+      "foot_r",
+      "ball_r"
+    ],
+    "morphs": [
+      "Arc25_L",
+      "Arc25_R",
+      "Arc50_L",
+      "Arc50_R",
+      "Arc75_L",
+      "Arc75_R",
+      "Back25_L",
+      "Back25_R",
+      "Back50_L",
+      "Back50_R",
+      "Blink",
+      "CollarFront",
+      "CollarRear",
+      "Collar_L",
+      "Fist_L",
+      "Fist_R",
+      "HemDrop",
+      "HemFold",
+      "Lift100_L",
+      "Lift100_R",
+      "Lift20_L",
+      "Lift20_R",
+      "Lift40_L",
+      "Lift40_R",
+      "Lift60_L",
+      "Lift60_R",
+      "Lift80_L",
+      "Lift80_R",
+      "Look00",
+      "Look01",
+      "Look02",
+      "Look10",
+      "Look11",
+      "Look12",
+      "Look21",
+      "Look22",
+      "Pass_L",
+      "Spread_L",
+      "Spread_R"
+    ],
+    "materials": {
+      "Slot_Head": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/M_FitA_Head.M_FitA_Head",
+      "Slot_Cloth": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/M_FitA_Cloth.M_FitA_Cloth",
+      "Slot_Detail": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/M_FitA_Detail.M_FitA_Detail",
+      "Slot_Portrait": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v03/M_QY_Bake02_Portrait.M_QY_Bake02_Portrait",
+      "Slot_Arms": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v03/M_QY_Bake02_Arms.M_QY_Bake02_Arms"
+    },
+    "pins": 116,
+    "sha": "73a19a2ee6eafbb21036e5e0175dd9c701995da03915eb841f84be2dcb996263",
+    "fbx": "49245cc4cddc583710179892a7037cfaa73d16d8c50653569e9fb9210cb01fa9",
+    "skeleton": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/SK_QY_FitA_Skeleton.SK_QY_FitA_Skeleton",
+    "maps": {
+      "T_QY_Portrait_BaseColor": [
+        "TC_DEFAULT",
+        true,
+        false
+      ],
+      "T_QY_Portrait_Normal": [
+        "TC_NORMALMAP",
+        false,
+        true
+      ],
+      "T_QY_Portrait_ORM": [
+        "TC_MASKS",
+        false,
+        false
+      ],
+      "T_QY_Arms_BaseColor": [
+        "TC_DEFAULT",
+        true,
+        false
+      ],
+      "T_QY_Arms_Normal": [
+        "TC_NORMALMAP",
+        false,
+        true
+      ],
+      "T_QY_Arms_ORM": [
+        "TC_MASKS",
+        false,
+        false
+      ]
+    }
+  },
+  "bake": {
+    "parts": [
+      "Spark_R",
+      "Spark_L",
+      "Sclera_R",
+      "Sclera_L",
+      "RimUpper_R",
+      "RimUpper_L",
+      "RimLower_R",
+      "RimLower_L",
+      "QY_Tunic",
+      "QY_Sleeve_R",
+      "QY_Sleeve_L",
+      "QY_Ring",
+      "QY_Neck",
+      "QY_Head_H35",
+      "QY_Cuff_R",
+      "QY_Cuff_L",
+      "QY_Cord_R",
+      "QY_Cord_L",
+      "QY_Collar",
+      "Pupil_R",
+      "Pupil_L",
+      "OrbitalWall_R",
+      "OrbitalWall_L",
+      "LipLine",
+      "Limbus_R",
+      "Limbus_L",
+      "LidUpper_R",
+      "LidUpper_L",
+      "LidLower_R",
+      "LidLower_L",
+      "Iris_R",
+      "Iris_L",
+      "Glint_R",
+      "Glint_L",
+      "Brow_R",
+      "Brow_L"
+    ],
+    "sha": {
+      "Arms_BaseColor.png": "aaaf6524b30b6dfeb1cba8f04c1beec9357820dbe7d79b62d066fa0af0f677e2",
+      "Arms_Normal.png": "3d47755cc49f7f10359e6f843b72c30cc2a1a46590b7fa8fe80a2aacbc1227f4",
+      "Arms_ORM.png": "000c1fbf7ee8f6c77f9ea2bed421f8675f5d17fb02f43fe350babbb7e73ac1ef",
+      "Portrait_BaseColor.png": "9158a3652d4bb3c49a43428374b322dfcc89ad502268fc76cfc18d968ac2c246",
+      "Portrait_Normal.png": "676c65d0d21de69f465de25a5de460c6d5cff02ef50efbd9f39aced92862e089",
+      "Portrait_ORM.png": "8a98b15f61ff18d6ef20f5e3dc042bc84af0e7d1e75f5be95c62e8de098cabcc"
+    },
+    "triangles": [
+      58289,
+      115870,
+      40630,
+      38548,
+      48409
+    ]
+  },
+  "capture": {
+    "BenchReference": [
+      54,
+      "ad21abfd45aa5f4b47952161301bf99adf5aae7575e2967d965fb1f99caa1f4a"
+    ],
+    "BenchBaked": [
+      54,
+      "81a0331c9df58194dae5938031b0dfd38fbe89fa95fd660d54572b9496443282"
+    ],
+    "Moon08Reference": [
+      58,
+      "143b69c303fd302b978ab83429d8f78d8c49c0df1f923cb0bb33bc73f3982c2f"
+    ],
+    "Moon08Baked": [
+      58,
+      "68f570ce9654b55c0774d7e466542c24347f875ce98e3a23f2cb5e0992469995"
+    ],
+    "BenchMipFull": [
+      130,
+      "3f90d2ce52107c639de457c10df6f8699661e94ca03ff1ee4ebeb845ee66565c"
+    ]
+  },
+  "sample": {
+    "Open0_lit": {
+      "Auto": {
+        "p99": 3.0,
+        "over16": 184,
+        "peak": 66
+      },
+      "Mip2": {
+        "p99": 9.0,
+        "over16": 2527,
+        "peak": 137
+      },
+      "Mip3": {
+        "p99": 18.0,
+        "over16": 6703,
+        "peak": 140
+      },
+      "Mip4": {
+        "p99": 35.0,
+        "over16": 18461,
+        "peak": 161
+      }
+    },
+    "Arm0_lit": {
+      "Auto": {
+        "p99": 4.0,
+        "over16": 691,
+        "peak": 71
+      },
+      "Mip2": {
+        "p99": 6.0,
+        "over16": 1668,
+        "peak": 107
+      },
+      "Mip3": {
+        "p99": 12.0,
+        "over16": 3908,
+        "peak": 171
+      },
+      "Mip4": {
+        "p99": 24.0,
+        "over16": 9325,
+        "peak": 184
+      }
+    },
+    "Closed1_lit": {
+      "Auto": {
+        "p99": 2.0,
+        "over16": 138,
+        "peak": 47
+      },
+      "Mip2": {
+        "p99": 8.0,
+        "over16": 2195,
+        "peak": 126
+      },
+      "Mip3": {
+        "p99": 16.0,
+        "over16": 5700,
+        "peak": 137
+      },
+      "Mip4": {
+        "p99": 30.0,
+        "over16": 14637,
+        "peak": 160
+      }
+    },
+    "Up2_lit": {
+      "Auto": {
+        "p99": 2.0,
+        "over16": 195,
+        "peak": 78
+      },
+      "Mip2": {
+        "p99": 8.0,
+        "over16": 2499,
+        "peak": 137
+      },
+      "Mip3": {
+        "p99": 18.0,
+        "over16": 6386,
+        "peak": 138
+      },
+      "Mip4": {
+        "p99": 36.0,
+        "over16": 17259,
+        "peak": 157
+      }
+    },
+    "Front": {
+      "Auto": {
+        "p99": 0.0,
+        "over16": 287,
+        "peak": 110
+      },
+      "Mip2": {
+        "p99": 0.0,
+        "over16": 97,
+        "peak": 73
+      },
+      "Mip3": {
+        "p99": 0.0,
+        "over16": 180,
+        "peak": 118
+      },
+      "Mip4": {
+        "p99": 0.0,
+        "over16": 387,
+        "peak": 124
+      }
+    },
+    "Rear": {
+      "Auto": {
+        "p99": 0.0,
+        "over16": 37,
+        "peak": 43
+      },
+      "Mip2": {
+        "p99": 0.0,
+        "over16": 16,
+        "peak": 30
+      },
+      "Mip3": {
+        "p99": 0.0,
+        "over16": 22,
+        "peak": 39
+      },
+      "Mip4": {
+        "p99": 0.0,
+        "over16": 55,
+        "peak": 64
+      }
+    }
+  },
+  "stream": {
+    "T_QY_Arms_BaseColor": [
+      64,
+      "PF_DXT1",
+      "TEXTUREGROUP_World"
+    ],
+    "T_QY_Arms_Normal": [
+      64,
+      "PF_BC5",
+      "TEXTUREGROUP_WorldNormalMap"
+    ],
+    "T_QY_Arms_ORM": [
+      64,
+      "PF_DXT1",
+      "TEXTUREGROUP_World"
+    ],
+    "T_QY_Portrait_BaseColor": [
+      64,
+      "PF_DXT1",
+      "TEXTUREGROUP_World"
+    ],
+    "T_QY_Portrait_Normal": [
+      64,
+      "PF_BC5",
+      "TEXTUREGROUP_WorldNormalMap"
+    ],
+    "T_QY_Portrait_ORM": [
+      64,
+      "PF_DXT1",
+      "TEXTUREGROUP_World"
+    ]
+  },
+  "resident": {
+    "T_QY_Arms_Normal": [
+      2048,
+      "PF_BC5",
+      "TEXTUREGROUP_WorldNormalMap"
+    ],
+    "T_QY_Portrait_Normal": [
+      2048,
+      "PF_BC5",
+      "TEXTUREGROUP_WorldNormalMap"
+    ],
+    "T_QY_Arms_BaseColor": [
+      2048,
+      "PF_DXT1",
+      "TEXTUREGROUP_World"
+    ],
+    "T_QY_Arms_ORM": [
+      2048,
+      "PF_DXT1",
+      "TEXTUREGROUP_World"
+    ],
+    "T_QY_Portrait_BaseColor": [
+      2048,
+      "PF_DXT1",
+      "TEXTUREGROUP_World"
+    ],
+    "T_QY_Portrait_ORM": [
+      2048,
+      "PF_DXT1",
+      "TEXTUREGROUP_World"
+    ]
+  }
+}

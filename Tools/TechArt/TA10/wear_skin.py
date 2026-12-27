@@ -23,6 +23,10 @@ else:
     study["hem04"]()
     asset="SK_QY_"+name
 
+bake=os.getenv("TA10_BAKE")=="1"
+if bake:
+    assert asset=="SK_QY_FitB03f"
+    asset="SK_QY_Zone02Study"
 assert not (folder/"Content"/dest/(asset+".uasset")).exists()
 # Only change the study's color encoding and custom normals, never a texture on disk.
 def prep(o):
@@ -97,7 +101,11 @@ if name=="FaceP1":
 
 if __name__=="__main__":
     fitmesh = runpy.run_path(str(here/"fit_mesh.py"))
-    rig,mesh,info = fitmesh["assemble"](folder,wear=True,study=(prep,color))
+    hooks=(prep,color)
+    if bake:
+        hooks=runpy.run_path(str(here/"wear_bake.py"))["prepare"](study,folder,color)
+    rig,mesh,info = fitmesh["assemble"](folder,wear=True,study=hooks)
+    if bake:hooks[3](mesh)
     info.update(destination=dest,source=batch["digest"](env["source"]),driver=list(controls),belt_before_mm=locks)
     assert set(controls).issubset(info["morphs"]) and not any(k.startswith("Test_") for k in info["morphs"])
     assert len(info["morphs"])==39,info["morphs"]
@@ -112,7 +120,7 @@ if __name__=="__main__":
     bpy.context.view_layer.update()
     save = batch["save"]
     save.__globals__["OUT"] = folder
-    save(rig,asset,mesh)
+    save(rig,asset,mesh,tangents=bake)
     info["fbx"] = batch["digest"](folder/(asset+".fbx"))
     (folder/(asset+".json")).write_text(json.dumps(info,indent=2))
     print("WEAR FBX",info)

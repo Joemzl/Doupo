@@ -20,6 +20,8 @@ def assemble(stage,wear=False,study=None):
     bpy.ops.object.select_all(action="DESELECT")
     probes = {}
     slots = ["Head","Cloth","Detail"]
+    if study and len(study)>2:
+        slots+=["Portrait","Arms"]
     mats = [bpy.data.materials.new("Slot_"+slot) for slot in slots]
     images = {}
     for image in bpy.data.images:
@@ -62,6 +64,8 @@ def assemble(stage,wear=False,study=None):
         for p in mesh.polygons:
             mat = mesh.materials[p.material_index]
             slot = (0 if "5def688b" in mat.name else 1) if mat.name.startswith("tripo_") else 2
+            if study and len(study)>2:
+                slot=study[2].get(o.name,{}).get(p.index,slot)
             index.append(slot)
             if slot==2:
                 for i in p.loop_indices:
@@ -81,7 +85,7 @@ def assemble(stage,wear=False,study=None):
     bpy.ops.object.join()
     head.modifiers.new("QY_01","ARMATURE").object = rig
     head.name = "FitA"
-    assert len(head.data.materials)==3 and len(head.data.vertices)==(156468 if wear else 155012)
+    assert len(head.data.materials)==len(slots) and len(head.data.vertices)==(156468 if wear else 155012)
     data = head.data.shape_keys.key_blocks
     keys = [k.name for k in list(data)[1:]]
     assert wear or len(keys)==11

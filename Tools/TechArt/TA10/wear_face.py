@@ -13,8 +13,10 @@ def capture_review(neck):
     assert root==Path(__file__).resolve().parents[3]/"Saved/TA10/BWear/Wear/QYTest"
     assert inspect in ("","SkinA","SkinB","SkinD","FaceP1")
     bench=os.getenv("TA10_BENCH","")
-    assert bench in ("","Reference","Baked")
+    assert bench in ("","Reference","Baked","Mip","MipFull")
+    night=os.getenv('TA10_NIGHT')=='1'
     folder = root.parent/("Bench"+bench) if bench else root.parent/("FaceP1b" if inspect=="FaceP1" else inspect or ("Tilt" if neck else "Face"))
+    if night:folder=root.parent/('Moon08'+bench)
     folder.mkdir(exist_ok=True)
     A = "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/"
     B = A.replace("FitA_v01","FitB_v01")
@@ -30,7 +32,7 @@ def capture_review(neck):
     if inspect=="SkinD":asset=B.replace("FitB_v01","FitB_v02")+"SK_QY_FitB02"
     if inspect=="FaceP1" or bench:asset=B.replace("FitB_v01","FitB_v03")+"SK_QY_FitB03b"
     if bench=="Reference":asset=B.replace("FitB_v01","FitB_v03")+"SK_QY_FitB03f"
-    if bench=="Baked":asset=B.replace("FitB_v01","FitB_v03")+"SK_QY_Zone02Study"
+    if bench in ("Baked","Mip","MipFull"):asset=B.replace("FitB_v01","FitB_v03")+"SK_QY_Zone02Study"
     mesh=load(asset)
     assert mesh and len(mesh.get_all_morph_target_names())==39
     comp.set_skeletal_mesh_asset(mesh)
@@ -54,7 +56,7 @@ def capture_review(neck):
         assert stats!="INVALID"
         point,aim,fov = {"front":((164,162,125),(0,350,87),35),"rear":((75,570,115),(0,350,83),33),
                          "side":((-153,470,110),(-12,350,79),39),"tail":((-89,519,105),(-16,350,78),22),"head":((74,182,161),(0,350,147),21),
-                         "arm":((0,0,0),(0,0,1),38),
+                         "arm":((0,0,0),(0,0,1),38),"Rear":((0,0,0),(0,0,1),54),"Front":((0,0,0),(0,0,1),54),
                          "player":((85,815.742,286.123),(85,350,170),55)}[view]
         h = comp.get_socket_location("head")
         ang = math.radians(angle)
@@ -64,6 +66,11 @@ def capture_review(neck):
         if view=="arm":
             aim=(h.x+8,h.y,h.z-29)
             fov=38
+        if view in ("Rear","Front"):
+            sign=1 if view=="Rear" else -1
+            point=(85*sign,350+465.742*sign,286.123)
+            aim=(85*sign,350,170)
+            fov=53.668
         cam.set_actor_location_and_rotation(v(*point),u.MathLibrary.find_look_at_rotation(v(*point),v(*aim)),False,True)
         cap.set_editor_property("fov_angle",fov)
         token = channel
@@ -85,7 +92,37 @@ def capture_review(neck):
     angle=0
     shot("Warm0","Idle",0,True)
     shot("Warm1","Idle",0,True)
-    if bench:
+    if bench in ("Mip","MipFull"):
+        edit=u.MaterialEditingLibrary
+        report={}
+        vdir=B.replace("FitB_v01","FitB_v03")
+        # Change only this process's nodes. No save, no texture changes.
+        for level in (None,0,2,3,4):
+            tag="Auto" if level is None else "Mip"+str(level)
+            if level is not None:
+                for label in ("Portrait","Arms"):
+                    mat=load(vdir+"M_QY_Bake02_"+label)
+                    for key in ("BASE_COLOR","NORMAL","ROUGHNESS"):
+                        node=edit.get_material_property_input_node(mat,getattr(u.MaterialProperty,"MP_"+key))
+                        assert isinstance(node,u.MaterialExpressionTextureSample),key
+                        node.set_editor_property("mip_value_mode",u.TextureMipValueMode.TMVM_MIP_LEVEL)
+                        node.set_editor_property("const_mip_value",level)
+                        assert node.get_editor_property("const_mip_value")==level
+                    edit.recompile_material(mat)
+            for j,angle in enumerate((0,38,-38)):
+                for pose,clip,t,blink in (("Open","Idle",0.,0.),("Closed","Idle",0.,1.),("Up","NeckProbe",.25,0.),("Arm","DodgeRight",.13/.28,0.)):
+                    for src,suffix in (("SCS_FINAL_COLOR_LDR","lit"),("SCS_BASE_COLOR","base")):
+                        shot(f"{tag}_{pose}{j}_{suffix}",clip,t,True,blink=blink,view="arm" if pose=="Arm" else "front",channel=src)
+            for side in ("Rear","Front"):
+                shot(tag+"_"+side,"Idle",0,True,view=side)
+            if level is None:
+                for label in ("Portrait","Arms"):
+                    for kind in ("BaseColor","Normal","ORM"):
+                        tex=load(vdir+"T_QY_"+label+"_"+kind)
+                        report[tex.get_name()]=dict(size=str(tex.blueprint_get_built_texture_size()),memory=tex.blueprint_get_memory_size())
+                u.SystemLibrary.execute_console_command(world,"ListTextures")
+        (folder/"textures.json").write_text(json.dumps(report,indent=2,default=str))
+    elif bench:
         # Old and baked inputs share light, transforms, controller and lens.
         for j,angle in enumerate((0,38,-38)):
             for prefix,clip,phase,blink in (("Open","Idle",0.,0.),("Half","Idle",0.,.5),("Closed","Idle",0.,1.),
@@ -118,4 +155,12 @@ def capture_review(neck):
     del comp,cam,cap,actor,rt,world,actors
     u.log("WEAR IMAGES PASS")
 
-capture_review(os.environ.get("TA10_TILT")=="1")
+if os.getenv("TA10_BENCH")=="Night":
+    import runpy
+    os.environ["TA10_NIGHT"]="1"
+    for mode in ("Reference","Baked"):
+        os.environ["TA10_BENCH"]=mode
+        capture_review(False)
+        runpy.run_path(str(Path(__file__).with_name("wear_player.py")))
+else:
+    capture_review(os.environ.get("TA10_TILT")=="1")
