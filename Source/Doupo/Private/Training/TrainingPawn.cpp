@@ -10,11 +10,20 @@
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/Material.h"
 #include "UnrealClient.h"
 #include "RenderTimer.h"
 #include "DynamicRHI.h"
 
 using namespace Doupo::Training;
+
+void ATrainingPawn::FailEntry(ETrainingEntry Reason)
+{
+    Entry = Reason;
+    Initialized = false;
+    UE_LOG(LogTemp,Error,TEXT("M1EntryFailed reason=%d"),int(Reason));
+    if (Replay) FPlatformMisc::RequestExit(false);
+}
 
 void ATrainingPawn::BeginPlay()
 {
@@ -81,10 +90,11 @@ void ATrainingPawn::BeginPlay()
     if (!Loop.Initialize(Error))
     {
         UE_LOG(LogTemp,Error,TEXT("M1 config failed: %s"),*Error);
-        if (Replay) FPlatformMisc::RequestExit(false);
+        FailEntry(ETrainingEntry::Configuration);
         return;
     }
     PrepareScene();
+    if (Entry!=ETrainingEntry::Loading) return;
 #if WITH_EDITOR
     // Flush pending on-demand work at entry rather than on the first impact.
     for (UNiagaraComponent* Part : FX)
@@ -171,6 +181,7 @@ void ATrainingPawn::ClearFX()
         Part->SetVisibility(false);
         Part->DeactivateImmediate();
     }
+    PendingFX.Reset();
     WaveStart = -1;
     Wave->SetVisibility(false);
     if (WaveMaterial) WaveMaterial->SetScalarParameterValue(TEXT("Phase"),0);
@@ -310,7 +321,7 @@ void ATrainingPawn::Present(const FCue& C)
         C.Round==1 ? TEXT("entry") : Seeding ? TEXT("fixture") : TEXT("F5");
     UE_LOG(LogTemp,Display,TEXT("M1Detail frame=%d round=%d serial=%d event=%s source=%s z=%.5f facing=(%.5f,%.5f)"),
         Frame,C.Round,CueSerial,*C.Kind.ToString(),Source,C.Player.Z,C.Facing.X,C.Facing.Y);
-    RouteFX(C,Contact,-Axis);
+    if (!NoFX) PendingFX.Add({C,Contact,-Axis});
     if (C.Kind==TEXT("Hit"))
     {
         LastImpact = C.Real;
@@ -387,6 +398,9 @@ void ATrainingPawn::SyncPresentation(double Delta)
                 Loop.Stage==EStage::Recovery ? 1-Loop.Elapsed/Loop.Spec().Recovery : 1;
         LeadHand->SetRelativeLocationAndRotation({12+37*Extend,26-13*Extend,22+5*Extend},FRotator(85*Extend,0,0));
     }
+    // A cue keeps its substep clock, but sockets must come from this frame.
+    for (const auto& Pending : PendingFX) RouteFX(Pending.Cue,Pending.Contact,Pending.Normal);
+    PendingFX.Reset();
     if (WaveStart>=0 && WaveMaterial)
     {
         const double Phase = FMath::Clamp((Loop.Clock-WaveStart)/.24,0.,1.);
@@ -452,21 +466,41 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
         if (--PrewarmFrames>0) return;
         ClearFX();
     }
-    if (Environment && !Environment->IsLevelVisible())
+    const bool Hidden = Environment && !Environment->IsLevelVisible();
+    bool Shading = false;
+#if WITH_EDITOR
+    if (!IsReady() && FApp::CanEverRender() && !GUsingNullRHI && Body->GetSkeletalMeshAsset())
     {
-        Ready = false;
-        if (++StreamWait<1800) return;
-        UE_LOG(LogTemp,Error,TEXT("M1 environment failed to stream"));
-        if (Replay) FPlatformMisc::RequestExit(false);
-        Initialized = false;
+        for (int I=0; I<Body->GetNumMaterials(); ++I)
+        {
+            UMaterialInterface* Material = Body->GetMaterial(I);
+            UMaterial* Base = Material ? Material->GetMaterial() : nullptr;
+            // A whole shader map can stay incomplete with on-demand compilation.
+            // Check the current feature level and outstanding compilation instead.
+            const bool Missing = !Base || Base->IsCompilingOrHadCompileError(GShaderPlatformForFeatureLevel[GetWorld()->GetFeatureLevel()]);
+            Shading |= Missing || Material->IsCompiling();
+            if (StreamWait==0 || StreamWait%600==599)
+                UE_LOG(LogTemp,Display,TEXT("M1Material slot=%d name=%s missing=%d compiling=%d complete=%d"),I,
+                    *GetNameSafe(Material),Missing,Material && Material->IsCompiling(),Material && Material->IsComplete());
+        }
+    }
+#endif
+    if (Hidden || Shading)
+    {
+        Entry = ETrainingEntry::Loading;
+        if (!StreamWait++) WaitSince = FPlatformTime::Seconds();
+        if (StreamWait==1 || StreamWait%600==0)
+            UE_LOG(LogTemp,Display,TEXT("M1Waiting stream=%d material=%d"),Hidden,Shading);
+        if (FPlatformTime::Seconds()-WaitSince>=30)
+            FailEntry(Hidden ? ETrainingEntry::StreamTimeout : ETrainingEntry::Materials);
         return;
     }
-    if (!Ready)
+    if (!IsReady())
     {
         if (Replay && Warmup++<(Recorder ? 120 : 45)) return;
         UE_LOG(LogTemp,Display,TEXT("M1Ready streamWait=%d replay=%d"),StreamWait,Replay);
         StreamWait = 0;
-        Ready = true;
+        Entry = ETrainingEntry::Ready;
         // This tick publishes the first interactive HUD. Its input belongs to
         // the previous (loading) frame and must never fire on arrival.
         if (!Replay) return;

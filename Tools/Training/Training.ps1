@@ -34,6 +34,7 @@ if ($Feedback) {
     if ($Mode -ne 'Court') { throw 'Feedback is only valid for Court' }
     $Tune += '-M1Feedback'
 }
+if (!$FitA -and $Mode -ne 'Play') { $Tune += '-M1Fixture' }
 if ($FitA) {
     $Pack = Join-Path $Root 'Saved/FitA'
     $Manifest = Get-Content -LiteralPath "$Pack/ue_fit.json" -Raw | ConvertFrom-Json

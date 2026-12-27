@@ -44,6 +44,21 @@ FString RangeLabel(const Doupo::Training::FLoop& S)
     return FString::Printf(TEXT("%.1f 米"),Cm/100.);
 }
 
+const TCHAR* EntryMessage(ETrainingEntry Entry)
+{
+    switch (Entry)
+    {
+    case ETrainingEntry::Ready: return TEXT("");
+    case ETrainingEntry::Loading: return TEXT("正在进入萧家后山…");
+    case ETrainingEntry::Configuration: return TEXT("战斗配置读取失败，请核对 combat_params.json 后重开");
+    case ETrainingEntry::Court: return TEXT("后山场景或木桩缺失，请补齐场景包后重开");
+    case ETrainingEntry::Character: return TEXT("青衣角色或动作缺失，请补齐角色包后重开");
+    case ETrainingEntry::Effects: return TEXT("斗技特效缺失，请补齐特效包后重开");
+    case ETrainingEntry::Materials: return TEXT("角色材质未就绪，请检查着色器编译后重开");
+    default: return TEXT("后山加载超时，请检查场景包后重开");
+    }
+}
+
 bool NeedsSideStep(const Doupo::Training::FLoop& S)
 {
     const FVector Away = (S.P-S.T).GetSafeNormal2D();
@@ -181,8 +196,8 @@ void ATrainingHUD::DrawHUD()
     };
     if (!Pawn->IsReady())
     {
-        Box(0,0,W,H,Ink);
-        Text(TEXT("正在进入萧家后山…"),W*.5f,H*.5f-14,24,Ivory,true);
+        Box(0,0,W,H,FLinearColor(.004f,.013f,.027f,1.f));
+        Text(EntryMessage(Pawn->GetEntry()),W*.5f,H*.5f-14,Compact ? 17 : 22,Ivory,true);
         return;
     }
     // Ink wash near the edges only. Two triangles per strip keep the gradient smooth.
@@ -212,15 +227,9 @@ void ATrainingHUD::DrawHUD()
         Box(X+1.4f,Y+1.4f,Width-2.8f,27.2f,Ink);
         Text(Value,X+Width*.5f,Y+3,18,Accent ? Gold : Ivory,true);
     };
-    if (!Pawn->IsReady())
-    {
-        Text(TEXT("修炼场加载中，请检查配置与场景"),W/2,H/2,24,Gold,true);
-        return;
-    }
-
-    if (Pawn->Technical)
-        Text(TEXT("技术联调  ·  美术待接入"),W*.5f,5,15,Gold,true);
     if (Pawn->HideOverlay) return;
+    if (Pawn->Technical)
+        Text(Pawn->TrialBody ? TEXT("青衣试穿  ·  临时材质") : TEXT("技术联调  ·  美术待接入"),W*.5f,5,15,Gold,true);
     Text(S.Airborne ? TEXT("空中  ·  可出招") : TEXT("Ctrl  跳跃"),W-111,94,17,Jade,true);
     const ELesson Display = DisplayLesson(S);
     const int Step = int(Display);
@@ -436,6 +445,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTrainingPrompts,"Doupo.M1.Prompts",
 bool FTrainingPrompts::RunTest(const FString& Parameters)
 {
     using namespace Doupo::Training;
+    for (auto Error : {ETrainingEntry::Configuration,ETrainingEntry::Court,ETrainingEntry::Character,
+        ETrainingEntry::Effects,ETrainingEntry::StreamTimeout,ETrainingEntry::Materials})
+        TestTrue(TEXT("Loading failures explain recovery"),FString(EntryMessage(Error)).Contains(TEXT("重开")));
+    TestTrue(TEXT("Only ready hides the entry notice"),
+        !*EntryMessage(ETrainingEntry::Ready) && *EntryMessage(ETrainingEntry::Loading));
     for (auto Size : {FIntPoint(480,270), FIntPoint(512,320), FIntPoint(656,430),
                       FIntPoint(854,480), FIntPoint(1280,720), FIntPoint(1920,1080)})
     {
