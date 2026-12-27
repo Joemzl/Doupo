@@ -96,11 +96,11 @@ if ($NearTrial) {
     $Tune += '-M1NearTrial'
 }
 if ($ControlProof) {
-    $NearTrial = $CoverShots = $true
-    $Tune += '-M1ControlProof','-M1NearTrial'
+    $CoverShots = $true
+    $Tune += '-M1ControlProof'
 }
 if ($CoverShots) {
-    if (!$FitB -or !$Study -or !$NearTrial -or $ContactShots -or $Wear -or $Footwork -or $JumpFollow -or $Mode -notin 'Court','Motion') {
+    if (!$FitB -or !$Study -or (!$NearTrial -and !$ControlProof) -or $ContactShots -or $Wear -or $Footwork -or $JumpFollow -or $Mode -notin 'Court','Motion') {
         throw 'CoverShots requires a separate -FitB -Study -NearTrial Court or Motion test.'
     }
     $Tune += '-M1CoverShots'
