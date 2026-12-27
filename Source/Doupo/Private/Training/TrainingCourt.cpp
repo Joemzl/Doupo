@@ -231,13 +231,16 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
         // Spread the turn over the known diagonal sweep. Once the feet stop,
         // only approach the live view. The control axis is unchanged.
         LeadDuration+=Dt;
-        const bool Predict=Dodging && Locked;
-        const double GoalYaw=Predict ? LeadYaw+Orbit-SideAngle : OpticalYaw;
+        // Hand off gradually. The control yaw may still be behind the lens
+        // at foot plant; snapping to it causes a one-frame reversal.
+        const double Lead=Locked ? 1.-FMath::SmoothStep(.28,.60,LeadDuration) : 0.;
+        const double Bearing=Dodging ? LeadYaw : ToTarget.Rotation().Yaw;
+        const double GoalYaw=OpticalYaw+Lead*FMath::FindDeltaAngleDegrees(OpticalYaw,Bearing+Orbit-SideAngle);
         const double DeltaYaw=FMath::FindDeltaAngleDegrees(Angles.Yaw,GoalYaw);
         const double Rate=FMath::Lerp(48.,255.,FMath::SmoothStep(0.,.09,LeadDuration));
-        const double Change=FMath::Clamp(DeltaYaw*(Predict ? Smooth(11.,Dt) : 1.),-Rate*Dt,Rate*Dt);
+        const double Change=FMath::Clamp(DeltaYaw*(FMath::Lerp(1.,Smooth(11.,Dt),Lead)),-Rate*Dt,Rate*Dt);
         OpticalYaw=Angles.Yaw+Change;
-        if (!Predict && FMath::Abs(DeltaYaw-Change)<.001) LeadDodge=false;
+        if (Lead<=0 && FMath::Abs(DeltaYaw-Change)<.001) LeadDodge=false;
     }
     const FRotator R(Pitch,OpticalYaw,0);
     const FVector Right = FRotator(0,OpticalYaw+90,0).Vector();
@@ -250,7 +253,11 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
     // The pivot can itself be obstructed when strafing alongside a rear rock.
     // Shorten and lift the boom above the cover if staying at the
     // pivot would obscure the pawn. Lower and extend on independent real clocks.
-    const double Limit = Framing.Legacy ? Safe : FMath::Max(Safe,FMath::Min(265.,Desired));
+    // Probe the nominal eye rather than the corrected one to avoid toggling
+    // the boom in and out while the character stands behind a low ledge.
+    const FVector Hip=Player+FVector(0,0,82.);
+    const bool Cover=Framing.ProbeHips && SweepRocks(Hip,Anchor+Offset-R.Vector()*Desired-Hip,12.,nullptr,true)<1.;
+    const double Limit = Framing.Legacy ? Safe : FMath::Clamp(Safe,FMath::Min(265.,Desired),Cover ? FMath::Min(295.,Desired) : Desired);
     Arm = Framing.Legacy ? FMath::Min(Limit,FMath::Lerp(Arm,Desired,Smooth(6,Dt))) :
         (Dt<=0 ? Limit : FMath::Lerp(Arm,Limit,Smooth(6.,Dt)));
     const FVector OpticPivot = Framing.Legacy ? Pivot : Anchor+Offset;
@@ -267,6 +274,7 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
             Required = FMath::Max(0.,204.-FMath::Min(Eye.Z,Anchor.Z));
             Required += 85.*(1.-FMath::Clamp(Safe/Arm,0.,1.));
         }
+        if (Cover) Required=FMath::Max(Required,130.);
         // Ease into cover as well as out. Never interpolate the camera centre
         // into a solid, even on a sudden orbit or a backwards dodge.
         double Floor = 0;

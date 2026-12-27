@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$CoverShots, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -73,6 +73,12 @@ if ($DodgeView) {
 if ($NearTrial) {
     if (!$Study -or !$FitB -or $StaticTest) { throw 'NearTrial requires a moving B study.' }
     $Tune += '-M1NearTrial'
+}
+if ($CoverShots) {
+    if (!$FitB -or !$Study -or !$NearTrial -or $ContactShots -or $Wear -or $Footwork -or $JumpFollow -or $Mode -notin 'Court','Motion') {
+        throw 'CoverShots requires a separate -FitB -Study -NearTrial Court or Motion test.'
+    }
+    $Tune += '-M1CoverShots'
 }
 if ($ContactShots) {
     if (!$FitB -or !$Study -or $Wear -or $Footwork -or $Mode -notin 'Court','Motion') { throw 'ContactShots requires -Study -FitB and Court or Motion.' }

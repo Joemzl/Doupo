@@ -1,5 +1,6 @@
 #include "Training/TrainingPawn.h"
 #include "TrainingContact.h"
+#include "TrainingCourt.h"
 #if WITH_EDITOR
 #include "Rendering/SkeletalMeshRenderData.h"
 #include "Rendering/SkeletalMeshLODRenderData.h"
@@ -185,7 +186,8 @@ FInput ATrainingPawn::MotionInput(double Dt)
         static constexpr int Distances[] = {550,220,170,108,66,66,550,66,66,108,108,108,550,550,140};
         const bool ContactShots=FParse::Param(FCommandLine::Get(),TEXT("M1ContactShots"));
         const bool JumpFollow=FParse::Param(FCommandLine::Get(),TEXT("M1JumpFollow"));
-        const int Slots=JumpFollow ? 6 : ContactShots ? 35 : BodyReview ? 16 : StepReview ? (Circles[0] ? 6 : 4) : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
+        const bool Cover=FParse::Param(FCommandLine::Get(),TEXT("M1CoverShots"));
+        const int Slots=Cover ? 37 : JumpFollow ? 6 : ContactShots ? 35 : BodyReview ? 16 : StepReview ? (Circles[0] ? 6 : 4) : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
         MotionFrames=Slots*Span;
         if (Slot>=Slots) return In;
         if (Tick==0)
@@ -202,7 +204,14 @@ FInput ATrainingPawn::MotionInput(double Dt)
             if (Slot>=24) Loop.P.Y=Loop.T.Y+66;
             if (Slot==15) Loop.P.Y=560;
             if (Slot==17 || Slot==19 || Slot==20) Loop.P.Y=-92;
-            if (Slot==18) { Loop.P={-90,-115,0}; Loop.T={75,105,0}; Loop.Facing=(Loop.T-Loop.P).GetSafeNormal(); Loop.Camera.Yaw=Loop.Facing.Rotation().Yaw; }
+            if (Cover)
+            {
+                Loop.Camera.Framing.ProbeHips=Slot>=27;
+                Loop.Camera.Framing.DodgeView=Slot>=29;
+                if (Slot>=29) Loop.P.Y=Loop.T.Y+108.;
+                if (Slot==33 || Slot==34) { Loop.T.Y=-240; Loop.P.Y=85; }
+            }
+            if (Slot==18 || (Cover && (Slot==27 || Slot==28))) { Loop.P={-90,-115,0}; Loop.T={75,105,0}; Loop.Facing=(Loop.T-Loop.P).GetSafeNormal(); Loop.Camera.Yaw=Loop.Facing.Rotation().Yaw; }
             if (Slot==21 || Slot==22) Loop.P.Y=-73;
             if (Slot==13 && !BodyReview) { Loop.P = {-50,-270,0}; Loop.T = {-50,180,0}; Loop.Camera.Yaw = 90; Loop.Facing = FVector(0,1,0); }
             if (JumpFollow)
@@ -252,6 +261,27 @@ FInput ATrainingPawn::MotionInput(double Dt)
             {
                 In.Right=Slot<2 ? 1. : -1.;
                 if (Slot%2==0) In.Yaw=In.Right*60.*Dt;
+            }
+            return In;
+        }
+        if (Cover && Slot>=27)
+        {
+            const double T=Tick*Dt;
+            const bool Exit=Slot==31 || Slot==32 || Slot>=35;
+            const int Sign=Slot%2 ? -1 : 1;
+            In.Lock=Tick==0 || (Exit && AtTime(.8));
+            In.Dodge=Slot<35 && AtTime(.4);
+            if (In.Dodge)
+            {
+                In.Forward=Slot<29 ? -1 : Slot>=33 ? 1 : 0;
+                if (Slot>=29) In.Right=Sign;
+            }
+            if (Slot==28 && T>=1.1 && T<1.6) In.Forward=1;
+            if (Exit && T>=.8 && T<1.8)
+            {
+                In.Forward=1;
+                if (T>=1.10) In.Right=Sign;
+                if (T>=1.40) In.Yaw=Sign*90.*Dt;
             }
             return In;
         }
@@ -497,6 +527,14 @@ void ATrainingPawn::CheckMotion(double Dt)
         Loop.Distance()>=65.999 && Loop.Height>=0 && Loop.Height<=90.001 &&
         FMath::IsNearlyEqual(GetActorLocation().Z,90.+Loop.Height,.001) &&
         !(Loop.Airborne && Loop.Invulnerable()) && !Loop.Camera.Eye.ContainsNaN();
+    if (Study && FParse::Param(FCommandLine::Get(),TEXT("M1CoverShots")))
+    {
+        const auto& Cam=Loop.Camera;
+        const FVector Hip=Body->GetBoneLocation(TEXT("pelvis"));
+        UE_LOG(LogTemp,Display,TEXT("M1Sight frame=%d axis=%.3f optical=%.3f bearing=%.3f hipRay=%.5f rise=%.3f"),
+            Frame,Cam.Yaw,Cam.Angles.Yaw,(Loop.T-Loop.P).Rotation().Yaw,
+            Doupo::Training::SweepRocks(Hip,Cam.Eye-Hip,0,nullptr,true),Cam.Rise);
+    }
     if (!Valid) ++AuditErrors;
     if (Frame%Span!=Span-1) return;
     if (Study)
@@ -520,9 +558,17 @@ void ATrainingPawn::CheckMotion(double Dt)
         UE_LOG(LogTemp,Display,TEXT("M1StudyEnd slot=%d hits=%d errors=%d"),Slot,Loop.Hits,AuditErrors);
         return;
     }
+    // 127/140/168/169 cm. With real geometry, 168 passes the sector
+    // gate but has no simultaneous palm or two-finger contact.
+    const int SectorRange = Slot==16 ? 69 : Slot==17 ? 82 : Slot==18 ? 110 : 111;
+    const bool Sector=FMath::Max(Loop.StopDistance-26.,double(SectorRange))<=Loop.FistReach;
+    const bool Contact=Sector && (!Loop.FistGeometry || Slot<18);
+    if (Slot>=16 && Slot<=19)
+        UE_LOG(LogTemp,Display,TEXT("M1ContactCase slot=%d geometry=%d sector=%d end=%u expected=%d actual=%d"),
+            Slot,Loop.FistGeometry.IsValid(),Loop.SectorPass,unsigned(Loop.EndParts),Contact,Loop.Hits);
     const int ExpectedHits = Slot==2 ? 2 :
         (Slot>=30 && Slot<=33) || Slot==35 || Slot==37 || Slot==38 ? 1 : Slot==3 || Slot==7 || Slot==24 || Slot==26 ? 1 : Slot==5 ? int(Loop.FistReach>=82) :
-        Slot>=16 && Slot<=19 ? int(FMath::Max(Loop.StopDistance-26.,Slot==16 ? 69. : Slot==17 ? 82. : Slot==18 ? 110. : 111.)<=Loop.FistReach) : 0;
+        Slot>=16 && Slot<=19 ? int(Contact) : 0;
     bool Pass = Loop.Hits==ExpectedHits && !Loop.Airborne && Loop.VerticalSpeed==0;
     if (Slot==2) Pass &= Loop.Chains==1 && Loop.Damage==85;
     if (Slot==6) Pass &= FMath::Abs(Loop.Distance()-650)<.01 && Loop.Facing.Y<-.999;
