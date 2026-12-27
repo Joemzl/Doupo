@@ -67,7 +67,7 @@ void ATrainingPawn::LogRun()
     const bool Automated=GIsAutomationTesting || FCString::Strifind(Args,TEXT("Automation RunTests"))!=nullptr;
     const bool Game=FParse::Param(Args,TEXT("game")) || !GIsEditor;
     const bool RT=Replay && FParse::Param(Args,TEXT("M1Realtime"));
-    const TCHAR* Role=Automated ? (PIE ? TEXT("AutoPIE") : TEXT("Automation")) :
+    const TCHAR* SessionRole=Automated ? (PIE ? TEXT("AutoPIE") : TEXT("Automation")) :
         Replay ? (RT ? TEXT("Realtime") : TEXT("Replay")) : PIE ? TEXT("PIE") : Game ? TEXT("Game") : TEXT("Other");
     bool Overrides=false;
     for (auto* Param : {TEXT("-M1Fixture"),TEXT("-M1Fit"),TEXT("-M1Shoulder="),TEXT("-M1Close"),TEXT("-M1Stop="),
@@ -78,7 +78,7 @@ void ATrainingPawn::LogRun()
     FString Receipt=TEXT("manual");
     FParse::Value(Args,TEXT("M1Receipt="),Receipt);
     UE_LOG(LogTemp,Display,TEXT("M1Origin run=%s receipt=%s utc=%s role=%s pie=%d game=%d auto=%d assisted=%d replay=%d offscreen=%d map=%s"),
-        *Run,*Receipt,*FDateTime::UtcNow().ToIso8601(),Role,PIE,Game,Automated,Overrides,Replay,FParse::Param(Args,TEXT("RenderOffscreen")),*GetWorld()->GetPackage()->GetName());
+        *Run,*Receipt,*FDateTime::UtcNow().ToIso8601(),SessionRole,PIE,Game,Automated,Overrides,Replay,FParse::Param(Args,TEXT("RenderOffscreen")),*GetWorld()->GetPackage()->GetName());
     {
 #if WITH_EDITOR
         const FString Binary=FModuleManager::Get().GetModuleFilename(TEXT("Doupo"));
