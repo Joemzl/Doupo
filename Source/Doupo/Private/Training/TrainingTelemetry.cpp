@@ -678,6 +678,18 @@ void ATrainingPawn::CheckMotion(double Dt)
     if (Frame%Span!=Span-1) return;
     if (Study)
     {
+        if (FParse::Param(FCommandLine::Get(),TEXT("M1HoldProof")))
+        {
+            const int Case=Slot/3;
+            const bool ExpectedLock=Case==3 || (Case==1 && Slot%3>0) || (Case==2 && Slot%3==2);
+            if (Loop.Airborne || Loop.Camera.Locked!=ExpectedLock || Loop.Round!=Case+1) ++AuditErrors;
+            if ((Case<2 || Case==4) && Span==120 &&
+                FVector::Dist2D(Loop.P,FVector(68.166,-254.989,0))>.01) ++AuditErrors;
+            if (Case==3 && Slot%3==2 && (FMath::Abs(Loop.Camera.Arm-485.)>.1 ||
+                FMath::Abs(Loop.Camera.Angles.Pitch+14.)>.1)) ++AuditErrors;
+            UE_LOG(LogTemp,Display,TEXT("M1HoldEnd case=%d frame=%d lock=%d errors=%d"),Case,Frame,Loop.Camera.Locked,AuditErrors);
+            return;
+        }
         if (Loop.Airborne || ((BodyReview ? Slot==3 || Slot==15 : Slot==6 || Slot==8) && Loop.LandedAt<0)) ++AuditErrors;
         if (FParse::Param(FCommandLine::Get(),TEXT("M1ControlProof")))
         {

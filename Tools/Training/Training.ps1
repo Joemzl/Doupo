@@ -168,9 +168,9 @@ if ($Feedback) {
 }
 if ($PSBoundParameters.ContainsKey('Orbit')) { $Tune += "-M1Orbit=$Orbit" }
 # The clothed build requires real contact. Generic fixtures only test the sector.
-if ($Mode -eq 'Tests' -and $FitB) { $ContactTest=$true }
+if ($Mode -eq 'Tests' -and ($FitB -or (!$Fixture -and !$FitA))) { $ContactTest=$true }
 if ($ContactTest) {
-    if (!$FitA -or $Mode -ne 'Tests') { throw 'C3 readback requires -Mode Tests -FitA.' }
+    if ($Fixture -or $Mode -ne 'Tests') { throw 'C3 readback requires a real character in Tests.' }
     $Tune += '-M1ContactTest'
 }
 if ($Fixture) {
@@ -361,7 +361,7 @@ if ($Mode -in 'Tests','PIE','Editor') {
                     if (!(Select-String -LiteralPath $Log -SimpleMatch "M1C3Combo hz=$Hz lock=$Locked hits=3 damage=100")) { throw "Missing contact proof at $Hz Hz lock=$Locked" }
                 }
             }
-            if ($Arc -and !(Select-String -LiteralPath $Log -Pattern 'M1C3Compressed count=[1-9]')) { throw 'No compressed contact samples' }
+            if (($Arc -or !$FitA) -and !(Select-String -LiteralPath $Log -Pattern 'M1C3Compressed count=[1-9]')) { throw 'No compressed contact samples' }
         } else {
             Write-Warning 'C3 unverified. Use -Mode Tests -FitB for the trial contact matrix.'
         }

@@ -6,6 +6,7 @@
 #include "TrainingPose.h"
 #include "TrainingRecorder.h"
 #include "Engine/GameViewportClient.h"
+#include "Engine/Texture2D.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/LevelStreamingDynamic.h"
@@ -719,6 +720,29 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
         if (C.Kind==TEXT("Chain") && Loop.Guide.Step==ELesson::Free && C.Hits==2 && C.Damage==85) ++Passes;
     }
     SyncPresentation(Delta);
+    // Read-only residency snapshots. Do not pin mips or change streaming policy.
+    if (GDynamicRHI && !GUsingNullRHI && (Frame==0 || Frame==30 || Frame==120 || Frame==300))
+    {
+        const auto* Stream=IConsoleManager::Get().FindConsoleVariable(TEXT("r.TextureStreaming"));
+        for (int Slot=0; Slot<Body->GetNumMaterials(); ++Slot)
+        {
+            const UMaterialInterface* Mat=Body->GetMaterial(Slot);
+            if (!Mat) continue;
+            TArray<UTexture*> Used;
+            Mat->GetUsedTextures(Used);
+            for (auto* Item : Used)
+            {
+                const UTexture2D* Tex=Cast<UTexture2D>(Item);
+                if (!Tex) continue;
+                const int Mips=Tex->GetNumMips(), Resident=Tex->GetNumResidentMips();
+                const int Shift=FMath::Clamp(Mips-Resident,0,30);
+                UE_LOG(LogTemp,Display,TEXT("M1Texture run=%s frame=%d slot=%d stream=%d name=%s full=%dx%d resident=%d/%d top=%dx%d"),
+                    *RunIdentity,Frame,Slot,Stream ? Stream->GetInt() : -1,*Tex->GetPathName(),
+                    Tex->GetSizeX(),Tex->GetSizeY(),Resident,Mips,
+                    Resident ? FMath::Max(1,Tex->GetSizeX()>>Shift) : 0,Resident ? FMath::Max(1,Tex->GetSizeY()>>Shift) : 0);
+            }
+        }
+    }
     if (Trace) LogSample(Input);
     if (Motion) CheckMotion(Delta);
     if (Loop.Guide.Step!=Before)

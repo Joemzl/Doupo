@@ -884,7 +884,8 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     const bool Settle = BasePhase>=0 && Loop.SettleAt>=0 && !Loop.Airborne;
     bool Complete = Edges.Num()==8 && Variants[0] && Variants[1] && Variants[2];
     for (const auto& Edge : Edges) Complete &= Edge!=nullptr;
-    const bool FootStudy=Pass[0].IsValid() && FParse::Param(FCommandLine::Get(),TEXT("M1Rim"));
+    const bool FootStudy=Pass[0].IsValid() && (!FParse::Param(FCommandLine::Get(),TEXT("M1FitA")) ||
+        FParse::Param(FCommandLine::Get(),TEXT("M1Rim")));
     const FVector TravelDelta=Loop.P-Proxy.BodyFrame.GetLocation();
     const bool SideRelease=FootStudy && !Step.Active && !Proxy.Step.Active && TravelDelta.Size2D()<.01 && GroundRun && Move==EMove::Idle && Proxy.PassPhase>=0 && Proxy.Weights[1]+Proxy.Weights[2]>.65;
     if (Previous.Get()!=Sequence || (!Overlay && LastId!=Loop.Id) || Reset)

@@ -20,7 +20,8 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
         AddInfo(TEXT("C3 disabled. Use -Mode Tests -FitA -ContactTest with prepared geometry."));
         return true;
     }
-    const bool Yield=FParse::Param(FCommandLine::Get(),TEXT("M1Yield66"));
+    const bool Trial=FParse::Param(FCommandLine::Get(),TEXT("M1FitA"));
+    const bool Yield=!Trial || FParse::Param(FCommandLine::Get(),TEXT("M1Yield66"));
     auto Data=MakeShared<FContactGeometry>();
     auto& Geometry=*Data;
     if (!Geometry.Load(FPaths::ProjectDir()/TEXT("Config/Training/C3")))
@@ -37,8 +38,9 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Bare core"),Geometry.Probe({0,20,140},{},End) && End);
     TestFalse(TEXT("Air above wood"),Geometry.Probe({0,10,160.1},{0,-30,0},End));
     TestFalse(TEXT("Nail below wrap"),Geometry.Probe({0,20.1,80},{0,-8,0},End));
-    const FString Mount=TEXT("/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/");
-    if (!FPackageName::MountPointExists(Mount))
+    const FString OfficialRoot=TEXT("/Game/Doupo/Characters/XiaoYan/Teen/QingYi/");
+    const FString Mount=Trial ? OfficialRoot+TEXT("Trials/FitA_v01/") : OfficialRoot;
+    if (Trial && !FPackageName::MountPointExists(Mount))
         FPackageName::RegisterMountPoint(Mount,FPaths::ProjectSavedDir()/TEXT("FitA/Content")/Mount.RightChop(6));
     static constexpr double Front[] = {84.94967,84.3535,85.2596};
     static constexpr double Time[] = {.22,.20,.32};
@@ -46,7 +48,7 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
     {
         const FString Key=FString::Printf(TEXT("A_QY_Punch%d"),I+1);
         auto* Clip=LoadObject<UAnimSequence>(nullptr,*(Mount+Key+TEXT(".")+Key));
-        if (!TestNotNull(TEXT("FitA reference punch"),Clip)) return false;
+        if (!TestNotNull(TEXT("Reference punch on active rig"),Clip)) return false;
         Clip->WaitOnExistingCompression();
         if (!TestTrue(TEXT("Base compression ready"),Clip->IsCompressedDataValid())) return false;
         const auto& Ref=Clip->GetSkeleton()->GetReferenceSkeleton();
@@ -82,8 +84,8 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
     TArray<uint8> Bytes;
     if (!FFileHelper::LoadFileToArray(Bytes,*(FPaths::ProjectDir()/TEXT("Config/Training/C3/checks.bin"))) ||
         Bytes.Num()!=1512 || FCrc::MemCrc32(Bytes.GetData(),Bytes.Num())!=0x8c3e8a8a) return false;
-    const FString Alt=TEXT("/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v01/");
-    if (!FPackageName::MountPointExists(Alt))
+    const FString Alt=Trial ? OfficialRoot+TEXT("Trials/FitB_v01/") : OfficialRoot;
+    if (Trial && !FPackageName::MountPointExists(Alt))
         FPackageName::RegisterMountPoint(Alt,FPaths::ProjectSavedDir()/TEXT("FitA/Content")/Alt.RightChop(6));
     auto Variant=MakeShared<FContactGeometry>();
     if (Yield && !Variant->Load(FPaths::ProjectDir()/TEXT("Config/Training/C3"),true)) return false;
@@ -100,7 +102,7 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
         const auto Result=Geometry.Strike(Punch,X,Air ? X+Time[Punch-1] : -1.,
             FTransform(FVector(0,500,0)),FVector::ZeroVector);
         Peak=FMath::Max(Peak,FMath::Abs(Result.Front-Expected));
-        if (FParse::Param(FCommandLine::Get(),TEXT("M1Arc")))
+        if (!Trial || FParse::Param(FCommandLine::Get(),TEXT("M1Arc")))
         {
             double Weight;
             const int Low=Geometry.ArcBand(X,Weight);
@@ -171,7 +173,7 @@ bool FTrainingContactTest::RunTest(const FString& Parameters)
     }
     UE_LOG(LogTemp,Display,TEXT("M1C3Chain cases=63 peak=%.7f"),Peak);
     TestTrue(TEXT("Arc stock, interpolated, airborne and across landing"),Peak<.001);
-    if (FParse::Param(FCommandLine::Get(),TEXT("M1Arc")))
+    if (!Trial || FParse::Param(FCommandLine::Get(),TEXT("M1Arc")))
     {
         UE_LOG(LogTemp,Display,TEXT("M1C3Compressed count=%d peak=%.6f"),CompressedCases,CompressedPeak);
         UE_LOG(LogTemp,Display,TEXT("M1C3Air count=%d peak=%.6f"),Aerials,AirPeak);
