@@ -1,0 +1,97 @@
+{
+  "boots": {
+    "QY_Boot_L": {
+      "before": 10363,
+      "after": 9897,
+      "dropped": 233,
+      "new_faces_changed": 824,
+      "min_dot": 0.9628295923639386,
+      "old_to_new_mm": 0.18787549436092377,
+      "new_to_old_mm": 0.08959700912237167,
+      "normal_max": 0.0006823264411650598
+    },
+    "QY_Boot_R": {
+      "before": 10111,
+      "after": 9599,
+      "dropped": 256,
+      "new_faces_changed": 859,
+      "min_dot": 0.9659272904379015,
+      "old_to_new_mm": 0.2162197381258011,
+      "new_to_old_mm": 0.09022009372711182,
+      "normal_max": 0.0018568899249657989
+    },
+    "QY_BootCuff_L": {
+      "before": 5074,
+      "after": 4248,
+      "dropped": 413,
+      "new_faces_changed": 1401,
+      "min_dot": 0.9662427536255618,
+      "old_to_new_mm": 0.18070492148399353,
+      "new_to_old_mm": 0.08991814404726028,
+      "normal_max": 0.00027693703304976225
+    },
+    "QY_BootCuff_R": {
+      "before": 5011,
+      "after": 4175,
+      "dropped": 418,
+      "new_faces_changed": 1419,
+      "min_dot": 0.9641008460329695,
+      "old_to_new_mm": 0.22980384528636932,
+      "new_to_old_mm": 0.09025097638368607,
+      "normal_max": 0.0007148658623918891
+    }
+  },
+  "mesh": {
+    "vertices": 155148,
+    "triangles": 300426,
+    "height": 174.0,
+    "morphs": [
+      "Spread_L",
+      "Spread_R",
+      "Lift20_L",
+      "Lift40_L",
+      "Lift60_L",
+      "Lift80_L",
+      "Lift100_L",
+      "Back25_L",
+      "Back50_L",
+      "Back25_R",
+      "Back50_R",
+      "Collar_L",
+      "CollarFront",
+      "CollarRear",
+      "Pass_L",
+      "Lift20_R",
+      "Lift40_R",
+      "Lift60_R",
+      "Lift80_R",
+      "Lift100_R",
+      "HemDrop",
+      "Fist_L",
+      "Arc25_L",
+      "Arc50_L",
+      "Arc75_L",
+      "Fist_R",
+      "Arc25_R",
+      "Arc50_R",
+      "Arc75_R",
+      "Look00",
+      "Look01",
+      "Look02",
+      "Look10",
+      "Look11",
+      "Look12",
+      "Look21",
+      "Look22",
+      "Blink",
+      "HemFold"
+    ],
+    "textures": {
+      "Head": "T_FitA_Head.png",
+      "Cloth": "T_FitA_Cloth.png"
+    },
+    "destination": "Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01"
+  },
+  "slots": 3,
+  "bones": 22
+}
