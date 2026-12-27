@@ -1,5 +1,6 @@
 #include "Training/TrainingPawn.h"
 #include "TrainingContact.h"
+#include "QYFitB.h"
 #include "TrainingReplay.h"
 #include "Animation/AnimSequence.h"
 #include "TrainingPose.h"
@@ -65,6 +66,7 @@ void ATrainingPawn::BeginPlay()
     LogRun();
     Motion = Replay && FParse::Param(Args,TEXT("M1Motion"));
     Study = Motion && FParse::Param(Args,TEXT("M1Study"));
+    BodyReview=Study && FParse::Param(Args,TEXT("M1Wear"));
     StepReview=Study && FParse::Param(Args,TEXT("M1Footwork"));
     Trace = Motion || FParse::Param(Args,TEXT("M1Trace"));
     Audit = FParse::Param(Args,TEXT("M1Audit"));
@@ -108,6 +110,9 @@ void ATrainingPawn::BeginPlay()
         if (Part && Part->GetAsset())
             UE_LOG(LogTemp,Display,TEXT("M1FX ready=%d name=%s"),Part->GetAsset()->IsReadyToRun(),*Part->GetAsset()->GetName());
     if (!Clips.IsEmpty()) Body->SetAnimInstanceClass(UTrainingPose::StaticClass());
+    // Only the gameplay pose sampler evaluates this body. A second component
+    // evaluation would discard the garment curves after the explicit refresh.
+    if (GarmentDriver) Body->SetComponentTickEnabled(false);
     Initialized = true;
     for (const FCue& Cue : Loop.Events) Present(Cue);
     SyncPresentation(0);
@@ -175,7 +180,14 @@ void ATrainingPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
         const double Clearance = FMath::Clamp(Depth-105.,10.,340.);
         OutResult.PerspectiveNearClipPlane = FMath::Lerp(8.,Clearance,FMath::SmoothStep(0.,70.,Loop.Camera.Rise));
     }
-    if (StepReview && Loop.Round<=2)
+    if (BodyReview && Loop.Round<=2)
+    {
+        const FVector Point=Loop.P+FVector(0,0,90);
+        OutResult.Location=Point+FVector(Loop.Round==1 ? 250 : -220,Loop.Round==1 ? 160 : -200,20);
+        OutResult.Rotation=(Point-OutResult.Location).Rotation();
+        OutResult.PerspectiveNearClipPlane=8;
+    }
+    else if (StepReview && Loop.Round<=2)
     {
         const FVector Direction=Loop.Facing.RotateAngleAxis(-50.,FVector::UpVector);
         const FVector Point=Loop.P+FVector(0,0,75);
@@ -427,6 +439,19 @@ void ATrainingPawn::SyncPresentation(double Delta)
                 LastClip = int(Current);
                 Body->TickAnimation(0.f,false);
                 Body->RefreshBoneTransforms();
+                if (GarmentDriver)
+                {
+                    if (!QYFitB::Apply(*Body))
+                    {
+                        FailEntry(ETrainingEntry::Character);
+                        return;
+                    }
+                    if (!DriverChecked)
+                    {
+                        DriverChecked=true;
+                        UE_LOG(LogTemp,Display,TEXT("M1Garment afterPose=1 driver=307af89"));
+                    }
+                }
             }
         }
     }

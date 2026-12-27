@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$FitB, [switch]$UE07, [switch]$Wear, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -43,6 +43,32 @@ $ParamsBytes = (Get-FileHash -LiteralPath $ParamsPath -Algorithm MD5).Hash
 $Tune += @("-M1ConfigSHA256=$ParamsSHA","-M1ConfigBytes=$ParamsBytes")
 Write-Output "M1Inputs build=$BuildId run=$RunId dirty=$([int]($Changes.Count -gt 0)) sha256=$ParamsSHA"
 
+if ($FitB) {
+    $FitA = $Arc = $C3 = $Yield66 = $true
+    $Cards = Get-Content -LiteralPath "$Root/Saved/FitA/ue_wear.json" -Raw | ConvertFrom-Json
+    $Sub = 'Content/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v01'
+    foreach ($Name in 'SK_QY_FitB','A_QY_RunStart','A_QY_Run') {
+        if ((Get-FileHash -LiteralPath "$Root/Saved/FitA/$Sub/$Name.uasset").Hash -ne $Cards.packages.$Name) {
+            throw "Wear package mismatch $Name"
+        }
+    }
+    $Tune += '-M1FitB'
+}
+if ($UE07) {
+    if (!$FitA -or $Mode -in 'Editor','Tests','PIE','Play') { throw 'UE07 is a game-only trial.' }
+    $Sample = "$Root/Saved/CL12/UE07"
+    $Files = Get-Content -LiteralPath "$Sample/packages.json" -Raw | ConvertFrom-Json
+    $Sub = 'Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit'
+    if (@($Files.psobject.Properties).Count -ne 35) { throw 'UE07 package count' }
+    foreach ($File in $Files.psobject.Properties) {
+        if ((Get-FileHash -LiteralPath "$Sample/$Sub/$($File.Name)").Hash -ne $File.Value) { throw "UE07 mismatch $($File.Name)" }
+    }
+    $Tune += '-M1UE07'
+}
+if ($Wear) {
+    if (!$FitB -or !$Study -or $Footwork) { throw 'Wear requires -FitB -Study and no -Footwork.' }
+    $Tune += '-M1Wear'
+}
 if ($Feedback) {
     if ($Mode -ne 'Court') { throw 'Feedback is only valid for Court' }
     $Tune += '-M1Feedback'
@@ -175,6 +201,12 @@ Write-Output "M1EngineExit mode=$Mode code=$EngineResult"
 if ($EngineResult -ne 0) { throw "Engine failed, see $Log" }
 $CurrentLog = Get-Item -LiteralPath $Log
 if ($CurrentLog.LastWriteTime -lt $Start -or $CurrentLog.Length -eq 0) { throw "Missing current log: $Log" }
+if ($UE07 -and (Select-String -LiteralPath $Log -Pattern 'Error opening file|Failed to compile Material|Failed to load package')) {
+    throw "UE07 package or material failed to load, see $Log"
+}
+if ($FitB -and !(Select-String -LiteralPath $Log -SimpleMatch 'M1Garment afterPose=1 driver=307af89')) {
+    throw "Missing B garment driver, see $Log"
+}
 if ($Short -and !(Select-String -LiteralPath $Log -SimpleMatch 'M1CloseStudy valid=15 enabled=1')) { throw "Missing short clips, see $Log" }
 if ($FitA -and !(Select-String -LiteralPath $Log -SimpleMatch 'M1Takes total=30 edges=8 backPair=1')) {
     throw "FitA missing paired moves, see $Log"
@@ -218,7 +250,7 @@ if ($Mode -in 'Court','Shots','Movie','MotionMovie','Audit','Rocks','Hits','Chec
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
     $Expected = if ($Mode -eq 'Court') { 6 } elseif ($Mode -eq 'MotionMovie') { 78*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
     if ($Study -and $Mode -eq 'MotionMovie') {
-        $Expected = if ($Footwork) { 8*$FPS } elseif ($C3) { 54*$FPS } else { 30*$FPS }
+        $Expected = if ($Wear) { 32*$FPS } elseif ($Footwork) { 8*$FPS } elseif ($C3) { 54*$FPS } else { 30*$FPS }
     }
     if ($Study -and $Mode -eq 'Court') {
         $Expected = @(Select-String -LiteralPath $Log -Pattern 'Display: M1Shot frame=').Count

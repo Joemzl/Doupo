@@ -167,7 +167,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
     if (Study)
     {
         static constexpr int Distances[] = {550,220,170,108,66,66,550,66,66,108,108,108,550,550,140};
-        const int Slots=StepReview ? 4 : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
+        const int Slots=BodyReview ? 16 : StepReview ? 4 : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
         MotionFrames=Slots*Span;
         if (Slot>=Slots) return In;
         if (Tick==0)
@@ -187,6 +187,14 @@ FInput ATrainingPawn::MotionInput(double Dt)
             if (Slot==18) { Loop.P={-90,-115,0}; Loop.T={75,105,0}; Loop.Facing=(Loop.T-Loop.P).GetSafeNormal(); Loop.Camera.Yaw=Loop.Facing.Rotation().Yaw; }
             if (Slot==21 || Slot==22) Loop.P.Y=-73;
             if (Slot==13) { Loop.P = {-50,-270,0}; Loop.T = {-50,180,0}; Loop.Camera.Yaw = 90; Loop.Facing = FVector(0,1,0); }
+            if (BodyReview)
+            {
+                Loop.T={0,-100,0};
+                Loop.P={0,450,0};
+                if (Slot>=4 && Slot<13) { Loop.T.Y=-240; Loop.P.Y=85; }
+                if (Slot==4) { Loop.T={115,-430,0}; Loop.P={115,120,0}; }
+                if (Slot==13 || Slot==15) Loop.P.Y=40;
+            }
             if (StepReview)
             {
                 Loop.T=Slot==3 ? FVector(-50,130,0) : FVector::ZeroVector;
@@ -197,6 +205,38 @@ FInput ATrainingPawn::MotionInput(double Dt)
             UE_LOG(LogTemp,Display,TEXT("M1Study slot=%d first=%d last=%d round=%d d=%.2f"),Slot,Frame,Frame+Span-1,Loop.Round,Loop.Distance());
         }
         auto AtTime = [=](double Time) { return Tick==FMath::RoundToInt(Hz*Time); };
+        if (BodyReview)
+        {
+            const double T=Tick*Dt;
+            In.Lock=Slot>=3 && Tick==0;
+            if (Slot<4)
+            {
+                if (T>=.15 && T<.80) In.Forward=1;
+                if (Slot==2 && T>=.73 && T<1.25) In.Right=1;
+                if (Slot==3) In.Jump=AtTime(.33);
+            }
+            else if (Slot<13)
+            {
+                In.Dodge=AtTime(.40);
+                if (In.Dodge && Slot!=12)
+                {
+                    static constexpr int Directions[][2]={{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}};
+                    In.Forward=Directions[Slot-4][0];
+                    In.Right=Directions[Slot-4][1];
+                }
+            }
+            else if (Slot==13)
+            {
+                if (AtTime(.10) || AtTime(.60) || AtTime(1.13)) In.Attack=EMove::Punch1;
+            }
+            else if (Slot==14)
+            {
+                if (AtTime(.10)) In.Attack=EMove::Pull;
+                if (AtTime(.70)) In.Attack=EMove::Burst;
+            }
+            else { In.Jump=AtTime(.25); if (AtTime(.60)) In.Attack=EMove::Punch1; }
+            return In;
+        }
         if (StepReview)
         {
             const double T=Tick*Dt;
@@ -394,7 +434,7 @@ void ATrainingPawn::CheckMotion(double Dt)
     if (Frame%Span!=Span-1) return;
     if (Study)
     {
-        if (Loop.Airborne || ((Slot==6 || Slot==8) && Loop.LandedAt<0)) ++AuditErrors;
+        if (Loop.Airborne || ((BodyReview ? Slot==3 || Slot==15 : Slot==6 || Slot==8) && Loop.LandedAt<0)) ++AuditErrors;
         UE_LOG(LogTemp,Display,TEXT("M1StudyEnd slot=%d hits=%d errors=%d"),Slot,Loop.Hits,AuditErrors);
         return;
     }
