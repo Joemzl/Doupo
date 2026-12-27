@@ -639,6 +639,65 @@ struct FPoseSampler : FAnimInstanceProxy
         }
     }
 
+    // SHIFT study: the first free lateral step replaces, never stacks
+    // with, CarrySupport. Retain the measured stride including tick one.
+    int LateralStart=0;
+    double SideAge=0;
+    FTransform Home[2], Touchdown[2], PrevBody=FTransform::Identity;
+    bool SideStep(FPoseContext& Output,bool Entering)
+    {
+        if (!LateralStart || !StudyFeet || Step.Active || !HasLastFeet || PassPhase<0) return false;
+        auto& Pose=Output.Pose;
+        if (Entering)
+        {
+            const auto* Clip=Assets[LateralStart>0 ? 2 : 1].Get();
+            if (!Clip) { LateralStart=0; return false; }
+            FPoseContext Half(Output);
+            FAnimationPoseData HalfData(Half);
+            Clip->GetAnimationPose(HalfData,FAnimExtractContext(.5*Clip->GetPlayLength()));
+            for (int I=0; I<2; ++I)
+            {
+                const auto Foot=Pose.GetBoneContainer().MakeCompactPoseIndex(FMeshPoseBoneIndex(FootIndex[I]));
+                if (Foot.GetInt()==INDEX_NONE) { LateralStart=0; return false; }
+                Home[I]=FootWorld[I].GetRelativeTransform(PrevBody);
+                Touchdown[I]=LocalToComponent(Half.Pose,Foot);
+            }
+        }
+        for (int I=0; I<2; ++I)
+        {
+            const auto Foot=Pose.GetBoneContainer().MakeCompactPoseIndex(FMeshPoseBoneIndex(FootIndex[I]));
+            if (Foot.GetInt()==INDEX_NONE) { LateralStart=0; return false; }
+            const int S=LateralStart;
+            const double Hold=I==(S>0 ? 0 : 1) ? (S>0 ? .05 : 1./30.) : 0.;
+            const double Span=.20-Hold;
+            const double U=FMath::Clamp((SideAge-Hold)/Span,0.,1.);
+            const double Wave=FMath::Square(FMath::Sin(PI*U));
+            FTransform Goal;
+            Goal.Blend(Home[I],Touchdown[I],float(FMath::SmoothStep(0.,1.,U)));
+            FVector V=Goal.GetLocation();
+            const double Y0=Home[I].GetLocation().Y-S*600.*FMath::Min(SideAge,Hold);
+            const double Y1=Touchdown[I].GetLocation().Y;
+            V.Y=FMath::Lerp(Y0,Y1,FMath::SmoothStep(0.,1.,U))-S*600.*Span*U*FMath::Square(1.-U);
+            if (I==1) V.Y+=S*600.*Span*U*U*(1.-U);
+            if (S>0) V.Y+=(I==0 ? 16.4 : -16.4)*Wave;
+            else if (I==1)
+            {
+                constexpr double Ramp=.19;
+                const double F=(U<Ramp ? U*U/(2*Ramp) : U>1.-Ramp ?
+                    1.-Ramp-FMath::Square(1.-U)/(2*Ramp) : U-.5*Ramp)/(1.-Ramp);
+                V.Y=Y0+(Y1-Y0+600.*Span)*F-600.*Span*U;
+            }
+            V.Z+=8.7*Wave;
+            const auto Calf=Pose.GetParentBoneIndex(Foot);
+            const auto Thigh=Pose.GetParentBoneIndex(Calf);
+            if (FVector::Dist(V,LocalToComponent(Pose,Thigh).GetLocation())>=
+                Pose[Foot].GetTranslation().Size()+Pose[Calf].GetTranslation().Size()) continue;
+            FitAnkle(Pose,I,V-LocalToComponent(Pose,Foot).GetLocation());
+            Pose[Foot].SetRotation((LocalToComponent(Pose,Calf).GetRotation().Inverse()*Goal.GetRotation()).GetNormalized());
+        }
+        return true;
+    }
+
     int PassSupport=-1;
     FTransform RestingFoot;
     void CarrySupport(FCompactPose& Pose,bool Entering)
@@ -792,7 +851,7 @@ struct FPoseSampler : FAnimInstanceProxy
         StrikeFeet(Output.Pose);
         if (StudyFeet) FirstStance(Output,Entering);
         BridgeFeet(Output.Pose,Entering);
-        if (Brace<0) CarrySupport(Output.Pose,Entering);
+        if (Brace<0 && !SideStep(Output,Entering)) CarrySupport(Output.Pose,Entering);
         else PassSupport=-1;
         if (Stopping) GroundStop(Output.Pose);
         ShortLanding(Output);
@@ -887,6 +946,7 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     const bool FootStudy=Pass[0].IsValid() && (!FParse::Param(FCommandLine::Get(),TEXT("M1FitA")) ||
         FParse::Param(FCommandLine::Get(),TEXT("M1Rim")));
     const FVector TravelDelta=Loop.P-Proxy.BodyFrame.GetLocation();
+    const bool PrevIdle=Proxy.WasIdle;
     const bool SideRelease=FootStudy && !Step.Active && !Proxy.Step.Active && TravelDelta.Size2D()<.01 && GroundRun && Move==EMove::Idle && Proxy.PassPhase>=0 && Proxy.Weights[1]+Proxy.Weights[2]>.65;
     if (Previous.Get()!=Sequence || (!Overlay && LastId!=Loop.Id) || Reset)
     {
@@ -993,7 +1053,22 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     Proxy.PelvisIndex = Pelvis;
     Proxy.Stabilize = !Passing && Step.Blend==0. && Move==EMove::Run && Loop.Camera.Locked && Compensate && Variants[0] && Variants[1] && Variants[2];
     Proxy.Turn = Travel.QuickTurn && Travel.SideTime<.25;
+    Proxy.PrevBody=Proxy.BodyFrame;
     Proxy.BodyFrame = FTransform(Loop.Facing.Rotation(),Loop.P);
+    const double SideDt=Loop.Clock-PreviousTime;
+    const auto LocalDelta=Proxy.BodyFrame.InverseTransformVector(TravelDelta);
+    const int Sign=LocalDelta.Y>0 ? 1 : -1;
+    static const bool ShiftStudy=FParse::Param(FCommandLine::Get(),TEXT("M1Shift"));
+    const bool Eligible=ShiftStudy && FootStudy && !Reset && Passing && !Step.Active && !Loop.Camera.Locked &&
+        !Proxy.Landing && SideDt>0 && FMath::Abs(LocalDelta.X)<.001 &&
+        FMath::Abs(FMath::Abs(LocalDelta.Y)-600.*SideDt)<.001 &&
+        Proxy.BodyFrame.GetRotation().Equals(Proxy.PrevBody.GetRotation(),.0001);
+    if (Proxy.Switch || !Eligible || Proxy.LateralStart!=Sign)
+    {
+        Proxy.LateralStart=Proxy.Switch && Proxy.HasLastFeet && PrevIdle && Eligible ? Sign : 0;
+        Proxy.SideAge=0.;
+    }
+    if (Proxy.LateralStart && (Proxy.SideAge+=FMath::Abs(LocalDelta.Y)/600.)>=.2-1.e-6) Proxy.LateralStart=0;
     Proxy.SinceLast = FMath::Max(0.,Loop.Clock-PreviousTime);
     PreviousTime = Loop.Clock;
     static const bool Trace = FParse::Param(FCommandLine::Get(),TEXT("M1TravelTrace"));
