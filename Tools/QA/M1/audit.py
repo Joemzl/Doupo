@@ -675,7 +675,7 @@ def pull_fixture(slot, ev, part, tags):
     return ev[-2]
 
 
-def motion(tags, fps, retry=False):
+def motion(tags, fps, retry=False, entry=False):
     """CL-12 fixtures. Never count a fixture reset as an F5 or a full A4."""
     sm = tags["Sample"]
     slots = SLOTS
@@ -683,8 +683,13 @@ def motion(tags, fps, retry=False):
         slots = SLOTS + ["B3-Pass","B3-Clip","B3-Near","A4-ResetPull"]
     if retry:
         slots = slots + ["C5-Double","C5-RimRetry"]
+    if entry:
+        require(retry and len(slots)==30, "缺前 30 组")
+        slots += ("A4-Qi A4-Arrive A4-Wave A4-Step B6-BackBurst B2-RefuseCast "
+                  "C4-Orbit C5-InstantPull B2-BurstCancel").split()
+    cuts = (12,27,30,31,32,33) if entry else (12,27)
     require(len(sm) == 2*len(slots)*fps and int(tags["Result"][0]["rounds"]) ==
-            len(slots)+1+int(len(slots)>24), "专项时长或轮数不符")
+            len(slots)+sum(c<len(slots) for c in cuts), "专项时长或轮数不符")
     reports = []
     for i, (slot, tag, summary) in enumerate(zip(slots, tags["Case"], tags["Motion"], strict=True)):
         a, b = i*2*fps, (i+1)*2*fps-1
@@ -693,22 +698,24 @@ def motion(tags, fps, retry=False):
                 and (int(tag["first"]), int(tag["last"])) == (a,b), f"{slot} 缺段或错号")
         ev = [e for e in tags["Event"] if a <= e["frame"] <= b]
         part = sm[a:b+1]
-        r = i+1+int(i>12)+int(i>27)
+        r = i+1+sum(c<i for c in cuts)
         require(ev and ev[0]["event"] == "Reset" and ev[0]["frame"] == a and
                 ev[0]["source"] == ("entry" if i == 0 else "fixture") and
-                int(tag["round"]) == r and all(e["round"] == r for e in ev if i not in (12,27)), slot)
+                int(tag["round"]) == r and all(e["round"] == r for e in ev if i not in cuts), slot)
         hits = damage = 0
         for e in ev:
+            if i in (31,32) and e["event"]=="Reset":
+                hits = damage = 0
             if e["event"] == "Hit":
                 hits += 1
                 damage += DAMAGE[e["action"]]
             require((e["hits"],e["damage"]) == (hits,damage), f"{slot} 重复或漏结算")
-        require(hits == (2 if i == 2 else int(i in (3,5,7,16,17,18,24,26))) and
+        require(hits == (2 if i == 2 else int(i in (3,5,7,16,17,18,24,26,30,31,32,33,35,37,38))) and
                 [int(summary[k]) for k in ("slot","frame","round","hits","expectedHits","errors")]
                 == [i,b,int(part[-1]["round"]),hits,hits,0], f"{slot} 汇总不符")
         close(summary["d"], math.dist(vector(part[-1]["p"],3)[:2],point(part[-1]["target"])))
         if i>=28:
-            anchor = ev[1]
+            anchor = ev[0] if i==36 else ev[1]
         elif i>=24:
             anchor = pull_fixture(slot,ev,part,tags)
         elif case == "A4":
@@ -825,7 +832,7 @@ def check_current(text):
     print("三档跨落地顺序与受击数、锁定和自由后闪逐帧逻辑朝向及制动符合。")
 
 
-def check_rules(text, court=False, build=None, retry=False):
+def check_rules(text, court=False, build=None, retry=False, entry=False):
     exits = re.findall(r"RequestExitWithStatus\(1, (\d+), FEngineLoop::Tick.GScopedTestExit\)",text)
     require(exits == ["0"] and "LogCore: Engine exit requested" in text, "缺正常退出记录")
     tags = read_log(text)
@@ -835,7 +842,7 @@ def check_rules(text, court=False, build=None, retry=False):
         cmd = one(tags["engine"], "启动参数")
         require(re.fullmatch("[0-9a-f]{40}",build) and "-m1dirty" not in cmd
                 and "-m1art27original" not in cmd and re.findall(r"-m1build=(\S+)",cmd)==[build]
-                and len(tags["Run"])==2 and len({r["run"] for r in tags["Run"]})==2
+                and len(tags["Run"])==len({r["run"] for r in tags["Run"]})==(3 if entry else 2)
                 and all(r["build"]==build and r["dirty"]=="0" for r in tags["Run"]), "规则跨版本或未提交")
     tests = re.findall(r"Test Completed\. Result=\{(\w+)\} Name=\{(\w+)\} Path=\{(Doupo\.[^}]+)\}", text)
     expected = {"Doupo.Core.CombatRules"} | {"Doupo.M1."+s for s in
@@ -852,12 +859,12 @@ def check_rules(text, court=False, build=None, retry=False):
         require(sorted(rows) == sorted(f"{h} {pattern}" for h in ((1,2) if pie else (30,60,120))), key)
     rows = re.findall(r"M1Case case=C3 hz=(\d+) reach=(\d+) d=(\d+) surface=([\d.]+) hits=(\d+)", text)
     require(Counter(rows) == Counter((str(h),str(reach),str(d),f"{d-58:.3f}",str(int(d-58<=reach)))
-            for h in (30,60,120) for reach in (70,110) for d in (127,140,168,169)), "C3 对照矩阵错误")
+            for h in (30,60,120) for reach in ((70,82,108,110) if entry else (70,110)) for d in (127,140,168,169)), "C3 对照矩阵错误")
     if court or telemetry(text,"M1Lap") or telemetry(text,"M1Path"):
         check_court(text)
     if court or telemetry(text,"M1Retreat"):
         check_current(text)
-    print("基础九项成功记录唯一，三档边界与补练摘要、24 组拳距、两场 PIE 摘要相符。")
+    print(f"基础九项成功记录唯一，三档边界与补练摘要、{len(rows)} 组拳距、两场 PIE 摘要相符。")
     for flag in ("TravelStep skipped", "M1Assets environment=0", "mesh=unverified"):
         if flag in text:
             print("待验", flag)

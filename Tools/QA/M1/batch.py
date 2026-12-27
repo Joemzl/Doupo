@@ -28,10 +28,10 @@ IMPACTS = {"Punch1":(3,"Tap"),"Punch2":(3,"Hook"),"Punch3":(3,"Strike"),
            "Pull":(4,"Catch"),"Burst":(2,"Burst")}
 
 
-def rules(raw, build, english, retry=False):
+def rules(raw, build, english, retry=False, entry=False):
     tags = qa.read_log(raw)
     require(("-language=en" in one(tags["engine"],"启动参数")) == english, "语言组错号")
-    qa.check_rules(raw, court=True, build=build, retry=retry)
+    qa.check_rules(raw, court=True, build=build, retry=retry, entry=entry)
     if retry:
         retry_summary(raw)
     starts = re.findall(r"Test Started\. Name=\{(\w+)\} Path=\{(Doupo\.[^}]+)\}",raw)
