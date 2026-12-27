@@ -1,0 +1,262 @@
+{
+  "mesh": {
+    "engine": "5.8.4-58902052+++UE5+Release-5.8",
+    "bones": [
+      "root",
+      "pelvis",
+      "spine_01",
+      "spine_02",
+      "neck",
+      "head",
+      "clavicle_l",
+      "upperarm_l",
+      "lowerarm_l",
+      "hand_l",
+      "clavicle_r",
+      "upperarm_r",
+      "lowerarm_r",
+      "hand_r",
+      "thigh_l",
+      "calf_l",
+      "foot_l",
+      "ball_l",
+      "thigh_r",
+      "calf_r",
+      "foot_r",
+      "ball_r"
+    ],
+    "morphs": [
+      "Arc25_L",
+      "Arc25_R",
+      "Arc50_L",
+      "Arc50_R",
+      "Arc75_L",
+      "Arc75_R",
+      "Back25_L",
+      "Back25_R",
+      "Back50_L",
+      "Back50_R",
+      "Blink",
+      "CollarFront",
+      "CollarRear",
+      "Collar_L",
+      "Fist_L",
+      "Fist_R",
+      "HemDrop",
+      "HemFold",
+      "Lift100_L",
+      "Lift100_R",
+      "Lift20_L",
+      "Lift20_R",
+      "Lift40_L",
+      "Lift40_R",
+      "Lift60_L",
+      "Lift60_R",
+      "Lift80_L",
+      "Lift80_R",
+      "Look00",
+      "Look01",
+      "Look02",
+      "Look10",
+      "Look11",
+      "Look12",
+      "Look21",
+      "Look22",
+      "Pass_L",
+      "Spread_L",
+      "Spread_R"
+    ],
+    "materials": {
+      "Slot_Head": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/M_FitA_Head.M_FitA_Head",
+      "Slot_Cloth": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/M_FitA_Cloth.M_FitA_Cloth",
+      "Slot_Detail": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/M_FitA_Detail.M_FitA_Detail"
+    },
+    "pins": 116,
+    "sha": "deadaa85b6f6aaada9aa124b657190eae6c9b41999a6968874b476d31475c1cb",
+    "fbx": "df6accc93a66645b79f8b16b0419e1684f3eff77e97450e4b8577b01d2f3c634",
+    "skeleton": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/SK_QY_FitA_Skeleton.SK_QY_FitA_Skeleton"
+  },
+  "face": "cdb4572",
+  "garment": "aad7aaf",
+  "arms": {
+    "straight": {},
+    "RunLeft": {},
+    "RunRight": {},
+    "RunBack": {}
+  },
+  "circle": {
+    "CircleR66": {
+      "samples": 61,
+      "feet": {
+        "r": 0.02576,
+        "l": 0.03797
+      },
+      "sole": -0.05619,
+      "boot": 0,
+      "outer": {}
+    },
+    "CircleR82": {
+      "samples": 55,
+      "feet": {
+        "r": 0.88179,
+        "l": 1.09504
+      },
+      "sole": -0.22319,
+      "boot": 0,
+      "outer": {}
+    },
+    "CircleR95": {
+      "samples": 49,
+      "feet": {
+        "r": 0.79565,
+        "l": 0.99024
+      },
+      "sole": -0.21252,
+      "boot": 0,
+      "outer": {}
+    },
+    "CircleR108": {
+      "samples": 49,
+      "feet": {
+        "r": 0.05125,
+        "l": 0.05742
+      },
+      "sole": -0.15399,
+      "boot": 0,
+      "outer": {}
+    },
+    "CircleL66": {
+      "samples": 61,
+      "feet": {
+        "r": 0.03786,
+        "l": 0.02888
+      },
+      "sole": -0.05964,
+      "boot": 0,
+      "outer": {}
+    },
+    "CircleL82": {
+      "samples": 55,
+      "feet": {
+        "r": 1.09132,
+        "l": 0.88075
+      },
+      "sole": -0.2219,
+      "boot": 0,
+      "outer": {}
+    },
+    "CircleL95": {
+      "samples": 49,
+      "feet": {
+        "r": 0.98918,
+        "l": 0.79466
+      },
+      "sole": -0.21006,
+      "boot": 0,
+      "outer": {}
+    },
+    "CircleL108": {
+      "samples": 49,
+      "feet": {
+        "r": 0.05594,
+        "l": 0.04672
+      },
+      "sole": -0.1483,
+      "boot": 0,
+      "outer": {}
+    }
+  },
+  "pass": {
+    "PassSideL": {
+      "sole": -0.3269165987148881,
+      "drift": 0.06554689025210929,
+      "boots": 0,
+      "trousers": 0,
+      "front": 55,
+      "tail": 122,
+      "local_translation_seam_cm": 0.0
+    },
+    "PassSideR": {
+      "sole": -0.3263057442381978,
+      "drift": 0.06757496391604186,
+      "boots": 0,
+      "trousers": 0,
+      "front": 188,
+      "tail": 376,
+      "local_translation_seam_cm": 0.0
+    }
+  },
+  "mix": {
+    "L": {
+      "samples": 528,
+      "boot": [],
+      "legs": [],
+      "min_knee_cm": 34.92781372586052
+    },
+    "R": {
+      "samples": 528,
+      "boot": [],
+      "legs": [],
+      "min_knee_cm": 34.92777251400755
+    }
+  },
+  "movies": {
+    "H": {
+      "frames": 240,
+      "pixels_sha256": "ab90e7391fc018c0281379d78afc2381e765117dd9150b33e22e3426e3d9a670",
+      "mp4_sha256": "3e44d45ab447a0d64f5aa04e3249a62580da7cace4d1d825b20e555b972114e0"
+    },
+    "R": {
+      "frames": 156,
+      "pixels_sha256": "24fa5b16bd91d9161cf3dc0c833c044eedf9d6e25dd0961c8823aeb9112de6ee",
+      "mp4_sha256": "ef3f85f4820d32aec358d2cefeeb2edf0df730e696e1b6b101db46e96a9fd014"
+    },
+    "B": {
+      "frames": 45,
+      "pixels_sha256": "61542d87ea5bca36883a473c3cc4d8853cddfbe3ee428bf912fc009f4d0276f8",
+      "mp4_sha256": "8d4e84f4c68bc42951db096af403560307e863999cb5849e6be327d5be6a172f"
+    },
+    "D": {
+      "frames": 27,
+      "pixels_sha256": "667d0355b71644a8fcf2a45e74bc54fe52bdb3c29e1b46223c57a11d877fec26",
+      "mp4_sha256": "d7e2fedadaa8953a03d8896672aa32941c796c3a7b30c8f22f2cbfc17db54ac8"
+    },
+    "S": {
+      "frames": 45,
+      "pixels_sha256": "1a534745350bd4612a571b7baba17e0e3d4457b3c6deba0c263c012616d9a41d",
+      "mp4_sha256": "490997f957551f434ce7d4a29f719145a9b9b7d04ebab31af49b18c3b3303eb9"
+    },
+    "P": {
+      "frames": 96,
+      "pixels_sha256": "02e5ee39a6dbbeee0df7866346ce67a65ab0c8dea204442074ca384fb49ab547",
+      "mp4_sha256": "3f309f3f0c2dad2cb33e61be55e6efdc25caa8beab544e23ca2d0ed33b119d57"
+    }
+  },
+  "before": {
+    "H": {
+      "frames": 240,
+      "pixels_sha256": "8723efb96d72a38e7a8af16a2803a66ab8b403eab70a489c9c4dbf8b6c768992",
+      "mp4_sha256": "4a661551a0aa3567eb855c4b233144dae07e199ccb2e5af6bb2442e1340d0a53"
+    },
+    "R": {
+      "frames": 156,
+      "pixels_sha256": "f28a966a803d9fe9e094ffb9db07232205cb4075c325564629c65003fe250225",
+      "mp4_sha256": "58f2372b342efc1c1b066392538954b8e21b620e7afb6035a66cd444eabe414f"
+    },
+    "B": {
+      "frames": 45,
+      "pixels_sha256": "4634b525864294d77513075c801b0cb0f9f1ebaa8fc9e9c3ae1bf5baaff8a5c7",
+      "mp4_sha256": "5c61211bc073e92912deaf46001f6f5db2ae47fb315af5e728bdccd3443dd707"
+    },
+    "D": {
+      "frames": 27,
+      "pixels_sha256": "ff202b2f8e1cb87984bb6a62282389323594fd4081eadb417e0ff1c9f574e06b",
+      "mp4_sha256": "bb736f3c301edea3a3a76d9ef8ed0df28a3f55a9bc2f58d04702333787287f9a"
+    },
+    "S": {
+      "frames": 45,
+      "pixels_sha256": "773b8800465baf36584418be2075bb03d59fa79b93db64964372c9c887024d2a",
+      "mp4_sha256": "ef2042a5ec58e305ff1e9f4288955df198ca3a1875451e7224e6d971fbf57b93"
+    }
+  }
+}
