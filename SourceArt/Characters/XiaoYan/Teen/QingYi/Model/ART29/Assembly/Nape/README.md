@@ -1,5 +1,22 @@
 # 萧炎 · 少年期 · 青衣 | 后颈底色单图对照
 
+## PM-28 已批准采用 CL05Nape
+
+主美、TA、客户端与制作人已复查。TA-10 `fb9c708` 正式发布 74 包，相对[原试装 CL05 清单](../../../../Rig/TA10/UE/CL05.sha256)仅替换 `T_QY_05_Portrait_BaseColor.uasset`，其余 73 包不变。新包 SHA-256 为 `ba394ff338ab346abf4a0140ee6d6206dff2bd974d235de34acd6acf8b9b92f1`。
+
+| TA 正式文件（LF） | SHA-256 |
+| --- | --- |
+| [发布清单 Release.sha256](../../../../Rig/TA10/UE/Release.sha256) | `9f9ef43ec41ad6a36c9fe824f52b22df9d6f357b35931ce1efff67c2b030d222` |
+| [冷读回执 Release.json](../../../../Rig/TA10/UE/Release.json) | `5853c827dc7e30c86894edc947b6ff288f54ff0b0a7011519393a8894e3d2a97` |
+
+**重建时只替换一张底色。** 保留 [Bake05](../Bake05/README.md) `f553785` 和原试装 CL05。[Bake05.blend](../Bake05/Bake05.blend) 内嵌的 Portrait 底色仍是旧图。重建 CL05Nape 时只将 Head 的 Portrait BaseColor 输入替换为 `2f80596` 的[定版底图](T_QY_05_Portrait_BaseColor.png)，沿用原材质、法线、ORM、角点色、UV 和绑定，不叠加内存试色。回退仍用 [Bake05 原底色](../Bake05/Maps/Portrait_BaseColor.png)。
+
+[原版同光后颈与越肩照](../../../../Rig/TA10/UE/StudioCL05/README.md)用于修前对照。[主美与客户端同场复核](../../../../../../../../../Handoff/M1/Art/README.md#后颈定版--cl05nape)覆盖 Run、Turn、Six 共 22 对重点帧。主关首帧 Portrait 驻留 256²，原棕块核心 15 个像素中仍达到旧阈值的为 0。转身和近距抽帧未见原棕块或新增成片亮边。此结论限于所验机位与帧，128² 发际混色仍需留意。
+
+## 历史记录 · 定版前单图试导
+
+以下为 `2f80596` 交件时的记录，发布状态以上方定版说明为准。
+
 PM-28，第一章 1-3。基于 ART-29 [Bake05](../Bake05/README.md) f553785 和 [UV05](../UV05/README.md) b0921be。沿用 ART-27 与工坊原件。采用 TA-10 Nape/Atlas 已交候选，角色岗校验并归档。**仅交 TA 在副本试导一个底色包**，由主美和制作人复核，未替换 CL05。原图、内嵌库和其余 73 包保留。
 
 [唯一候选](T_QY_05_Portrait_BaseColor.png) · [面与岛编号](T_QY_05_Portrait_BaseColor.json) · [逐面改动数](Check/delta.json) · [同光与采样复算](Check/trial.json)
