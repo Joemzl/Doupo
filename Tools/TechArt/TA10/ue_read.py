@@ -208,5 +208,5 @@ def main():
 if ref["take"]=="HEAD":
     import runpy
     runpy.run_path(str(Path(__file__).with_name("head_ue.py")),init_globals=globals())
-else:
+elif __name__!='ta_c3':
     main()
