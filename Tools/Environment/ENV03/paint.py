@@ -56,6 +56,8 @@ def paint():
     # Local relief from the insides of painted rock faces and forest slopes.
     # Valley banks are independent of the skyline. Trace positions only clip fog outside the rock.
     from mountains import traces,height_grid
+    from panorama import sections,enrich
+    images=sections(reference)
     def massif(k,height):
         width=8192
         y=np.linspace(0,1,height,dtype='f')[:,None]
@@ -105,6 +107,7 @@ def paint():
         lights=13*np.sin(12*angle+k+3*y)+5*deep
         base=np.array([[29,64,103],[42,84,131],[58,102,155]],dtype='f')[k]
         col=base+(face+lights)[:,:,None]*np.array([.72,.93,1.],dtype='f')
+        col=enrich(col,k,a*2*np.pi,z,images)
         center,drift=fog_planes(angle,k)
         # Low-frequency cloud banks drift through slopes. Vary density and break
         # the veil, not its direction. A narrow ramp keeps crests clear.

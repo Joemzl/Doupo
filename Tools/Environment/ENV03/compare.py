@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[3]
 def comparison(old,new):
     poses=lambda d:{x['name']:x for x in json.loads((d/'eyes.json').read_text())}
     a,b=poses(old),poses(new)
-    assert len(a)==48 and len(b)==48 and all(b[k]==v for k,v in a.items())
+    assert len(a)==48 and len(b)==106 and all(b[k]==v for k,v in a.items())
     records={}
     for name in b:
         file=new/(name+'.png')

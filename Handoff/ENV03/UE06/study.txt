@@ -1,0 +1,47 @@
+14 matching camera poses. Frame SHA-256
+Orbit090 4170cf80211e16eaff4143382cd1feeeb8c967fa8fc8f4113d5ef124a59c4a94
+Orbit180 c856308736f13cbd3fe1d1218cf89337fa8ab280024a9bec583034a21533d7fc
+Orbit270 79dace6e8fd39fe90dfb2249e1af8f93f6358c7503cee36808fef80b895ae800
+A 7af740d55468494451f3d609a997093a2186a5c1eae94bf421d76ac933f762cb
+Short 46f71d95360e7a9f78d92fbadb5a5190983ec48038e824c560e5421b29d19aa1
+Orbit120 91c2327fc09577ad896c098c264ede94dbe45a63b9d1f6e6971b1356e6684ecf
+Orbit150 c4904768ea42392a7a6362e881f1caaf0f4aa91d779a26fa139b03b78accc23b
+Orbit210 b961ab32ae3f187a949c874caa99eec91b15bc1ac679aef27f114616aba38c84
+Orbit240 1caa17b11453cd5f6c29fe24e1aff77a46bc8860f3e5bf6bf9d29de39a2e9d52
+Turn180 fb3e40bc9881384a6053ccd71d69f9739cc6668f3e8e0d355360c2c80c7fe0ef
+Strafe-250 e4baf1e5a6719658f1a7bcf2b9438eca89931dd9881976f38a9ef5b874a76fce
+Strafe250 01e686f6aabf7eadd3de747f6a1dae6b1df25863fc74693abd897f9b914964ec
+Turn165 14567327fa26ae2edbbda1331684531f60f8372a11dce04850ed9eb9f3777709
+Turn195 697d2940688d168a6cc0fd2ca27a78a9c45c99da5be75c62c78e8557ba4e0bc3
+Pass6B
+Orbit180 mid crest at x 947 left35 / center / right35 [305.77, 252.84, 305.33]
+Turn180 mid crest at x 942 left35 / center / right35 [359.41, 316.59, 348.88]
+Estimated world-height source coverage (before filtering), % zero direction-paint weight. No other occluders counted.
+layer 2 420 910 32526 52.95
+layer 2 1010 1260 5756 11.76
+layer 2 1680 1760 1186 0.0
+layer 1 420 910 6553 65.59
+layer 1 1010 1260 13731 30.81
+layer 1 1680 1760 3611 27.08
+Orbit150 ridge luma P10/50/90 [31.81, 54.85, 88.36]
+Orbit180 ridge luma P10/50/90 [29.74, 52.99, 81.64]
+Orbit210 ridge luma P10/50/90 [31.1, 52.3, 87.57]
+Turn165 ridge luma P10/50/90 [36.04, 49.87, 78.73]
+Turn180 ridge luma P10/50/90 [36.47, 49.23, 76.99]
+Turn195 ridge luma P10/50/90 [36.26, 48.07, 74.92]
+Pass6C
+Orbit180 mid crest at x 947 left35 / center / right35 [294.3, 288.18, 289.05]
+Turn180 mid crest at x 942 left35 / center / right35 [349.72, 342.84, 342.15]
+Estimated world-height source coverage (before filtering), % zero direction-paint weight. No other occluders counted.
+layer 2 420 910 32369 4.78
+layer 2 1010 1260 5155 0.0
+layer 2 1680 1760 1465 0.55
+layer 1 420 910 6908 0.0
+layer 1 1010 1260 14962 0.45
+layer 1 1680 1760 3337 18.64
+Orbit150 ridge luma P10/50/90 [19.93, 44.58, 74.14]
+Orbit180 ridge luma P10/50/90 [30.73, 46.26, 69.78]
+Orbit210 ridge luma P10/50/90 [28.81, 50.63, 75.7]
+Turn165 ridge luma P10/50/90 [35.39, 44.91, 63.28]
+Turn180 ridge luma P10/50/90 [36.75, 45.19, 63.67]
+Turn195 ridge luma P10/50/90 [36.39, 44.42, 65.67]
