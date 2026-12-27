@@ -1,14 +1,14 @@
 """Offline seam inspection of immutable UE03 GLBs and actual captured pixels. No engine or device."""
 import json,struct,sys
-v4="--ue04" in sys.argv
+version='UE05' if '--ue05' in sys.argv else 'UE04' if '--ue04' in sys.argv else 'UE03'
 geometry_only="--geometry-only" in sys.argv
 from pathlib import Path
 import numpy as np
 from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[3]
-src=ROOT/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit'/('UE04' if v4 else 'UE03')
-shots=ROOT/'Handoff/ENV03'/('UE04' if v4 else 'UE03')/'Shots'
+src=ROOT/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit'/version
+shots=ROOT/'Handoff/ENV03'/version/'Shots'
 if geometry_only:shots=ROOT/'Handoff/ENV03/UE03/Shots'
 eyes={v['name']:v for v in json.loads((shots/'eyes.json').read_text())}
 f=960/np.tan(np.radians(34))
@@ -25,6 +25,7 @@ def mesh(name):
 
 def screen(name,p):
     pose=eyes[name]
+    f=960/np.tan(np.radians(pose.get('hfov',68)*.5))
     pitch,yaw=np.radians([pose['pitch'],pose['yaw']])
     d=p-np.array(pose['eye'])*.01
     h=d[...,0]*np.cos(yaw)+d[...,1]*np.sin(yaw)

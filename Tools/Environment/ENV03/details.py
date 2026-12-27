@@ -16,7 +16,7 @@ size=struct.unpack_from('<I',old_bytes,12)[0]
 count=json.loads(old_bytes[20:20+size])['accessors'][0]['count']
 old=np.frombuffer(old_bytes,dtype='<f4',offset=28+size,count=count*3)
 old=old.reshape(-1,3,3)[:,:,[0,2,1]]*100
-print('long triangles at flattened leaf height, UE02 -> UE04',slivers(old),slivers(p))
+print('long triangles at flattened leaf height, UE02 -> UE05',slivers(old),slivers(p))
 assert slivers(old)>0 and slivers(p)==0
 for key in ['Sky','Summits']:
     tex=np.asarray(Image.open(OUT/('T_'+key+'.png')),dtype=int)

@@ -1,0 +1,380 @@
+{
+  "A": {
+    "sha256": "8ed60370168473525ac931aae33b795d5e1b43d84e3c7a3af7e12b90ee0ee1ba",
+    "ridge_strip": {
+      "old": [
+        62.87,
+        10.39,
+        0.064145
+      ],
+      "new": [
+        62.94,
+        10.39,
+        0.064263
+      ],
+      "display_stops": 0.003
+    },
+    "soil": {
+      "old": [
+        125.24,
+        8.42,
+        0.210599
+      ],
+      "new": [
+        127.73,
+        9.16,
+        0.218247
+      ],
+      "display_stops": 0.051
+    },
+    "zenith_strip": {
+      "old": [
+        29.49,
+        3.61,
+        0.017213
+      ],
+      "new": [
+        29.51,
+        3.61,
+        0.01723
+      ],
+      "display_stops": 0.001
+    }
+  },
+  "B220": {
+    "sha256": "2380aab46581303b0d740d4e032729cd529b5a7ddc2cda7b3a87a076fdbeb0dd",
+    "ridge_strip": {
+      "old": [
+        62.87,
+        10.4,
+        0.06414
+      ],
+      "new": [
+        62.94,
+        10.39,
+        0.064263
+      ],
+      "display_stops": 0.003
+    },
+    "soil": {
+      "old": [
+        123.06,
+        11.99,
+        0.204099
+      ],
+      "new": [
+        125.55,
+        12.94,
+        0.21182
+      ],
+      "display_stops": 0.054
+    },
+    "zenith_strip": {
+      "old": [
+        29.48,
+        3.61,
+        0.017212
+      ],
+      "new": [
+        29.5,
+        3.61,
+        0.017227
+      ],
+      "display_stops": 0.001
+    }
+  },
+  "B170": {
+    "sha256": "a7e3677893e4e40386dfe7ca1ac3ec39e3a2e03bcd2711159d6600014e6f54b9",
+    "ridge_strip": {
+      "old": [
+        62.85,
+        10.44,
+        0.06411
+      ],
+      "new": [
+        62.92,
+        10.44,
+        0.064239
+      ],
+      "display_stops": 0.003
+    },
+    "soil": {
+      "old": [
+        121.75,
+        16.35,
+        0.201576
+      ],
+      "new": [
+        126.05,
+        17.1,
+        0.215392
+      ],
+      "display_stops": 0.096
+    },
+    "zenith_strip": {
+      "old": [
+        29.52,
+        3.59,
+        0.017249
+      ],
+      "new": [
+        29.54,
+        3.59,
+        0.017263
+      ],
+      "display_stops": 0.001
+    }
+  },
+  "A_lock": {
+    "sha256": "6d239aae5db844e8466a7e398b4f41b4b5fe578e7b8eb807eb4a2591a8b73c49",
+    "ridge_strip": {
+      "old": [
+        43.2,
+        5.86,
+        0.032072
+      ],
+      "new": [
+        43.25,
+        5.86,
+        0.032119
+      ],
+      "display_stops": 0.002
+    },
+    "soil": {
+      "old": [
+        130.19,
+        8.0,
+        0.228592
+      ],
+      "new": [
+        133.88,
+        9.84,
+        0.241503
+      ],
+      "display_stops": 0.079
+    },
+    "zenith_strip": {
+      "old": [
+        17.38,
+        4.48,
+        0.008128
+      ],
+      "new": [
+        17.4,
+        4.48,
+        0.008139
+      ],
+      "display_stops": 0.002
+    }
+  },
+  "B220_lock": {
+    "sha256": "b4964ed6358b7e34437916c29de31d09d7f8454ffbe4c3b7b2f530c50afebd29",
+    "ridge_strip": {
+      "old": [
+        64.57,
+        18.21,
+        0.070888
+      ],
+      "new": [
+        67.07,
+        17.72,
+        0.075318
+      ],
+      "display_stops": 0.087
+    },
+    "soil": {
+      "old": [
+        118.67,
+        9.59,
+        0.18824
+      ],
+      "new": [
+        119.09,
+        9.1,
+        0.188691
+      ],
+      "display_stops": 0.003
+    },
+    "zenith_strip": {
+      "old": [
+        31.62,
+        3.41,
+        0.019276
+      ],
+      "new": [
+        31.66,
+        3.41,
+        0.019307
+      ],
+      "display_stops": 0.002
+    }
+  },
+  "B170_lock": {
+    "sha256": "3051d4fcb8b1f16cf0d2a7d797e95eed086c4d3f8c745ddabcf6a5416adb8e81",
+    "ridge_strip": {
+      "old": [
+        64.8,
+        27.18,
+        0.075584
+      ],
+      "new": [
+        91.68,
+        33.06,
+        0.137389
+      ],
+      "display_stops": 0.862
+    },
+    "soil": {
+      "old": [
+        119.5,
+        9.7,
+        0.191033
+      ],
+      "new": [
+        119.62,
+        10.11,
+        0.190602
+      ],
+      "display_stops": -0.003
+    },
+    "zenith_strip": {
+      "old": [
+        37.42,
+        4.37,
+        0.025264
+      ],
+      "new": [
+        37.45,
+        4.37,
+        0.025297
+      ],
+      "display_stops": 0.002
+    }
+  },
+  "Side": {
+    "sha256": "ed8d29b320dff01572d92197df1ff93c4e524e10dc8a9950b26c4d3e943e4c8c"
+  },
+  "Face": {
+    "sha256": "33d58893fe5d008ca8194b5e096e9ef7705de16df886f64fa3bdebae151bfbe7"
+  },
+  "Orbit000": {
+    "sha256": "66e3e65fd6e98eca3180a5c4e1ebc77dacd1cd743ecc7922ce83c2974ea769fb"
+  },
+  "Orbit030": {
+    "sha256": "f8ae7cf7fdd20c2bbf9d09825a3281b9774ae747ace9a8f40cd74ad2446f4870"
+  },
+  "Orbit060": {
+    "sha256": "5e37a2eac8ea2a655ee79311a02cff0281eb692487150ad54c84a3a92ed9a875"
+  },
+  "Orbit090": {
+    "sha256": "2a4ca6c3c374dbe3b4fbf4699c33f13f244ab79122cb6d5475e29760e1571bb7"
+  },
+  "Orbit120": {
+    "sha256": "b3cf204037ec47818ca2a68b2f16e5e8da7f80a67f6a132222798fd91c5dcc05"
+  },
+  "Orbit150": {
+    "sha256": "97bbeba91687538bac3f809f1cdeec99a06b405f074faa9d19bb106306d9c1a8"
+  },
+  "Orbit180": {
+    "sha256": "88ca6c16ac5d13177f98fa33703c1ba8d25a8d4d7fc0e0f0ade408678cee3b87"
+  },
+  "Orbit210": {
+    "sha256": "eb55da06e91bbf37a3b00f27a7e06c397dc57de5c799e3edcad8b0193babbf06"
+  },
+  "Orbit240": {
+    "sha256": "a03dad876621a5db1dc4aeaf35157b4a8c219c738a507fc69e46706a526fbee8"
+  },
+  "Orbit270": {
+    "sha256": "950bf1b5ed52858f7894ae2f0aedd2c0add2a05fd989ef7d45f00853359f24f5"
+  },
+  "Orbit300": {
+    "sha256": "9c0fae1d838b40c549c207db9bd7918bdbbc7e647a25f94eefbde340b4c2322a"
+  },
+  "Orbit330": {
+    "sha256": "f0fe3d0918c7f5981d7e8234bcb47c00b6c466b78bb1d42afc7d63d7c1ee788b"
+  },
+  "Up": {
+    "sha256": "1a2854749f55d3510a5e5b33c0be4ec66247fde42f7fb3064dc03777e2668d9d"
+  },
+  "Down": {
+    "sha256": "0c164710e1fe9d8123e3b66def006d32a59d814c74fec1e5d4aac6f2293197b4"
+  },
+  "Offset85_115": {
+    "sha256": "62caeacbfd5473b6c16d4d0edf9f185d549aaf52062c506249b607aa32116faa"
+  },
+  "Offset85_90": {
+    "sha256": "88dd81ab3d0ffe384b38ac59eca03cd5b16d114312d3ea76cf98ae791a575e3c"
+  },
+  "Offset85_65": {
+    "sha256": "f940bc00734ba3b960f4383a94c1a792f08498c9b751dc9e1f0ffc50044ea87e"
+  },
+  "EdgeLow": {
+    "sha256": "c1aa15eb720f93e4fb07ee8f6e900e6f0ffd76341df34394701c09d9f5b6ef46"
+  },
+  "Plan": {
+    "sha256": "83ca201e4b4624ce40b61b493ee4691742790e45f657c1e94afac8139d4a203b"
+  },
+  "Seam00": {
+    "sha256": "9fbe935b4ae31df8b52a69e6211393e127bfc950b18b09949301c1356a32d6f1"
+  },
+  "Seam01": {
+    "sha256": "908384b6607e3c1275cf83806d724ebedec532d1384922c7be6fa759f7accb67"
+  },
+  "Seam02": {
+    "sha256": "7948968835f6ef75f73034aea87bec048dba23b494a38e05e2a35e55f5afdcbf"
+  },
+  "Seam03": {
+    "sha256": "98960bae67bdda98faca810451115932b0867accf6e5767948008cba5a5e29aa"
+  },
+  "Seam04": {
+    "sha256": "fe2bd024fa759d552cb844dbeb9e01f2e35cc3ea6b8226e90b91bcb1dc32f4e2"
+  },
+  "Seam05": {
+    "sha256": "2c5a0a3c5fc78270d2bc539e68401ce830634b34c8907629c19d999031b62f39"
+  },
+  "Seam06": {
+    "sha256": "de4969698b5839c2e91772591268d52cd353e18760b3c6bd075b2a359e833fed"
+  },
+  "Seam07": {
+    "sha256": "72375e06b3517c0fa106028db4366254fcd5bc54d411a680927df866c34150f4"
+  },
+  "Seam08": {
+    "sha256": "9c50cdcd86e70855368e16cd59f1f4137c206b4254c3733ba6cd71ee3960afd4"
+  },
+  "Seam09": {
+    "sha256": "4e2d1996a396304cfa6deedb5b311f48f08146b8f689bd3d53d9bc12bb42914a"
+  },
+  "Seam10": {
+    "sha256": "2d8de61953691973b8f5d9b93fe57f083bfcda4b6a7435f2054a95a1c107447d"
+  },
+  "Seam11": {
+    "sha256": "01657cc56d260866733bc73c2c4f8992fca4d33a4a63fee8b1982869214ecb72"
+  },
+  "Seam12": {
+    "sha256": "9120d6edc56447f9bf6ac46f8bb262e8c7bc07b3f56b5df1f72b81bf27c4e4b2"
+  },
+  "Seam13": {
+    "sha256": "de7b38840251911fd69a0d7758f09cdab91ddeabb973014332d883b00654f063"
+  },
+  "Seam14": {
+    "sha256": "61fbf485aaf7525c038a0b6a1f1c44ccf2ed901e6758e1b9737ac0810d8b80db"
+  },
+  "Seam15": {
+    "sha256": "a4c3745dadbeaff5bc0f629145d004f705806e012e7941ccc72060c4f78cd7de"
+  },
+  "Seam16": {
+    "sha256": "428de6c0a3244994f326795bba6594fc296d90fcf84cb6d666aaa4e087bdedff"
+  },
+  "Wide": {
+    "sha256": "bd929727d5e7db4b028c19d460255dbece4bac43ea8eae8ed230135f2a3ec666"
+  },
+  "Wide_lock": {
+    "sha256": "798263f0acbb4d2ff12b8bd1971f2c09a85155266a70b3e3b05b0c32f6c2c85c"
+  },
+  "Short": {
+    "sha256": "829724f9501d14bf074863f33ec3c05bdfe79877428a5281f0e6ca8af661c388"
+  },
+  "Short_lock": {
+    "sha256": "21654da2553354809becd0e92e1abe28fd25593c3ebfbd158cc5976d624cf411"
+  }
+}

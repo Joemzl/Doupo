@@ -44,6 +44,14 @@ orbit('EdgeLow',-200,560,14,-90,580)
 view('Plan',-200,(0,0,1800),-90,-90)
 for step in range(-8,9):
     orbit('Seam%02d'%(step+8),-200,0,-14,90+step*.5)
+for tag,arms,pivot in [('Wide',(480,580),170),('Short',(430,485),140)]:
+    for lock in [False,True]:
+        arm=arms[int(lock)]
+        angle=math.radians(14)
+        eye=(85,350+arm*math.cos(angle),pivot+arm*math.sin(angle))
+        look=u.MathLibrary.find_look_at_rotation(u.Vector(*eye),u.Vector(0,-200,100))
+        view(tag+('_lock' if lock else ''),-200,eye,look.pitch if lock else -14,look.yaw if lock else -90)
+        frames[-1].update(hfov=84.,arm=arm,pivot=pivot,shoulder=85)
 (out/'eyes.json').write_text(json.dumps(frames,indent=2)+'\n',encoding='utf8')
 counter=0
 index=0
@@ -59,6 +67,7 @@ def tick(dt):
             return
         row=frames[index]
         if counter==0:
+            lens.set_field_of_view(row.get("hfov",68.))
             camera.set_actor_location_and_rotation(u.Vector(*row['eye']),u.Rotator(0,row['pitch'],row['yaw']),False,True)
             dummy.set_actor_location(u.Vector(0,row['target_y'],0),False,True)
             levels.pilot_level_actor(camera)

@@ -6,7 +6,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[3]
 MOON = ROOT/'SourceArt/Environments/XiaoFamily/HillCourt/Moonlit'
 INPUT = MOON/'ENV03'
-OUT = MOON/'UE04'
+OUT = MOON/'UE05'
 OUT.mkdir(exist_ok=True)
 gl = INPUT/'Portable/scenes/scene.gltf'
 doc = json.loads(gl.read_text(encoding='utf8'))

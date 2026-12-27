@@ -16,6 +16,35 @@ def profile(i):
     return np.concatenate((np.stack((q[:,0,0],q[:,2,0],q[:,2,2]),1),
                            np.array([[q[-1,0,1],q[-1,2,1],q[-1,3,1]]])),0)
 
+# UV traces for masks painted from the same physical slopes; do not deform the projected detail.
+traces={}
+
+def woodlot(add,grid,k):
+    """Short, irregular fir tips on the physical ridges, clustered in saddles."""
+    r=np.random.default_rng(434+k)
+    q=grid[:-1,0]
+    n=len(q)
+    j=r.integers(0,n,1800 if k else 1390)
+    t=r.random(len(j))[:,None]
+    p=q[j]*(1-t)+grid[j+1,0]*t
+    a=np.arctan2(p[:,0],-p[:,1])
+    take=(np.sin(14*a)+.54*np.cos(35*a)+r.random(len(a))>.12)
+    p,a=p[take],a[take]
+    h=r.uniform(.077,.355,len(p))*(1.17 if k else .93)
+    p[:,2]-=.057
+    faces=[];colors=[]
+    for angle in [0,1.38]:
+        v=a+angle
+        side=np.stack((np.cos(v),np.sin(v),np.zeros_like(v)),1)
+        for z,s in [(0,.34),(.33,.215)]:
+            axis=p+np.outer(h*z,[0,0,1])
+            tip=p+np.outer(h*(.75 if z==0 else 1),[0,0,1])
+            d=side*(s*h)[:,None]
+            faces.append(np.stack([axis-d,tip,axis+d],1))
+            c=np.array([.019,.055,.121]) if k else np.array([.009,.032,.071])
+            colors.append(c*r.uniform(.78,1.15,(len(p),1,1))*np.array([1.,1.16,1.])[None,:,None])
+    add('Grove',np.concatenate(faces),np.concatenate(colors))
+
 def basin(add):
     cloud=profile(10)
     layers={}
@@ -70,10 +99,12 @@ def basin(add):
         elif k==1:
             # Smooth lower envelope. Maintain leeway for independently moving layers.
             top=.5*(top+ceiling-np.hypot(top-ceiling,.46))+.027*fine
+            top-=.82*np.exp(-((a-.08)/.29)**2)+.38+.25*np.sin(5*a+1.1)
             middle=top
         else:
             limit=2.8+(middle-2.8)*.62-.62
             top=.5*(top+limit-np.hypot(top-limit,.42))+.035*fine
+            top-=.17+.16*np.cos(8*a)
         levels=np.stack([top,top-.33,top-depth*.52,top-depth,interp(2),interp(2)-6],1)
         radius=rr[:,None]-np.array([0,.15,.71,1.30,4.7,5.1])
         radius+=np.sin(a*19)[:,None]*np.array([0,.03,.3,.5,.55,.55])
@@ -84,9 +115,13 @@ def basin(add):
         v=np.minimum(v0,.943)+.04*np.tanh(np.maximum(v0-.943,0)*25)
         assert v.min()>.05 and v.max()<1
         # Separate strips avoid painting distant bright fog on foreground crests.
+        if k!=2:
+            v=.48+.454*np.tanh((v-[.723,.567][k])*6.8)
+        traces[k]=v[:,0].copy()
         v=(v*.5 if k==2 else .5+.25*k+.25*v)
         grid=np.stack((radius*np.sin(a[:,None]),-radius*np.cos(a[:,None]),levels),2)
         grid[-1]=grid[0]
+        if k<2:woodlot(add,grid,k)
         tex=np.stack((np.broadcast_to(uv[:,None],v.shape),v),2)
         shade=np.array([.87,.87,.88,.91,.65,.53])[None,:,None]*np.array([.87,.94,1.])
         col=np.broadcast_to(shade,grid.shape).copy()

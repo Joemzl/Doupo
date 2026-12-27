@@ -1,0 +1,132 @@
+Geometry at y=125, azimuth +Y. Orbit180, left/right of suspected seam.
+946 106.03 4092 979 [41, 70, 119]
+950 106.05 4094 979 [41, 70, 119]
+952 106.05 4095 979 [41, 70, 119]
+953 106.05 4095 979 [41, 70, 119]
+955 106.05 0 979 [41, 70, 119]
+959 106.04 2 979 [41, 70, 119]
+Sky boundary across columns (native / offline box filter proxy, not cooked mips).
+source p90 RGB delta widths 1,2,4,8,16,32 [0.0, 0.0, 0.0, 0.017, 1.967, 1.263]
+96px paired border trial in RAM (no file) [0.0, 0.0, 0.0, 0.0, 0.056, 0.084]
+Orbit150 predicted wrap x 1777.78 local strongest column 1773 median adjacent delta 0.213 12px side means 42.84 47.2
+Orbit180 predicted wrap x 953.88 local strongest column 950 median adjacent delta 0.142 12px side means 45.45 45.47
+Orbit210 predicted wrap x 128.13 local strongest column 118 median adjacent delta 0.144 12px side means 44.78 42.25
+Seam00 predicted wrap x 1054.11 local strongest column 1062 median adjacent delta 0.144 12px side means 45.4 45.39
+Seam01 predicted wrap x 1041.55 local strongest column 1032 median adjacent delta 0.142 12px side means 45.42 45.4
+Seam02 predicted wrap x 1029.0 local strongest column 1020 median adjacent delta 0.144 12px side means 45.42 45.43
+Seam03 predicted wrap x 1016.46 local strongest column 1007 median adjacent delta 0.14 12px side means 45.43 45.43
+Seam04 predicted wrap x 1003.94 local strongest column 1008 median adjacent delta 0.144 12px side means 45.43 45.44
+Seam05 predicted wrap x 991.41 local strongest column 983 median adjacent delta 0.144 12px side means 45.44 45.45
+Seam06 predicted wrap x 978.9 local strongest column 970 median adjacent delta 0.144 12px side means 45.45 45.47
+Seam07 predicted wrap x 966.39 local strongest column 969 median adjacent delta 0.106 12px side means 45.42 45.45
+Seam08 predicted wrap x 953.88 local strongest column 947 median adjacent delta 0.106 12px side means 45.44 45.46
+Seam09 predicted wrap x 941.36 local strongest column 941 median adjacent delta 0.144 12px side means 45.43 45.47
+Seam10 predicted wrap x 928.85 local strongest column 920 median adjacent delta 0.144 12px side means 45.45 45.47
+Seam11 predicted wrap x 916.33 local strongest column 907 median adjacent delta 0.144 12px side means 45.42 45.45
+Seam12 predicted wrap x 903.81 local strongest column 894 median adjacent delta 0.144 12px side means 45.41 45.46
+Seam13 predicted wrap x 891.28 local strongest column 897 median adjacent delta 0.144 12px side means 45.41 45.43
+Seam14 predicted wrap x 878.74 local strongest column 882 median adjacent delta 0.144 12px side means 45.38 45.41
+Seam15 predicted wrap x 866.18 local strongest column 867 median adjacent delta 0.106 12px side means 45.38 45.4
+Seam16 predicted wrap x 853.62 local strongest column 844 median adjacent delta 0.144 12px side means 45.4 45.4
+Projected mid-crest top and texture source comparison 3 pixels across (RGB order).
+x,y 185 265 layer v rgb [(3, 0.253, [78, 123, 174]), (2, 0.863, [44, 86, 133])]
+x,y 244 227 layer v rgb [(3, 0.233, [89, 134, 182]), (2, 0.838, [38, 79, 125])]
+x,y 350 262 layer v rgb [(3, 0.252, [72, 113, 161]), (2, 0.864, [37, 76, 121])]
+x,y 430 246 layer v rgb [(3, 0.244, [63, 103, 152]), (2, 0.853, [32, 71, 117])]
+x,y 470 256 layer v rgb [(3, 0.25, [77, 120, 168]), (2, 0.861, [31, 70, 116])]
+x,y 488 282 layer v rgb [(3, 0.265, [80, 123, 171]), (2, 0.881, [34, 74, 120])]
+x,y 1170 236 layer v rgb [(3, 0.24, [102, 145, 189]), (2, 0.848, [28, 66, 112])]
+x,y 1230 245 layer v rgb [(3, 0.245, [105, 149, 193]), (2, 0.855, [39, 79, 125])]
+x,y 1290 251 layer v rgb [(3, 0.248, [103, 146, 191]), (2, 0.859, [40, 80, 126])]
+x,y 1360 242 layer v rgb [(3, 0.243, [106, 152, 200]), (2, 0.851, [41, 83, 130])]
+x,y 1390 284 layer v rgb [(3, 0.267, [92, 140, 190]), (2, 0.883, [60, 105, 151])]
+Top-down edge: radial median luma, Plan pixels by distance from centre
+r 550 median 80.24 p25,p75 [74.06, 87.34]
+r 560 median 77.13 p25,p75 [69.75, 84.2]
+r 570 median 75.02 p25,p75 [66.74, 82.7]
+r 580 median 72.34 p25,p75 [65.7, 79.65]
+r 590 median 70.84 p25,p75 [63.26, 78.2]
+r 600 median 65.02 p25,p75 [55.84, 72.2]
+r 610 median 60.84 p25,p75 [51.67, 71.66]
+r 620 median 60.45 p25,p75 [51.05, 71.66]
+r 630 median 60.48 p25,p75 [51.31, 71.56]
+r 640 median 63.79 p25,p75 [52.74, 75.25]
+r 650 median 62.7 p25,p75 [52.91, 74.84]
+Comparison at original UE03 paired azimuths
+azimuths -34.8 -110.4 channel correlation 0.8527 red-only correlation 0.3328
+azimuths -16.8 -146.4 channel correlation 0.7848 red-only correlation 0.0625
+azimuths 31.2 117.6 channel correlation 0.7063 red-only correlation -0.242
+azimuths 44.4 91.2 channel correlation 0.6889 red-only correlation -0.183
+Mid crest higher than distant crest in overlapping projected columns (skyline only, no foliage occlusion).
+A []
+B220 []
+B170 []
+A_lock []
+B220_lock []
+B170_lock []
+Side []
+Face []
+Orbit000 []
+Orbit030 []
+Orbit060 []
+Orbit090 []
+Orbit120 []
+Orbit150 []
+Orbit180 []
+Orbit210 []
+Orbit240 []
+Orbit270 []
+Orbit300 []
+Orbit330 []
+Offset85_115 []
+Offset85_90 []
+Offset85_65 []
+Seam00 []
+Seam01 []
+Seam02 []
+Seam03 []
+Seam04 []
+Seam05 []
+Seam06 []
+Seam07 []
+Seam08 []
+Seam09 []
+Seam10 []
+Seam11 []
+Seam12 []
+Seam13 []
+Seam14 []
+Seam15 []
+Seam16 []
+Wide []
+Wide_lock []
+Short []
+Short_lock []
+A median and P95 across projected middle edge
+390 740 [32.96, 96.75]
+915 1135 [14.47, 77.73]
+1160 1420 [11.16, 32.98]
+B220 median and P95 across projected middle edge
+390 740 [33.28, 96.39]
+915 1135 [14.16, 77.72]
+1160 1420 [11.2, 33.18]
+B170 median and P95 across projected middle edge
+390 740 [28.29, 97.32]
+915 1135 [16.12, 79.99]
+1160 1420 [12.78, 36.88]
+A_lock median and P95 across projected middle edge
+390 740 [20.93, 94.91]
+915 1135 [38.83, 78.96]
+1160 1420 [10.42, 37.74]
+B220_lock median and P95 across projected middle edge
+390 740 [22.18, 94.2]
+915 1135 [50.88, 78.17]
+1160 1420 [9.48, 38.7]
+B170_lock median and P95 across projected middle edge
+390 740 [20.97, 92.64]
+915 1135 [49.71, 77.95]
+1160 1420 [9.23, 38.65]
+Orbit180 median and P95 across projected middle edge
+390 740 [14.95, 46.23]
+915 1135 [12.13, 44.69]
+1160 1420 [60.91, 80.48]

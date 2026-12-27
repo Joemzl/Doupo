@@ -1,0 +1,19 @@
+UE04 A window pixels 2422 left crown median 28.15 soil median 125.2
+UE04 B220 window pixels 2423 left crown median 28.15 soil median 124.57
+UE04 B170 window pixels 2526 left crown median 28.05 soil median 126.13
+UE04 A_lock window pixels 1109 left crown median 21.14 soil median 130.43
+UE04 B220_lock window pixels 2312 left crown median 33.17 soil median 118.13
+UE04 B170_lock window pixels 2477 left crown median 36.05 soil median 119.0
+UE05 A window pixels 904 left crown median 37.48 soil median 127.62
+UE05 B220 window pixels 904 left crown median 37.48 soil median 126.98
+UE05 B170 window pixels 938 left crown median 37.55 soil median 129.62
+UE05 A_lock window pixels 730 left crown median 26.62 soil median 133.98
+UE05 B220_lock window pixels 973 left crown median 41.04 soil median 118.77
+UE05 B170_lock window pixels 1042 left crown median 43.05 soil median 119.05
+Nominal pinhole projections of target at 1920x1080, not CL runtime camera.
+A base hemp top [(899.28, 583.03), (897.8, 444.6), (896.97, 367.21)]
+A_lock base hemp top [(960.0, 661.41), (960.0, 535.06), (960.0, 465.23)]
+Wide base hemp top [(874.08, 572.24), (871.98, 468.53), (870.81, 410.56)]
+Wide_lock base hemp top [(960.0, 630.78), (960.0, 536.31), (960.0, 484.1)]
+Short base hemp top [(869.15, 542.98), (866.8, 432.41), (865.48, 370.47)]
+Short_lock base hemp top [(960.0, 640.24), (960.0, 535.93), (960.0, 478.43)]
