@@ -37,7 +37,7 @@ CASES = {
     "B9": ("M1Cross", [2,3,4,5,13,14,15], "跨落地和空闪。补实衣拳带与接触画面"),
     "C1": ("", [25,34], "补同版原速、有效手、空招与断线、特效逐帧和位移来源"),
     "C2": ("M1PIE session", [], "固定回放只证明顺序。实时原片同版性见下，真人另验"),
-    "C3": ("M1Case case=C3", [16,17,18,19], "规则矩阵。补实衣侧视和越肩有符号间隙、偏角、贴桩和教学起距"),
+    "C3": ("M1Case case=C3", [16,17,18,19], "规则初筛。另核实触与实衣侧视和越肩间隙、偏角、贴桩和教学起距"),
     "C4": ("", [20,21,22,36], "三距离六机位。补实拍分辨率、接触点及 HUD 可读性"),
     "C5": ("M1Retreat", [6,7,8,9,10,11,23,28,29,37], "补侧面与越肩原速遮键对照、三拳后接闪、蹬离峰速落脚"),
     "C6": ("M1PIE Ctrl", [0,1], "补两模式起跳、承重和续行原速画面，真人另验"),
@@ -61,6 +61,11 @@ FOLLOW_UP = (
     "B5/B8 落空｜F5 后 0s 按 1，0.20s 起按住 S，1.10s 按 2。查 d430→380 与 346 上限，记录提示、空招成本，同刻不按 S 对照 85。",
     "B5/B8 晚一帧｜到位后 60Hz 1.350s 或 30Hz 1.367s 按 2，查 Interrupted→Start、85 无 Chain、提示持续与新一轮清除。时间从按 1 算。",
     "C4/C6 转镜｜锁定 d66，D 1s 和 D+Ctrl。逐帧取实际视图 yaw 解绕、时间差、眼位和掠靶帧，仅观察，不能拿控制 yaw 当画面或设硬阈值。",
+    "C4/C5 候选｜保留 R584、Sight02 对照。近裁 8 cm，108 内锁定/自由目标侧偏 66°/50°，"
+    "到 170 连续回归原构图。只限大角度跟随峰值 255°/s，勿用作常规或右闪转速。"
+    "复看左岩髋部遮挡抬升缩臂和脱离还原、窄窗、解锁 W/斜移/鼠标、连续左闪反向和斜闪交还。"
+    "同帧对应 M1Sight 的 axis/optical/bearing/hipRay/rise、M1Sample 的眼位臂长和 M1Projection 实际投影，"
+    "新值随配置原件及实读日志交接，旧版缺字段不推定生效。",
 )
 
 
@@ -220,12 +225,33 @@ def entry(raw, build, english, *, params=None):
             and mouse["offscreen"] == str(int("-renderoffscreen" in cmd)), "视口来源异常")
     with redirect_stdout(StringIO()):
         ids = batch.rules(raw, build, english, retry=True, entry=True, hill_court=current)
+    print("  C3 正面首拳 24 组明细已核" if "LogTemp: Display: M1C3 " in raw
+          else "  C3 自动化仅初筛，Contact 无实触明细，不能以测试名签实触")
     if "M1Proof" in raw:
         proof.proofs(raw)
         print("  B3/B5 逐例事件与双钟已核，不能替代对应画面")
     else:
         print("  旧样本仅有边界摘要，缺 M1Proof 和 M1ProofEvent")
     return [token]+ids
+
+
+def orbit_view(part,hz):
+    """C4-Orbit。220 cm 处的光轴含肩侧偏，控制朝向才是 ±90°。"""
+    def smooth(u):
+        u = max(0.,min(u,1.))
+        return u*u*(3-2*u)
+
+    start,end = (math.floor(t*hz+.5) for t in (.65,1.65))
+    side = 0.
+    for i,s in enumerate(part):
+        require(s["lock"]==str(int(start<=i<end)) and s["keys"][5]==int(i in (start,end)),
+                "绕桩锁定或解除错帧")
+        close(math.dist(qa.vector(s["p"],3)[:2],point(s["target"])),220)
+        # 先匀速转背，再以 8/s 追靶。解锁保持控制方向，光轴以 4/s 继续跟随。
+        turn = 180*min((i+1)/(.6*hz),1)*math.exp(-8*max(0,min(i+1,end)-start)/hz)
+        goal = 25*(1-smooth((220-115)/375))*smooth((math.cos(math.radians(turn))-.36)/.52)
+        side += (goal-side)*(1-math.exp(-4/hz))
+        close(s["yaw"],-90+turn-side,.003)
 
 
 def motion(tags, hz):
@@ -287,7 +313,9 @@ def motion(tags, hz):
                 require(prev["event"]=="Interrupted" and prev["frame"]==f, "未同帧打断")
             else:
                 require(.68<=denied[0]["t"]<.80<=dodge["t"] and samples[f]["keys"][1]==1, "崩生效期与后摇混淆")
-        if i==36:
+        if i==36 and tags.get("HillCourt"):
+            orbit_view(part,hz)
+        elif i==36:
             require([s["lock"] for s in part if s["keys"][5]]==["1","0"]
                     and float(part[round(.6*hz)-1]["yaw"])>89 and abs(float(part[-1]["yaw"])+90)<1,
                     "解锁回正错误")
@@ -365,6 +393,7 @@ def review(root, build, recordings=None, normal=None, *, params=None):
                     qa.verify_run(tags,build,hz)
                     batch.ledger(tags)
                     motion(tags,hz)
+                    print("  C3 首拳 127/140/168/169", "实触 中中空空" if qa.physical(tags) else "历史初筛 中中中空")
                     for key,(_,slots,_) in CASES.items():
                         if slots:
                             refs[key].append(rate+"帧档 f"+",".join(tags["Case"][i]["first"] for i in slots))
