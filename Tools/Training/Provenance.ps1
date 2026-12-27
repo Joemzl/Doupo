@@ -5,6 +5,8 @@ param(
     [switch]$Build,
     [switch]$Inspect,
     [switch]$Slate,
+    [switch]$PlayOnly,
+    [switch]$SlateOffscreen,
     [string]$Engine = 'D:\Softwares\Epic Game\UE_5.8\Engine'
 )
 # Only a successful build can issue a receipt. A session always binds one run.
@@ -94,29 +96,57 @@ $FrameHashes=[ordered]@{}
 $SlateEnd=$null
 $SlateStop=$null
 $HasSlate=$Rows -match 'SlatePlay|QA02(?:Window|Slate|Origin|Viewport|Pointer|Input|Result|Stopped|EndPIE)\b'
-if ($HasSlate -and !$Slate) { throw 'Editor automation requires a separate -Slate receipt' }
-if ($Slate) {
-    if ($Role -ne 'PIE' -or $Target -ne 'Editor' -or $Runs.Count -ne 1 -or
-        $Cmd[0].Line -notmatch ' -QA02Slate=([0-9a-f]{32})\b' -or
-        $Cmd[0].Line -notmatch ' -QA02Window\b' -or $Cmd[0].Line -notmatch ' -EnablePlugins=SlatePlay\b' -or
-        $Cmd[0].Line -match '-unattended|-nullrhi|-QA02OwnHost' -or
+$Routes=[int]$Slate.IsPresent+[int]$PlayOnly.IsPresent+[int]$SlateOffscreen.IsPresent
+if ($Routes -gt 1 -or ($HasSlate -and !$Routes)) { throw 'Select one editor proof category explicitly' }
+if ($Routes) {
+    $Line=$Cmd[0].Line
+    $Tokens=[regex]::Matches($Line,'(?i) -QA02Slate=([0-9a-f]{32})\b')
+    if ($Role -ne 'PIE' -or $Target -ne 'Editor' -or $Runs.Count -ne 1 -or $Tokens.Count -ne 1 -or
+        $Line -notmatch ' -EnablePlugins=SlatePlay\b' -or $Line -notmatch '-Plugin=.*[/\\]SlatePlay\.uplugin\b' -or
+        $Line -match '-nullrhi|-QA02OwnHost|-QA02CloseBlank| -M1|-ExecCmds|-Automation|(?:^|\s)"?/(?:Game|Engine)/|\.umap\b' -or
+        ($Line -match ' -QA02Isolated\b') -ne $SlateOffscreen.IsPresent -or
+        ($Line -match ' -QA02Window\b') -eq $SlateOffscreen.IsPresent -or
+        ($Line -match ' -RenderOffscreen\b') -ne $SlateOffscreen.IsPresent -or
+        ($Line -match ' -QA02ObserveOnly\b') -ne $PlayOnly.IsPresent -or
+        ($Line -match ' -unattended\b') -ne $SlateOffscreen.IsPresent -or
         ($Rows -match 'QA02Unclosed|QA02Inactive|Unhandled Exception|Fatal error|LogWindows: Error:')) { throw 'Invalid editor Slate route' }
-    $SlateId=([regex]::Match($Cmd[0].Line,'(?i) -QA02Slate=([0-9a-f]{32})\b')).Groups[1].Value
+    $SlateId=$Tokens[0].Groups[1].Value
+    $Kind=if ($PlayOnly) { 'ObserveOnly' } else { 'EditorSlate' }
+    $Result=if ($PlayOnly) { 'PLAY_ONLY step=0 walk=0' } else { 'PASS step=20 walk=1' }
+    $Step=if ($PlayOnly) { 0 } else { 20 }
     $Stages=@($Rows -match 'Display: QA02(?:Origin|Result|EndPIE|Stopped) ')
-    if ($Stages.Count -ne 4 -or $Stages[0] -notmatch "QA02Origin id=$SlateId mode=EditorSlate host=0 null=0$" -or
-        $Stages[1] -notmatch "QA02Result id=$SlateId PASS step=20 walk=1$" -or
-        $Stages[2] -notmatch "QA02EndPIE id=$SlateId step=20$" -or
+    if ($Stages.Count -ne 4 -or $Stages[0] -notmatch "QA02Origin id=$SlateId mode=$Kind host=0 null=0$" -or
+        $Stages[1] -notmatch "QA02Result id=$SlateId $Result$" -or
+        $Stages[2] -notmatch "QA02EndPIE id=$SlateId step=$Step$" -or
         $Stages[3] -notmatch "QA02Stopped id=$SlateId end=1 active=0$" -or
         !($Rows -match 'Log file closed,')) { throw 'Incomplete editor Slate sequence' }
+    $Shots=@(0)
+    if ($PlayOnly) {
+        if (($Rows -match 'Display: QA02(Input|Pointer|Focus) ') -or
+            @($Rows -match "QA02Passive id=$SlateId map=UEDPIE_\d+_L_Training .* input=0$").Count -ne 1 -or
+            @($Rows -match "QA02Readback id=$SlateId viewport=game ").Count -ne 1) { throw 'Expected passive viewport readback' }
+    } else {
+        $Shots+=19
+        $Inputs=@($Rows -match 'Display: QA02Input ')
+        $Keys='Tab','Tab','W','W','LeftMouseButton','LeftMouseButton','LeftMouseButton','LeftMouseButton','LeftMouseButton','LeftMouseButton','S','SpaceBar','SpaceBar','S','One','One','Two','Two'
+        if ($Inputs.Count -ne 18 -or !($Rows -match 'M1Event .*event=Chain .*hits=5 damage=185 ') -or
+            !($Rows -match 'M1Lesson step=6 ')) { throw 'Missing editor tutorial' }
+        for ($K=0;$K -lt $Keys.Count;$K++) {
+            $Edge=if ($K -eq 11) { 0 } elseif ($K -eq 12) { 1 } else { $K%2 }
+            if ($Inputs[$K] -notmatch "QA02Input id=$SlateId step=$($K+1) key=$($Keys[$K]) edge=$Edge$") { throw "Unexpected Slate input $K" }
+        }
+    }
     $SlateEnd=$Stages[2]
     $SlateStop=$Stages[3]
-    foreach ($I in 0,19) {
+    foreach ($I in $Shots) {
         $Png="Frame$I.png"
         $FrameHashes[$Png]=(Get-FileHash -LiteralPath "$Root/Saved/QA02/$SlateId/$Png" -Algorithm SHA256).Hash
     }
 }
 if ($Plain) {
-    if ($Origin -notmatch 'auto=0 assisted=0 replay=0 offscreen=0' -or $Cmd[0].Line -match 'Automation RunTests|-M1Replay|-M1Fixture|-M1Fit|-RenderOffscreen' -or
+    if ($Origin -notmatch "auto=0 assisted=0 replay=0 offscreen=$([int]$SlateOffscreen.IsPresent) " -or
+        (!$SlateOffscreen -and $Cmd[0].Line -match '-RenderOffscreen') -or
+        $Cmd[0].Line -match 'Automation RunTests|-M1Replay|-M1Fixture|-M1Fit' -or
         ($Role -eq 'PIE' -and ($Origin -notmatch 'pie=1 game=0' -or $Cmd[0].Line -match ' -game\b')) -or
         ($Role -eq 'Game' -and ($Origin -notmatch 'pie=0 game=1' -or ($Target -eq 'Editor' -and $Cmd[0].Line -notmatch ' -game\b')))) { throw 'Not an unassisted interactive entry' }
 } elseif ($Role -notin 'Replay','Realtime','AutoPIE') { throw 'Unsupported entry route' }
@@ -141,7 +171,10 @@ if ($Role -eq 'Realtime') {
         $Proof.csvSHA256 -ne (Get-FileHash -LiteralPath "$Base.csv").Hash) { throw 'Capture provenance mismatch' }
     $Proof | Add-Member -NotePropertyName reportSHA256 -NotePropertyValue (Get-FileHash -LiteralPath "$Base.json").Hash
 }
-if ($Slate) { $Role='Slate'; $Plain=$false }
+if ($Routes) {
+    $Role=if ($PlayOnly) { 'PlayOnly' } elseif ($SlateOffscreen) { 'SlateOffscreen' } else { 'Slate' }
+    $Plain=$false
+}
 $Receipt=Join-Path $Out "Receipt-$Target-$Run.json"
 [ordered]@{build=$Record.build; receipt=$Record.id; run=$Run; role=$Role; unassisted=$Plain; module=$Name
     md5=$Record.md5; sha256=$Record.sha256; paramsSHA256=$Record.paramsSHA256; files=$Record.files
