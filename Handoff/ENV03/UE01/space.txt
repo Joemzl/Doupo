@@ -1,0 +1,29 @@
+runner corner R=25.495 | knot and cloth pending actual mesh
+
+ART27 y offset=40 cm approved
+L delta XY/top -15 +15 +10.75 | lane gap 67.18 | rear edge margin P/T 27.53/55.53
+C delta XY/top +10 +40 -2.98 | lane gap 55.00 | rear edge margin P/T 32.65/60.65
+R delta XY/top +15 +55 +10.21 | lane gap 52.53 | rear edge margin P/T 31.77/59.77
+line gap 23.90, pull first touch 10.13 at -150.10,-302.83
+pair 0 surface=58.19 | new P/T gap -21.81/6.19 | CL box raw 0.00
+pair 1 surface=111.46 | new P/T gap 31.46/59.46 | CL box raw 78.45
+CR r=40 margin=15.00 old_hit=True
+P_to_T r=40 margin=70.06 old_hit=False
+CR r=26 margin=29.00 old_hit=True
+P_to_T r=26 margin=84.06 old_hit=False
+dash   0 deg +X toward +Y, static rock hit [False, False, False]
+dash  45 deg +X toward +Y, static rock hit [False, False, False]
+dash  90 deg +X toward +Y, static rock hit [False, False, False]
+dash 135 deg +X toward +Y, static rock hit [False, False, False]
+dash 180 deg +X toward +Y, static rock hit [False, False, False]
+dash 225 deg +X toward +Y, static rock hit [True, False, False]
+dash 270 deg +X toward +Y, static rock hit [False, True, False]
+dash 315 deg +X toward +Y, static rock hit [False, False, True]
+A rope=(897.80,444.60) bottom_y=583.03 hair_dx=71.50
+B220 rope=(869.72,561.70) bottom_y=756.47 hair_dx=43.42
+B170 rope=(863.09,589.34) bottom_y=796.87 hair_dx=36.79
+single surface top area cm2 1130819.6
+L peak 112.0 excess cm 1.3e-05 R546 margin 13.532
+C peak 164.0 excess cm 5e-06 R546 margin 18.654
+R peak 88.0 excess cm 1.1e-05 R546 margin 17.774
+ENV03 geometry PASS
