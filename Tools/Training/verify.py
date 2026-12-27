@@ -40,7 +40,7 @@ for path in sorted(root.glob("*.log")):
     require(f"-M1RunId={token}" in text and "M1Result PASS" in text, "launch ID/result")
     runs[token] = path.stem
     motion = path.stem.startswith(("Motion", "Court"))
-    size = round(hz * (76 if motion else 15.2))
+    size = round(hz * (78 if motion else 15.2))
     samples = list(rows("Sample"))
     require([int(s["frame"]) for s in samples] == list(range(size)), "frame sequence")
     data = list(rows("Event"))
@@ -53,7 +53,7 @@ for path in sorted(root.glob("*.log")):
     require(int(wall["n"]) == size - 1, "wall samples")
     if motion:
         checks = list(rows("Motion"))
-        require(len(checks) == 38 and all(c["errors"] == "0" for c in checks), "fixtures")
+        require(len(checks) == 39 and all(c["errors"] == "0" for c in checks), "fixtures")
         require(len(events("AirDodgeDenied")) == 1 and resets.count("F5") == 6, "air/reset")
         require(len(events("Blocked")) == 1 and
                 events("Blocked")[0]["target"] == "(75.000,-382.006)", "rock")
@@ -101,6 +101,16 @@ for path in sorted(root.glob("*.log")):
                         require(int(states[str(reset+1)]["mask"])==1, "fresh cast "+kind)
                 if kind=="B6-BackBurst":
                     require(all(states[str(i)]["mask"]=="0" for i in range(first,last+1)), "miss created FX")
+                if kind=="B2-BurstCancel":
+                    denied, = [e for e in events("DodgeDenied") if first<=int(e["frame"])<=last]
+                    dodge, = [e for e in events("Start") if first<=int(e["frame"])<=last and e["action"]=="Dodge"]
+                    i = int(dodge["frame"])
+                    require(int(denied["frame"]) < i and states[denied["frame"]]["mask"]=="132" and
+                            states[str(i-1)]["mask"]=="132" and states[str(i)]["mask"]=="0" and
+                            states[str(i)]["active"]=="0" and states[str(i)]["wave"]=="0", "recovery dodge FX")
+                if kind=="C6-Free":
+                    land, = [e for e in events("Land") if first<=int(e["frame"])<=last]
+                    require(states[land["frame"]]["mask"]=="32", "actual jump landing FX")
                 if kind=="B2-RefuseCast":
                     deny=[e for e in events("DodgeDenied") if first<=int(e["frame"])<=last]
                     require(len(deny)==2 and [int(states[e["frame"]]["mask"]) for e in deny]==[1,66], "denial cut active cast")
