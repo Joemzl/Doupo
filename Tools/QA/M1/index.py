@@ -1,0 +1,301 @@
+"""QA-02 后山证据索引。只读 CL-12 单批目录，适配 b6df0c4 的 39 段格式。
+python -X utf8 -B Tools/QA/M1/index.py <批次目录> --build <候选完整提交>
+可加 --player <普通入口单场日志> 查启动来源，不代签真人操作。
+可加 --recordings <同版实时双档目录>，沿用 live.py。不递归拼接其他版本。
+退出 0 仅表示已列原始规则与固定步长记录自洽，缺证单独列出，不出验收签字。
+"""
+import argparse
+from contextlib import redirect_stdout
+from io import StringIO
+import math
+from pathlib import Path
+import re
+
+import audit as qa
+from audit import close, one, point, require
+import batch
+import live
+
+
+# 同一目录内的定位。数字指 Motion 的 slot，字符串指 Automation 的日志行。
+CASES = {
+    "A1": ("M1World", [36], "单人单靶与解锁。有渲染的出生遮挡、随动锁点和解锁恢复待看"),
+    "A2": ("M1Lap", [13,14,24,25], "通路和截停。补旧靶位穿越、贴岩缩臂及离开恢复画面"),
+    "A3": ("", [24], "首拉 330。补同一轮第二拉的前后坐标与命中号"),
+    "A4": ("M1Retry", [12,27,30,31,32,33], "六态两模式摘要。补原桩位及闪避中逐帧、清场后对象计数"),
+    "B1": ("M1Limits", [16,19], "教学三击与挥空。补超时重回首拳及分笔气量"),
+    "B2": ("M1Boundary", [23,35,38], "拒闪与后摇取消。补无敌、冷却、清缓存的边沿帧"),
+    "B3": ("M1Path", [24,25,26], "成功、途中卡岩、近身。补 220/221/800/801、25/26°、视线阻挡逐例起止与气量冷却"),
+    "B4": ("", [2], "拉近接崩。核同靶和唯一 Chain，见自由轮"),
+    "B5": ("M1Boundary", [], "最早接招见自由轮。补 1.00/1.01 战斗秒，0.01/0.20 真实秒、顿帧替换与 Expired 的双钟和按键"),
+    "B6": ("M1Practice", [26,34,35], "近身、背向空崩与插闪。补直接空放及各空招冷却"),
+    "B7": ("M1Limits", [], "阈值摘要。补冷却、缺气拒绝前后余额与计时、提示及恢复重试"),
+    "B8": ("M1Practice", [24,35], "牵引中 H、同帧打断。补锁定 H→H→侧移，提示保留/清除、背向纠错和同局补练"),
+    "B9": ("M1Cross", [2,3,4,5,13,14,15], "跨落地和空闪。补实衣拳带与接触画面"),
+    "C1": ("", [25,34], "补同版原速、有效手、空招与断线、特效逐帧和位移来源"),
+    "C2": ("M1PIE session", [], "固定回放只证明顺序。实时原片同版性见下，真人另验"),
+    "C3": ("M1Case case=C3", [16,17,18,19], "规则矩阵。补实衣侧视和越肩有符号间隙、偏角、贴桩和教学起距"),
+    "C4": ("", [20,21,22,36], "三距离六机位。补实拍分辨率、接触点及 HUD 可读性"),
+    "C5": ("M1Retreat", [6,7,8,9,10,11,23,28,29,37], "补侧面与越肩原速遮键对照、三拳后接闪、蹬离峰速落脚"),
+    "C6": ("M1PIE Ctrl", [0,1], "补两模式起跳、承重和续行原速画面，真人另验"),
+}
+
+
+FOLLOW_UP = (
+    "B8 绕岩｜锁定 d66 三拳收招，D 0.40s 后 S+Space 持续 S。保留 (-153.54,-288.55) d177.24 附近失败点、10s 停留与 1.8s 后 HUD，D 脱困续练及普通直退对照。",
+    "B5/B8 落空｜F5 后 0s 按 1，0.20s 起按住 S，1.10s 按 2。查 d430→380 与 346 上限，记录提示、空招成本，同刻不按 S 对照 85。",
+    "B5/B8 晚一帧｜到位后 60Hz 1.350s 或 30Hz 1.367s 按 2，查 Interrupted→Start、85 无 Chain、提示持续与新一轮清除。时间从按 1 算。",
+    "C4/C6 转镜｜锁定 d66，D 1s 和 D+Ctrl。逐帧取实际视图 yaw 解绕、时间差、眼位和掠靶帧，仅观察，不能拿控制 yaw 当画面或设硬阈值。",
+)
+
+
+DEFAULTS = {"reach=110", "stop=66", "shoulder=45", "arm=480", "lockarm=580",
+            "height=170", "pitch=-14", "far=0", "close=0"}
+
+
+def player(raw, build):
+    """只筛普通入口单场来源。PIE 启动行与内部运行号可能不同。"""
+    tags = qa.read_log(raw)
+    cmd = one(tags["engine"], "启动行")
+    run = one(tags["Run"], "单场运行")
+    flags = re.findall(r"(?:^|\s)-m1(\S+)", cmd)
+    require(len(flags)==len({v.split("=")[0] for v in flags})
+            and all(v in DEFAULTS or re.fullmatch(r"(?:build|runid|branch)=\S+|trace", v) for v in flags)
+            and not re.search(r"-(?:usefixedtimestep|fixedfps|benchmark|renderoffscreen|nullrhi|unattended|nosound)\b|automation runtests",cmd),
+            "普通入口混入辅助、离屏或参数覆盖")
+    require(run["build"]==build and run["dirty"]==run["nullrhi"]==run["fixed"]=="0"
+            and one(re.findall(r"-m1build=(\S+)",cmd),"启动版本")==build
+            and re.fullmatch(r"[0-9a-fA-F]{32}",run["run"]), "入口版本或渲染不符")
+    start = one(tags["Start"],"入口")
+    # LogRun 在所有 !Replay 入口重新生成场次号，不能拿启动 token 代替它。
+    require(re.fullmatch(r"(?:UEDPIE_\d+_)?L_Training", start["map"]) and tags["closed"]
+            and one(re.findall(r"-m1branch=(\S+)",cmd),"启动分支")==run["branch"].lower(),
+            "入口地图、分支或退出错误")
+    qa.check_setup(tags)
+    close(start["shoulder"],45)
+    require(start["replay"]=="0" and one(live.rows(raw,"Ready"),"就绪")["replay"]=="0"
+            and not tags["Motion"] and not tags["Case"],"来源混入回放")
+    assets = one(tags["Assets"],"资产")
+    require(all(assets[k]=="1" for k in ("environment","target","skin","line","wave"))
+            and assets["effects"]=="6" and one(live.rows(raw,"Takes"),"动作") ==
+            dict(total="30",edges="8",backPair="1"),"未见三十段实衣和完整场景特效")
+    return run["run"].lower()
+
+
+def entry(raw, build, english):
+    tags = qa.read_log(raw)
+    cmd = one(tags["engine"], "启动参数")
+    # 仅允许本批常规元数据与默认值。未知辅助也要显式复核。
+    options = re.findall(r'(?<!\S)-m1(\S+)', cmd)
+    permitted = DEFAULTS.copy()
+    branch = one(re.findall(r"-m1branch=(\S+)", cmd), "分支")
+    token = one(re.findall(r"-m1runid=([a-f0-9]{32})\b", cmd), "自动化场次")
+    permitted.update(("build="+build, "branch="+branch, "runid="+token))
+    permitted.add("fixture")  # 只用于规则取证，player 必须拒绝。
+    require(set(options) <= permitted and len(set(options)) == len(options)
+            and not re.search(r"-(usefixedtimestep|benchmark|fixedfps)\b", cmd),
+            "PIE 启动混入测试辅助、非基线参数或重复开关")
+    require(len(tags["Start"]) == len(tags["Contact"]) == len(tags["Assets"]) == 3, "PIE 场次不齐")
+    for r,s,c in zip(tags["Run"], tags["Start"], tags["Contact"], strict=True):
+        require(r["fixed"] == s["replay"] == "0" and r["branch"].lower() == branch
+                and re.fullmatch(r"UEDPIE_\d+_L_Training", s["map"]), "PIE 不是正常训练输入")
+        for value, ref in [(s["reach"],110), (s["shoulder"],45), (c["reach"],110), (c["stop"],66)]:
+            close(value, ref)
+    ready = live.rows(raw, "Ready")
+    require(len(ready)==5 and all(s["replay"]=="0" for s in ready), "流送或输入来源不符")
+    for i,(e,r) in enumerate(zip(qa.telemetry(raw,"M1Entry"), (2,3,5), strict=True)):
+        require((int(e["trial"]),int(e["round"]),e["viewport"]) == (i,r,"1")
+                and int(e["hidden"]) >= 6, "首帧或长按跨模式记录不符")
+    world = qa.telemetry(raw,"M1World")
+    require([(int(s["session"]),int(s["round"])) for s in world] ==
+            [(i,r) for i in (1,2) for r in range(2,6)] and all(
+                s["players"] == s["targets"] == s["levels"] == "1"
+                and s["residue"] == "0" and s["fx"] == "6" for s in world), "复位后对象数异常")
+    mouse = one(qa.telemetry(raw,"M1Mouse"), "视口")
+    require(all(r["nullrhi"] == str(int("-nullrhi" in cmd)) for r in tags["Run"])
+            and mouse["render"] == str(int("-nullrhi" not in cmd))
+            and mouse["offscreen"] == str(int("-renderoffscreen" in cmd)), "视口来源异常")
+    with redirect_stdout(StringIO()):
+        ids = batch.rules(raw, build, english, retry=True, entry=True)
+    return [token]+ids
+
+
+def motion(tags, hz):
+    qa.motion(tags, hz, retry=True, entry=True)
+    batch.repeat(tags, hz)
+    samples = tags["Sample"]
+    for i in (6,7,8,9,10,11,23,28,29,30,31,32,33,34,35,36,37,38):
+        a = i*2*hz
+        part = samples[a:a+2*hz]
+        events = [e for e in tags["Event"] if a<=e["frame"]<a+2*hz]
+        case = tags["Case"][i]["case"]
+        if case.startswith("C5"):
+            locked = i in (7,9,11,28,29)
+            for e in events:
+                if e["action"]=="Dodge" and e["event"]=="Start":
+                    require(int(samples[e["frame"]]["lock"]) == locked, f"{case} 锁定模式错")
+            require(sum(bool(s["keys"][5]) for s in part)==locked, f"{case} 锁定键错")
+            for s in part:
+                if s["action"]=="Dodge":
+                    require(int(s["lock"])==locked, f"{case} 闪避途中切锁")
+                    if i in (6,7,11,37):
+                        require(point(s["face"])[1]<-.999, f"{case} 后闪中途转身")
+        if 30<=i<=33:
+            reset = one([e for e in events[1:] if e["event"]=="Reset"], case)
+            f = reset["frame"]
+            prev = samples[f-1]
+            qa.reset_state(reset)
+            require(reset["source"]=="F5" and reset["round"]==events[0]["round"]+1
+                    and (prev["action"],prev["stage"],prev["air"]) ==
+                    (("Pull","1","0"),("Pull","3","0"),("Burst","3","0"),("Idle","0","1"))[i-30],
+                    f"{case} 复位前状态错误")
+            before = events[1:events.index(reset)]
+            require(" ".join(e["event"] for e in before) ==
+                    ("Start","Start PullStart Arrive Hit","Start Hit","Jump")[i-30], case)
+            if i==31:
+                require(0<=float(prev["real"])-before[-1]["real"]<.05, "不在吸掌顿帧")
+            post = events[events.index(reset)+1:]
+            require(" ".join(e["event"] for e in post) ==
+                    "Start PullStart Arrive Hit"+(" Interrupted" if i in (30,33) else "")
+                    and post[0]["frame"]==f+1 and samples[f+1]["keys"][4]==6
+                    and post[3]["action"]=="Pull" and point(post[3]["target"])==(0,130), f"{case} 下一帧复练错")
+            close(post[3]["t"],.283125,.00001)
+        if i==34:
+            reset,start,miss = events
+            require(start["action"]==miss["action"]=="Burst" and miss["event"]=="Miss"
+                    and start["d"]==220 and miss["d"]==270 and miss["hits"]==0, "背向空崩错误")
+        if i in (35,38):
+            denied = [e for e in events if e["event"]=="DodgeDenied"]
+            expected = (.5,.60) if i==35 else (.73333,)
+            for e,t in zip(denied,expected,strict=True):
+                require(e["frame"]==a+round(t*hz) and samples[e["frame"]]["keys"][3], f"{case} 拒闪时刻错")
+            dodge = one([e for e in events if e["action"]=="Dodge" and e["event"]=="Start"],case)
+            f = dodge["frame"]
+            require(f == a+round((.92 if i==35 else .90)*hz) and samples[f]["keys"][3]
+                    and events[-1]["event"]=="DodgeEnd" and events[-1]["damage"]==(30 if i==35 else 55),
+                    f"{case} 取消错帧")
+            if i==35:
+                prev = events[events.index(dodge)-1]
+                require(prev["event"]=="Interrupted" and prev["frame"]==f, "未同帧打断")
+            else:
+                require(.68<=denied[0]["t"]<.80<=dodge["t"] and samples[f]["keys"][1]==1, "崩生效期与后摇混淆")
+        if i==36:
+            require([s["lock"] for s in part if s["keys"][5]]==["1","0"]
+                    and float(part[round(.6*hz)-1]["yaw"])>89 and abs(float(part[-1]["yaw"])+90)<1,
+                    "解锁回正错误")
+        if i==37:
+            end = one([e for e in events if e["event"]=="DodgeEnd"],case)
+            pull = one([e for e in events if e["event"]=="Start" and e["action"]=="Pull"],case)
+            require(end["frame"]==pull["frame"] and end["t"]==pull["t"]==.48
+                    and end["d"]==516 and part[round(.2*hz)]["keys"][:4]==(-1,0,0,1)
+                    and part[round(.44*hz)]["keys"][4]==6 and events[-2]["event"]=="Hit", "后闪接吸掌错误")
+
+
+def replay(tags, hz):
+    n = round(15.2*hz)
+    require(len(tags["Sample"])==n and not tags["Motion"] and not tags["Case"], "C2 截断或混入专项")
+    # 固定步长只取输入与两钟，不能把推算的 dt 填进实时间隔或 PTS。
+    sim = [{"at":i/hz, "delta":1/hz, "round":s["round"]} for i,s in enumerate(tags["Sample"])]
+    live.gameplay(tags, sim, hz)
+    ev = tags["Event"]
+    for r in (1,3,4,5):
+        seq = [e for e in ev if e["round"]==r]
+        if r==1:
+            start,end = [e for e in seq if e["action"]=="Dodge" and e["event"] in ("Start","DodgeEnd")]
+            require(end["d"]-start["d"]==450 and all(s["lock"]=="1" and point(s["face"])[1]<-.999
+                    for s in tags["Sample"][start["frame"]:end["frame"]+1]), "三拳后锁定后闪错误")
+        else:
+            cast = seq[1]
+            burst = one([e for e in seq if e["action"]=="Burst" and e["event"]=="Start"], "起崩")
+            close(burst["t"]-cast["t"],.383125,.000005)
+            close(burst["real"]-cast["real"],.430625,.000005)
+            require(point(cast["p"])==(0,350) and point(cast["target"])==(0,-200)
+                    and all(point(e["p"])==(0,350) for e in seq if e["action"]=="Pull"), "出生拉近移人")
+    return " ".join(f"R{e['round']} f{e['frame']} L{e['_line']} {e['hits']}/{e['damage']}"
+                    for e in ev if e["event"]=="Chain")
+
+
+def review(root, build, recordings=None, normal=None):
+    require(re.fullmatch("[a-f0-9]{40}", build), "候选必须为完整提交")
+    ids, versions, assets = [], set(), set()
+    lines, refs, errors = [], {k:[] for k in CASES}, []
+    print("QA-02", root, build, "｜ 规则及固定步长预演，无真人与画面结论")
+    for name in ("Automation","EnglishCI","Replay-30","Replay-60","Motion-30","Motion-60"):
+        try:
+            path = root/(name+".log")
+            raw = path.read_text(encoding="utf-8-sig")
+            tags = qa.read_log(raw)
+            print(path.name, qa.hash_file(path))
+            if "-" not in name:
+                ids.extend(entry(raw, build, name=="EnglishCI"))
+                print("  自动化视口", qa.telemetry(raw,"M1Mouse")[0], "仅模拟按键，夹具", "-m1fixture" in tags["engine"][0])
+                if name=="Automation":
+                    lines = raw.splitlines()
+            else:
+                kind, rate = name.split("-")
+                hz = int(rate)
+                qa.verify_identity(tags, build)
+                run = one(tags["Run"],"M1Run")
+                cmd = one(tags["engine"],"启动参数")
+                require(run["fixed"]==tags["Start"][0]["replay"]=="1" and "-m1replay" in cmd
+                        and ("-m1motion" in cmd)==(kind=="Motion") and run["build"]==build
+                        and run["dirty"]=="0" and int(run["fps"])==hz and run["source"]=="FPlatformTime",
+                        "固定步长、模式、档位或来源错误")
+                ids.append(run["run"].lower())
+                if kind=="Replay":
+                    print("  ", replay(tags,hz))
+                else:
+                    qa.verify_run(tags,build,hz)
+                    batch.ledger(tags)
+                    motion(tags,hz)
+                    for key,(_,slots,_) in CASES.items():
+                        if slots:
+                            refs[key].append(rate+"帧档 f"+",".join(tags["Case"][i]["first"] for i in slots))
+            for r in tags["Run"]:
+                versions.add((r["branch"],r["engine"]))
+            for a in tags["Assets"]:
+                assets.add(tuple(a[k] for k in ("environment","target","skin","animations","effects")))
+            if "TravelStep skipped" in raw:
+                print("  行走动作检查跳过，须补验")
+        except (OSError,ValueError,KeyError,IndexError,ArithmeticError,TypeError) as ex:
+            errors.append(f"{name} {ex}")
+    if len(ids)!=len(set(ids)) or len(versions)!=1 or len(assets)!=1:
+        errors.append("场次号复用或分支、引擎、资产不一致")
+    print("分支、引擎", sorted(versions), "场景/木桩/角色/动作/特效", sorted(assets))
+    print("L 为 Automation.log 行号，f 为 Motion-30/60.log 片段首帧，每段两秒。自由轮和教学见 Replay 行号。")
+    for key,(marker,_,note) in CASES.items():
+        line = next((i for i,s in enumerate(lines,1) if marker and marker in s), None)
+        if marker and not line:
+            errors.append(f"{key} 缺 {marker}")
+        print(key, "L"+str(line) if line else "", *refs[key], note)
+    print("待补反例，以下是复现条件与预期，均未计入本批实测")
+    for item in FOLLOW_UP:
+        print(item)
+    if normal:
+        token = player(normal.read_text(encoding="utf-8-sig"), build)
+        require(token not in ids, "普通入口复用了自动化场次")
+        print("普通入口仅来源相符", token, qa.hash_file(normal), "须另看完整教学与正常操作")
+    else:
+        print("缺独立普通入口单场日志，模拟 PIE 不能替代")
+    if recordings is not None or any(root.glob("Realtime-*-*.*")):
+        errors.extend(live.audit(recordings or root,build))
+    else:
+        print("C2 缺同版实时套件。无渲染分辨率、实测间隔和影片。")
+    return errors
+
+
+if __name__=="__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root",type=Path)
+    parser.add_argument("--build",required=True)
+    parser.add_argument("--recordings",type=Path)
+    parser.add_argument("--player",type=Path)
+    args = parser.parse_args()
+    try:
+        issues = review(args.root,args.build,args.recordings,args.player)
+    except (OSError,ValueError) as ex:
+        parser.error(str(ex))
+    for problem in issues:
+        print("异常",problem)
+    print("索引含异常" if issues else "所列日志自洽", "｜ 预演不签署 19 项，缺证见各行")
+    raise SystemExit(int(bool(issues)))

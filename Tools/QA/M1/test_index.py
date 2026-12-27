@@ -1,0 +1,92 @@
+"""python -X utf8 -B Tools/QA/M1/test_index.py <b6df0c4 原始批次目录>"""
+from contextlib import redirect_stdout
+from copy import deepcopy
+from io import StringIO
+from pathlib import Path
+import sys
+import unittest
+
+import index as ix
+
+BUILD = "b6df0c4834a56c4f708ff862b7e753d60964f208"
+
+
+class Index(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        def read(name):
+            return (ROOT/(name+".log")).read_text(encoding="utf-8-sig")
+        cls.auto = read("Automation")
+        cls.motion = ix.qa.read_log(read("Motion-30"))
+        ix.qa.verify_run(cls.motion, BUILD, 30)
+        cls.replay = ix.qa.read_log(read("Replay-60"))
+
+    def test_all(self):
+        out = StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(ix.review(ROOT, BUILD), [])
+        self.assertEqual(len(ix.CASES), 19)
+        for case in ix.CASES:
+            self.assertEqual(out.getvalue().split("待补反例")[0].count("\n"+case+" "), 1)
+
+    def test_entry(self):
+        for src, bad in [("trial=1 hidden=6","trial=1 hidden=0"), ("players=1 targets=1","players=1 targets=2"),
+                         ("M1Ready streamWait=7 replay=0","M1Ready streamWait=7 replay=1"),
+                         ("-M1Stop=66","-M1Stop=66 -M1Motion"), ("pull=8 chain=1/0","pull=7 chain=1/0"),
+                         ("reach=82 d=140","reach=82 d=141"), ("phase=5 fresh=1","phase=5 fresh=0")]:
+            self.assertIn(src, self.auto)
+            with self.subTest(src=src), self.assertRaises(ValueError):
+                ix.entry(self.auto.replace(src,bad), BUILD, False)
+
+    def test_normal_source_only(self):
+        # 合成入口只验字段，不能当作实机。非回放的内部 GUID 独立生成。
+        raw = f"""LogInit: Command Line: -game -M1Build={BUILD} -M1RunId={'a'*32} -M1Branch=play -M1Reach=110 -M1Stop=66
+LogTemp: Display: M1Run build={BUILD} dirty=0 fixed=0 nullrhi=0 branch=play run={'b'*32}
+LogTemp: Display: M1Start map=L_Training reach=110 shoulder=45 replay=0
+LogTemp: Display: M1Contact reach=110 stop=66
+LogTemp: Display: M1Assets environment=1 target=1 skin=1 effects=6 line=1 wave=1
+LogTemp: Display: M1Takes total=30 edges=8 backPair=1
+LogTemp: Display: M1Ready streamWait=1 replay=0
+LogExit: Exiting.
+Log file closed,"""
+        self.assertEqual(ix.player(raw, BUILD), "b"*32)
+        for flag in ("M1Fixture","M1FitA","M1NoShake","M1Replay","M1Clean","M1Side","M1CloseView",
+                     "M1Legacy","M1NoFX","M1Unlocked","M1Reach=82","M1Dirty","NullRHI","UseFixedTimeStep"):
+            with self.subTest(flag=flag), self.assertRaises(ValueError):
+                ix.player(raw.replace("-game", "-game -"+flag), BUILD)
+        with self.assertRaises(ValueError):
+            ix.player(raw.replace("replay=0","replay=1"),BUILD)
+
+    def test_replay(self):
+        for frame,key,bad in [(276,"input","(0,0,0,0,0,0,0,0)"),(279,"face","(0,1)"),
+                              (480,"t","1"),(690,"round","3"),(840,"real","2")]:
+            t = deepcopy(self.replay)
+            t["Sample"][frame][key] = bad
+            with self.subTest(frame=frame), self.assertRaises(ValueError):
+                ix.replay(t,60)
+        t = deepcopy(self.replay)
+        t["Sample"].pop()
+        with self.assertRaises(ValueError):
+            ix.replay(t,60)
+
+    def test_motion(self):
+        for f,key,bad in [(373,"lock","1"),(433,"lock","0"),(1880,"stage","1"),
+                          (1942,"action","Pull"),(1993,"air","0"),(2219,"yaw","90"),
+                          (2227,"face","(0,1)"),(2233,"keys",(0,)*8),(2302,"keys",(0,)*8)]:
+            t = deepcopy(self.motion)
+            t["Sample"][f][key] = bad
+            with self.subTest(frame=f), self.assertRaises(ValueError):
+                ix.motion(t,30)
+
+    def test_timing_without_changing_summary(self):
+        for r,kind,key,bad in [(34,"Hit","t",.35),(41,"Miss","d",220),(42,"Interrupted","frame",2127),
+                               (44,"DodgeEnd","t",.5),(45,"DodgeDenied","t",.80)]:
+            t = deepcopy(self.motion)
+            next(e for e in t["Event"] if e["round"]==r and e["event"]==kind)[key] = bad
+            with self.subTest(r=r), self.assertRaises(ValueError):
+                ix.motion(t,30)
+
+
+if __name__ == "__main__":
+    ROOT = Path(sys.argv[1])
+    unittest.main(argv=sys.argv[:1], verbosity=2)
