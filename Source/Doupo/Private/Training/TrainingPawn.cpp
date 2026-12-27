@@ -372,7 +372,7 @@ void ATrainingPawn::SyncPresentation(double Delta)
             if (!Clip) { Current = EMove::Idle; Clip = Clips[0].Get(); }
             if (Clip)
             {
-                Instance->Sample(Clip,Current,Loop,LastClip<0,TravelClips,Phase,Upper);
+                Instance->Sample(Clip,Current,Loop,LastClip<0,TravelClips,Phase,Upper,RunEdges,Clips[0].Get());
                 LastClip = int(Current);
                 Body->TickAnimation(0.f,false);
                 Body->RefreshBoneTransforms();

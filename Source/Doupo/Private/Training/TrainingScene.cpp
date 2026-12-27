@@ -58,7 +58,19 @@ void ATrainingPawn::PrepareScene()
 {
     using namespace Doupo::Training;
     const FString Court = TEXT("/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit");
-    const FString Character = TEXT("/Game/Doupo/Characters/XiaoYan/Teen/QingYi");
+    FString Character = TEXT("/Game/Doupo/Characters/XiaoYan/Teen/QingYi");
+    bool Trial = false;
+#if WITH_EDITOR
+    Trial = FParse::Param(FCommandLine::Get(),TEXT("M1FitA"));
+    if (Trial)
+    {
+        Character /= TEXT("Trials/FitA_v01");
+        const FString Mount = Character+TEXT("/");
+        const FString Folder = FPaths::ProjectSavedDir()/TEXT("FitA/Content")/Mount.RightChop(6);
+        if (!FPackageName::MountPointExists(Mount)) FPackageName::RegisterMountPoint(Mount,Folder);
+        UE_LOG(LogTemp,Display,TEXT("M1Trial FitA_v01 folder=%s"),*Folder);
+    }
+#endif
     const FString Effect = TEXT("/Game/Doupo/FX/VFX03");
     bool Loaded = false;
     if (FPackageName::DoesPackageExist(Court/TEXT("L_Moonlit")))
@@ -142,7 +154,7 @@ void ATrainingPawn::PrepareScene()
     }
     Dummy->SetWorldRotation(FRotator::ZeroRotator);
 
-    auto* Skin = TrainingAsset<USkeletalMesh>(Character,TEXT("SK_XiaoYan_Teen_QingYi"));
+    auto* Skin = TrainingAsset<USkeletalMesh>(Character,Trial ? TEXT("SK_QY_FitA") : TEXT("SK_XiaoYan_Teen_QingYi"));
     int32 AnimCount = 0;
     if (Skin)
     {
@@ -167,8 +179,27 @@ void ATrainingPawn::PrepareScene()
             if (Clip && Clip->GetSkeleton()==Skin->GetSkeleton() && Clip->GetPlayLength()>0)
                 Specials[I] = Clip;
         }
+        auto Conforms = [Skin](const UAnimSequence* Seq,double Duration,int Keys)
+        {
+            return Seq && Seq->GetSkeleton()==Skin->GetSkeleton() &&
+                FMath::Abs(Seq->GetPlayLength()-Duration)<.01 && Seq->GetNumberOfSampledKeys()==Keys;
+        };
+        if (!Conforms(Specials[0],.28,18) || !Conforms(Specials[10],.20,13))
+        {
+            UE_LOG(LogTemp,Display,TEXT("M1BackPair incompatible keys=%d/%d"),
+                Specials[0] ? Specials[0]->GetNumberOfSampledKeys() : 0,
+                Specials[10] ? Specials[10]->GetNumberOfSampledKeys() : 0);
+            Specials[0] = Specials[10] = nullptr;
+        }
         if (!FParse::Param(FCommandLine::Get(),TEXT("M1NoTravel")))
         {
+            const TCHAR* Directions[] = {TEXT(""),TEXT("Left"),TEXT("Right"),TEXT("Back")};
+            for (int I=0; I<8; ++I)
+            {
+                const FString Name = FString::Printf(TEXT("A_QY_Run%s%s"),Directions[I%4],I<4 ? TEXT("Start") : TEXT("Stop"));
+                auto* Seq = TrainingAsset<UAnimSequence>(Character,Name);
+                if (Conforms(Seq,.2,13)) RunEdges[I] = Seq;
+            }
             const TCHAR* Names[] = {TEXT("A_QY_RunLeft"),TEXT("A_QY_RunRight"),TEXT("A_QY_RunBack")};
             for (int I=0; I<3; ++I)
             {
@@ -229,9 +260,14 @@ void ATrainingPawn::PrepareScene()
         }
         FX.Add(Part);
     }
-    Technical = !Loaded || !Target || !Skin || AnimCount!=int(EMove::Count) || Count!=6 || !Line || !WaveMaterial;
+    Technical = Trial || !Loaded || !Target || !Skin || AnimCount!=int(EMove::Count) || Count!=6 || !Line || !WaveMaterial;
     int ExtraCount = 0;
     for (const auto& Clip : Specials) if (Clip) ++ExtraCount;
+    int EdgeCount = 0;
+    for (const auto& Clip : RunEdges) if (Clip) ++EdgeCount;
+    const int Total = AnimCount+ExtraCount+EdgeCount+int(!!TravelClips[0])+int(!!TravelClips[1])+int(!!TravelClips[2]);
+    UE_LOG(LogTemp,Display,TEXT("M1Takes total=%d edges=%d backPair=%d"),Total,EdgeCount,Specials[0]!=nullptr);
+    Technical |= EdgeCount!=8;
     Technical |= ExtraCount!=UE_ARRAY_COUNT(Specials) || !TravelClips[0] || !TravelClips[1] || !TravelClips[2];
     UE_LOG(LogTemp,Display,TEXT("M1MotionAssets extra=%d back=%d left=%d right=%d jump=%d land=%d settle=%d palm=%d"),
         ExtraCount,Specials[0]!=nullptr,Specials[1]!=nullptr,Specials[2]!=nullptr,Specials[3]!=nullptr,

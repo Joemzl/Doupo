@@ -46,6 +46,9 @@ private:
     UPROPERTY() TObjectPtr<UAnimSequence> TravelClips[3];
     // ANIM-03: back, left, right, jump, land, five upper actions, back settle.
     UPROPERTY() TObjectPtr<UAnimSequence> Specials[11];
+    // Four starts, four stops. Optional research clips stay outside the 30.
+    UPROPERTY() TObjectPtr<UAnimSequence> RunEdges[8];
+
     UPROPERTY() TArray<TObjectPtr<UNiagaraComponent>> FX;
     UPROPERTY() TArray<TObjectPtr<USceneComponent>> DevCourt;
     bool Initialized = false, Ready = false, Replay = false, Shots = false, Movie = false, Completed = false;

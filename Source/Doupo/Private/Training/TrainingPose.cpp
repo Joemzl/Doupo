@@ -7,9 +7,28 @@
 
 namespace Doupo::Training
 {
+const FName FLookWeights::Names[] = {TEXT("Look00"),TEXT("Look01"),TEXT("Look02"),TEXT("Look10"),
+    TEXT("Look11"),TEXT("Look12"),TEXT("Look21"),TEXT("Look22")};
+
+FLookWeights::FLookWeights(double YawDeg,double PitchDeg)
+{
+    // TA10 Head_Edit02. UE -Y is character left. Negative morph values are intentional.
+    const double Z = FMath::DegreesToRadians(FMath::Clamp(YawDeg,-15.,15.));
+    const double X = -FMath::DegreesToRadians(FMath::Clamp(PitchDeg,-10.,10.));
+    const double Sz = FMath::Sin(Z), Cz = FMath::Cos(Z), Sx = FMath::Sin(X), Cx = FMath::Cos(X);
+    Value[0] = float((Cz-1)/.04);
+    Value[1] = float(-Sz*Cx/.26);
+    Value[2] = float(Sz*Sx/.05);
+    Value[3] = float(Sz/.26);
+    Value[4] = float((Cz*Cx-1)/.06);
+    Value[5] = float(-Cz*Sx/.18);
+    Value[6] = float(Sx/.18);
+    Value[7] = float((Cx-1)/.02);
+}
+
 // ANIM-02 hands.json. Time, left fist, right fist. Blink is independent.
 static constexpr double Lengths[] = {3.6,.6,.28,.62,.62,.88,.733125,.9};
-FVector HandWeights(EMove Move, double Age)
+FVector HandWeights(EMove Move, double Age, bool Back)
 {
     static const FVector Keys[][7] = {
         {{0,0,0},{.9,.16,.23},{1.8,.08,.12},{2.7,.18,.11},{3.6,0,0}},
@@ -27,6 +46,11 @@ FVector HandWeights(EMove Move, double Age)
     {
         Result = FMath::Lerp(Row[I-1],Row[I],FMath::SmoothStep(Row[I-1].X,Row[I].X,Age));
         if (Age<=Row[I].X) break;
+    }
+    if (Back && Move==EMove::Dodge)
+    {
+        const double Guard = FMath::SmoothStep(.033,.090,Age)*(1.-FMath::SmoothStep(.180,.255,Age));
+        Result.Y = FMath::Lerp(Result.Y,.12,Guard);
     }
     const double Blink = Move==EMove::Idle ?
         FMath::SmoothStep(2.38,2.42,Age)*(1-FMath::SmoothStep(2.47,2.53,Age)) : 0;
@@ -129,6 +153,8 @@ struct FPoseSampler : FAnimInstanceProxy
     TWeakObjectPtr<UAnimSequence> OverlayClip;
     double UpperPhase = 0;
     float UpperWeight = 0;
+    double RestWeight = 0;
+    TWeakObjectPtr<UAnimSequence> RestClip;
     float Alpha = 1;
     TArray<FTransform> Last, From;
     bool Switch = false;
@@ -287,6 +313,14 @@ struct FPoseSampler : FAnimInstanceProxy
             Total += Weights[I];
         }
         if (Total==0) { Output.ResetToRefPose(); return true; }
+        if (RestClip.IsValid() && RestWeight>0)
+        {
+            FPoseContext Rest(Output);
+            FAnimationPoseData RestData(Rest);
+            RestClip->GetAnimationPose(RestData,FAnimExtractContext(0.));
+            for (const auto Index : Output.Pose.ForEachBoneIndex())
+                Output.Pose[Index].BlendWith(Rest.Pose[Index],float(RestWeight));
+        }
         if (Stabilize && Turn && Weights[1]>.001 && Weights[2]>.001 && Weights[0]+Weights[3]<.001)
         {
             FitAnkle(Output.Pose,0);
@@ -367,19 +401,33 @@ void UTrainingPose::NativeInitializeAnimation()
         HasLeft = Mesh->FindMorphTarget(TEXT("Fist_L"))!=nullptr;
         HasRight = Mesh->FindMorphTarget(TEXT("Fist_R"))!=nullptr;
         HasBlink = Mesh->FindMorphTarget(TEXT("Blink"))!=nullptr;
+        HasLook = true;
+        for (const FName Key : Doupo::Training::FLookWeights::Names)
+            HasLook &= Mesh->FindMorphTarget(Key)!=nullptr;
+        UE_LOG(LogTemp,Display,TEXT("M1Look signed=%d"),HasLook);
         UE_LOG(LogTemp,Display,TEXT("M1Morph left=%d right=%d blink=%d"),HasLeft,HasRight,HasBlink);
     }
 }
 
 void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     const Doupo::Training::FLoop& Loop, bool Reset, TConstArrayView<TObjectPtr<UAnimSequence>> Variants,
-    double BasePhase, UAnimSequence* Overlay)
+    double BasePhase, UAnimSequence* Overlay,
+    TConstArrayView<TObjectPtr<UAnimSequence>> Edges, UAnimSequence* Rest)
 {
     using namespace Doupo::Training;
     auto& Proxy = GetProxyOnGameThread<FPoseSampler>();
+    const bool Back = Move==EMove::Dodge && Loop.DodgeDir==EDodgeDir::Back;
+    const bool Settle = BasePhase>=0 && Loop.SettleAt>=0 && !Loop.Airborne;
+    bool Complete = Edges.Num()==8 && Variants[0] && Variants[1] && Variants[2];
+    for (const auto& Edge : Edges) Complete &= Edge!=nullptr;
     if (Previous.Get()!=Sequence || (!Overlay && LastId!=Loop.Id) || Reset)
     {
         SwitchTime = Reset ? 0. : Move<=EMove::Run ? Loop.Clock : Loop.Started;
+        PullBlend = !Reset && LastBack && Move==EMove::Pull;
+        if (Settle) SwitchTime = Loop.SettleAt;
+        StopAt = !Reset && GroundRun && Move==EMove::Idle && BasePhase<0 && !Overlay ? Loop.Clock : -1;
+        GroundRun = !Reset && Complete && Move==EMove::Run && !Loop.Airborne && !Overlay;
+        RunOffset = GroundRun ? FMath::Clamp(Loop.Clock-PreviousTime,0.,.05) : 0.;
         LastId = Loop.Id;
         Previous = Sequence;
         Proxy.Assets[0] = Sequence;
@@ -389,10 +437,13 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
         Proxy.Switch = true;
         Incoming = Reset ? FVector::ZeroVector : Weights;
     }
+    LastBack = Back || Settle;
     if (Reset) { Proxy.From.Reset(); Proxy.Last.Reset(); }
     const double Elapsed = Loop.Clock-SwitchTime;
     Proxy.StartAge = Elapsed;
-    const double Duration = BasePhase>=0 || Move==EMove::Dodge ? .28/17 : Move<=EMove::Run ? .13 : .085;
+    const bool Stopping = StopAt>=0 && Loop.Clock-StopAt<.2 && Complete;
+    const double Duration = PullBlend ? .105 : GroundRun ? .033 : Stopping ? .075 :
+        BasePhase>=0 || Move==EMove::Dodge ? .28/17 : Move<=EMove::Run ? .13 : .085;
     const double Alpha = Reset ? 1 : FMath::SmoothStep(0.,Duration,Elapsed);
     const double Age = SourceTime(Move,Loop,Move==EMove::Run ? Travel.RunTime : Elapsed);
     Proxy.Alpha = float(Alpha);
@@ -402,13 +453,26 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     const double End = Lengths[int(Loop.Move)];
     Proxy.UpperPhase = FMath::Clamp(UpperAge/End,0.,1.);
     Proxy.UpperWeight = float(FMath::SmoothStep(0.,.055,UpperAge)*(1.-FMath::SmoothStep(End-.1,End,UpperAge)));
-    Proxy.Weights[0] = 1;
-    for (int I=1; I<4; ++I)
+    Proxy.RestClip = Rest;
+    Proxy.RestWeight = Settle ? FMath::SmoothStep(.5,1.,BasePhase) : 0.;
+    Proxy.Assets[0] = Sequence;
+    if (!Stopping)
     {
-        Proxy.Assets[I] = Variants[I-1].Get();
-        Proxy.Weights[I] = Move==EMove::Run && Variants[I-1] ? float(Travel.Weight[I]) : 0.f;
-        Proxy.Weights[0] -= Proxy.Weights[I];
+        Proxy.Weights[0] = 1;
+        for (int I=1; I<4; ++I)
+        {
+            Proxy.Assets[I] = Variants[I-1].Get();
+            Proxy.Weights[I] = Move==EMove::Run && Variants[I-1] ? float(Travel.Weight[I]) : 0.f;
+            Proxy.Weights[0] -= Proxy.Weights[I];
+        }
     }
+    const double RunAge = Travel.RunTime+RunOffset;
+    if (Stopping || (GroundRun && RunAge<.2))
+    {
+        for (int I=0; I<4; ++I) Proxy.Assets[I] = Edges[I+(Stopping ? 4 : 0)].Get();
+        Proxy.Phase = (Stopping ? Loop.Clock-StopAt : RunAge)/.2;
+    }
+    else if (GroundRun) Proxy.Phase = FMath::Fmod(RunAge+.1,.6)/.6;
     Proxy.PelvisIndex = Pelvis;
     Proxy.Stabilize = Move==EMove::Run && Loop.Camera.Locked && Compensate && Variants[0] && Variants[1] && Variants[2];
     Proxy.Turn = Travel.QuickTurn && Travel.SideTime<.25;
@@ -419,10 +483,25 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     if (Trace && Move==EMove::Run)
         UE_LOG(LogTemp,Display,TEXT("M1Gait clock=%.4f phase=%.4f forward=%.4f left=%.4f right=%.4f back=%.4f"),
             Loop.Clock,Proxy.Phase,Proxy.Weights[0],Proxy.Weights[1],Proxy.Weights[2],Proxy.Weights[3]);
-    Weights = Reset ? FVector::ZeroVector : FMath::Lerp(Incoming,HandWeights(Move,Age),Alpha);
+    Weights = Reset ? FVector::ZeroVector : FMath::Lerp(Incoming,HandWeights(Move,Age,Back),Alpha);
     if (Overlay) Weights = FMath::Lerp(Weights,HandWeights(Loop.Move,UpperAge),double(Proxy.UpperWeight));
     if (HasLeft) GetSkelMeshComponent()->SetMorphTarget(TEXT("Fist_L"),float(Weights.X));
     if (HasRight) GetSkelMeshComponent()->SetMorphTarget(TEXT("Fist_R"),float(Weights.Y));
+    if (HasLook)
+    {
+        // Track the post inside the front hemisphere. Recenter independently
+        // of blinking. The assumed sight line is provisional pending QY_01.
+        const FVector To = Loop.T-Loop.P;
+        FVector2D Goal = FVector2D::ZeroVector;
+        if ((To | Loop.Facing)>0)
+        {
+            Goal.X = FMath::Clamp(-FMath::FindDeltaAngleDegrees(Loop.Facing.Rotation().Yaw,To.Rotation().Yaw),-15.,15.);
+            Goal.Y = FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(-45.-Loop.Height,To.Size2D())),-10.,10.);
+        }
+        Gaze = Reset ? FVector2D::ZeroVector : FMath::Lerp(Gaze,Goal,1.-FMath::Exp(-12.*Proxy.SinceLast));
+        const FLookWeights Look(Gaze.X,Gaze.Y);
+        for (int I=0; I<8; ++I) GetSkelMeshComponent()->SetMorphTarget(Look.Names[I],Look.Value[I]);
+    }
     if (HasBlink) GetSkelMeshComponent()->SetMorphTarget(TEXT("Blink"),float(Weights.Z));
     if (Loop.Move==EMove::Pull && Loop.Stage==EStage::Travel && FParse::Param(FCommandLine::Get(),TEXT("M1Shots")))
         UE_LOG(LogTemp,Display,TEXT("M1Palm t=%.5f source=%.5f left=%.3f right=%.3f"),Loop.Clock,Age,Weights.X,Weights.Y);
