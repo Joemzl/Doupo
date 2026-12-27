@@ -1,0 +1,1485 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "neck",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r"
+  ],
+  "clips": {
+    "A_QY_CircleL066": {
+      "nodes": 31,
+      "read_times": 31,
+      "source_s": 0.5,
+      "ue_s": 0.5,
+      "contact_s": -1.0,
+      "peak_cm": 0.008374625679547063,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 31,
+      "source": "Arc/Circle.blend",
+      "events": [
+        "FrontFlap",
+        "Tail_L"
+      ]
+    },
+    "A_QY_CircleL108": {
+      "nodes": 25,
+      "read_times": 25,
+      "source_s": 0.4,
+      "ue_s": 0.4000000059604645,
+      "contact_s": -1.0,
+      "peak_cm": 0.007344108290089025,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 25,
+      "source": "Arc/Circle.blend",
+      "events": [
+        "FrontFlap",
+        "Tail_L"
+      ]
+    },
+    "A_QY_CircleR066": {
+      "nodes": 31,
+      "read_times": 31,
+      "source_s": 0.5,
+      "ue_s": 0.5,
+      "contact_s": -1.0,
+      "peak_cm": 0.009543574897369506,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 31,
+      "source": "Arc/Circle.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_CircleR108": {
+      "nodes": 25,
+      "read_times": 25,
+      "source_s": 0.4,
+      "ue_s": 0.4000000059604645,
+      "contact_s": -1.0,
+      "peak_cm": 0.00964501404294809,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 25,
+      "source": "Arc/Circle.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc1_079": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.22,
+      "peak_cm": 0.03183143553217985,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc1_082": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.22,
+      "peak_cm": 0.03297668034614596,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc1_092": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.22,
+      "peak_cm": 0.030127136611471518,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc1_095": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.22,
+      "peak_cm": 0.033596194020417365,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc1_105": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.22,
+      "peak_cm": 0.03275832192027392,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc1_106": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.22,
+      "peak_cm": 0.03359834196985834,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc1_107": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.22,
+      "peak_cm": 0.03060795395544384,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc1_108": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.22,
+      "peak_cm": 0.0331364165865583,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc2_079": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.2,
+      "peak_cm": 0.030466571056802817,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc2_082": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.2,
+      "peak_cm": 0.029263234602187084,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc2_092": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.2,
+      "peak_cm": 0.03141440279392272,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc2_095": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.2,
+      "peak_cm": 0.031014529153315977,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc2_105": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.2,
+      "peak_cm": 0.08457936673359352,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc2_106": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.2,
+      "peak_cm": 0.02919831986543759,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc2_107": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.2,
+      "peak_cm": 0.02949617909845011,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc2_108": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.2,
+      "peak_cm": 0.027318687485424892,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc3_079": {
+      "nodes": 54,
+      "read_times": 56,
+      "source_s": 0.88,
+      "ue_s": 0.8833333253860474,
+      "contact_s": 0.32,
+      "peak_cm": 0.03500036015218141,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 54,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc3_082": {
+      "nodes": 54,
+      "read_times": 56,
+      "source_s": 0.88,
+      "ue_s": 0.8833333253860474,
+      "contact_s": 0.32,
+      "peak_cm": 0.03671881224999427,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 54,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc3_092": {
+      "nodes": 54,
+      "read_times": 56,
+      "source_s": 0.88,
+      "ue_s": 0.8833333253860474,
+      "contact_s": 0.32,
+      "peak_cm": 0.03552122868118247,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 54,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc3_095": {
+      "nodes": 54,
+      "read_times": 56,
+      "source_s": 0.88,
+      "ue_s": 0.8833333253860474,
+      "contact_s": 0.32,
+      "peak_cm": 0.03575580329906837,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 54,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc3_105": {
+      "nodes": 54,
+      "read_times": 56,
+      "source_s": 0.88,
+      "ue_s": 0.8833333253860474,
+      "contact_s": 0.32,
+      "peak_cm": 0.03806589299301962,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 54,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc3_106": {
+      "nodes": 54,
+      "read_times": 56,
+      "source_s": 0.88,
+      "ue_s": 0.8833333253860474,
+      "contact_s": 0.32,
+      "peak_cm": 0.035710827738675066,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 54,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc3_107": {
+      "nodes": 54,
+      "read_times": 56,
+      "source_s": 0.88,
+      "ue_s": 0.8833333253860474,
+      "contact_s": 0.32,
+      "peak_cm": 0.03688598086345009,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 54,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc3_108": {
+      "nodes": 54,
+      "read_times": 56,
+      "source_s": 0.88,
+      "ue_s": 0.8833333253860474,
+      "contact_s": 0.32,
+      "peak_cm": 0.03542128751995172,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 54,
+      "source": "Arc/Fixed.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Run": {
+      "nodes": 37,
+      "read_times": 73,
+      "source_s": 0.6,
+      "ue_s": 0.6000000238418579,
+      "contact_s": -1.0,
+      "peak_cm": 0.009462708120418549,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.556510925292969e-06,
+      "sampled_keys": 37,
+      "source": "Arc/Hem04Twelve.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_RunStop": {
+      "nodes": 13,
+      "read_times": 25,
+      "source_s": 0.2,
+      "ue_s": 0.20000000298023224,
+      "contact_s": -1.0,
+      "peak_cm": 0.00871019546715776,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.556510925292969e-06,
+      "sampled_keys": 13,
+      "source": "Arc/Hem04Twelve.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_PassSideL": {
+      "nodes": 25,
+      "read_times": 25,
+      "source_s": 0.4,
+      "ue_s": 0.4000000059604645,
+      "contact_s": -1.0,
+      "peak_cm": 0.008976494456558782,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 25,
+      "source": "Arc/PassSide.blend",
+      "events": [
+        "FrontFlap",
+        "Tail_L"
+      ]
+    },
+    "A_QY_PassSideR": {
+      "nodes": 25,
+      "read_times": 25,
+      "source_s": 0.4,
+      "ue_s": 0.4000000059604645,
+      "contact_s": -1.0,
+      "peak_cm": 0.009628082876765774,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 25,
+      "source": "Arc/PassSide.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Jump": {
+      "nodes": 34,
+      "read_times": 41,
+      "source_s": 0.55,
+      "ue_s": 0.550000011920929,
+      "contact_s": -1.0,
+      "peak_cm": 0.008664625849062526,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 34,
+      "source": "Arc/ReviewC3.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_DodgeBack": {
+      "nodes": 18,
+      "read_times": 93,
+      "source_s": 0.28,
+      "ue_s": 0.28333333134651184,
+      "contact_s": -1.0,
+      "peak_cm": 0.008874371270601748,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 18,
+      "source": "Arc/ReviewC3.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_DodgeBackSettle": {
+      "nodes": 13,
+      "read_times": 66,
+      "source_s": 0.2,
+      "ue_s": 0.20000000298023224,
+      "contact_s": -1.0,
+      "peak_cm": 0.009427960119091815,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 7.3909759521484375e-06,
+      "sampled_keys": 13,
+      "source": "Arc/ReviewC3.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_RunStart": {
+      "nodes": 13,
+      "read_times": 25,
+      "source_s": 0.2,
+      "ue_s": 0.20000000298023224,
+      "contact_s": -1.0,
+      "peak_cm": 0.008150585401028204,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 13,
+      "source": "Arc/Swing.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc1_066": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.22,
+      "peak_cm": 0.03175778730396437,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Yield.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc2_066": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.2,
+      "peak_cm": 0.05805458503573625,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Arc/Yield.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Arc3_066": {
+      "nodes": 54,
+      "read_times": 56,
+      "source_s": 0.88,
+      "ue_s": 0.8833333253860474,
+      "contact_s": 0.32,
+      "peak_cm": 0.034259465752491246,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 54,
+      "source": "Arc/Yield.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Burst": {
+      "nodes": 55,
+      "read_times": 56,
+      "source_s": 0.9,
+      "ue_s": 0.8999999761581421,
+      "contact_s": 0.28,
+      "peak_cm": 0.08233952539751192,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 55,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Idle": {
+      "nodes": 217,
+      "read_times": 217,
+      "source_s": 3.6,
+      "ue_s": 3.5999999046325684,
+      "contact_s": -1.0,
+      "peak_cm": 0.009120885575284248,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 217,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Land": {
+      "nodes": 13,
+      "read_times": 16,
+      "source_s": 0.2,
+      "ue_s": 0.20000000298023224,
+      "contact_s": -1.0,
+      "peak_cm": 0.007372700006620721,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 13,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Pull": {
+      "nodes": 45,
+      "read_times": 53,
+      "source_s": 0.733125,
+      "ue_s": 0.7333333492279053,
+      "contact_s": 0.18,
+      "peak_cm": 0.04105132285503211,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 45,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Punch1": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.22,
+      "peak_cm": 0.03279084618003764,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Punch2": {
+      "nodes": 38,
+      "read_times": 40,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.2,
+      "peak_cm": 0.07237221186321263,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Punch3": {
+      "nodes": 54,
+      "read_times": 56,
+      "source_s": 0.88,
+      "ue_s": 0.8833333253860474,
+      "contact_s": 0.32,
+      "peak_cm": 0.03416431235771007,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 54,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_RunBack": {
+      "nodes": 37,
+      "read_times": 73,
+      "source_s": 0.6,
+      "ue_s": 0.6000000238418579,
+      "contact_s": -1.0,
+      "peak_cm": 0.009767335812319797,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.4373016357421875e-06,
+      "sampled_keys": 37,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_RunBackStart": {
+      "nodes": 13,
+      "read_times": 25,
+      "source_s": 0.2,
+      "ue_s": 0.20000000298023224,
+      "contact_s": -1.0,
+      "peak_cm": 0.007584392809206243,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 13,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_RunBackStop": {
+      "nodes": 13,
+      "read_times": 25,
+      "source_s": 0.2,
+      "ue_s": 0.20000000298023224,
+      "contact_s": -1.0,
+      "peak_cm": 0.009510192158888873,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.4373016357421875e-06,
+      "sampled_keys": 13,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_RunLeft": {
+      "nodes": 37,
+      "read_times": 73,
+      "source_s": 0.6,
+      "ue_s": 0.6000000238418579,
+      "contact_s": -1.0,
+      "peak_cm": 0.009208919068922732,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.4373016357421875e-06,
+      "sampled_keys": 37,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_RunLeftStart": {
+      "nodes": 13,
+      "read_times": 25,
+      "source_s": 0.2,
+      "ue_s": 0.20000000298023224,
+      "contact_s": -1.0,
+      "peak_cm": 0.0078009962099222325,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 13,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_RunLeftStop": {
+      "nodes": 13,
+      "read_times": 25,
+      "source_s": 0.2,
+      "ue_s": 0.20000000298023224,
+      "contact_s": -1.0,
+      "peak_cm": 0.00796815634073538,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.4373016357421875e-06,
+      "sampled_keys": 13,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_RunRight": {
+      "nodes": 37,
+      "read_times": 73,
+      "source_s": 0.6,
+      "ue_s": 0.6000000238418579,
+      "contact_s": -1.0,
+      "peak_cm": 0.009675914703924744,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 7.450580149281905e-06,
+      "sampled_keys": 37,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_RunRightStart": {
+      "nodes": 13,
+      "read_times": 25,
+      "source_s": 0.2,
+      "ue_s": 0.20000000298023224,
+      "contact_s": -1.0,
+      "peak_cm": 0.007013376081894575,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 13,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_RunRightStop": {
+      "nodes": 13,
+      "read_times": 25,
+      "source_s": 0.2,
+      "ue_s": 0.20000000298023224,
+      "contact_s": -1.0,
+      "peak_cm": 0.009264260202982245,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 7.450580149281905e-06,
+      "sampled_keys": 13,
+      "source": "Ground_JumpB.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_Dodge": {
+      "nodes": 18,
+      "read_times": 85,
+      "source_s": 0.28,
+      "ue_s": 0.28333333134651184,
+      "contact_s": -1.0,
+      "peak_cm": 0.008308977406032217,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 18,
+      "source": "QY_TA10_ANIM03.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_DodgeLeft": {
+      "nodes": 18,
+      "read_times": 85,
+      "source_s": 0.28,
+      "ue_s": 0.28333333134651184,
+      "contact_s": -1.0,
+      "peak_cm": 0.009339297484042245,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 18,
+      "source": "QY_TA10_ANIM03.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_DodgeRight": {
+      "nodes": 18,
+      "read_times": 85,
+      "source_s": 0.28,
+      "ue_s": 0.28333333134651184,
+      "contact_s": -1.0,
+      "peak_cm": 0.008357968983873662,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 18,
+      "source": "QY_TA10_ANIM03.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_AirPunch1": {
+      "nodes": 38,
+      "read_times": 46,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.22,
+      "peak_cm": 0.03550429998148755,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "QY_TA10_ANIM03.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_AirPunch2": {
+      "nodes": 38,
+      "read_times": 46,
+      "source_s": 0.62,
+      "ue_s": 0.6166666746139526,
+      "contact_s": 0.2,
+      "peak_cm": 0.0295340091302164,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 38,
+      "source": "QY_TA10_ANIM03.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_AirPunch3": {
+      "nodes": 54,
+      "read_times": 63,
+      "source_s": 0.88,
+      "ue_s": 0.8833333253860474,
+      "contact_s": 0.32,
+      "peak_cm": 0.03755002909409184,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 54,
+      "source": "QY_TA10_ANIM03.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_AirPull": {
+      "nodes": 45,
+      "read_times": 60,
+      "source_s": 0.733125,
+      "ue_s": 0.7333333492279053,
+      "contact_s": 0.18,
+      "peak_cm": 0.04314961080392325,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 45,
+      "source": "QY_TA10_ANIM03.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    },
+    "A_QY_AirBurst": {
+      "nodes": 55,
+      "read_times": 61,
+      "source_s": 0.9,
+      "ue_s": 0.8999999761581421,
+      "contact_s": 0.28,
+      "peak_cm": 0.046106624846208574,
+      "root_cm": 0.0,
+      "root_deg": 4.325711104525083e-06,
+      "scale_error": 6.318093809909442e-06,
+      "sampled_keys": 55,
+      "source": "QY_TA10_ANIM03.blend",
+      "events": [
+        "FrontFlap",
+        "Lining_L",
+        "Tail_L"
+      ]
+    }
+  },
+  "root": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/",
+  "packages": {
+    "A_QY_AirBurst": "8c29d8a24d944c3f1af45c7e983ce208a12da06d7b515542cb2797c210607141",
+    "A_QY_AirPull": "1a24e9546f1761286587fa22957c638ec7518f665296f4baaf332a813fe17bf4",
+    "A_QY_AirPunch1": "027b26553b4af848503ecabb412feb09ec30ff1d0628d84732370e467fe401da",
+    "A_QY_AirPunch2": "7dd568713db84b3775cbfa0339afb8b0f4662ca47e30ea988c033cddd95e710b",
+    "A_QY_AirPunch3": "727957450f14a3bd54f5f07be70813d206d32468bef54bf522a7327c202a3fb2",
+    "A_QY_Arc1_066": "da16bc6d2b7865b01ebb1ccddbcb5911e945ab489842112ceda25b0270a08209",
+    "A_QY_Arc1_079": "79fdc8c419527da624a6bb12312156b0a06c8ce9d97992f088db54d9e7c80514",
+    "A_QY_Arc1_082": "55130b37c87a9fbed94ad3a43a50560d886ebdd24a3bbb101a92a56fd05f4c23",
+    "A_QY_Arc1_092": "500d0b38fcb3f89de10bcc87707eeaf9bc79c55ceb8343fdb6e8261f4149812a",
+    "A_QY_Arc1_095": "c3cb62cfe87fe00fa84dd72781d341ed8528290ecb00c388c53c23ce5460bbf3",
+    "A_QY_Arc1_105": "c5a92a2beb70f6f2399ea6b3146ea02994210370cfa0e80411c59a9f53581eb5",
+    "A_QY_Arc1_106": "f07dc67128e7ede582078cf5ad2dcbd43487573edbcf3998bec18a0c02bab186",
+    "A_QY_Arc1_107": "34bfd190cbce690c9f9f9faeea1a8ae1acec615538b7bd6807ab2b1bd881592a",
+    "A_QY_Arc1_108": "c0fcb5d22b7a8f7696da00e70969c65a7dd4d2d0b19780c5738139a4e42852ea",
+    "A_QY_Arc2_066": "f6e4ec4d9e9d6d01853dc275cf83f30540aab0eb654f1dd344e9f1bba4067299",
+    "A_QY_Arc2_079": "2dce61df920099d72bf73a909aa648981a5594564ed11c17f13fd70e43e20934",
+    "A_QY_Arc2_082": "03ea4c435c7bf1dc3c89a41b4089565a2b3b663ad2afc830ae8c3e36ba70aacd",
+    "A_QY_Arc2_092": "1086a14db2e0c1011336b6ceedf5f454625c0fa85481900ce4b68c1ab7471f1e",
+    "A_QY_Arc2_095": "c3338e616ecf122836770ca8e5489ee47f39333c97ba38adf99ab7345ae95b40",
+    "A_QY_Arc2_105": "d2e9f80ed8dfe3575f42511373b6116d1a28f6bd619a1e1e573d56b583a25c78",
+    "A_QY_Arc2_106": "8d5a14dd54dbb33b079bae121fe25b1c62691570b780472b074852acd0feea0a",
+    "A_QY_Arc2_107": "c22c841d8b0ab73d0fac8d4cd895654d934253cd96fa8fdc383945cbe767aebb",
+    "A_QY_Arc2_108": "94161b4ad380fdb713b081354e58fc087a018e6891b13999fed91f3b6d9e8c96",
+    "A_QY_Arc3_066": "623d345ad03c7f738c8afe9cb1c75785a82d479aedcb53fcd2ecd2ee226c9687",
+    "A_QY_Arc3_079": "bf60a38fb0483736519011872d4280fa32efac7e3250676e071d8aba3016ee1d",
+    "A_QY_Arc3_082": "5ac879ad435847d26f69b74671eda168d822efe60b830bdd58098b34e9afad98",
+    "A_QY_Arc3_092": "14ed00fc649d1234b0f7167689b07fb73adb058a45ab9f4522bdb96bc1018e29",
+    "A_QY_Arc3_095": "1229f700f2e4ad9aee76f42c284f7a2b1649bd157523cc0d7e41fc0351fce5d9",
+    "A_QY_Arc3_105": "10c15d761b4d2b9b2bdd2b5c96a15f5d41f348428b87b2b82a9b7fe14865b9ca",
+    "A_QY_Arc3_106": "57a564e49141cd96d73f323f9797e9d34e0397e26ebe2fd10dd1712141225a38",
+    "A_QY_Arc3_107": "62e2c7da9c6c05a743b6f4c310e1c27c78f0ee4a4df6d64bbbb6291810a44c6e",
+    "A_QY_Arc3_108": "d4d6fd0ba31e5146ae58b1554fa303447431633d50261667c6b7748538f86d64",
+    "A_QY_Burst": "3cd118c827c950975ba2683cb7bc8c44481c6e25b7fb8436784d2351c801eecf",
+    "A_QY_CircleL066": "cc40ac3bed36e9022dde04129d10359a6bd50712c59e6c82872eaeef5a91e97d",
+    "A_QY_CircleL108": "ac25eb5caab80e70ff8831c8c0faeab38efa187eb81d1b3989ddf6b453bf58a3",
+    "A_QY_CircleR066": "579105b26d44d246f917747d4c7b36c2071c10722f7fdaab68f16caf14b6bf59",
+    "A_QY_CircleR108": "f98ae4d0e9d31f764fb2517b2a899ff986efbe8549339c485e1d2a4c83c2d083",
+    "A_QY_Dodge": "3b2fc350d7d0775b4bf38f509d1f23fa1bbfb5e4a4f37561b2d2c881c286d5c3",
+    "A_QY_DodgeBack": "b87bb957663e77d79b85609c4bd9accf51ed45e8a2f330737401b62dfea61eeb",
+    "A_QY_DodgeBackSettle": "b041b59f1602216c33d03f48a5528bf25632a7fe92242dd987e4de631941f06e",
+    "A_QY_DodgeLeft": "ba112d5e862f509871440311b6a54a1a370a89e99c60daccfc8049e76269be97",
+    "A_QY_DodgeRight": "5eb247c6e15f91454b610720ed299553e3085cf2485f747d69cc0461a35a1045",
+    "A_QY_Idle": "d754b9ac04f877d80524f5a644a87959a58917b4b2162b048b632be0adcb2a04",
+    "A_QY_Jump": "83c3fa25349b5ba83b10cb089c56be746cae07ce6cce6d6f6017dac57f79ca23",
+    "A_QY_Land": "67636663ecd8796369b81f89149b6a2d2408f7a8b170484df0db1e7a65e71b52",
+    "A_QY_PassSideL": "678b1e8636bb870e4a74ea210e478fa84f6d7d0d9872fb4e09fd67fe2cd89c43",
+    "A_QY_PassSideR": "fa3ce9bbefe960ea577ac29e5ccc49d2da1e9a3c81f785918ed7c02724d7009f",
+    "A_QY_Pull": "527f22aa814b3da6a669b75c3dd68b5c5f4dc919c204422c1d4032fca71ee1b7",
+    "A_QY_Punch1": "289cf0fa0c343fe49504daf2ec3aeda1dc1a1918cb9ca28211d50e69550924af",
+    "A_QY_Punch2": "e83a965dbc6771c03d22f9337fce61cde0dc043a9bf5620cf88c2b3892f380e8",
+    "A_QY_Punch3": "01c95cd0c1fc7ff2bbb40d66f1bab83f2f972de6505ed5f8d07b9bbf7cd2890e",
+    "A_QY_Run": "7f03bad015a8b431a8be7c097f39a22cde8bae3892fc6a016330db06c34d36bb",
+    "A_QY_RunBack": "d960c1e64090bc7d770d9fa222ab1eda7f59cb5ad0ab109b748016c1656ffbdf",
+    "A_QY_RunBackStart": "e4fc506199088d5bc09b18b060a1b6d7f95662190b91108ba48b6ff9db7b9c2d",
+    "A_QY_RunBackStop": "d7dbec95d31fb3619f44c6aee0d42957221963f840c7c0aa21d9a14be8e99565",
+    "A_QY_RunLeft": "ec0f9cb336076fd258413d66606a8aab7ba3044932e665d08c8366631de8f68e",
+    "A_QY_RunLeftStart": "65b90fb1eabd9d0166ff60aa66dc9b40138421ce6af5536cd2b5902107ca5580",
+    "A_QY_RunLeftStop": "c33fc6c4b4979c5a7b74a010d0407fce16a6d7ea5516568c1b21879c2c8a00d6",
+    "A_QY_RunRight": "b7259482401cfffb32c23fd34013c6ba61f4e8478fa05f83327ef370bae8f01f",
+    "A_QY_RunRightStart": "4500c947e3549a59bfb29b3b109c5f09a1578a4b3508a04e1f61687914a81a3f",
+    "A_QY_RunRightStop": "a1239f7dd70493e920be53ebbe0726f9a5a8af0d0ba87d90faa5af5e23a32e6c",
+    "A_QY_RunStart": "150594cc8b3ae05811f25a8c7ba6f12ab307724242186bf36a04b0a6d97894af",
+    "A_QY_RunStop": "005d5bc3737ea64bec5a3947e18decabc0b8ffcb5f8267e8af3643282b66846d",
+    "SK_XiaoYan_Teen_QingYi": "a73cfb07837b49f9ee1b145ca28ef7c399a70a5651e6509aebcb7d3df851b4c1",
+    "SK_XiaoYan_Teen_QingYi_Skeleton": "e116600df6e03e12574b8675d23bc802ed2f868d94122897448a61f07a54bab2"
+  },
+  "slots": [
+    "Slot_Head",
+    "Slot_Cloth",
+    "Slot_Detail"
+  ],
+  "morphs": [
+    "Arc25_L",
+    "Arc25_R",
+    "Arc50_L",
+    "Arc50_R",
+    "Arc75_L",
+    "Arc75_R",
+    "Back25_L",
+    "Back25_R",
+    "Back50_L",
+    "Back50_R",
+    "Blink",
+    "CollarFront",
+    "CollarRear",
+    "Collar_L",
+    "Fist_L",
+    "Fist_R",
+    "HemDrop",
+    "HemFold",
+    "Lift100_L",
+    "Lift100_R",
+    "Lift20_L",
+    "Lift20_R",
+    "Lift40_L",
+    "Lift40_R",
+    "Lift60_L",
+    "Lift60_R",
+    "Lift80_L",
+    "Lift80_R",
+    "Look00",
+    "Look01",
+    "Look02",
+    "Look10",
+    "Look11",
+    "Look12",
+    "Look21",
+    "Look22",
+    "Pass_L",
+    "Spread_L",
+    "Spread_R"
+  ],
+  "external": [
+    "/ACLPlugin/ACLAnimBoneCompressionSettings",
+    "/ACLPlugin/ACLAnimCurveCompressionSettings",
+    "/Engine/Animation/DefaultVariableFrameStrippingSettings",
+    "/Script/AnimationData",
+    "/Script/AnimationModifiers",
+    "/Script/ControlRig",
+    "/Script/MovieScene"
+  ],
+  "dependency_checked": 65,
+  "schema": "TA10.1",
+  "stage": "rehearsal",
+  "mesh": "SK_XiaoYan_Teen_QingYi",
+  "skeleton": "SK_XiaoYan_Teen_QingYi_Skeleton",
+  "package_paths": {
+    "A_QY_AirBurst": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_AirBurst.uasset",
+    "A_QY_AirPull": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_AirPull.uasset",
+    "A_QY_AirPunch1": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_AirPunch1.uasset",
+    "A_QY_AirPunch2": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_AirPunch2.uasset",
+    "A_QY_AirPunch3": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_AirPunch3.uasset",
+    "A_QY_Arc1_066": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc1_066.uasset",
+    "A_QY_Arc1_079": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc1_079.uasset",
+    "A_QY_Arc1_082": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc1_082.uasset",
+    "A_QY_Arc1_092": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc1_092.uasset",
+    "A_QY_Arc1_095": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc1_095.uasset",
+    "A_QY_Arc1_105": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc1_105.uasset",
+    "A_QY_Arc1_106": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc1_106.uasset",
+    "A_QY_Arc1_107": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc1_107.uasset",
+    "A_QY_Arc1_108": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc1_108.uasset",
+    "A_QY_Arc2_066": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc2_066.uasset",
+    "A_QY_Arc2_079": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc2_079.uasset",
+    "A_QY_Arc2_082": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc2_082.uasset",
+    "A_QY_Arc2_092": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc2_092.uasset",
+    "A_QY_Arc2_095": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc2_095.uasset",
+    "A_QY_Arc2_105": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc2_105.uasset",
+    "A_QY_Arc2_106": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc2_106.uasset",
+    "A_QY_Arc2_107": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc2_107.uasset",
+    "A_QY_Arc2_108": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc2_108.uasset",
+    "A_QY_Arc3_066": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc3_066.uasset",
+    "A_QY_Arc3_079": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc3_079.uasset",
+    "A_QY_Arc3_082": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc3_082.uasset",
+    "A_QY_Arc3_092": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc3_092.uasset",
+    "A_QY_Arc3_095": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc3_095.uasset",
+    "A_QY_Arc3_105": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc3_105.uasset",
+    "A_QY_Arc3_106": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc3_106.uasset",
+    "A_QY_Arc3_107": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc3_107.uasset",
+    "A_QY_Arc3_108": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Arc3_108.uasset",
+    "A_QY_Burst": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Burst.uasset",
+    "A_QY_CircleL066": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_CircleL066.uasset",
+    "A_QY_CircleL108": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_CircleL108.uasset",
+    "A_QY_CircleR066": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_CircleR066.uasset",
+    "A_QY_CircleR108": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_CircleR108.uasset",
+    "A_QY_Dodge": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Dodge.uasset",
+    "A_QY_DodgeBack": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_DodgeBack.uasset",
+    "A_QY_DodgeBackSettle": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_DodgeBackSettle.uasset",
+    "A_QY_DodgeLeft": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_DodgeLeft.uasset",
+    "A_QY_DodgeRight": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_DodgeRight.uasset",
+    "A_QY_Idle": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Idle.uasset",
+    "A_QY_Jump": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Jump.uasset",
+    "A_QY_Land": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Land.uasset",
+    "A_QY_PassSideL": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_PassSideL.uasset",
+    "A_QY_PassSideR": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_PassSideR.uasset",
+    "A_QY_Pull": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Pull.uasset",
+    "A_QY_Punch1": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Punch1.uasset",
+    "A_QY_Punch2": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Punch2.uasset",
+    "A_QY_Punch3": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Punch3.uasset",
+    "A_QY_Run": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_Run.uasset",
+    "A_QY_RunBack": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_RunBack.uasset",
+    "A_QY_RunBackStart": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_RunBackStart.uasset",
+    "A_QY_RunBackStop": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_RunBackStop.uasset",
+    "A_QY_RunLeft": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_RunLeft.uasset",
+    "A_QY_RunLeftStart": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_RunLeftStart.uasset",
+    "A_QY_RunLeftStop": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_RunLeftStop.uasset",
+    "A_QY_RunRight": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_RunRight.uasset",
+    "A_QY_RunRightStart": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_RunRightStart.uasset",
+    "A_QY_RunRightStop": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_RunRightStop.uasset",
+    "A_QY_RunStart": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_RunStart.uasset",
+    "A_QY_RunStop": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/A_QY_RunStop.uasset",
+    "SK_XiaoYan_Teen_QingYi": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/SK_XiaoYan_Teen_QingYi.uasset",
+    "SK_XiaoYan_Teen_QingYi_Skeleton": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/SK_XiaoYan_Teen_QingYi_Skeleton.uasset"
+  },
+  "cl_reference": "21ba065",
+  "source": {
+    "parts": 63,
+    "keys": [
+      "Arc25_L",
+      "Arc25_R",
+      "Arc50_L",
+      "Arc50_R",
+      "Arc75_L",
+      "Arc75_R",
+      "Back25_L",
+      "Back25_R",
+      "Back50_L",
+      "Back50_R",
+      "Blink",
+      "CollarFront",
+      "CollarRear",
+      "Collar_L",
+      "Fist_L",
+      "Fist_R",
+      "HemDrop",
+      "HemFold",
+      "Lift100_L",
+      "Lift100_R",
+      "Lift20_L",
+      "Lift20_R",
+      "Lift40_L",
+      "Lift40_R",
+      "Lift60_L",
+      "Lift60_R",
+      "Lift80_L",
+      "Lift80_R",
+      "Look00",
+      "Look01",
+      "Look02",
+      "Look10",
+      "Look11",
+      "Look12",
+      "Look21",
+      "Look22",
+      "Pass_L",
+      "Spread_L",
+      "Spread_R"
+    ],
+    "key_blocks": 250,
+    "seam_min": 0.7739500282251006,
+    "vertices": 1691,
+    "faces": 3268,
+    "peak_mm": 26.416667867270306
+  },
+  "hand": {
+    "hand_l": {
+      "Palm": [
+        1563,
+        3058
+      ],
+      "Thumb": [
+        140,
+        276
+      ],
+      "Index": [
+        182,
+        360
+      ],
+      "Middle": [
+        182,
+        360
+      ],
+      "Ring": [
+        182,
+        360
+      ],
+      "Pinky": [
+        182,
+        360
+      ]
+    },
+    "hand_r": {
+      "Palm": [
+        1522,
+        2972
+      ],
+      "Thumb": [
+        140,
+        276
+      ],
+      "Index": [
+        182,
+        360
+      ],
+      "Middle": [
+        182,
+        360
+      ],
+      "Ring": [
+        182,
+        360
+      ],
+      "Pinky": [
+        182,
+        360
+      ]
+    }
+  },
+  "shape": "cb020d9",
+  "vertices": 155148,
+  "triangles": 300426,
+  "reference": "477d83b3450b896a8e63bf945ae1a471404f9b526f7db3edf7154f44cf70e8c4",
+  "closed_hand": "58184bbb6109595eb696713d49ec08ce1617a9a07a8c39dee38d5bb6b8757213",
+  "bound_sha": "4ff29391693d36837198928296647b42a7dc956e36d00563cbeb6c9c217db6c2",
+  "fbx_sha": "efe96ecb5741d4e9cd893c5a8d96497ffff6b555ad903deee0785980468b806a",
+  "sources": {
+    "Arc/Circle.blend": "7a5ddd6247b23b5fd130b4b76d39752ef23529254265389b729e25360d2dff86",
+    "Arc/Fixed.blend": "b0ac6e67a6028cbd3194d93e6b4fd0aec5456462c39e49e212d3929776bdfe1a",
+    "Arc/Hem04Twelve.blend": "2f91352af6338f8806ad90cd3e81076b90b5a7af76cdf23c0f9343e088304b48",
+    "Arc/PassSide.blend": "b167f87ceb2938a466dfd5cfc40d13f4c701e1609c4480c5fbbc64f33773c21a",
+    "Arc/ReviewC3.blend": "6ea734e98ddaa883ae0252d5dcea6330c7a769dfb2df6286a85e2a9496ba75fc",
+    "Arc/Swing.blend": "fd530e1976ada4fac03fb51e0cf7e85d471cb54241f7a124a6256bfab1316a6a",
+    "Arc/Yield.blend": "98cff7dad5f1cf47f662ae24c8375713e7ba43bde7e20cc01fe9474aca54160a",
+    "Arc/chain.json": "39c65d100d4ef4e59c0403e296e5d27f726353cd2acddfee3cdffc2242c3e6e5",
+    "Arc/yield.json": "7c38385aeeefba160e46295a27fd97baf027f5b92eeb351e949e16ed37fcfdba",
+    "Ground_JumpB.blend": "1173b2297ab824fec39b3eb70d17e35d1f8b6bd924d400230882bdac31a31258",
+    "QY_TA10_ANIM03.blend": "00ce5f2aeeedc6f017cab7239d47d175b84bde191cdb9ed25129c32104a944b6",
+    "take.json": "bc52c2dcb67531da0b4511d7173af23e44c798ee9f93fb10c8e0870e91f9266f"
+  },
+  "package_count": 65,
+  "keys": 2393,
+  "samples": 3087,
+  "motion_sha": "6ab625143511bcebf80d9593e247f1fabcebe7c6f0023e386a925ce51dd368df",
+  "readback_sha": "01140c645f345dd3b7150aad7968526933a733071ee89b0a37fd773565fa39db"
+}
