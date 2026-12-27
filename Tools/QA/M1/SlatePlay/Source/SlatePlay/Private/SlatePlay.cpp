@@ -9,6 +9,9 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Framework/Application/IInputProcessor.h"
 #include "Widgets/SViewport.h"
+#include "Widgets/SWindow.h"
+#include "GenericPlatform/GenericWindow.h"
+#include "Interfaces/IMainFrameModule.h"
 #include "UnrealClient.h"
 #include "RHI.h"
 
@@ -33,6 +36,8 @@ class FSlatePlayModule final : public IModuleInterface
 {
     TSharedPtr<FSlatePlayWatch> Watch;
     bool Window = false;
+    bool SawEnd = false, Closing = false;
+    TWeakPtr<SWindow> Main;
     FTSTicker::FDelegateHandle Handle;
     FString Id, Folder;
     TWeakObjectPtr<UGameViewportClient> Client;
@@ -64,10 +69,25 @@ class FSlatePlayModule final : public IModuleInterface
         Watch.Reset();
     }
 
+    void EndPIE(bool)
+    {
+        SawEnd = true;
+        UE_LOG(LogTemp, Display, TEXT("QA02EndPIE id=%s step=%d"), *Id, Step);
+    }
+
+    bool ActiveMain() const
+    {
+        const auto W = Main.Pin();
+        auto& Slate = FSlateApplication::Get();
+        return W && W == Slate.GetActiveTopLevelWindow() && W->IsActive() && W->GetNativeWindow()
+            && W->GetNativeWindow()->IsForegroundWindow() && Slate.IsActive() && !Slate.GetActiveModalWindow()
+            && !Slate.AnyMenusVisible();
+    }
+
     bool Interrupted() const
     {
         return Foreign || (Window && (!Watch || Watch->Interrupted || !FSlateApplication::IsInitialized()
-            || !FSlateApplication::Get().IsActive() || FSlateApplication::Get().AnyMenusVisible()));
+            || !ActiveMain()));
     }
 
     bool Send(FKey Key, bool Down)
@@ -106,13 +126,16 @@ class FSlatePlayModule final : public IModuleInterface
     bool Finish(const TCHAR* Why)
     {
         UE_LOG(LogTemp, Display, TEXT("QA02Result id=%s %s step=%d walk=%d"), *Id, Why, Step, int32(SawWalk));
-        Disarm();
-        // Windowed failures hand back the session untouched. Never quit a visible editor.
-        if (Requested && GEditor && GEditor->PlayWorld && (Own ||
-            (FCString::Strcmp(Why,TEXT("PASS"))==0 && Client.IsValid() && GEditor->PlayWorld->GetGameViewport()==Client.Get())))
-            GEditor->RequestEndPlayMap();
+        if (Client.IsValid()) Client->OnInputKey().RemoveAll(this);
+        if (Requested && GEditor && !SawEnd)
+        {
+            if (GEditor->PlayWorld && (!Client.IsValid() || Client->GetWorld()==GEditor->PlayWorld))
+                GEditor->RequestEndPlayMap();
+            else if (!GEditor->PlayWorld && GEditor->IsPlaySessionRequestQueued())
+                GEditor->CancelRequestPlaySession();
+        }
         End = FPlatformTime::Seconds();
-        return Own;
+        return true;
     }
 
     FString Shot(int32 N) const { return Folder / FString::Printf(TEXT("Frame%d.png"), N); }
@@ -121,13 +144,43 @@ class FSlatePlayModule final : public IModuleInterface
         const double Now = FPlatformTime::Seconds();
         if (End)
         {
-            if (GEditor && GEditor->PlayWorld && Now-End < 5) return true;
-            FPlatformMisc::RequestExit(false);
+            if (GEditor && (GEditor->PlayWorld || GEditor->IsPlaySessionInProgress()))
+            {
+                if (Now-End < 15) return true;
+                UE_LOG(LogTemp, Error, TEXT("QA02Unclosed id=%s no forced exit"), *Id);
+                Disarm();
+                return false;
+            }
+            FEditorDelegates::EndPIE.RemoveAll(this);
+            const bool Clean = !Requested || SawEnd;
+            UE_LOG(LogTemp, Display, TEXT("QA02Stopped id=%s end=%d active=0"), *Id,int32(SawEnd));
+            const bool User = Foreign || (Watch && Watch->Interrupted);
+            Disarm();
+            // Never quit a game project. Only this opt-in disposable blank host may close.
+            if (Clean && Own) FPlatformMisc::RequestExit(false);
+            else if (Clean && Closing && !User && !FSlateApplication::Get().GetActiveModalWindow())
+            {
+                if (auto* Frame = FModuleManager::GetModulePtr<IMainFrameModule>("MainFrame"))
+                    Frame->RequestCloseEditor();
+            }
             return false;
         }
         if (Now-Started > 40 || Foreign || (Watch && Watch->Interrupted)) return Finish(TEXT("FAIL timeout/input"));
         if (!GEditor || Now-Started < 2 || !FSlateApplication::IsInitialized()) return true;
-        if (Interrupted()) return Finish(TEXT("FAIL interrupted"));
+        if (Window && !Requested)
+        {
+            auto* Frame = FModuleManager::GetModulePtr<IMainFrameModule>("MainFrame");
+            if (!Frame || !Frame->GetParentWindow()) return true;
+            Main = Frame->GetParentWindow();
+            if (!ActiveMain())
+            {
+                if (Now-Started < 6) return true;
+                UE_LOG(LogTemp, Display, TEXT("QA02Inactive id=%s slate=%d native=%d"), *Id,
+                    int32(FSlateApplication::Get().IsActive()), int32(Main.Pin()->GetNativeWindow() && Main.Pin()->GetNativeWindow()->IsForegroundWindow()));
+                return Finish(TEXT("FAIL inactive main"));
+            }
+        }
+        if (SawEnd || Interrupted()) return Finish(TEXT("FAIL interrupted"));
         if (FSlateApplication::Get().GetActiveModalWindow()) return Finish(TEXT("FAIL modal"));
         if (!Requested)
         {
@@ -139,6 +192,7 @@ class FSlatePlayModule final : public IModuleInterface
             auto* Subsystem = GEditor->GetEditorSubsystem<ULevelEditorSubsystem>();
             if (!Subsystem) return true;
             Requested = true;
+            FEditorDelegates::EndPIE.AddRaw(this,&FSlatePlayModule::EndPIE);
             UE_LOG(LogTemp, Display, TEXT("QA02Origin id=%s mode=EditorSlate host=%d null=%d"), *Id, int32(Own), int32(GUsingNullRHI));
             Subsystem->EditorRequestBeginPlay();
             return true;
@@ -154,10 +208,15 @@ class FSlatePlayModule final : public IModuleInterface
             UE_LOG(LogTemp, Display, TEXT("QA02Initial size=%s focus=%d"), *V->Viewport->GetSizeXY().ToString(), int32(Widget->HasKeyboardFocus()));
             if (GUsingNullRHI && V->Viewport->GetSizeXY()==FIntPoint::ZeroValue)
                 return Finish(TEXT("PIE_ONLY zero_size"));
-            // Only the isolated offscreen Slate application. Never reclaim focus after this.
-            if (Own && !Widget->HasKeyboardFocus())
+            if (Window && FSlateApplication::Get().FindWidgetWindow(Widget.ToSharedRef()) != Main.Pin())
+                return Finish(TEXT("FAIL viewport owner"));
+            // One Slate-only initialization after natural focus has had a chance. Never retry.
+            if (!Widget->HasKeyboardFocus() && (Own || (ActiveMain() && !Interrupted())))
+            {
+                UE_LOG(LogTemp, Display, TEXT("QA02Focus id=%s initial=1"), *Id);
                 FSlateApplication::Get().SetKeyboardFocus(Widget, EFocusCause::SetDirectly);
-            if (!Widget->HasKeyboardFocus()) return Finish(TEXT("FAIL initial focus"));
+            }
+            if (Interrupted() || !Widget->HasKeyboardFocus()) return Finish(TEXT("FAIL initial focus"));
             Client = V;
             Target = Widget;
             Ready = Now;
@@ -211,6 +270,7 @@ public:
         Window = !Offscreen && FParse::Param(Cmd,TEXT("QA02Window")) && !GUsingNullRHI
             && !FParse::Param(Cmd,TEXT("unattended")) && !FParse::Param(Cmd,TEXT("QA02OwnHost"));
         if (!Own && (!Window || (!Blank && FString(FApp::GetProjectName()) != TEXT("Doupo")))) return;
+        Closing = Window && Blank && FParse::Param(Cmd,TEXT("QA02CloseBlank"));
         if (Window)
         {
             if (!FSlateApplication::IsInitialized()) return;
@@ -226,6 +286,7 @@ public:
     void ShutdownModule() override
     {
         FTSTicker::GetCoreTicker().RemoveTicker(Handle);
+        FEditorDelegates::EndPIE.RemoveAll(this);
         Disarm();
     }
 };

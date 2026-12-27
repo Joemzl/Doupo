@@ -175,6 +175,13 @@ def slate_input(raw, tags, folder):
             if (m:=re.search(r"LogTemp: Display: QA02((?:Origin|Viewport|Input|Result)\b.*)",line))]
     require(len(rows)==21 and rows[0][1]==f"Origin id={token} mode=EditorSlate host=0 null=0"
             and rows[-1][1]==f"Result id={token} PASS step=20 walk=1","自动输入记录缺失、重复或跨场")
+    suffix = raw.splitlines()[rows[-1][0]:]
+    require(tags["closed"] and not re.search(r"Fatal error|Unhandled Exception|QA02Unclosed|"
+            r"Assertion failed|QA02Inactive|LogWindows: Error:",raw,re.I)
+            and raw.count("QA02EndPIE ")==raw.count("QA02Stopped ")==1
+            and re.search(rf"QA02EndPIE id={token} step=20\b.*QA02Stopped id={token} end=1 active=0\b"
+                          r".*LogExit: Exiting\..*Log file closed,", "\n".join(suffix),re.S)
+            and raw.count("QA02Focus ")<=1,"专窗异常、重复聚焦或缺 EndPIE 后正常退出")
     start = one(tags["Start"],"入口")
     view = re.fullmatch(rf"Viewport id={token} map={re.escape(start['map'])} size=X=(\d+) Y=(\d+)",rows[1][1])
     require(view and rows[0][0]<start["_line"]<rows[1][0] and folder.name==token,

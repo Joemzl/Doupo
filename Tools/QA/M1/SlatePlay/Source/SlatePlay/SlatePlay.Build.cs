@@ -7,7 +7,7 @@ public class SlatePlay : ModuleRules
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PrivateDependencyModuleNames.AddRange(new[] {
             "Core", "CoreUObject", "Engine", "InputCore", "Slate", "SlateCore",
-            "ApplicationCore", "LevelEditor", "UnrealEd", "RHI"
+            "ApplicationCore", "LevelEditor", "UnrealEd", "MainFrame", "RHI"
         });
     }
 }

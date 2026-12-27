@@ -12,14 +12,15 @@ QA-02 空工程，从本工作树执行。与客户端协调 UBT，Frames 另约
   $Plugin = (Resolve-Path ./Saved/QA02/Slate/Probe/Plugins/SlatePlay/SlatePlay.uplugin).Path
   $Id = [guid]::NewGuid().ToString('N')
   $Log = Join-Path (Split-Path $Project) "Saved/QA02-$Id.log"
-  & "$Engine/Binaries/Win64/UnrealEditor.exe" $Project /Engine/Maps/Templates/Template_Default "-Plugin=$Plugin" -EnablePlugins=SlatePlay -QA02Window "-QA02Slate=$Id" "-abslog=$Log"
+  & "$Engine/Binaries/Win64/UnrealEditor.exe" $Project /Engine/Maps/Templates/Template_Default "-Plugin=$Plugin" -EnablePlugins=SlatePlay -QA02Window -QA02CloseBlank "-QA02Slate=$Id" "-abslog=$Log"
 正式同版由 CL 另设已构建的 $Project，保持默认玩家地图，不改项目、设置、角色或 DLL。
   $Id = [guid]::NewGuid().ToString('N')
   $Log = Join-Path (Split-Path $Project) "Saved/QA02-$Id.log"
   & "$Engine/Binaries/Win64/UnrealEditor.exe" $Project "-Plugin=$Plugin" -EnablePlugins=SlatePlay -QA02Window "-QA02Slate=$Id" "-abslog=$Log"
 不带 -M1、回放、Automation、-game、-RenderOffscreen、-unattended、-nullrhi 或固定帧。
-仅在活动窗口的当前 PIE 视口已有焦点时投递。用户输入、失焦或异常即停，不接管、不自动关闭窗口。
-成功后只结束本次 PIE。由 CL 正常关闭专用编辑器，保存完整日志、外置模块版本、两张原帧和构建回执。
+禁止 PIE 期间定时退出或强退。仅当前台主窗口无接管或弹窗，允许一次内部 Slate 初始聚焦，失焦即停。
+仅结束本次 PIE，等待 QA02EndPIE 和 QA02Stopped。QA02CloseBlank 只用于无人操作的空工程。
+正式工程由 CL 在确认 PIE 结束后正常关闭专用编辑器，保存完整日志、外置模块版本、两张原帧和构建回执。
   $Frames = Join-Path (Split-Path $Project) "Saved/QA02/$Id"
   python -X utf8 -B Tools/QA/M1/index.py --slate $Log --frames $Frames --build $Sha --receipt $BuildJson --params $Params --rig $ReleaseJson --content $Content
 单列“正常编辑器 Play，编辑器自动键鼠，非真人”。不签普通玩家操作、音画质量或手感。
@@ -58,8 +59,8 @@ if (!(Test-Path "$Ext/Binaries/Win64/UnrealEditor-SlatePlay.dll")) { throw 'Buil
 $Log = Join-Path $Work "$Mode-$Id.log"
 $Flags = @('-RenderOffscreen','-unattended','-nosound','-nosplash','-nop4','-NoLiveCoding','-NoRestoreOpenAssets','-windowed','-ResX=1280','-ResY=720','-NoScreenMessages','-NoAnalytics','-NoCrashDialog',"-abslog=$Log")
 if ($Mode -ne 'Bare') { $Flags += @("-Plugin=$Plugin",'-EnablePlugins=SlatePlay',"-QA02Slate=$Id",'-QA02OwnHost') }
-if ($Mode -ne 'Frames') { $Flags += @('-nullrhi','-seconds=10') }
-else { $Flags += '-seconds=50' }
+if ($Mode -ne 'Frames') { $Flags += '-nullrhi' }
+if ($Mode -eq 'Bare') { $Flags += '-seconds=10' } # No module, no PIE.
 Write-Output "QA02 $Mode log=$Log"
 & "$Engine/Binaries/Win64/UnrealEditor-Cmd.exe" $Project /Engine/Maps/Templates/Template_Default @Flags
 if ($Mode -eq 'Bare') {
@@ -67,9 +68,10 @@ if ($Mode -eq 'Bare') {
         !(Select-String -LiteralPath $Log -SimpleMatch 'LogExit: Exiting.')) { throw "Bare regression $Log" }
     return
 }
-if (!(Select-String -LiteralPath $Log -SimpleMatch 'Mounting External plugin SlatePlay') -or
-    !(Select-String -LiteralPath $Log -SimpleMatch 'LogExit: Exiting.') -or
-    !(Select-String -LiteralPath $Log -SimpleMatch "QA02Origin id=$Id mode=EditorSlate host=1")) {
+$Raw = Get-Content -Raw -LiteralPath $Log
+if (!$Raw.Contains('Mounting External plugin SlatePlay') -or
+    $Raw -match 'Fatal error|Unhandled Exception|QA02Unclosed|Assertion failed' -or
+    $Raw -notmatch "(?s)QA02Origin id=$Id mode=EditorSlate host=1.*QA02Result id=$Id .*QA02EndPIE id=$Id .*QA02Stopped id=$Id end=1 active=0.*LogExit: Exiting\..*Log file closed,") {
     throw "Missing isolated external module or clean exit $Log"
 }
 if (!$LASTEXITCODE -and $Mode -eq 'CPU' -and (Select-String -LiteralPath $Log -SimpleMatch "QA02Result id=$Id PIE_ONLY zero_size")) {

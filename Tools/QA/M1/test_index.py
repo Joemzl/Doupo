@@ -119,7 +119,10 @@ Log file closed,"""
         for i,(key,edge) in enumerate(zip(keys.split(),"010101010100110101",strict=True),1):
             lines.append(f"LogTemp: Display: QA02Input id={token} step={i} key={key} edge={edge}")
         lines.extend(['Tracing Screenshot "Frame19" taken with size: 128 x 100',
-                      f"LogTemp: Display: QA02Result id={token} PASS step=20 walk=1"])
+                      f"LogTemp: Display: QA02Result id={token} PASS step=20 walk=1",
+                      f"LogTemp: Display: QA02EndPIE id={token} step=20",
+                      f"LogTemp: Display: QA02Stopped id={token} end=1 active=0",
+                      "LogExit: Exiting.","Log file closed,"])
         raw = "\n".join(lines)
         root = Path(__file__).resolve().parents[3]/"Saved/QA02"
         root.mkdir(exist_ok=True,parents=True)
@@ -137,6 +140,9 @@ Log file closed,"""
                             ("host=0","host=1"),("QA02Window","QA02Window -M1Trace"),
                             ("QA02Window","QA02Window -RenderOffscreen"),("External","Project"),
                             ("Frame19","Frame0"),("size=X=128","size=X=129"),
+                            ("end=1","end=0"),("QA02EndPIE","MissingEnd"),
+                            ("LogExit:", "Fatal error!\nLogExit:"),("active=0","active=1"),
+                            ("LogExit:","QA02Focus initial=1\nQA02Focus initial=1\nLogExit:"),
                             ("PASS","FAIL"),("id="+token,"id="+"b"*32)]:
                 with self.subTest(bad=bad), self.assertRaises(ValueError):
                     check(raw.replace(old,bad,1))
