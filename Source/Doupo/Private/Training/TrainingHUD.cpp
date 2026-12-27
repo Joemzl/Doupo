@@ -137,7 +137,7 @@ FString Objective(const Doupo::Training::FLoop& S)
     const double Distance = S.Distance();
     // An early combat chain is optional. Keep the missing lesson visible,
     // but don't ask for a dodge during an open follow-up window.
-    if (G.Step!=ELesson::Free && G.Step!=ELesson::Finish && G.Step!=ELesson::Complete &&
+    if ((G.Step==ELesson::Approach || G.Step==ELesson::Punch || G.Step==ELesson::Retreat) &&
         (S.ChainUntil>=0. || S.Following || (S.Move==EMove::Pull && S.Stage==EStage::Travel)))
     {
         if (G.Step==ELesson::Retreat && !G.Dodged) return TEXT("可先完成连招，教学还缺后闪");
