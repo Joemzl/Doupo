@@ -55,6 +55,10 @@ class FStreamEntry : public IAutomationLatentCommand
         {
             if (Phase!=0) return;
             ++Hidden;
+            if (Trial==0 && Hidden==2) Pawn->AgeStartupForTest();
+            if (Trial==0 && Hidden==5)
+                Test.TestTrue(TEXT("Delayed level after 30 seconds remains recoverable"),
+                    Pawn->GetEntry()==ETrainingEntry::StreamTimeout);
             Tap(EKeys::LeftControl);
             Tap(EKeys::Tab);
             Tap(EKeys::F5);

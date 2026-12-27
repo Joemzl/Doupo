@@ -225,7 +225,20 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
     // Fixed study cameras only. Keep the steering yaw, sweep, shoulder,
     // boom length, pitch, action and damage identical between capture sets.
     const double StaticYaw=Locked ? Framing.StaticTest : Framing.StaticTest==60 ? 45. : 50.;
-    const double OpticalYaw = Yaw-(Framing.Legacy ? 0. : Framing.StaticTest ? StaticYaw : SideAngle);
+    double OpticalYaw = Yaw-(Framing.Legacy ? 0. : Framing.StaticTest ? StaticYaw : SideAngle);
+    if (LeadDodge && Dt>0.)
+    {
+        // Spread the turn over the known diagonal sweep. Once the feet stop,
+        // only approach the live view. The control axis is unchanged.
+        LeadDuration+=Dt;
+        const bool Predict=Dodging && Locked;
+        const double GoalYaw=Predict ? LeadYaw+Orbit-SideAngle : OpticalYaw;
+        const double DeltaYaw=FMath::FindDeltaAngleDegrees(Angles.Yaw,GoalYaw);
+        const double Rate=FMath::Lerp(48.,255.,FMath::SmoothStep(0.,.09,LeadDuration));
+        const double Change=FMath::Clamp(DeltaYaw*(Predict ? Smooth(11.,Dt) : 1.),-Rate*Dt,Rate*Dt);
+        OpticalYaw=Angles.Yaw+Change;
+        if (!Predict && FMath::Abs(DeltaYaw-Change)<.001) LeadDodge=false;
+    }
     const FRotator R(Pitch,OpticalYaw,0);
     const FVector Right = FRotator(0,OpticalYaw+90,0).Vector();
     const FVector Anchor = Player+FVector(0,0,(Framing.Legacy ? 170. : Framing.Height)+Lift);

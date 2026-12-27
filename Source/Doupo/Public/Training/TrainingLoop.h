@@ -32,7 +32,7 @@ struct FFraming
 {
     bool Legacy = true;
     int StaticTest = 0;
-    bool CloseTrial = false;
+    bool CloseTrial = false, DodgeView = false;
     double FreeArm = 320, LockArm = 315, Height = 119, BasePitch = -11;
     double FarAngle = 14, CloseAngle = 60, Fov = 68;
 };
@@ -45,6 +45,8 @@ struct FView
     FRotator Angles = FRotator::ZeroRotator;
     double Yaw = -90, Pitch = -14, Orbit = 0, Tilt = 0, Arm = 480, LockBlend = 0;
     bool Locked = false;
+    bool LeadDodge = false;
+    double LeadDuration = 0, LeadYaw = 0;
     void Look(const FInput& In, FVector ToTarget, double Dt);
     void Update(FVector Player, FVector Target, double Dt, double Trauma, double Time, double Shoulder, bool Dodging = false);
 };

@@ -67,6 +67,7 @@ void ATrainingPawn::BeginPlay()
     Motion = Replay && FParse::Param(Args,TEXT("M1Motion"));
     Study = Motion && FParse::Param(Args,TEXT("M1Study"));
     BodyReview=Study && FParse::Param(Args,TEXT("M1Wear"));
+    Rig.DodgeView=Study && FParse::Param(Args,TEXT("M1DodgeView"));
     Rig.CloseTrial=Study && FParse::Param(Args,TEXT("M1NearTrial"));
     if (Study && FParse::Param(Args,TEXT("M1ContactShots")))
         FParse::Value(Args,TEXT("M1StaticTest="),Rig.StaticTest);
@@ -558,13 +559,31 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
 #endif
     if (Hidden || Shading)
     {
-        Entry = ETrainingEntry::Loading;
-        if (!StreamWait++) WaitSince = FPlatformTime::Seconds();
+        if (!StreamWait++)
+        {
+            WaitSince=FPlatformTime::Seconds();
+            Entry=ETrainingEntry::Loading;
+        }
         if (StreamWait==1 || StreamWait%600==0)
             UE_LOG(LogTemp,Display,TEXT("M1Waiting stream=%d material=%d"),Hidden,Shading);
         if (FPlatformTime::Seconds()-WaitSince>=30)
-            FailEntry(Hidden ? ETrainingEntry::StreamTimeout : ETrainingEntry::Materials);
+        {
+            const ETrainingEntry Reason=Hidden ? ETrainingEntry::StreamTimeout : ETrainingEntry::Materials;
+            // Bound unattended evidence collection. An interactive session
+            // keeps polling the real level and shader jobs after the warning.
+            if (Replay) { FailEntry(Reason); return; }
+            if (Entry!=Reason)
+            {
+                UE_LOG(LogTemp,Display,TEXT("M1SlowEntry stream=%d material=%d retry=auto"),Hidden,Shading);
+                Entry=Reason;
+            }
+        }
         return;
+    }
+    if (Entry==ETrainingEntry::StreamTimeout || Entry==ETrainingEntry::Materials)
+    {
+        UE_LOG(LogTemp,Display,TEXT("M1EntryRecovered wait=%.3f"),FPlatformTime::Seconds()-WaitSince);
+        Entry=ETrainingEntry::Loading;
     }
     if (PrewarmFrames>0)
     {
@@ -682,6 +701,12 @@ void ATrainingPawn::Capture(double Delta)
             Snap |= Slot==20 && T>=1.43;
             Snap |= Slot<=2 && (Frame%MotionSpan==MotionSpan/4 || Frame%MotionSpan==3*MotionSpan/4);
         }
+    }
+    if (Shots && BodyReview && Loop.Camera.Framing.DodgeView)
+    {
+        const int Slot=Frame/MotionSpan;
+        const double At=2.*(Frame%MotionSpan)/MotionSpan;
+        Snap=Slot>=4 && Slot<=12 && At>=.30 && At<=1.20;
     }
     if (Motion && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1Feedback")))
     {
