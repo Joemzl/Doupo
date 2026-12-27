@@ -1,0 +1,98 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "source": "b167f87ceb2938a466dfd5cfc40d13f4c701e1609c4480c5fbbc64f33773c21a",
+  "packages": {
+    "A_QY_PassSideL": "b4ae4a22547fe6b77ec0dddbe1061533d7aba1ab6dd068ad8dced7ec33bd4274",
+    "A_QY_PassSideR": "6944bafc4d96f0a2a80b9be177d5c735b4d14cd19650401aa1ed9604e23a4b45"
+  },
+  "clips": {
+    "A_QY_PassSideL": {
+      "raw": {
+        "nodes": 25,
+        "read_times": 25,
+        "source_s": 0.4,
+        "ue_s": 0.4000000059604645,
+        "contact_s": -1.0,
+        "peak_cm": 0.0022434832758371605,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844E-06
+      },
+      "compressed": {
+        "nodes": 25,
+        "read_times": 25,
+        "source_s": 0.4,
+        "ue_s": 0.4000000059604645,
+        "contact_s": -1.0,
+        "peak_cm": 0.008976494456558782,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083E-06,
+        "scale_error": 6.318093809909442E-06
+      }
+    },
+    "A_QY_PassSideR": {
+      "raw": {
+        "nodes": 25,
+        "read_times": 25,
+        "source_s": 0.4,
+        "ue_s": 0.4000000059604645,
+        "contact_s": -1.0,
+        "peak_cm": 0.002196236749039739,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 5.78165019504695E-06
+      },
+      "compressed": {
+        "nodes": 25,
+        "read_times": 25,
+        "source_s": 0.4,
+        "ue_s": 0.4000000059604645,
+        "contact_s": -1.0,
+        "peak_cm": 0.009628082876765774,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083E-06,
+        "scale_error": 6.318093809909442E-06
+      }
+    }
+  },
+  "skeleton": "f3089d9884bb633dbb88ffafa38483b1568003743d9bc1d4534cfd581f63083f",
+  "destination": "Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v03",
+  "warnings": {
+    "import": 0,
+    "reload": 0
+  },
+  "FitB03": {
+    "PassSideL": {
+      "sole": -0.3269165987148881,
+      "drift": 0.06554689025210929,
+      "boots": 0,
+      "trousers": 0,
+      "front": 55,
+      "tail": 122,
+      "local_translation_seam_cm": 0.0
+    },
+    "PassSideR": {
+      "sole": -0.3263057442381978,
+      "drift": 0.06757496391604186,
+      "boots": 0,
+      "trousers": 0,
+      "front": 188,
+      "tail": 376,
+      "local_translation_seam_cm": 0.0
+    }
+  },
+  "preIK": {
+    "L": {
+      "samples": 528,
+      "boot": [],
+      "legs": [],
+      "min_knee_cm": 34.92781372586052
+    },
+    "R": {
+      "samples": 528,
+      "boot": [],
+      "legs": [],
+      "min_knee_cm": 34.92777251400755
+    }
+  }
+}
