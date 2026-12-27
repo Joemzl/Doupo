@@ -1,4 +1,5 @@
 #include "TrainingPose.h"
+#include "TrainingCourt.h"
 #include "Animation/AnimInstanceProxy.h"
 #include "Animation/AnimationPoseData.h"
 #include "Animation/AnimSequence.h"
@@ -95,7 +96,7 @@ void FCircleStep::Advance(const FLoop& Loop,const FVector& Moved,double Dt,bool 
     const double Travel=Moved.Size2D();
     const double Angle=FMath::Atan2((Begin^End).Z,Begin|End);
     const double Radial=FMath::Abs(Begin.Size2D()-End.Size2D());
-    const double Speed=Travel/Dt;
+    Speed=Travel/Dt;
     if (Travel<.001) return;
     const double MaxSpeed=Loop.Rules.Speed;
     const bool Slow=Speed<MaxSpeed*(Rim ? .30 : .20);
@@ -108,7 +109,7 @@ void FCircleStep::Advance(const FLoop& Loop,const FVector& Moved,double Dt,bool 
         Phase=Direction>0 ? 1./6 : 2./3;
         Left=Direction;
         Active=true;
-        Clock=0.;
+        Clock=Progress=0.;
     }
     if (!Active) return;
     Clock+=Dt;
@@ -119,6 +120,7 @@ void FCircleStep::Advance(const FLoop& Loop,const FVector& Moved,double Dt,bool 
     const double Period=.50-.10*Radius;
     const double ShortStride=Rim ? 103.67 : UE_DOUBLE_PI*FMath::Clamp(R,66.,108.)*Period;
     const double Stride=FMath::Lerp(MaxSpeed*.6,ShortStride,Target);
+    Progress+=FMath::Abs(Angle)*R/Stride;
     Phase=FMath::Fmod(Phase+FMath::Abs(Angle)*R/Stride,1.);
 }
 
@@ -213,6 +215,11 @@ struct FPoseSampler : FAnimInstanceProxy
     FCircleStep Step;
     TWeakObjectPtr<UAnimSequence> Circle[4];
     bool Stopping=false, StopSole=false;
+    bool StudyFeet=false, FreshStep=false, AtRim=false, PreviousRim=false, HasLastFeet=false;
+    int Leader=0;
+    FTransform FootWorld[2], Launch[2], Touch, FollowUp;
+    FTransform PlantFrame;
+    bool PlantValid=false;
     FQuat ReferenceFoot[2];
     float LegAlpha=1;
     int ThighIndex[2]={INDEX_NONE,INDEX_NONE};
@@ -457,6 +464,110 @@ struct FPoseSampler : FAnimInstanceProxy
         }
     }
 
+    // First step only. The previous rendered ankle is the reference;
+    // after release the authored circular stride owns both feet again.
+    void FirstStance(FPoseContext& Output, bool Entering)
+    {
+        auto& Pose=Output.Pose;
+        if (Entering || !Step.Active || !HasLastFeet)
+        {
+            FreshStep=Entering && HasLastFeet && Step.Active && !Step.Rim && Step.Speed>0;
+            AtRim=false;
+            Leader=Step.Left>.5 ? 1 : 0;
+            if (FreshStep)
+                for (int I=0; I<2; ++I) Launch[I]=FootWorld[I];
+        }
+        if (Step.Rim && !PreviousRim && HasLastFeet && Step.Left<.1 &&
+            FootWorld[1].GetLocation().Z<11. && FootWorld[0].GetLocation().Z>13.)
+        {
+            AtRim=true;
+            for (int I=0; I<2; ++I) Launch[I]=FootWorld[I];
+            Touch=FTransform(BodyFrame.GetRotation()*ReferenceFoot[0],
+                BodyFrame.TransformPosition(FVector(-3.4,30.4+.18*Step.Speed,8.8)));
+        }
+        PreviousRim=Step.Rim;
+        if (Step.Rim || !PlantValid || FMath::Abs(Step.Left-Leader)>.02 || Step.Progress>.58) FreshStep=false;
+        if (!Step.Rim || Step.Left>.05 || Step.Clock>.70) AtRim=false;
+        if (!FreshStep && !AtRim) return;
+        for (int I=0; I<2; ++I)
+        {
+            const auto Bone=Pose.GetBoneContainer().MakeCompactPoseIndex(FMeshPoseBoneIndex(FootIndex[I]));
+            if (Bone.GetInt()==INDEX_NONE) continue;
+            const auto Original=LocalToComponent(Pose,Bone)*BodyFrame;
+            auto Target=Original;
+            auto MoveTo=[&](const FTransform& A,const FTransform& B,double U,double Lift,double Power=1.)
+            {
+                U=FMath::Clamp(U,0.,1.);
+                Target.Blend(A,B,FMath::SmoothStep(0.,1.,1.-FMath::Pow(1.-U,Power)));
+                Target.AddToTranslation(FVector(0,0,Lift*FMath::Square(FMath::Sin(UE_DOUBLE_PI*U))));
+            };
+            if (AtRim)
+            {
+                if (Step.Clock<=.18 || Step.Clock-SinceLast<=.18)
+                    FollowUp=FTransform(BodyFrame.GetRotation()*ReferenceFoot[1],
+                        BodyFrame.TransformPosition(FVector(9.8,.24*Step.Speed-17.6,8.8)));
+                if (I==0) MoveTo(Launch[I],Touch,Step.Clock/.18,0);
+                else MoveTo(Launch[I],FollowUp,(Step.Clock-.18)/.24,4.9);
+                const auto PlantedPose=Target;
+                MoveTo(PlantedPose,Original,(Step.Clock-.52)/.18,0.);
+            }
+            else if (I!=Leader)
+                MoveTo(Launch[I],Original,(Step.Progress-1./6)/.41,4.5,1.85);
+            else if (Step.Progress<1./3)
+            {
+                auto Dest=Original;
+                for (int K=0; K<2; ++K)
+                {
+                    auto* Clip=Circle[2*K+I].Get();
+                    if (!Clip) return;
+                    FPoseContext Sample(Output);
+                    FAnimationPoseData Data(Sample);
+                    Clip->GetAnimationPose(Data,FAnimExtractContext((I ? .5 : 0.)*Clip->GetPlayLength()));
+                    const auto Goal=LocalToComponent(Sample.Pose,Bone)*PlantFrame;
+                    if (!K) Dest=Goal;
+                    else Dest.BlendWith(Goal,Step.Radius);
+                }
+                MoveTo(Launch[I],Dest,Step.Progress*3.,6.1);
+            }
+            else continue;
+            const auto Goal=Target.GetRelativeTransform(BodyFrame);
+            FitAnkle(Pose,I,Goal.GetLocation()-LocalToComponent(Pose,Bone).GetLocation());
+            const auto Parent=LocalToComponent(Pose,Pose.GetParentBoneIndex(Bone));
+            Pose[Bone].SetRotation((Parent.GetRotation().Inverse()*Goal.GetRotation()).GetNormalized());
+        }
+    }
+
+    int PassSupport=-1;
+    FTransform RestingFoot;
+    void CarrySupport(FCompactPose& Pose,bool Entering)
+    {
+        if (!StudyFeet || PassPhase<0 || Step.Active || !HasLastFeet)
+        {
+            PassSupport=-1;
+            return;
+        }
+        const int Leg=PassPhase<.5 ? 0 : 1;
+        const double U=PassPhase-.5*Leg;
+        const bool Start=StartAge<.1 && Weights[1]+Weights[2]>.98;
+        const bool Diagonal=Weights[1]+Weights[2]>.10 && Weights[0]+Weights[3]>.10;
+        if (U>.30 || (!Start && !Diagonal)) { PassSupport=-1; return; }
+        const auto Bone=Pose.GetBoneContainer().MakeCompactPoseIndex(FMeshPoseBoneIndex(FootIndex[Leg]));
+        if (Bone.GetInt()==INDEX_NONE) return;
+        const auto Actual=LocalToComponent(Pose,Bone);
+        if (Entering || PassSupport!=Leg)
+        {
+            if (Actual.GetLocation().Z>10.) { PassSupport=-1; return; }
+            PassSupport=Leg;
+            RestingFoot=Entering ? FootWorld[Leg] : Actual*BodyFrame;
+        }
+        const auto Goal=RestingFoot.GetRelativeTransform(BodyFrame);
+        const auto Slip=Goal.GetLocation()-Actual.GetLocation();
+        const double Weight=(1.-FMath::SmoothStep(.20,.30,U))*(1.-FMath::SmoothStep(17.,34.,Slip.Size2D()));
+        // Release as reach runs out. Never stretch for a missed stance.
+        const double Lift=Start ? 3.5*FMath::SmoothStep(12.,36.,Slip.Size2D()) : 0.;
+        FitAnkle(Pose,Leg,Slip*Weight+FVector(0,0,Lift));
+    }
+
     void GroundStop(FCompactPose& Pose)
     {
         for (int Side=0; Side<2; ++Side)
@@ -551,6 +662,7 @@ struct FPoseSampler : FAnimInstanceProxy
             }
         }
         const int32 Num = Output.Pose.GetNumBones();
+        const bool Entering=Switch;
         if (Switch) { From = Last; Switch = false; }
         Last.SetNumUninitialized(Num);
         if ((Alpha<1 || LegAlpha<1) && From.Num()==Num)
@@ -575,6 +687,8 @@ struct FPoseSampler : FAnimInstanceProxy
             }
         }
         StrikeFeet(Output.Pose);
+        if (StudyFeet) FirstStance(Output,Entering);
+        CarrySupport(Output.Pose,Entering);
         if (Stopping) GroundStop(Output.Pose);
         ShortLanding(Output);
         // Correct after the crossfade and keep that pose for interrupted starts.
@@ -585,6 +699,13 @@ struct FPoseSampler : FAnimInstanceProxy
         }
         for (const FCompactPoseBoneIndex Index : Output.Pose.ForEachBoneIndex())
             Last[Index.GetInt()] = Output.Pose[Index];
+        HasLastFeet=StudyFeet;
+        for (int I=0; I<2 && HasLastFeet; ++I)
+        {
+            const auto Bone=Output.Pose.GetBoneContainer().MakeCompactPoseIndex(FMeshPoseBoneIndex(FootIndex[I]));
+            if (Bone.GetInt()==INDEX_NONE) HasLastFeet=false;
+            else FootWorld[I]=LocalToComponent(Output.Pose,Bone)*BodyFrame;
+        }
         // Last stores the base only. A landing must not re-blend the attack
         // from an already composited pose or move pelvis and legs.
         if (UpperWeight>0 && SpineIndex!=INDEX_NONE && OverlayClip.IsValid())
@@ -658,13 +779,15 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     const bool Settle = BasePhase>=0 && Loop.SettleAt>=0 && !Loop.Airborne;
     bool Complete = Edges.Num()==8 && Variants[0] && Variants[1] && Variants[2];
     for (const auto& Edge : Edges) Complete &= Edge!=nullptr;
+    const bool FootStudy=Pass[0].IsValid() && FParse::Param(FCommandLine::Get(),TEXT("M1Rim"));
+    const bool SideRelease=FootStudy && GroundRun && Move==EMove::Idle && Proxy.PassPhase>=0 && Proxy.Weights[1]+Proxy.Weights[2]>.65;
     if (Previous.Get()!=Sequence || (!Overlay && LastId!=Loop.Id) || Reset)
     {
         SwitchTime = Reset ? 0. : Move<=EMove::Run ? Loop.Clock : Loop.Started;
         PullBlend = !Reset && LastBack && Move==EMove::Pull;
         if (Settle) SwitchTime = Loop.SettleAt;
         RunningJump=!Reset && GroundRun && Loop.Airborne && BasePhase>=0;
-        StopAt = !Reset && GroundRun && !Step.Returning && Move==EMove::Idle && BasePhase<0 && !Overlay ? Loop.Clock : -1;
+        StopAt = !SideRelease && !Reset && GroundRun && !Step.Returning && Move==EMove::Idle && BasePhase<0 && !Overlay ? Loop.Clock : -1;
         GroundRun = !Reset && Complete && Move==EMove::Run && !Loop.Airborne && !Overlay;
         RunOffset = GroundRun ? Travel.FirstStep : 0.;
         LastId = Loop.Id;
@@ -681,6 +804,18 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     const double Elapsed = Loop.Clock-SwitchTime;
     Proxy.StartAge = Elapsed;
     const bool Stopping = StopAt>=0 && Loop.Clock-StopAt<.2 && Complete;
+    Proxy.StudyFeet=FootStudy && (GroundRun || (Move==EMove::Idle && !Loop.Airborne && BasePhase<0));
+    if (Reset || !Proxy.StudyFeet) Proxy.HasLastFeet=Proxy.FreshStep=Proxy.AtRim=Proxy.PreviousRim=false;
+    Proxy.PlantValid=false;
+    if (FootStudy && Step.Active && !Step.Rim && Loop.Distance()<=108.01 && Step.Progress<.58)
+    {
+        const double Angle=FMath::Max(0.,1./3-Step.Progress)*(.50-.1*Step.Radius)*Loop.OrbitLimit*(Step.Left>.5 ? 1 : -1);
+        const FVector End=Loop.T+(Loop.P-Loop.T).RotateAngleAxis(Angle,FVector::UpVector);
+        const double Margin=Loop.Distance()*(1.-FMath::Cos(FMath::DegreesToRadians(Angle*.5)));
+        Proxy.PlantValid=End.Size2D()+Margin<=600.-Loop.Rules.Radius &&
+            SweepRocks(Loop.P,End-Loop.P,Loop.Rules.Radius+Margin)>=1.;
+        Proxy.PlantFrame=FTransform((Loop.T-End).Rotation(),End);
+    }
     Proxy.StopSole=Stopping || (GroundRun && Travel.Passing);
     Proxy.Stopping=Stopping || GroundRun || (Move==EMove::Idle && BasePhase<0 && !Overlay && !Loop.Airborne);
     Proxy.FootTravel=Loop.MotionC3 && !Loop.AirAttack && !Loop.Airborne &&
@@ -692,12 +827,15 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     const double StartFade=Pass[0].IsValid() && (Step.Active || Passing) ? .10 : .033;
     const double Duration = PullBlend ? .105 : GroundRun ? StartFade : Stopping ? .075 :
         BasePhase>=0 || Move==EMove::Dodge ? .28/17 : Move<=EMove::Run ? .13 : .085;
-    const double Alpha = Reset ? 1 : FMath::SmoothStep(0.,Duration,Elapsed);
+    const bool FirstCircle=FootStudy && GroundRun && Step.Active && !Step.Rim && Step.Clock<=.12 && Elapsed<.12;
+    const double Alpha = Reset ? 1 : FirstCircle ? FMath::SmoothStep(0.,.108,Step.Clock) : FMath::SmoothStep(0.,Duration,Elapsed);
     const double Age = SourceTime(Move,Loop,Move==EMove::Run ? Travel.RunTime : Elapsed);
     Proxy.ShortStop=Loop.MotionC3 && Back ? Loop.AnticipateStop : -1.;
     Proxy.BackAge=Age;
+    if (FirstCircle) Proxy.Step.Blend=1.;
     Proxy.Alpha = float(Alpha);
-    Proxy.LegAlpha=RunningJump ? float(FMath::Clamp(Elapsed/.09,0.,1.)) : Proxy.Alpha;
+    const bool RunningLand=FootStudy && GroundRun && Loop.LandedAt>=0 && Loop.Clock-Loop.LandedAt<.12;
+    Proxy.LegAlpha=RunningLand ? float(FMath::Clamp((Loop.Clock-Loop.LandedAt)/.090,0.,1.)) : RunningJump ? float(FMath::Clamp(Elapsed/.09,0.,1.)) : Proxy.Alpha;
     Proxy.Phase = BasePhase>=0 ? BasePhase : FMath::Clamp(Age/Lengths[int(Move)],0.,1.);
     Proxy.OverlayClip = Overlay;
     const double UpperAge = Overlay ? SourceTime(Loop.Move,Loop,0) : 0.;
