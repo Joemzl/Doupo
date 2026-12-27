@@ -12,8 +12,9 @@ assert __debug__ and ROOT.name=="QYTest" and ROOT.is_relative_to(WORK)
 assert ROOT==Path(os.environ.get("TA10_STAGE",WORK/"QYTest")).resolve()
 assert (ROOT/"QYTest.uproject").exists() and "5.8." in u.SystemLibrary.get_engine_version()
 ref = json.loads((ROOT/"reference.json").read_text(encoding="utf8"))
-DEST = "/Game/TA10/"
-SK = "SK_XiaoYan_Teen_QingYi"
+FIT = ref.get("destination")=="Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01"
+DEST = "/Game/"+ref["destination"]+"/" if FIT else "/Game/TA10/"
+SK = "SK_QY_FitA" if FIT else "SK_XiaoYan_Teen_QingYi"
 lib = u.EditorAssetLibrary
 ext = u.AnimPoseExtensions
 world = u.AnimPoseSpaces.WORLD
@@ -127,23 +128,27 @@ def sample(seq,spec,bones,mode,save):
 
 
 def main():
+    old = ref.get("existing",{})
     names = list(ref["clips"])
     assets = {SK,SK+"_Skeleton",*names}
     assert ref["take"] in ("A","B","C","C2")
     assert ("A_QY_DodgeBackSettle" in names)==(ref["take"]!="A")
-    assert set(names)==set(ref["owners"]) and len(names)=={"A":23,"B":24,"C":30,"C2":30}[ref["take"]] and set(ref["fbx"])==assets-{SK+"_Skeleton"}
-    assert all(n.startswith("A_QY_") and n[5:].isalnum() for n in names)
+    assert set(names)==set(ref["owners"]) and len(names)=={"A":23,"B":24,"C":30,"C2":45 if old else 30}[ref["take"]] and set(ref["fbx"])==assets-{SK+"_Skeleton"}
+    assert all(n.startswith("A_QY_") and n[5:].replace("_","").isalnum() for n in names)
     for name,h in ref["fbx"].items():
         assert file_hash(ROOT/(name+".fbx"))==h,name
-    folder = ROOT/"Content/TA10"
+    if FIT:
+        assets.update({"M_FitA_Head","M_FitA_Cloth","M_FitA_Detail","T_FitA_Head","T_FitA_Cloth"})
+    folder = ROOT/"Content"/(ref["destination"] if FIT else "TA10")
     def hashes():
         return {p.stem:file_hash(p) for p in folder.glob("*.uasset")}
     before = hashes()
-    reload = bool(before)
-    assert not before or set(before)==assets, "partial inventory"
+    reload = bool(before) and before!=old
+    assert all(before.get(k)==h for k,h in old.items())
+    assert before==old or set(before)==assets, "partial inventory"
     if reload:
         assert json.loads((ROOT/"import.json").read_text(encoding="utf8"))["packages"]==before
-    mesh = lib.load_asset(DEST+SK) if reload else load_fbx(SK)
+    mesh = lib.load_asset(DEST+SK) if before else load_fbx(SK)
     skel = mesh.get_editor_property("skeleton")
     assert skel.get_name()==SK+"_Skeleton"
     comp = u.SkeletalMeshComponent()
@@ -156,12 +161,17 @@ def main():
     height,base = box.box_extent.z*2,box.origin.z-box.box_extent.z
     morphs = sorted(str(k) for k in mesh.get_all_morph_target_names())
     assert abs(height-ref["height"])<.05 and abs(base)<.05
-    assert morphs==sorted(ref["morphs"])==["Blink","Fist_L","Fist_R"] and len(mesh.materials)==1
+    assert morphs==sorted(ref["morphs"]),morphs
+    if FIT:
+        import runpy
+        runpy.run_path(str(Path(__file__).with_name("fit_material.py")))["prepare"](mesh,ref,ROOT,DEST,bool(before))
+    else:
+        assert morphs==["Blink","Fist_L","Fist_R"] and len(mesh.materials)==1
     for k in morphs:
-        for w in (0,.5,1.,0.):
+        for w in ((-1.,-.5,0,.5,1.,0.) if k.startswith("Look") else (0,.5,1.,0.)):
             comp.set_morph_target(k,w)
             assert abs(comp.get_morph_target(k)-w)<1e-5
-    seqs = [lib.load_asset(DEST+n) if reload else load_fbx(n,skel) for n in names]
+    seqs = [lib.load_asset(DEST+n) if n in before else load_fbx(n,skel) for n in names]
     pose = ext.get_anim_pose_at_time(seqs[0],0.,u.AnimPoseEvaluationOptions())
     rest = {k:transform(ext.get_ref_bone_pose(pose,k,world))[0] for k in bones}
     err = max(math.dist(rest[k][:3],ref["rest"][k]) for k in bones)
@@ -182,11 +192,16 @@ def main():
             (ROOT/(label+".json")).write_text(json.dumps(poses,allow_nan=False),encoding="utf8")
     if not reload:
         for item in [skel,mesh,*seqs]:
-            assert lib.save_loaded_asset(item,only_if_is_dirty=False)
+            if item.get_name() not in old:
+                assert lib.save_loaded_asset(item,only_if_is_dirty=False)
     result["packages"] = hashes()
     assert set(result["packages"])==assets and (not reload or before==result["packages"])
+    assert all(result["packages"][k]==v for k,v in old.items())
     stage = "reload" if reload else "import"
     (ROOT/(stage+".json")).write_text(json.dumps(result,indent=2,allow_nan=False),encoding="utf8")
+    if (ROOT/"env_packages.json").exists():
+        import runpy
+        runpy.run_path(str(Path(__file__).with_name("fit_scene.py")))["check"](ROOT,mesh)
     u.log("TA10 "+stage.upper()+" PASS")
 
 

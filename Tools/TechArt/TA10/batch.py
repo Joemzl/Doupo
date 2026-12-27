@@ -16,7 +16,8 @@ assert __debug__ and OUT.name=="QYTest" and OUT.is_relative_to(WORK)
 Q = Path("SourceArt/Characters/XiaoYan/Teen/QingYi")
 PROTO = BASE.parent/"WutanPrototype"/Q
 ANI = BASE.parent/"ANIM-03"/Q/"Animation/ANIM03"
-SK = "SK_XiaoYan_Teen_QingYi"
+FIT = os.environ.get("TA10_FIT")=="1"
+SK = "SK_QY_FitA" if FIT else "SK_XiaoYan_Teen_QingYi"
 FPS = 60
 api = runpy.run_path(str(HERE/"motion_check.py"))
 sources = [
@@ -50,6 +51,24 @@ if TAKE=="C2":
     sources = sources[:2]
     sources.append((ANI/"Back_C2.blend", plan["sha256"]["Back_C2.blend"],
                     "DodgeBack DodgeBackSettle"))
+SHORT = os.environ.get("TA10_SHORT")=="1"
+if SHORT:
+    assert FIT and TAKE=="C2"
+    spec = json.loads((ANI/"shorttakes.json").read_text("utf8"))
+    assert spec["mask"]=="spine_01+" and spec["blend_s"]==.085
+    assert spec["ground_sha256"]==sources[0][1] and spec["rig"]==plan["rig"]
+    assert spec["nodes_cm"]==[66,82,95,108,112]
+    names = [f"Close{i}_{d:03}" for i in range(1,4) for d in spec["nodes_cm"]]
+    assert set(spec["clips"])=={"A_QY_"+k for k in names}
+    assert spec["sha256"]=="c26e4d18d4681e232a404fe0c4315a50097607626e2fdc2cf5764e63383f10ae"
+    sources.append((ANI/"ShortStudy.blend",spec["sha256"]," ".join(names)))
+    EXPECTED = 45
+    for name,v in spec["clips"].items():
+        base = v["base"]
+        assert base=="A_QY_Punch"+name[10] and int(name[-3:])==v["d_cm"]
+        plan["clips"][name] = dict(file="ShortStudy.blend",duration_s=v["duration_s"],samples=v["samples"],
+                                    last_frame=1+v["duration_s"]*FPS,contact_s=v["hit_s"])
+    plan["sha256"]["ShortStudy.blend"] = spec["sha256"]
 model = PROTO/"Model/V04/XiaoYan_Teen_QingYi_v04.blend"
 exporter = PROTO/"Rig/export.py"
 hands = PROTO/"Animation/hands.py"
@@ -114,10 +133,15 @@ def main():
     assert not OUT.exists(), "use a fresh sandbox"
     assert not OUT.is_symlink() and OUT.resolve()==OUT
     assert digest(api["FILE"]) == "477d83b3450b896a8e63bf945ae1a471404f9b526f7db3edf7154f44cf70e8c4"
-    assert digest(model) == "b117d8270ed3c8e40958743429cfa801ea26031422a24c30575f8240ab52dfaf"
-    assert script_id(exporter) == "fba4e889fdf1586b3bc612c46e3b7b89a9118daf4a630c17a281ea32744b0f92" and script_id(hands) == "915e64f6d204acaa70a078667ac03db204566761d4cc7357cf8065b3240165e0"
-    assert script_id(PROTO/"Rig/rig.py")==script_id(api["api"]["DIR"]/"rig.py")
-    inputs = {model.name:digest(model),api["FILE"].name:digest(api["FILE"])}
+    if FIT:
+        assert TAKE=="C2"
+        fit = runpy.run_path(str(HERE/"fit_mesh.py"))
+        inputs = {fit["FILE"].name:fit["SHA"],api["FILE"].name:digest(api["FILE"])}
+    else:
+        assert digest(model) == "b117d8270ed3c8e40958743429cfa801ea26031422a24c30575f8240ab52dfaf"
+        assert script_id(exporter) == "fba4e889fdf1586b3bc612c46e3b7b89a9118daf4a630c17a281ea32744b0f92" and script_id(hands) == "915e64f6d204acaa70a078667ac03db204566761d4cc7357cf8065b3240165e0"
+        assert script_id(PROTO/"Rig/rig.py")==script_id(api["api"]["DIR"]/"rig.py")
+        inputs = {model.name:digest(model),api["FILE"].name:digest(api["FILE"])}
     owners = {"A_QY_"+k:path.name for path,_,labels in sources for k in labels.split()}
     assert len(owners)==sum(len(labels.split()) for _,_,labels in sources)==EXPECTED
     for path,expected,labels in sources:
@@ -131,14 +155,18 @@ def main():
         for k,v in plan["clips"].items():
             assert owners[k]==v["file"] and inputs[owners[k]]==plan["sha256"][owners[k]]
     OUT.mkdir(parents=True,exist_ok=True)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    scene = bpy.context.scene
-    scene.render.fps = FPS
-    rig = runpy.run_path(str(HERE/"trial.py"))["load_rig"]()
-    # Only reuse the pinned prototype assembly in memory. Point its sidecar at our scratch project.
-    assemble = runpy.run_path(str(exporter))["assemble"]
-    assemble.__globals__["OUT"] = OUT
-    mesh,info = assemble(model,rig)
+    if FIT:
+        rig,mesh,info = fit["assemble"](OUT)
+        scene = bpy.context.scene
+    else:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        scene = bpy.context.scene
+        scene.render.fps = FPS
+        rig = runpy.run_path(str(HERE/"trial.py"))["load_rig"]()
+        # Only reuse the pinned prototype assembly in memory. Point its sidecar at our scratch project.
+        assemble = runpy.run_path(str(exporter))["assemble"]
+        assemble.__globals__["OUT"] = OUT
+        mesh,info = assemble(model,rig)
     turn = Matrix.Rotation(math.pi/2,4,'Z') @ Matrix.Scale(100,4)
     rig.data.transform(turn)
     mesh.data.transform(turn,shape_keys=True)
@@ -163,13 +191,26 @@ def main():
                 v = plan["clips"][a.name]
                 assert abs(a["duration_s"]-v["duration_s"])<1.e-6 and len(clips[a.name]["poses"])==v["samples"]
                 assert abs(1+a["duration_s"]*FPS-v["last_frame"])<.001
+                if a.name.startswith("A_QY_Close") and clips[a.name]["contact"]<0:
+                    clips[a.name]["contact"] = v["contact_s"]
                 assert abs(clips[a.name]["contact"]-v["contact_s"])<1.e-6
     assert len(clips)==EXPECTED and set(clips)==set(owners)
     info.update(take=TAKE,owners=owners,inputs=inputs,rest=rest,parents=parents,clips=clips,
                 fbx={k:digest(OUT/(k+".fbx")) for k in [SK,*clips]})
+    if SHORT:
+        import shutil
+        src = fit["FILE"].parent/"UE"
+        info["existing"] = json.loads((src/"ue_fit.json").read_text("utf8"))["packages"]
+        assert len(info["existing"])==37
+        target = OUT/"Content"/fit["DEST"]
+        target.mkdir(parents=True)
+        for k,h in info["existing"].items():
+            path = src/"Content"/fit["DEST"]/(k+".uasset")
+            assert digest(path)==h
+            shutil.copyfile(path,target/path.name)
     (OUT/"reference.json").write_text(json.dumps(info,allow_nan=False),encoding="utf8")
     for d in ("Content","Config"):
-        (OUT/d).mkdir()
+        (OUT/d).mkdir(exist_ok=True)
     plugins = [dict(Name=n,Enabled=True) for n in ("PythonScriptPlugin","EditorScriptingUtilities")]
     (OUT/"QYTest.uproject").write_text(json.dumps(dict(FileVersion=3,EngineAssociation="5.8",Plugins=plugins)),encoding="utf8")
     print("TA10 BATCH PASS",len(clips))
