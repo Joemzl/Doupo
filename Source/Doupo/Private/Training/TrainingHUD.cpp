@@ -652,7 +652,25 @@ bool FTrainingPrompts::RunTest(const FString& Parameters)
         TestTrue(TEXT("B8 valid retreat recommends pull"),RecommendPull(S));
         Play(.10,Pull);
         TestTrue(TEXT("B8 valid windup"),PullHint(S)==EPullHint::Busy && !Objective(S).Contains(TEXT("到位")));
-        Play(6.);
+        Play(.12);
+        TestTrue(TEXT("B8 normal travel is not a skipped lesson"),
+            S.Stage==EStage::Travel && S.Guide.Step==ELesson::Pull && PullHint(S)==EPullHint::Wait &&
+            Objective(S).Contains(TEXT("等木桩到位")) && !RecommendBurst(S));
+        Play(.10);
+        TestTrue(TEXT("B8 normal arrival opens the next lesson"),
+            S.ChainUntil>=0 && S.Guide.Step==ELesson::Finish && RecommendBurst(S) &&
+            Objective(S).Contains(TEXT("接上八极崩")));
+        const auto AtPost=S;
+        Play(.18,Burst);
+        TestTrue(TEXT("B8 wait for the queued finisher"),S.Following &&
+            Objective(S).Contains(TEXT("等待八极崩命中")) && !RecommendBurst(S));
+        Play(.6);
+        TestTrue(TEXT("B8 normal finisher completes all steps"),S.Chains==1 && S.Guide.Step==ELesson::Complete);
+        S=AtPost;
+        Play(1.4);
+        TestTrue(TEXT("B8 without 2 the window closes"),S.ChainUntil<0 && !RecommendBurst(S) &&
+            S.Guide.Step==ELesson::Pull && S.Guide.Hint.Contains(TEXT("接招时间已过")));
+        Play(4.38);
         TestTrue(TEXT("B8 expired near post"),S.Guide.Step==ELesson::Pull && S.PullCD==0 &&
             !RecommendPull(S) && Objective(S).Contains(TEXT("按 S")));
         const auto Expired=S;
