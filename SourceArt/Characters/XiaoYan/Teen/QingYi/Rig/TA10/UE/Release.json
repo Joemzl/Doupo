@@ -476,7 +476,7 @@
       "peak_cm": 0.009427960119091815,
       "root_cm": 0.0,
       "root_deg": 4.325711104525083e-06,
-      "scale_error": 6.318093809909442e-06,
+      "scale_error": 7.3909759521484375e-06,
       "sampled_keys": 13,
       "source": "Arc/ReviewC3.blend"
     },
@@ -1071,7 +1071,7 @@
   },
   "textures": {
     "T_QY_05_Portrait_BaseColor": {
-      "sha": "885633ae543fe442abc73bd7397d0eebcb430f2d65755b1a1f7f9d3981a0cfb1",
+      "sha": "1ff8d5be3efb0a0bc3dd2da7d38eab4b2f4040cc5c768e75daf204c988298f10",
       "group": "<TextureGroup.TEXTUREGROUP_CHARACTER: 3>",
       "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
       "srgb": true,
@@ -1121,7 +1121,7 @@
   },
   "keys": 2393,
   "samples": 3087,
-  "readback_sha": "f64ba925e1cba4263a4d12f2e690e23adeacf51226ac138e0a2330dc47da26e4",
+  "readback_sha": "f8df58c94e35302dd758618289f5f9bca44f3e3f535e5bdd0ade1d7d7295a877",
   "all_package_count": 74,
   "all_dependency_checked": 74,
   "surface_packages": {
@@ -1131,7 +1131,7 @@
     "T_QY_05_Arms_BaseColor": "337195261f71b53f01d0d5d7a6a27b23cd835c8a7d51891e85024118effeafbd",
     "T_QY_05_Arms_Normal": "ab163214a7a723092a463eb10532569a9dc3a7a792b4194d7bb03ebcd515a593",
     "T_QY_05_Arms_ORM": "a06e26a72f66e1eac7fd2eb3e778417bd05ec7f58a7ef0232877c8d77b27315c",
-    "T_QY_05_Portrait_BaseColor": "cb6283f04be8a060ab06d4f7ee76aa3997bc58ac76d9ebe70a0661cb0efc5808",
+    "T_QY_05_Portrait_BaseColor": "ba394ff338ab346abf4a0140ee6d6206dff2bd974d235de34acd6acf8b9b92f1",
     "T_QY_05_Portrait_Normal": "25aecaeb0f695fd46ed3612791a184f676bad4080e962c5ddc4972a2fdd3886b",
     "T_QY_05_Portrait_ORM": "1fc095ca8f0f9d1f2e1c4f60e4a11181b5c64052dfc96c3c9d1d57f06f0f130d"
   },
@@ -1146,6 +1146,10 @@
     "T_QY_05_Portrait_Normal": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/T_QY_05_Portrait_Normal.uasset",
     "T_QY_05_Portrait_ORM": "Content/Doupo/Characters/XiaoYan/Teen/QingYi/T_QY_05_Portrait_ORM.uasset"
   },
-  "manifest_sha256": "17f3ef32838ab6b6d13f26b0b8ad08ea820faf35e19e94be11a9a49b667862bb",
-  "manifest": "Release.sha256"
+  "manifest_sha256": "9f9ef43ec41ad6a36c9fe824f52b22df9d6f357b35931ce1efff67c2b030d222",
+  "manifest": "Release.sha256",
+  "base_manifest_sha256": "17f3ef32838ab6b6d13f26b0b8ad08ea820faf35e19e94be11a9a49b667862bb",
+  "nape": "2f80596",
+  "variant": "CL05Nape",
+  "nape_source": "SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Nape/T_QY_05_Portrait_BaseColor.png"
 }
