@@ -1,0 +1,523 @@
+{
+ "Brow_L": {
+  "max_adjust_deg": 0.03426402062177658,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 83
+ },
+ "Brow_R": {
+  "max_adjust_deg": 0.03426402062177658,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 24
+ },
+ "Digit_Index_L": {
+  "max_adjust_deg": 0.03426402062177658,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 112
+ },
+ "Digit_Index_R": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 97
+ },
+ "Digit_Middle_L": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 128
+ },
+ "Digit_Middle_R": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 131
+ },
+ "Digit_Pinky_L": {
+  "max_adjust_deg": 0.03426402062177658,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 100
+ },
+ "Digit_Pinky_R": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 100
+ },
+ "Digit_Ring_L": {
+  "max_adjust_deg": 0.03426402062177658,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 92
+ },
+ "Digit_Ring_R": {
+  "max_adjust_deg": 0.03426402062177658,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 90
+ },
+ "Digit_Thumb_L": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 76
+ },
+ "Digit_Thumb_R": {
+  "max_adjust_deg": 0.03426402062177658,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 76
+ },
+ "Glint_L": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 23
+ },
+ "Glint_R": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 37
+ },
+ "Iris_L": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 31
+ },
+ "Iris_R": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 18
+ },
+ "LidLower_L": {
+  "max_adjust_deg": 0.04423465579748154,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 43
+ },
+ "LidLower_R": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 105
+ },
+ "LidUpper_L": {
+  "max_adjust_deg": 0.04423465579748154,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 94
+ },
+ "LidUpper_R": {
+  "max_adjust_deg": 0.04423465579748154,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 40
+ },
+ "Limbus_L": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 37
+ },
+ "Limbus_R": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 15
+ },
+ "LipLine": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 26
+ },
+ "OrbitalWall_L": {
+  "max_adjust_deg": 0.048456642776727676,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 225
+ },
+ "OrbitalWall_R": {
+  "max_adjust_deg": 0.04423465579748154,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 245
+ },
+ "Pupil_L": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 49
+ },
+ "Pupil_R": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 59
+ },
+ "QY_BackFlap": {
+  "max_adjust_deg": 0.06852804124355316,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 466,
+  "split": true,
+  "seams": 2196
+ },
+ "QY_Belt": {
+  "max_adjust_deg": 0.048456642776727676,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 766
+ },
+ "QY_Boot_L": {
+  "max_adjust_deg": 0.048456642776727676,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 2726
+ },
+ "QY_Boot_R": {
+  "max_adjust_deg": 0.04423465579748154,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 2452
+ },
+ "QY_BootCuff_L": {
+  "max_adjust_deg": 0.04423465579748154,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 1519
+ },
+ "QY_BootCuff_R": {
+  "max_adjust_deg": 0.048456642776727676,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 1524
+ },
+ "QY_Collar": {
+  "max_adjust_deg": 0.05595290660858154,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 456,
+  "split": true,
+  "seams": 1149
+ },
+ "QY_Cord_L": {
+  "max_adjust_deg": 0.02797645330429077,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 262
+ },
+ "QY_Cord_R": {
+  "max_adjust_deg": 0.03426402062177658,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 261
+ },
+ "QY_Cuff_L": {
+  "max_adjust_deg": 0.05233915150165558,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 272,
+  "split": true,
+  "seams": 898
+ },
+ "QY_Cuff_R": {
+  "max_adjust_deg": 12.377360343933105,
+  "repaired_loops": [
+   2380
+  ],
+  "bad": 0,
+  "sharp": 274,
+  "split": true,
+  "seams": 788
+ },
+ "QY_Facing_L": {
+  "max_adjust_deg": 0.03426402062177658,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 408
+ },
+ "QY_FacingRear_L": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 408
+ },
+ "QY_Forearm_L": {
+  "max_adjust_deg": 0.04423465579748154,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 536
+ },
+ "QY_Forearm_R": {
+  "max_adjust_deg": 0.048456642776727676,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 393
+ },
+ "QY_FrontFlap": {
+  "max_adjust_deg": 12.384416580200195,
+  "repaired_loops": [
+   26370
+  ],
+  "bad": 0,
+  "sharp": 650,
+  "split": true,
+  "seams": 3189
+ },
+ "QY_Head_H35": {
+  "max_adjust_deg": 0.048456642776727676,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 125,
+  "split": true,
+  "seams": 9733
+ },
+ "QY_Lining_L": {
+  "max_adjust_deg": 0.03426402062177658,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 452
+ },
+ "QY_Neck": {
+  "max_adjust_deg": 0.048456642776727676,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 934
+ },
+ "QY_Palm_L": {
+  "max_adjust_deg": 4.137726306915283,
+  "repaired_loops": [
+   8435,
+   8451,
+   8475
+  ],
+  "bad": 0,
+  "sharp": 6,
+  "split": true,
+  "seams": 1534
+ },
+ "QY_Palm_R": {
+  "max_adjust_deg": 12.488933563232422,
+  "repaired_loops": [
+   7284,
+   7286,
+   7293,
+   7337
+  ],
+  "bad": 0,
+  "sharp": 7,
+  "split": true,
+  "seams": 1120
+ },
+ "QY_Ring": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 386
+ },
+ "QY_Sleeve_L": {
+  "max_adjust_deg": 0.048456642776727676,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 276,
+  "split": true,
+  "seams": 1150
+ },
+ "QY_Sleeve_R": {
+  "max_adjust_deg": 0.048456642776727676,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 280,
+  "split": true,
+  "seams": 1296
+ },
+ "QY_Tail_L": {
+  "max_adjust_deg": 0.048456642776727676,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 195,
+  "split": true,
+  "seams": 1140
+ },
+ "QY_Trouser_L": {
+  "max_adjust_deg": 12.382362365722656,
+  "repaired_loops": [
+   15032
+  ],
+  "bad": 0,
+  "sharp": 2,
+  "split": true,
+  "seams": 2446
+ },
+ "QY_Trouser_R": {
+  "max_adjust_deg": 0.048456642776727676,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": true,
+  "seams": 2082
+ },
+ "QY_Tunic": {
+  "max_adjust_deg": 0.05233915150165558,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 111,
+  "split": true,
+  "seams": 2850
+ },
+ "RimLower_L": {
+  "max_adjust_deg": 0.03426402062177658,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 170
+ },
+ "RimLower_R": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 180
+ },
+ "RimUpper_L": {
+  "max_adjust_deg": 0.03426402062177658,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 86
+ },
+ "RimUpper_R": {
+  "max_adjust_deg": 12.374269485473633,
+  "repaired_loops": [
+   860
+  ],
+  "bad": 0,
+  "sharp": 2,
+  "split": true,
+  "seams": 85
+ },
+ "Sclera_L": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 1279
+ },
+ "Sclera_R": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 1290
+ },
+ "Spark_L": {
+  "max_adjust_deg": 0.03956468030810356,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 22
+ },
+ "Spark_R": {
+  "max_adjust_deg": 0.03426402062177658,
+  "repaired_loops": [],
+  "bad": 0,
+  "sharp": 0,
+  "split": false,
+  "seams": 26
+ }
+}
