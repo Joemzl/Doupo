@@ -18,6 +18,7 @@ void ATrainingPawn::BeginPlay()
 {
     Super::BeginPlay();
     const TCHAR* Args = FCommandLine::Get();
+    LogRun();
     FFraming& Rig = Loop.Camera.Framing;
     Rig.Legacy = FParse::Param(Args,TEXT("M1Legacy"));
     // GD-08 first-pass lens with obstacle recovery. Near framing is an opt-in comparison.
@@ -44,6 +45,8 @@ void ATrainingPawn::BeginPlay()
     Loop.FistReach = FMath::Clamp(Loop.FistReach,10.,200.);
     Loop.Shoulder = FMath::Clamp(Loop.Shoulder,-140.,140.);
     Replay = FParse::Param(Args,TEXT("M1Replay"));
+    Motion = Replay && FParse::Param(Args,TEXT("M1Motion"));
+    Trace = Motion || FParse::Param(Args,TEXT("M1Trace"));
     Audit = FParse::Param(Args,TEXT("M1Audit"));
     Profile = FParse::Param(Args,TEXT("M1Profile"));
     Shots = FParse::Param(Args,TEXT("M1Shots"));
@@ -208,7 +211,16 @@ void ATrainingPawn::Present(const FCue& C)
         }
         return true;
     };
-    if (C.Kind==TEXT("Reset")) ClearFX();
+    if (C.Kind==TEXT("Reset"))
+    {
+        ClearFX();
+        CueSerial = 0;
+    }
+    ++CueSerial;
+    const TCHAR* Source = C.Kind!=TEXT("Reset") ? TEXT("action") :
+        C.Round==1 ? TEXT("entry") : Seeding ? TEXT("fixture") : TEXT("F5");
+    UE_LOG(LogTemp,Display,TEXT("M1Detail frame=%d round=%d serial=%d event=%s source=%s z=%.5f facing=(%.5f,%.5f)"),
+        Frame,C.Round,CueSerial,*C.Kind.ToString(),Source,C.Player.Z,C.Facing.X,C.Facing.Y);
     if (C.Kind==TEXT("Start") && C.Move==EMove::Pull) Fire(0,Palm(),C.Facing);
     if (C.Kind==TEXT("PullStart")) Fire(1,Contact,-Axis);
     if (C.Kind==TEXT("Arrive") || C.Kind==TEXT("Blocked"))
@@ -344,7 +356,7 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
     }
     if (Replay && Warmup++<45) return;
     if (Replay && Audit) { AuditFrame(Delta); return; }
-    FInput Input = Replay ? Doupo::Training::Replay(ReplayTime,Delta) : LiveInput;
+    FInput Input = Motion ? MotionInput(Delta) : Replay ? Doupo::Training::Replay(ReplayTime,Delta) : LiveInput;
     if (Replay && FParse::Param(FCommandLine::Get(),TEXT("M1Unlocked"))) Input.Lock = false;
     const ELesson Before = Loop.Guide.Step;
     Loop.Advance(Input,Delta);
@@ -355,6 +367,8 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
         if (C.Kind==TEXT("Chain") && Loop.Guide.Step==ELesson::Free && C.Hits==2 && C.Damage==85) ++Passes;
     }
     SyncPresentation(Delta);
+    if (Trace) LogSample(Input);
+    if (Motion) CheckMotion(Delta);
     if (Loop.Guide.Step!=Before)
         UE_LOG(LogTemp,Display,TEXT("M1Lesson step=%d t=%.6f frame=%d"),int(Loop.Guide.Step),Loop.Clock,Frame);
     Completed |= Loop.Guide.Step==ELesson::Complete;
@@ -412,9 +426,8 @@ void ATrainingPawn::Capture(double Delta)
     }
     ReplayTime += Delta;
     const bool Touring = FParse::Param(FCommandLine::Get(),TEXT("M1Tour"));
-    if (ReplayTime+1.e-5>=(Touring ? 22. : 15.2))
+    if (Motion ? Frame+1>=MotionFrames : ReplayTime+1.e-5>=(Touring ? 22. : 15.2))
     {
-        if (Profile)
         {
             auto Summary = [](const TCHAR* Unit, TArray<double>& Values)
             {
@@ -432,11 +445,12 @@ void ATrainingPawn::Capture(double Delta)
             Summary(TEXT("Draw"),DrawTimes);
             Summary(TEXT("GPU"),GPUTimes);
         }
-        FrameTimes.Sort();
         double Total = 0;
         for (double Value : FrameTimes) Total += Value;
         const int32 Num = FrameTimes.Num();
-        const bool Pass = Touring ? Completed && Passes==1 && Loop.Chains==1 && Loop.Round==2 :
+        UE_LOG(LogTemp,Display,TEXT("M1Timing timer=FPlatformTime frames=%d intervals=%d wallFps=%.3f rendered=%d capture=%d"),
+            Frame+1,Num,Total>0 ? 1000.*Num/Total : 0.,!GUsingNullRHI,Movie);
+        const bool Pass = Motion ? MotionFrames>0 && !AuditErrors : Touring ? Completed && Passes==1 && Loop.Chains==1 && Loop.Round==2 :
             Completed && Passes==3 && Loop.Chains==1 && Loop.Round==5;
         UE_LOG(LogTemp,Display,TEXT("M1Result %s tutorial=%d free=%d rounds=%d frames=%d wallAvgMs=%.3f wallP95Ms=%.3f"),
             Pass ? TEXT("PASS") : TEXT("FAIL"),Completed,Passes,Loop.Round,Frame+1,

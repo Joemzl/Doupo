@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Play','Tests','Replay','Shots','Movie','Profile','PIE','Audit','Rocks','Hits','Editor','Checks','Dodge')][string]$Mode = 'Play',
+    [ValidateSet('Play','Tests','Motion','MotionMovie','Replay','Shots','Movie','Profile','PIE','Audit','Rocks','Hits','Editor','Checks','Dodge')][string]$Mode = 'Play',
     [string]$Engine = 'D:\Softwares\Epic Game\UE_5.8\Engine',
     [ValidateSet(30,60)][int]$FPS = 30,
     [int]$Width = 1280,
@@ -9,7 +9,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake,
+    [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -24,7 +24,14 @@ if ($Build) {
     & (Join-Path $Engine 'Build/BatchFiles/Build.bat') DoupoEditor Win64 Development "-Project=$Project" -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=4 "-Log=$Out/UBT.log"
     if ($LASTEXITCODE -ne 0) { throw 'DoupoEditor build failed' }
 }
-$Tune = @("-M1Reach=$Reach","-M1Stop=$StopCm")
+$BuildId = (git -C $Root rev-parse HEAD)
+$Branch = (git -C $Root branch --show-current)
+if (!$BuildId -or $BuildId -notmatch '^[0-9a-f]{40}$') { throw 'Cannot resolve Git HEAD' }
+$RunId = [guid]::NewGuid().ToString('N')
+$Tune = @("-M1Build=$BuildId","-M1RunId=$RunId","-M1Branch=$Branch","-M1Reach=$Reach","-M1Stop=$StopCm")
+if (git -C $Root status --porcelain -- Source Config Tools/Training Doupo.uproject Content/Doupo) { $Tune += '-M1Dirty' }
+if ($Trace) { $Tune += '-M1Trace' }
+if ($Mode -in 'Motion','MotionMovie') { $Tune += '-M1Motion' }
 if ($Legacy) { $Tune += '-M1Legacy' }
 else {
     $Tune += @("-M1Shoulder=$Shoulder","-M1Arm=$Arm","-M1LockArm=$LockArm","-M1Height=$HeightCm","-M1Pitch=$Pitch","-M1Far=$FarAngle","-M1Close=$CloseAngle")
@@ -52,7 +59,7 @@ if ($Mode -in 'Tests','PIE','Editor') {
     $Flags += @("-ExecCmds=Automation RunTests $Filter",'-TestExit=Automation Test Queue Empty')
 } else {
     $Flags += @('-game','-M1Replay','-usefixedtimestep',"-fps=$FPS",'-NoVSync','-ExecCmds=r.VSync 0,t.MaxFPS 0')
-    if ($Mode -eq 'Replay') { $Flags += '-nullrhi' }
+    if ($Mode -in 'Replay','Motion') { $Flags += '-nullrhi' }
     else {
         $Flags += @('-RenderOffscreen') + $View
         if ($Mode -eq 'Dodge') { $Flags += '-M1Dodge' }
@@ -62,7 +69,7 @@ if ($Mode -in 'Tests','PIE','Editor') {
         if ($Mode -eq 'Hits') { $Flags += '-M1Hits' }
         if ($Mode -eq 'Shots') { $Flags += '-M1Shots' }
         if ($Mode -eq 'Profile') { $Flags += '-M1Profile' }
-        if ($Mode -eq 'Movie') { $Flags += '-M1Movie' }
+        if ($Mode -in 'Movie','MotionMovie') { $Flags += '-M1Movie' }
     }
 }
 $Start = Get-Date
@@ -94,10 +101,10 @@ if ($Mode -in 'Tests','PIE','Editor') {
 } elseif (!(Select-String -LiteralPath $Log -SimpleMatch 'M1Result PASS')) {
     throw "Replay failed, see $Log"
 }
-if ($Mode -in 'Shots','Movie','Audit','Rocks','Hits','Checks','Dodge') {
-    $Dir = if ($Mode -eq 'Movie') { 'Frames' } elseif ($Mode -eq 'Dodge') { if ($Unlocked) { 'FreeDodge' } else { 'Dodge' } } elseif ($Mode -eq 'Checks') { 'Audit' } elseif ($Mode -in 'Audit','Rocks','Hits') { $Mode } else { 'Shots' }
+if ($Mode -in 'Shots','Movie','MotionMovie','Audit','Rocks','Hits','Checks','Dodge') {
+    $Dir = if ($Mode -in 'Movie','MotionMovie') { 'Frames' } elseif ($Mode -eq 'Dodge') { if ($Unlocked) { 'FreeDodge' } else { 'Dodge' } } elseif ($Mode -eq 'Checks') { 'Audit' } elseif ($Mode -in 'Audit','Rocks','Hits') { $Mode } else { 'Shots' }
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
-    $Expected = if ($Mode -eq 'Movie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
+    $Expected = if ($Mode -eq 'MotionMovie') { 48*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
     if ($Frames.Count -ne $Expected) { throw "Expected $Expected captures, got $($Frames.Count). See $Log" }
     foreach ($Frame in $Frames) {
         $Reader = [System.IO.File]::OpenRead($Frame.FullName)
@@ -111,8 +118,8 @@ if ($Mode -in 'Shots','Movie','Audit','Rocks','Hits','Checks','Dodge') {
             }
         } finally { $Reader.Dispose() }
     }
-    if ($Mode -eq 'Movie') {
-        $Video = Join-Path $Out "Training-$FPS.mp4"
+    if ($Mode -in 'Movie','MotionMovie') {
+        $Video = Join-Path $Out "$Mode-$FPS-$RunId.mp4"
         & ffmpeg -v error -y -framerate $FPS -i "$Out/Frames/M1_%05d.png" -frames:v $Expected -c:v libx264 -threads 4 -preset fast -crf 18 -pix_fmt yuv420p -movflags +faststart $Video
         if ($LASTEXITCODE -ne 0) { throw 'ffmpeg failed. Frames retained.' }
         Write-Output $Video

@@ -62,6 +62,12 @@ private:
     void Present(const Doupo::Training::FCue& Cue);
     void Capture(double Delta);
     void AuditFrame(double Dt);
+    bool Motion = false, Trace = false, Seeding = false;
+    int32 MotionFrames = 0, CueSerial = 0;
+    void CheckMotion(double Dt);
+    void LogRun();
+    void LogSample(const Doupo::Training::FInput& Input);
+    Doupo::Training::FInput MotionInput(double Dt);
     bool Audit = false;
     int32 AuditErrors = 0;
     void ClearFX();
