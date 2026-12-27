@@ -1,0 +1,408 @@
+{
+ "D012": {
+  "weights": {
+   "Lift60_L": 0.43887,
+   "Lift80_L": 0.56113,
+   "Back25_R": 0.48701,
+   "Spread_R": 0.4485,
+   "CollarFront": 0.48647,
+   "CollarRear": 1.0
+  },
+  "counts": {
+   "QY_Trouser_R": 1153
+  },
+  "leftmost": [
+   [
+    430,
+    464,
+    "QY_Trouser_R",
+    20474
+   ],
+   [
+    432,
+    462,
+    "QY_Trouser_R",
+    20295
+   ],
+   [
+    433,
+    462,
+    "QY_Trouser_R",
+    20357
+   ],
+   [
+    436,
+    460,
+    "QY_Trouser_R",
+    20076
+   ],
+   [
+    437,
+    443,
+    "QY_Trouser_R",
+    20904
+   ]
+  ],
+  "contacts": 0,
+  "tip": [
+   -30.385,
+   -155.13,
+   688.19
+  ],
+  "tip_hits": 0
+ },
+ "D013": {
+  "weights": {
+   "Lift60_L": 0.00494,
+   "Lift80_L": 0.99506,
+   "Back25_R": 0.80451,
+   "Spread_R": 0.51119,
+   "CollarFront": 0.61676,
+   "CollarRear": 1.0
+  },
+  "counts": {
+   "QY_Trouser_R": 963
+  },
+  "leftmost": [
+   [
+    438,
+    449,
+    "QY_Trouser_R",
+    20700
+   ],
+   [
+    438,
+    450,
+    "QY_Trouser_R",
+    20902
+   ],
+   [
+    439,
+    446,
+    "QY_Trouser_R",
+    20700
+   ],
+   [
+    439,
+    447,
+    "QY_Trouser_R",
+    20700
+   ],
+   [
+    439,
+    448,
+    "QY_Trouser_R",
+    20700
+   ]
+  ],
+  "contacts": 0,
+  "tip": [
+   -38.183,
+   -152.355,
+   669.607
+  ],
+  "tip_hits": 16
+ },
+ "D014": {
+  "weights": {
+   "Lift60_L": 0.54991,
+   "Lift80_L": 0.45009,
+   "Back25_R": 0.60551,
+   "Spread_R": 0.5733,
+   "CollarFront": 0.53702,
+   "CollarRear": 1.0
+  },
+  "counts": {
+   "QY_Trouser_R": 1066
+  },
+  "leftmost": [
+   [
+    438,
+    445,
+    "QY_Trouser_R",
+    20700
+   ],
+   [
+    438,
+    446,
+    "QY_Trouser_R",
+    20700
+   ],
+   [
+    438,
+    447,
+    "QY_Trouser_R",
+    20902
+   ],
+   [
+    439,
+    443,
+    "QY_Trouser_R",
+    20700
+   ],
+   [
+    439,
+    444,
+    "QY_Trouser_R",
+    20700
+   ]
+  ],
+  "contacts": 0,
+  "tip": [
+   -37.885,
+   -153.192,
+   673.004
+  ],
+  "tip_hits": 14
+ },
+ "R136": {
+  "weights": {
+   "Lift60_L": 0.04212,
+   "Lift80_L": 0.95788,
+   "HemDrop": 0.24936,
+   "Back25_R": 0.89198,
+   "Spread_R": 0.07468,
+   "Pass_L": 0.1566,
+   "CollarRear": 0.83325
+  },
+  "counts": {
+   "QY_FrontFlap": 18,
+   "QY_BackFlap": 415,
+   "QY_Trouser_R": 66
+  },
+  "leftmost": [
+   [
+    430,
+    410,
+    "QY_FrontFlap",
+    13323
+   ],
+   [
+    431,
+    410,
+    "QY_FrontFlap",
+    12675
+   ],
+   [
+    432,
+    410,
+    "QY_FrontFlap",
+    12680
+   ],
+   [
+    432,
+    411,
+    "QY_FrontFlap",
+    13323
+   ],
+   [
+    433,
+    410,
+    "QY_FrontFlap",
+    13320
+   ]
+  ],
+  "contacts": 0,
+  "tip": [
+   -20.9,
+   -67.479,
+   706.928
+  ],
+  "tip_hits": 12
+ },
+ "R137": {
+  "weights": {
+   "Lift60_L": 0.81574,
+   "Lift80_L": 0.18426,
+   "Back25_R": 0.92424,
+   "Back50_R": 0.07576,
+   "Spread_R": 0.14193,
+   "Pass_L": 0.02537,
+   "CollarRear": 0.82713
+  },
+  "counts": {
+   "QY_Trouser_R": 562
+  },
+  "leftmost": [
+   [
+    458,
+    417,
+    "QY_Trouser_R",
+    20744
+   ],
+   [
+    458,
+    418,
+    "QY_Trouser_R",
+    20902
+   ],
+   [
+    459,
+    415,
+    "QY_Trouser_R",
+    20700
+   ],
+   [
+    459,
+    416,
+    "QY_Trouser_R",
+    20744
+   ],
+   [
+    459,
+    417,
+    "QY_Trouser_R",
+    20902
+   ]
+  ],
+  "contacts": 0,
+  "tip": [
+   -15.333,
+   -61.319,
+   724.175
+  ],
+  "tip_hits": 13
+ },
+ "R138": {
+  "weights": {
+   "Lift40_L": 0.45379,
+   "Lift60_L": 0.54621,
+   "Back25_R": 0.95845,
+   "Spread_R": 0.31689,
+   "Pass_L": 0.00019,
+   "CollarFront": 0.00098,
+   "CollarRear": 0.81931
+  },
+  "counts": {
+   "QY_Trouser_R": 666
+  },
+  "leftmost": [
+   [
+    453,
+    413,
+    "QY_Trouser_R",
+    20700
+   ],
+   [
+    454,
+    411,
+    "QY_Trouser_R",
+    20700
+   ],
+   [
+    454,
+    412,
+    "QY_Trouser_R",
+    20700
+   ],
+   [
+    454,
+    413,
+    "QY_Trouser_R",
+    20902
+   ],
+   [
+    454,
+    414,
+    "QY_Trouser_R",
+    20902
+   ]
+  ],
+  "contacts": 0,
+  "tip": [
+   -13.757,
+   -69.842,
+   728.495
+  ],
+  "tip_hits": 14
+ },
+ "R66_0": {
+  "weights": {
+   "Lift20_L": 0.67224,
+   "Lift40_L": 0.32776,
+   "Spread_L": 0.80778,
+   "Lift40_R": 0.98246,
+   "Lift60_R": 0.01754,
+   "Spread_R": 0.78626,
+   "CollarRear": 0.35492
+  },
+  "contacts": 158,
+  "minimum": [
+   -159.03,
+   -86.0,
+   682.08
+  ],
+  "maximum": [
+   -139.56,
+   -24.3,
+   788.17
+  ],
+  "tip": false
+ },
+ "R82_40": {
+  "weights": {
+   "Lift20_L": 0.92371,
+   "Spread_L": 0.44528,
+   "Lift40_R": 0.06402,
+   "Lift60_R": 0.93598,
+   "Spread_R": 0.74743,
+   "CollarRear": 0.233
+  },
+  "contacts": 255,
+  "minimum": [
+   -159.27,
+   -83.92,
+   645.52
+  ],
+  "maximum": [
+   -136.09,
+   5.56,
+   820.04
+  ],
+  "tip": false
+ },
+ "R95_36": {
+  "weights": {
+   "Lift20_L": 0.86028,
+   "Spread_L": 0.4843,
+   "Lift40_R": 0.0155,
+   "Lift60_R": 0.9845,
+   "Spread_R": 0.74406,
+   "CollarRear": 0.22743
+  },
+  "contacts": 277,
+  "minimum": [
+   -159.27,
+   -89.43,
+   637.69
+  ],
+  "maximum": [
+   -136.09,
+   8.09,
+   820.04
+  ],
+  "tip": false
+ },
+ "R108_36": {
+  "weights": {
+   "Lift20_L": 0.80437,
+   "Spread_L": 0.48487,
+   "Lift60_R": 0.93347,
+   "Lift80_R": 0.06653,
+   "Spread_R": 0.7352,
+   "CollarRear": 0.22725
+  },
+  "contacts": 232,
+  "minimum": [
+   -159.27,
+   -81.69,
+   643.32
+  ],
+  "maximum": [
+   -136.09,
+   5.8,
+   820.04
+  ],
+  "tip": false
+ }
+}
