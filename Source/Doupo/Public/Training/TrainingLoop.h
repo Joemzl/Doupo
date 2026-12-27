@@ -102,6 +102,8 @@ struct FLoop
     FVector P = FVector(0,350,0), T = FVector(0,-200,0), Facing = FVector(0,-1,0);
     EDodgeDir DodgeDir = EDodgeDir::Forward;
     double DodgeBlockedAt = -1, SettleAt = -1;
+    bool MotionC3 = false;
+    double DodgeStarted = 0, DodgeRoom = 0, AnticipateStop = -1;
     bool DodgePlanted = false, DodgePushed = false;
     FVector DodgeOrigin = FVector::ZeroVector;
     FVector DodgeAxis = FVector::ZeroVector;

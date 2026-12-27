@@ -61,9 +61,11 @@ void FLoop::Reset()
     const double Bias = FitBias, LimitDeg = OrbitLimit;
     const double Offset = Shoulder, Reach = FistReach, Standoff = StopDistance;
     const FVector2D Bands[] = {FistBand[0],FistBand[1],FistBand[2]};
+    const bool UseC3=MotionC3;
     auto Retained=FistGeometry;
     *this = FLoop();
     FistGeometry=MoveTemp(Retained);
+    MotionC3=UseC3;
     for (int I=0; I<3; ++I) FistBand[I] = Bands[I];
     Rules = Saved;
     FitBias = Bias;
@@ -161,6 +163,29 @@ void FLoop::Start(EMove Next, FVector Direction)
         DodgeDir = FMath::Abs(Front)>=FMath::Abs(Side) ?
             (Front<0 ? EDodgeDir::Back : EDodgeDir::Forward) :
             (Side<0 ? EDodgeDir::Left : EDodgeDir::Right);
+        DodgeStarted=Clock;
+        DodgeRoom=Rules.DodgeDistance;
+        AnticipateStop=-1;
+        if (MotionC3)
+        {
+            // No moving obstacle can enter a dodge in this solo training loop:
+            // the target moves only in Travel. This read-only pass never
+            // changes action clocks, displacement or the actual block event.
+            FLoop Prediction=*this;
+            Prediction.Slide(DodgeAxis*Rules.DodgeDistance,false);
+            DodgeRoom=FVector::Dist2D(P,Prediction.P);
+            if (DodgeRoom<Rules.DodgeDistance-1.e-5)
+            {
+                double Lo=0,Hi=1;
+                for (int J=0; J<32; ++J)
+                {
+                    const double Mid=(Lo+Hi)*.5;
+                    if (DodgeProgress(Mid)*Rules.DodgeDistance<DodgeRoom) Lo=Mid;
+                    else Hi=Mid;
+                }
+                AnticipateStop=Hi*Rules.DodgeDuration;
+            }
+        }
         DodgeOrigin = P;
         DodgeBlockedAt = -1;
         DodgePushed = DodgePlanted = false;

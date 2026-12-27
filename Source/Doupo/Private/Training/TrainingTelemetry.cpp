@@ -115,8 +115,9 @@ FInput ATrainingPawn::MotionInput(double Dt)
     if (Study)
     {
         static constexpr int Distances[] = {550,220,170,108,66,66,550,66,66,108,108,108,550,550,140};
-        MotionFrames = UE_ARRAY_COUNT(Distances)*Span;
-        if (Slot>=UE_ARRAY_COUNT(Distances)) return In;
+        const int Slots=UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 9 : 0);
+        MotionFrames=Slots*Span;
+        if (Slot>=Slots) return In;
         if (Tick==0)
         {
             if (Frame)
@@ -127,7 +128,11 @@ FInput ATrainingPawn::MotionInput(double Dt)
                 Seeding = false;
             }
             if (Slot>=1 && Slot<=2) Loop.T.Y = 130;
-            Loop.P.Y = Loop.T.Y+Distances[Slot];
+            Loop.P.Y = Loop.T.Y+(Slot<15 ? Distances[Slot] : 550);
+            if (Slot==15) Loop.P.Y=560;
+            if (Slot==17 || Slot==19 || Slot==20) Loop.P.Y=-92;
+            if (Slot==18) { Loop.P={-90,-115,0}; Loop.T={75,105,0}; Loop.Facing=(Loop.T-Loop.P).GetSafeNormal(); Loop.Camera.Yaw=Loop.Facing.Rotation().Yaw; }
+            if (Slot==21 || Slot==22) Loop.P.Y=-73;
             if (Slot==13) { Loop.P = {-50,-270,0}; Loop.T = {-50,180,0}; Loop.Camera.Yaw = 90; Loop.Facing = FVector(0,1,0); }
             Loop.Camera.Follow = Loop.P;
             Loop.Camera.Update(Loop.P,Loop.T,0,0,0,Loop.Shoulder);
@@ -135,6 +140,28 @@ FInput ATrainingPawn::MotionInput(double Dt)
         }
         auto AtTime = [=](double Time) { return Tick==FMath::RoundToInt(Hz*Time); };
         In.Lock = Slot<=2 ? AtTime(1.) : Slot!=6 && Slot!=14 && Tick==0;
+        if (Slot>=15)
+        {
+            In.Lock=Slot!=19 && Slot!=22 && Tick==0;
+            if (Slot==21 || Slot==22)
+            {
+                In.Jump=AtTime(.2);
+                if (AtTime(.55)) In.Attack=EMove::Punch1;
+            }
+            else if (Slot==20)
+            {
+                if (AtTime(0.) || AtTime(.48) || AtTime(.95)) In.Attack=EMove::Punch1;
+                In.Dodge=AtTime(1.7);
+                if (In.Dodge) In.Forward=-1;
+            }
+            else
+            {
+                In.Dodge=AtTime(.4);
+                if (In.Dodge) In.Forward=-1;
+                if ((Slot==17 || Slot==23) && AtTime(.64)) In.Attack=EMove::Pull;
+            }
+            return In;
+        }
         if (Slot==3 || Slot==4 || Slot==14)
         {
             if (AtTime(.20) || AtTime(.70) || AtTime(1.23)) In.Attack = EMove::Punch1;

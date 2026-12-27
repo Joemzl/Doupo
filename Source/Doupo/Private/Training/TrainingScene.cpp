@@ -188,6 +188,29 @@ void ATrainingPawn::PrepareScene()
             return Seq && Seq->GetSkeleton()==Skin->GetSkeleton() &&
                 FMath::Abs(Seq->GetPlayLength()-Duration)<.01 && Seq->GetNumberOfSampledKeys()==Keys;
         };
+#if WITH_EDITOR
+        if (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1C3")))
+        {
+            const FString Folder=FPaths::GetPath(Character)/TEXT("FitB_v01");
+            const FString Mount=Folder+TEXT("/");
+            if (!FPackageName::MountPointExists(Mount))
+                FPackageName::RegisterMountPoint(Mount,FPaths::ProjectSavedDir()/TEXT("FitA/Content")/Mount.RightChop(6));
+            for (int I : {0,3,10})
+            {
+                auto* Clip=TrainingAsset<UAnimSequence>(Folder,FString(TEXT("A_QY_"))+Extras[I]);
+                if (Clip) Clip->WaitOnExistingCompression();
+                Specials[I]=Clip && Clip->IsCompressedDataValid() ? Clip : nullptr;
+            }
+            if (!Conforms(Specials[0],.28,18) || !Conforms(Specials[10],.20,13) ||
+                !Conforms(Specials[3],.55,34) || !Conforms(Specials[4],.20,13))
+            {
+                FailEntry(ETrainingEntry::Character);
+                return;
+            }
+            Loop.MotionC3=true;
+            UE_LOG(LogTemp,Display,TEXT("M1MotionC3 back=18 settle=13 jump=34 land=13 static=1"));
+        }
+#endif
         if (!Conforms(Specials[0],.28,18) || !Conforms(Specials[10],.20,13))
         {
             UE_LOG(LogTemp,Display,TEXT("M1BackPair incompatible keys=%d/%d"),
