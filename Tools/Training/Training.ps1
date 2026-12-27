@@ -9,7 +9,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$FitA, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -33,6 +33,18 @@ if (git -C $Root status --porcelain -- Source Config Tools/Training Doupo.uproje
 if ($Feedback) {
     if ($Mode -ne 'Court') { throw 'Feedback is only valid for Court' }
     $Tune += '-M1Feedback'
+}
+if ($FitA) {
+    $Pack = Join-Path $Root 'Saved/FitA'
+    $Manifest = Get-Content -LiteralPath "$Pack/ue_fit.json" -Raw | ConvertFrom-Json
+    $Folder = 'Content/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01'
+    if ((Test-Path "$Root/$Folder") -or @($Manifest.packages.psobject.Properties).Count -ne 37) { throw 'FitA conflict or manifest mismatch' }
+    foreach ($Entry in $Manifest.packages.psobject.Properties) {
+        if ($Entry.Name -notmatch '^\w+$' -or (Get-FileHash -LiteralPath "$Pack/$Folder/$($Entry.Name).uasset").Hash -ne $Entry.Value) {
+            throw "FitA package mismatch $($Entry.Name)"
+        }
+    }
+    $Tune += '-M1FitA'
 }
 if ($Trace) { $Tune += '-M1Trace' }
 if ($Art27Original) { $Tune += '-M1Art27Original' }
@@ -95,6 +107,9 @@ Write-Output "M1EngineExit mode=$Mode code=$EngineResult"
 if ($EngineResult -ne 0) { throw "Engine failed, see $Log" }
 $CurrentLog = Get-Item -LiteralPath $Log
 if ($CurrentLog.LastWriteTime -lt $Start -or $CurrentLog.Length -eq 0) { throw "Missing current log: $Log" }
+if ($FitA -and !(Select-String -LiteralPath $Log -SimpleMatch 'M1Takes total=30 edges=8 backPair=1')) {
+    throw "FitA missing paired moves, see $Log"
+}
 if ($Mode -notin 'Tests','PIE','Editor') {
     $ExpectedRun = "M1Run build=$BuildId run=$RunId fps=$FPS "
     $Runs = @(Select-String -LiteralPath $Log -SimpleMatch $ExpectedRun)
