@@ -1,0 +1,119 @@
+{
+  "sha": {
+    "FaceP1/Zones.npz": "101b7846688a388d662c6272fdf760e19fb80afda6e9cb0737171686e17bdce4",
+    "Zone02/Zone02.npz": "ffec528f453fae7e3348114cc2aaef5555568cb7a9c6c3d001cbf4f6a8dae860",
+    "Zone02/Portrait02.blend": "91ec21357d4dab42bee9a50264e65bd6f7093d036cfc797b6ce6c2fd896ff735"
+  },
+  "Portrait": {
+    "boxes": 692,
+    "margin": 5,
+    "before": {
+      "faces": 38548,
+      "minimum": 0.008298173546791077,
+      "below1": 40,
+      "noCenter": 42,
+      "positive": 1095,
+      "over1": 748,
+      "largest": [
+        [
+          [
+            "QY_Head_H35",
+            62226
+          ],
+          [
+            "QY_Head_H35",
+            64307
+          ],
+          50.2494696777673
+        ],
+        [
+          [
+            "QY_Head_H35",
+            64556
+          ],
+          [
+            "QY_Head_H35",
+            68065
+          ],
+          48.36315293982091
+        ],
+        [
+          [
+            "QY_Head_H35",
+            65231
+          ],
+          [
+            "QY_Head_H35",
+            69167
+          ],
+          45.03483872238481
+        ]
+      ]
+    },
+    "after": {
+      "faces": 38548,
+      "minimum": 1.0499725341796875,
+      "below1": 0,
+      "noCenter": 0,
+      "positive": 0,
+      "over1": 0,
+      "largest": []
+    }
+  },
+  "Arms": {
+    "boxes": 2808,
+    "margin": 5,
+    "before": {
+      "faces": 48409,
+      "minimum": 0.008000627160072327,
+      "below1": 175,
+      "noCenter": 185,
+      "positive": 406,
+      "over1": 182,
+      "largest": [
+        [
+          [
+            "QY_Tunic",
+            627
+          ],
+          [
+            "QY_Tunic",
+            694
+          ],
+          44.272597146008415
+        ],
+        [
+          [
+            "QY_Collar",
+            3288
+          ],
+          [
+            "QY_Collar",
+            3392
+          ],
+          27.26092062010325
+        ],
+        [
+          [
+            "QY_Collar",
+            3190
+          ],
+          [
+            "QY_Collar",
+            3392
+          ],
+          18.38478179921961
+        ]
+      ]
+    },
+    "after": {
+      "faces": 48409,
+      "minimum": 1.0498726665973663,
+      "below1": 0,
+      "noCenter": 0,
+      "positive": 0,
+      "over1": 0,
+      "largest": []
+    }
+  }
+}
