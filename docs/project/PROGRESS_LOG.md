@@ -407,3 +407,13 @@ CL-12 `5002dc3` 的首轮无窗口联调日志 `Saved/W/CL-12/Saved/CL12/FirstTe
 **返修**　[局部遮挡材质](../../Handoff/ENV03/Veil/README.md)只试自由视野下胸髋持续同挡 0.25 秒。Hold60 场次 `73c368a9` 12 段，快速横穿未触发。第 116 帧首次换槽整桩消失，第 2704 至 2705 帧绳圈亮度突变。客户端处理预热、箭头，场景岗修材质。特效岗复核第 3785 帧已恢复原槽，3796 帧命中。另有 Shift01 横起支撑趾更稳，盲评仍见并脚小跳，右移第 491 帧双踝水平只隔 15.43 cm，左移第 608 帧补偿符号有误。动作与客户端继续修。
 
 **验证环境**　桌面接口在初始化阶段出现 Windows 沙箱登录错误 1385。未触动系统设置。主策、客户端核实标准编辑器 Play 与自动输入的可验证范围。普通入口、自动 PIE、回放和真人结论分开。
+
+## 2026-12-28 · PM-28 整身烘焙与试装复核
+
+**角色**　主美和 TA 准入 [UV05](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/UV05/README.md) `b0921be`。相对 UV04，头部 5,065 岛改为 2,282，衣装 11,310 岛改为 1,106。左袖口、领、前摆与带尾原 256² 压力偏差大于 10% 的像素分别占 7.8%、7.7%、4.3%、3.7%，复排后四处在 128² 和 256² 均为零。128² 头与颈仍有 1.15%、4.53%，按实色与主关流送复查。[技术回读](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/UV05.md) `b73f828` 与 [Jaw03](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Jaw03.md) 同方向，法线修订只用一次。旧错帧按 [Sync04](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Sync04.md) 更正。右颈 [衣身背面与颈面暗点](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Neck03.md)放大可见，另复核实际机位。
+
+**动作和反馈**　[Shift02 和 Join02](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/SHIFT.md)由动作岗复核。独立盲评确认横移首步滑脚与并脚感改善。近绕双档共 132 个实靴采样未见相交，右绕 30 Hz 第 99 帧右前掌移动 22.28 cm，前一帧鞋底已抬到 2.01 cm，落脚后稳定。客户端 `27c81cc` 试穿 `Saved/W/CL-12/Saved/CL12/Join02/`，场次 `33bdb238`、`7ec1a038`。另两场 `71a41948`、`c9ccbf0d` 核[实际投影机位预热](../../Handoff/VFX03/B4/README.md)。首击第 869、1738 帧的两道短痕与爆点同步。Join01 零增益常驻曾在 30 Hz 出现首帧气痕，但清理检查失败，排除。
+
+**环境**　[VeilD](../../Handoff/ENV03/VeilD/README.md) `f46da5f` 独立对照。旧版实机换回原槽时绳圈亮度 80→134。同眼位静态复拍 C 为 87、D 为 136、原材质为 134。五个回切眼位差值 2 至 6。主美和制作人准入动态试验，另核首次遮挡、短时横穿与复位。古树地面轻微透光的对照位于 `Saved/W/ENV-03/Saved/ENV03/SunStudy/compare.html`，34 张原帧。全屏改善不足，保留 UE08。
+
+**输入与验包**　`cbda288` [复核工具](../../Tools/QA/M1/)通过 57 个离线测试。主策用隔离 UE 空工程 `d63029f3` 的编辑器 Play，经 Slate 路由了 18 次键鼠按下或释放和两张原帧。另验外置插件临时装载与去参不加载。此项只证明测试接口，不为本关代签。正式测试需区分编辑器正常入口加自动键鼠、自动化专项、回放与真人。
