@@ -18,7 +18,8 @@ def profile(i):
 
 def basin(add):
     cloud=profile(10)
-    for k in range(3):
+    layers={}
+    for k in (2,1,0):
         q=profile(7+k)
         n=1728
         a=np.linspace(-np.pi,np.pi,n+1)
@@ -59,6 +60,20 @@ def basin(add):
             crest=np.interp(1040*atlas_u,marks[:,0],marks[:,1])/347
             top=2.8+rr*np.tan((.426-crest-.004)/1.62)+.12*fine+.09*y
             depth=np.clip(depth,.96,2.21)
+            # The rear skyline uses Genesis elevations and its own wind-cut peaks.
+            front_weight=np.clip((1.039-abs(a))/.268,0,1)
+            unique=4.16+.74*y+.34*np.sin(7*a)+.11*fine+.17*np.cos(17*a)
+            top=top*front_weight+unique*(1-front_weight)
+            ceiling=2.8+(.68*(top-2.8))
+            ceiling=np.minimum.reduce([np.roll(ceiling[:-1],s) for s in [-9,-5,0,5,9]])
+            ceiling=np.r_[ceiling,ceiling[0]]-.98
+        elif k==1:
+            # Smooth lower envelope. Maintain leeway for independently moving layers.
+            top=.5*(top+ceiling-np.hypot(top-ceiling,.46))+.027*fine
+            middle=top
+        else:
+            limit=2.8+(middle-2.8)*.62-.62
+            top=.5*(top+limit-np.hypot(top-limit,.42))+.035*fine
         levels=np.stack([top,top-.33,top-depth*.52,top-depth,interp(2),interp(2)-6],1)
         radius=rr[:,None]-np.array([0,.15,.71,1.30,4.7,5.1])
         radius+=np.sin(a*19)[:,None]*np.array([0,.03,.3,.5,.55,.55])
@@ -68,6 +83,8 @@ def basin(add):
         v0=(.592,.485,.426)[k]-(1.24,1.41,1.62)[k]*alt
         v=np.minimum(v0,.943)+.04*np.tanh(np.maximum(v0-.943,0)*25)
         assert v.min()>.05 and v.max()<1
+        # Separate strips avoid painting distant bright fog on foreground crests.
+        v=(v*.5 if k==2 else .5+.25*k+.25*v)
         grid=np.stack((radius*np.sin(a[:,None]),-radius*np.cos(a[:,None]),levels),2)
         grid[-1]=grid[0]
         tex=np.stack((np.broadcast_to(uv[:,None],v.shape),v),2)
@@ -79,4 +96,5 @@ def basin(add):
             col[:,2+j]+=np.clip(.035+.06*(sample(cloud[i],2)+3.1-i*.64),0,.28)[:,None]
         col[-1]=col[0]
         assert abs(uv[-1]-uv[0]-1)<1e-6 and np.allclose(grid[0],grid[-1])
-        add('Ridges',strips(grid),strips(col),strips(tex))
+        layers[k]=(strips(grid),strips(col),strips(tex))
+    for k in range(3):add('Ridges',*layers[k])

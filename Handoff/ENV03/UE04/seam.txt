@@ -1,0 +1,128 @@
+Geometry at y=125, azimuth +Y. Orbit180, left/right of suspected seam.
+946 106.03 4092 979 [41, 70, 119]
+950 106.05 4094 979 [41, 70, 119]
+952 106.05 4095 979 [41, 70, 119]
+953 106.05 4095 979 [41, 70, 119]
+955 106.05 0 979 [41, 70, 119]
+959 106.04 2 979 [41, 70, 119]
+Sky boundary across columns (native / offline box filter proxy, not cooked mips).
+source p90 RGB delta widths 1,2,4,8,16,32 [0.0, 0.0, 0.0, 0.017, 1.967, 1.263]
+96px paired border trial in RAM (no file) [0.0, 0.0, 0.0, 0.0, 0.056, 0.084]
+Orbit150 predicted wrap x 1777.78 local strongest column 1773 median adjacent delta 0.144 12px side means 42.5 43.09
+Orbit180 predicted wrap x 953.88 local strongest column 947 median adjacent delta 0.072 12px side means 45.38 45.4
+Orbit210 predicted wrap x 128.13 local strongest column 123 median adjacent delta 0.213 12px side means 42.39 42.14
+Seam00 predicted wrap x 1054.11 local strongest column 1051 median adjacent delta 0.072 12px side means 45.32 45.31
+Seam01 predicted wrap x 1041.55 local strongest column 1050 median adjacent delta 0.106 12px side means 45.35 45.33
+Seam02 predicted wrap x 1029.0 local strongest column 1025 median adjacent delta 0.144 12px side means 45.34 45.35
+Seam03 predicted wrap x 1016.46 local strongest column 1021 median adjacent delta 0.106 12px side means 45.36 45.37
+Seam04 predicted wrap x 1003.94 local strongest column 1005 median adjacent delta 0.142 12px side means 45.36 45.38
+Seam05 predicted wrap x 991.41 local strongest column 997 median adjacent delta 0.142 12px side means 45.38 45.38
+Seam06 predicted wrap x 978.9 local strongest column 970 median adjacent delta 0.144 12px side means 45.39 45.39
+Seam07 predicted wrap x 966.39 local strongest column 959 median adjacent delta 0.144 12px side means 45.36 45.4
+Seam08 predicted wrap x 953.88 local strongest column 950 median adjacent delta 0.142 12px side means 45.38 45.4
+Seam09 predicted wrap x 941.36 local strongest column 946 median adjacent delta 0.144 12px side means 45.36 45.39
+Seam10 predicted wrap x 928.85 local strongest column 928 median adjacent delta 0.144 12px side means 45.38 45.39
+Seam11 predicted wrap x 916.33 local strongest column 913 median adjacent delta 0.144 12px side means 45.37 45.38
+Seam12 predicted wrap x 903.81 local strongest column 904 median adjacent delta 0.142 12px side means 45.35 45.38
+Seam13 predicted wrap x 891.28 local strongest column 882 median adjacent delta 0.072 12px side means 45.31 45.36
+Seam14 predicted wrap x 878.74 local strongest column 886 median adjacent delta 0.072 12px side means 45.3 45.32
+Seam15 predicted wrap x 866.18 local strongest column 871 median adjacent delta 0.072 12px side means 45.3 45.31
+Seam16 predicted wrap x 853.62 local strongest column 857 median adjacent delta 0.072 12px side means 45.31 45.31
+Projected mid-crest top and texture source comparison 3 pixels across (RGB order).
+x,y 185 237 layer v rgb [(3, 0.238, [65, 116, 171]), (2, 0.883, [45, 86, 132])]
+x,y 244 207 layer v rgb [(3, 0.222, [48, 94, 147]), (2, 0.877, [35, 72, 117])]
+x,y 350 237 layer v rgb [(3, 0.238, [54, 102, 155]), (2, 0.884, [41, 80, 125])]
+x,y 430 229 layer v rgb [(3, 0.234, [59, 108, 162]), (2, 0.882, [37, 75, 120])]
+x,y 470 240 layer v rgb [(3, 0.241, [71, 123, 179]), (2, 0.885, [36, 74, 118])]
+x,y 488 266 layer v rgb [(3, 0.256, [79, 133, 190]), (2, 0.891, [43, 83, 129])]
+x,y 1170 232 layer v rgb [(3, 0.238, [57, 106, 160]), (2, 0.884, [61, 104, 153])]
+x,y 1230 239 layer v rgb [(3, 0.241, [67, 118, 173]), (2, 0.885, [46, 86, 132])]
+x,y 1290 245 layer v rgb [(3, 0.244, [74, 127, 183]), (2, 0.887, [42, 82, 127])]
+x,y 1360 230 layer v rgb [(3, 0.236, [76, 129, 185]), (2, 0.883, [42, 82, 127])]
+x,y 1390 276 layer v rgb [(3, 0.262, [74, 127, 183]), (2, 0.894, [44, 84, 131])]
+Top-down edge: radial median luma, Plan pixels by distance from centre
+r 550 median 79.98 p25,p75 [73.74, 85.2]
+r 560 median 77.17 p25,p75 [69.77, 83.27]
+r 570 median 75.23 p25,p75 [67.62, 82.58]
+r 580 median 73.1 p25,p75 [65.34, 79.56]
+r 590 median 70.99 p25,p75 [63.46, 77.06]
+r 600 median 64.68 p25,p75 [55.62, 71.77]
+r 610 median 60.52 p25,p75 [52.7, 71.23]
+r 620 median 62.13 p25,p75 [52.68, 71.59]
+r 630 median 62.2 p25,p75 [52.69, 72.51]
+r 640 median 62.52 p25,p75 [52.12, 73.45]
+r 650 median 63.13 p25,p75 [53.22, 74.63]
+Comparison at original UE03 paired azimuths
+azimuths -34.8 -110.4 channel correlation 0.8217 red-only correlation 0.0713
+azimuths -16.8 -146.4 channel correlation 0.7769 red-only correlation -0.0795
+azimuths 31.2 117.6 channel correlation 0.7751 red-only correlation -0.0171
+azimuths 44.4 91.2 channel correlation 0.7874 red-only correlation -0.0038
+Mid crest higher than distant crest in overlapping projected columns (skyline only, no foliage occlusion).
+A []
+B220 []
+B170 []
+A_lock []
+B220_lock []
+B170_lock []
+Side []
+Face []
+Orbit000 []
+Orbit030 []
+Orbit060 []
+Orbit090 []
+Orbit120 []
+Orbit150 []
+Orbit180 []
+Orbit210 []
+Orbit240 []
+Orbit270 []
+Orbit300 []
+Orbit330 []
+Offset85_115 []
+Offset85_90 []
+Offset85_65 []
+Seam00 []
+Seam01 []
+Seam02 []
+Seam03 []
+Seam04 []
+Seam05 []
+Seam06 []
+Seam07 []
+Seam08 []
+Seam09 []
+Seam10 []
+Seam11 []
+Seam12 []
+Seam13 []
+Seam14 []
+Seam15 []
+Seam16 []
+A median and P95 across projected middle edge
+390 740 [37.89, 86.16]
+915 1135 [69.31, 102.78]
+1160 1420 [16.95, 66.63]
+B220 median and P95 across projected middle edge
+390 740 [37.9, 86.16]
+915 1135 [69.42, 102.3]
+1160 1420 [17.21, 66.89]
+B170 median and P95 across projected middle edge
+390 740 [37.27, 85.42]
+915 1135 [68.2, 103.01]
+1160 1420 [16.94, 73.75]
+A_lock median and P95 across projected middle edge
+390 740 [42.57, 85.1]
+915 1135 [62.38, 96.43]
+1160 1420 [13.33, 98.78]
+B220_lock median and P95 across projected middle edge
+390 740 [39.75, 85.23]
+915 1135 [57.87, 95.93]
+1160 1420 [15.34, 102.86]
+B170_lock median and P95 across projected middle edge
+390 740 [39.88, 83.99]
+915 1135 [56.98, 96.63]
+1160 1420 [16.62, 102.23]
+Orbit180 median and P95 across projected middle edge
+390 740 [27.68, 48.87]
+915 1135 [29.36, 50.7]
+1160 1420 [37.15, 50.9]
