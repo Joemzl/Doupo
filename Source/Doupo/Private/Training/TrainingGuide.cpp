@@ -2,8 +2,9 @@
 
 namespace Doupo::Training
 {
-void FGuide::Prompt(const TCHAR* Text, double Now)
+void FGuide::Prompt(const TCHAR* Text, double Now, FName Event)
 {
+    HintEvent = Event;
     Hint = Text;
     Until = Now+1.8;
 }
@@ -29,18 +30,18 @@ void FGuide::OnCue(const FCue& C)
     const FName Event = C.Kind;
     if (Event==TEXT("Cooldown")) Prompt(TEXT("斗技冷却中，请稍候"),C.Real);
     if (Event==TEXT("Exhausted")) Prompt(TEXT("斗气不足，出拳回气"),C.Real);
-    if (Event==TEXT("AirDodgeDenied")) Prompt(TEXT("落地后再按空格闪避"),C.Real);
+    if (Event==TEXT("AirDodgeDenied")) Prompt(TEXT("落地后再按空格闪避"),C.Real,Event);
     if (Event==TEXT("JumpDenied")) Prompt(TEXT("落地并收招后再起跳"),C.Real);
     if (Event==TEXT("DodgeDenied")) Prompt(TEXT("等收招或闪避恢复后再试"),C.Real);
-    if (Event==TEXT("Far")) Prompt(TEXT("靠近到 8 米内"),C.Real);
-    if (Event==TEXT("Near")) Prompt(TEXT("退到 2.2 米外，再用吸掌"),C.Real);
-    if (Event==TEXT("Obstructed") || Event==TEXT("Blocked")) Prompt(TEXT("绕开岩石，正对木桩"),C.Real);
+    if (Event==TEXT("Far")) Prompt(TEXT("靠近到 8 米内"),C.Real,Event);
+    if (Event==TEXT("Near")) Prompt(TEXT("退到 2.2 米外，再用吸掌"),C.Real,Event);
+    if (Event==TEXT("Obstructed") || Event==TEXT("Blocked")) Prompt(TEXT("绕开岩石，正对木桩"),C.Real,Event);
     // The action which breaks a follow-up starts at that exact timestamp.
     // Its own miss must not replace the explanation before it can be read.
     if (Event==TEXT("Start") && C.Move==EMove::Burst && InterruptedAt>=0 && C.Real-InterruptedAt<=.40)
     {
         Prompt(Reason==EChainBreak::Expired ? TEXT("接招时间已过，退开再用吸掌") :
-            TEXT("连招中断，退开再用吸掌"),C.Real);
+            TEXT("连招中断，退开再用吸掌"),C.Real,TEXT("Interrupted"));
     }
     else if (Event==TEXT("Start") && C.Real!=InterruptedAt)
     {
@@ -56,7 +57,7 @@ void FGuide::OnCue(const FCue& C)
         if (Step==ELesson::Finish) Step = ELesson::Pull;
         Prompt(Reason==EChainBreak::Miss ? TEXT("接招挥空，靠近并面向木桩") :
             Reason==EChainBreak::Expired ? TEXT("接招时间已过，退开再用吸掌") :
-            TEXT("连招中断，退开再用吸掌"),C.Real);
+            TEXT("连招中断，退开再用吸掌"),C.Real,TEXT("Interrupted"));
     }
     if (Step==ELesson::Punch)
     {

@@ -87,11 +87,12 @@ struct FGuide
     double LessonDistance = 140;
     bool Walked = false, Turned = false, Dodged = false;
     FString Hint;
+    FName HintEvent;
     EChainBreak Reason = EChainBreak::None;
     double Until = 0, InterruptedAt = -1;
     void OnCue(const FCue& Cue);
     void Observe(double Distance, bool Walk, bool Turn, double Now);
-    void Prompt(const TCHAR* Text, double Now);
+    void Prompt(const TCHAR* Text, double Now, FName Event=NAME_None);
 };
 
 // Single owner of combat time. Inputs are edges except the two movement axes.

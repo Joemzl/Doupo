@@ -626,6 +626,7 @@ bool FTrainingPrompts::RunTest(const FString& Parameters)
         TestTrue(TEXT("B8 near is paid hit without arrival"),S.PullCD>0 && S.Hits==Hits+1 &&
             S.ChainUntil<0 && S.Guide.Step==ELesson::Pull);
         Play(.2,Back);
+        TestTrue(TEXT("B8 stop asking for distance after moving"),S.Guide.Hint.IsEmpty() && Objective(S).Contains(TEXT("冷却")));
         TestFalse(TEXT("B8 wait cooldown"),RecommendPull(S));
         Play(5.2);
         TestTrue(TEXT("B8 reopen"),RecommendPull(S));
