@@ -10,9 +10,9 @@
 
 | 对象 | 当前资料或设计需求 | 关联任务 |
 | --- | --- | --- |
-| 萧炎 · 少年期 · 青衣 | 第一章第 1 关后山修炼。[概念稿 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 已确认。[全身与头部正交四图](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/README.md)已交角色美术。[头部原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/README.md)与[全身原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/README.md)分别接手拆件，交 TA 试绑 | ART-15、ART-17、ART-27 至 ART-29 |
-| 萧炎 · 少年期 · 青衣配件 | [黑色古戒试件](ART-22.md)用于验证自动化，需简化并修正拓扑，未正式接入 | ART-22 |
-| 萧家后山 · 修炼场 · 月夜 | [C「月下独练」v01 已确认](ENVIRONMENTS/XIAO_FAMILY_HILL.md)。[出生、近身和布局](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md)已对位。[本次原生建场](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.md)交场景岗修整，主美和客户端复核实机 | ART-24、ART-27、ENV-03 |
+| 萧炎 · 少年期 · 青衣 | 第一章第 1 关后山修炼。[概念稿 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 已确认。[全身与头部正交四图](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/README.md)已交角色美术。[头部原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/README.md)与[全身原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/README.md)已拆件试绑。按 [M1 交付入口](../../Handoff/M1/README.md)区分试穿、局部试烘与成品 | ART-15、ART-17、ART-27 至 ART-29 |
+| 萧炎 · 少年期 · 青衣配件 | [ART-22 单件](ART-22.md)只作历史验证。本次[戒环、绳根与领口](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Zone02/README.md)随青衣复验 | ART-22、ART-29、TA-10 |
+| 萧家后山 · 修炼场 · 月夜 | [C「月下独练」v01 已确认](ENVIRONMENTS/XIAO_FAMILY_HILL.md)。[出生、近身和布局](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md)已对位。[本次原生建场](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.md)由场景岗修整。查[月夜第八版](../../Handoff/ENV03/UE08/README.md)与[活动木桩](../../Handoff/ENV03/C3/README.md)，主美和客户端复核同版实机 | ART-24、ART-27、ENV-03 |
 | 负尺少年 | 评估头部、内搭、腰饰和靴子的复用。历练装、背带、玄重尺需兼顾越肩视野 | ART-03、TA-03 |
 | 紫晶翼狮王 | 区分常态与狂化，头部与双翼应帮助玩家判断攻击方向。参照 [Boss 规格](../design/BOSS/AMETHYST_LION.md) | ART-04 |
 | 魔兽山脉 | [祭坛、山道与平台的场景需求](ENVIRONMENTS/MOUNTAIN_TRIAL.md) | ART-05 |

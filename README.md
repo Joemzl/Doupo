@@ -12,7 +12,7 @@ UE 5.8 第三人称动作 RPG。当前正在制作第一章第一关「乌坦城
 
 | 目的 | 入口 |
 | --- | --- |
-| 本轮制作 | 安装 Git LFS，按[客户端交接](docs/engineering/README.md)编译后打开 [Doupo.uproject](Doupo.uproject)。默认地图为 [L_Training](Content/Doupo/Maps/L_Training.umap)。当前供开发联调，实测与放行范围见[任务清单](docs/project/TASKS.md) |
+| 本轮制作 | 安装 Git LFS，按[客户端交接](docs/engineering/README.md)编译后打开 [Doupo.uproject](Doupo.uproject)。默认地图为 [L_Training](Content/Doupo/Maps/L_Training.umap)。当前供开发联调。查 [M1 交付入口](Handoff/M1/README.md)与[任务清单](docs/project/TASKS.md) |
 | 回看上一轮 | [原型 709ebc1](https://github.com/Joemzl/Doupo/tree/archive/ch01-lv01-wutan-prototype/Handoff/M1) 的 `Handoff/M1/README.md` 提供试玩、录像和复测入口。需试玩时在独立工作树打开原型工程。实机使用本地试制资产，不代表正式美术管线已通过 |
 
 白衣版与旧客户端已退役。往期任务和历史操作见[基线归档](docs/archive/BASELINE.md)。
