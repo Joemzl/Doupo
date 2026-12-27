@@ -156,6 +156,7 @@ void ATrainingHUD::BeginPlay()
     Super::BeginPlay();
     if (FPackageName::DoesPackageExist(TEXT("/Game/Doupo/UI/Training/T_TrainingAbilities")))
         Abilities = LoadObject<UTexture2D>(nullptr,TEXT("/Game/Doupo/UI/Training/T_TrainingAbilities.T_TrainingAbilities"));
+    UE_LOG(LogTemp,Display,TEXT("M1Asset hud=%s"),*GetPathNameSafe(Abilities));
     if (!Abilities) UE_LOG(LogTemp,Warning,TEXT("M1HUD missing skill atlas, using key labels"));
 }
 

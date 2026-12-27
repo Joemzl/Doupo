@@ -9,7 +9,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -28,13 +28,19 @@ $BuildId = (git -C $Root rev-parse HEAD)
 $Branch = (git -C $Root branch --show-current)
 if (!$BuildId -or $BuildId -notmatch '^[0-9a-f]{40}$') { throw 'Cannot resolve Git HEAD' }
 $RunId = [guid]::NewGuid().ToString('N')
-$Tune = @("-M1Build=$BuildId","-M1RunId=$RunId","-M1Branch=$Branch","-M1Reach=$Reach","-M1Stop=$StopCm")
+$Tune = @("-M1Build=$BuildId","-M1RunId=$RunId","-M1Branch=$Branch")
+$TuneView = $Legacy -or ($PSBoundParameters.Keys | Where-Object { $_ -in 'Arm','LockArm','Shoulder','CloseAngle','FarAngle','HeightCm','Pitch' })
+if ($PSBoundParameters.ContainsKey('Reach')) { $Tune += "-M1Reach=$Reach" }
+if ($PSBoundParameters.ContainsKey('StopCm')) { $Tune += "-M1Stop=$StopCm" }
 if (git -C $Root status --porcelain -- Source Config Tools/Training Doupo.uproject Content/Doupo) { $Tune += '-M1Dirty' }
 if ($Feedback) {
     if ($Mode -ne 'Court') { throw 'Feedback is only valid for Court' }
     $Tune += '-M1Feedback'
 }
-if (!$FitA -and $Mode -ne 'Play') { $Tune += '-M1Fixture' }
+if ($Fixture) {
+    if ($FitA -or $Mode -eq 'Play') { throw 'Development body is restricted to diagnostic runs.' }
+    $Tune += '-M1Fixture'
+}
 if ($Study) {
     if (!$FitA -or $Mode -notin 'Motion','Court','MotionMovie') { throw 'Study requires FitA and a Motion/Court mode.' }
     $Tune += '-M1Study'
@@ -59,7 +65,7 @@ if ($Trace) { $Tune += '-M1Trace' }
 if ($Art27Original) { $Tune += '-M1Art27Original' }
 if ($Mode -in 'Motion','MotionMovie','Court') { $Tune += '-M1Motion' }
 if ($Legacy) { $Tune += '-M1Legacy' }
-else {
+elseif ($TuneView) {
     $Tune += @("-M1Shoulder=$Shoulder","-M1Arm=$Arm","-M1LockArm=$LockArm","-M1Height=$HeightCm","-M1Pitch=$Pitch","-M1Far=$FarAngle","-M1Close=$CloseAngle")
 }
 if ($Unlocked) { $Tune += '-M1Unlocked' }

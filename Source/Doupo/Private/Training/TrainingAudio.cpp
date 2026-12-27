@@ -35,6 +35,7 @@ void UTrainingAudio::BeginPlay()
         if (USoundWave* Clip = LoadObject<USoundWave>(nullptr, *Path))
         {
             Clips.Add(FName(Key), Clip);
+            UE_LOG(LogTemp,Display,TEXT("M1Asset audio=%s"),*Clip->GetPathName());
         }
     }
 
