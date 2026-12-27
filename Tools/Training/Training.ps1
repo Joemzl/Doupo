@@ -6,6 +6,7 @@ param(
     [int]$Height = 720,
     [ValidateRange(10,200)][double]$Reach = 110,
     [ValidateRange(66,108)][double]$StopCm = 66,
+    [ValidateSet(0,180,210)][int]$Orbit = 0,
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
@@ -37,6 +38,7 @@ if ($Feedback) {
     if ($Mode -ne 'Court') { throw 'Feedback is only valid for Court' }
     $Tune += '-M1Feedback'
 }
+if ($Orbit) { $Tune += "-M1Orbit=$Orbit" }
 if ($ContactTest) {
     if (!$FitA -or $Mode -ne 'Tests') { throw 'C3 readback requires -Mode Tests -FitA.' }
     $Tune += '-M1ContactTest'

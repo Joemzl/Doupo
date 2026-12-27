@@ -332,7 +332,18 @@ void ATrainingHUD::DrawHUD()
         else { Line(X-7,Y-4,X,Y+2,Mark,2); Line(X+7,Y-4,X,Y+2,Mark,2); }
         // At 320×220 the projected range can cross the second line of the lesson.
         const bool Beside = Compact && !Free && X<477 && Y<176;
-        const float RangeX = Beside ? FMath::Min(X+65,W-46) : X;
+        // Keep the diamond at the post. During close orbits the player's
+        // projected upper body may cross it. Offset only the text to the free side.
+        FVector2D Chest;
+        float RangeX = Beside ? FMath::Min(X+65,W-46) : X;
+        if (!Beside && S.Camera.Locked && S.Distance()<180 &&
+            PlayerOwner->ProjectWorldLocationToScreen(S.Feet()+FVector(0,0,132),Chest,true))
+        {
+            const float DX=float(Chest.X/Scale)-X;
+            const float Avoid=(1.f-FMath::SmoothStep(85.f,175.f,FMath::Abs(DX)))*
+                (1.f-FMath::SmoothStep(100.f,175.f,FMath::Abs(float(Chest.Y/Scale)-Y+30)));
+            RangeX=FMath::Clamp(X+(DX<0 ? 112.f : -112.f)*Avoid,55.f,W-55.f);
+        }
         const float RangeY = Beside ? FMath::Max(Y-11,139.f) : Y-41;
         Text(RangeLabel(S),RangeX,RangeY,19,Mark,true);
     }

@@ -58,7 +58,7 @@ void FLoop::Reset()
     const int32 NextRound = Round+1;
     const FRules Saved = Rules;
     const FFraming Framing = Camera.Framing;
-    const double Bias = FitBias;
+    const double Bias = FitBias, LimitDeg = OrbitLimit;
     const double Offset = Shoulder, Reach = FistReach, Standoff = StopDistance;
     const FVector2D Bands[] = {FistBand[0],FistBand[1],FistBand[2]};
     auto Retained=FistGeometry;
@@ -67,6 +67,7 @@ void FLoop::Reset()
     for (int I=0; I<3; ++I) FistBand[I] = Bands[I];
     Rules = Saved;
     FitBias = Bias;
+    OrbitLimit = LimitDeg;
     Shoulder = Offset;
     FistReach = Reach;
     StopDistance = Standoff;
@@ -461,9 +462,21 @@ void FLoop::Advance(const FInput& In, double Dt)
         {
             if (Stage==EStage::Ready && !Camera.Locked) Facing = Forward;
             const double Step = Rules.Speed*Slice*(Stage==EStage::Recovery ? .35 : 1.);
-            const bool Orbited = Camera.Locked && In.Forward==0 && OrbitTarget(FMath::Sign(In.Right)*Step);
             const double Before = Distance();
-            const bool Moved = Orbited || Slide(Direction*Step,true,In.Right==0 && In.Forward>0);
+            FVector Travel=Direction*Step;
+            double Arc=FMath::Sign(In.Right)*Step;
+            if (OrbitLimit>0 && Camera.Locked && In.Right!=0)
+            {
+                // Clip the already normalized lateral component only. No
+                // renormalization, free-camera changes or extra radial motion.
+                const FVector Tangent(-Forward.Y,Forward.X,0);
+                const double Want=Travel|Tangent;
+                const double ArcLimit=Before*FMath::DegreesToRadians(OrbitLimit)*Slice;
+                Arc=FMath::Clamp(Want,-ArcLimit,ArcLimit);
+                Travel+=Tangent*(Arc-Want);
+            }
+            const bool Orbited = Camera.Locked && In.Forward==0 && OrbitTarget(Arc);
+            const bool Moved = Orbited || Slide(Travel,true,In.Right==0 && In.Forward>0);
             Walking |= Moved;
             if (Moved) Guide.RetreatBlocked = false;
             if (In.Forward<0 && !In.Right && Before<=Rules.PullStop+Eps && Distance()<=Before+Eps &&

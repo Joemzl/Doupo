@@ -50,6 +50,11 @@ void ATrainingPawn::BeginPlay()
     FParse::Value(Args,TEXT("M1Close="),Rig.CloseAngle);
     FParse::Value(Args,TEXT("M1Reach="),Loop.FistReach);
     FParse::Value(Args,TEXT("M1Stop="),Loop.StopDistance);
+#if WITH_EDITOR
+    int Orbit=0;
+    if (FParse::Value(Args,TEXT("M1Orbit="),Orbit) && (Orbit==180 || Orbit==210))
+        Loop.OrbitLimit=Orbit;
+#endif
     Loop.StopDistance = FMath::Clamp(Loop.StopDistance,66.,108.);
     FParse::Value(Args,TEXT("M1Shoulder="),Loop.Shoulder);
     Loop.FistReach = FMath::Clamp(Loop.FistReach,10.,200.);
@@ -513,9 +518,9 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
     if (!IsReady())
     {
         if (Replay && Warmup++<(Recorder ? 120 : 45)) return;
-        UE_LOG(LogTemp,Display,TEXT("M1Ready streamWait=%d replay=%d shading=%s inputFov=68 reach=%.1f stop=%.1f shoulder=%.1f free=%.1f lock=%.1f height=%.1f close=%.1f"),
+        UE_LOG(LogTemp,Display,TEXT("M1Ready streamWait=%d replay=%d shading=%s inputFov=68 reach=%.1f stop=%.1f shoulder=%.1f free=%.1f lock=%.1f height=%.1f close=%.1f orbit=%.1f"),
             StreamWait,Replay,GUsingNullRHI ? TEXT("NullRHI") : TEXT("ready"),Loop.FistReach,Loop.StopDistance,Loop.Shoulder,Loop.Camera.Framing.FreeArm,
-            Loop.Camera.Framing.LockArm,Loop.Camera.Framing.Height,Loop.Camera.Framing.CloseAngle);
+            Loop.Camera.Framing.LockArm,Loop.Camera.Framing.Height,Loop.Camera.Framing.CloseAngle,Loop.OrbitLimit);
         StreamWait = 0;
         Entry = ETrainingEntry::Ready;
         // This tick publishes the first interactive HUD. Its input belongs to
@@ -580,6 +585,9 @@ void ATrainingPawn::Capture(double Delta)
         const int Tick = Frame%MotionSpan;
         const int Step = MotionSpan/2;
         Snap |= Tick==Step/2 || Tick==Step+Step/2;
+        const int SceneIndex = Frame/MotionSpan;
+        if (SceneIndex==13 || SceneIndex==8 || SceneIndex==7)
+            Snap |= Tick%FMath::Max(1,Step/5)==0 || Tick==1;
         for (const auto& E : Loop.Events)
             Snap |= E.Kind=="Hit" || E.Kind=="Apex" || E.Kind=="Land" || E.Kind=="DodgePlant" || E.Kind=="DodgeBlock";
     }
