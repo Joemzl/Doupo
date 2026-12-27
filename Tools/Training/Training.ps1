@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$FitB, [switch]$UE07, [switch]$Wear, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$Wear, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -54,16 +54,26 @@ if ($FitB) {
     }
     $Tune += '-M1FitB'
 }
-if ($UE07) {
-    if (!$FitA -or $Mode -in 'Editor','Tests','PIE','Play') { throw 'UE07 is a game-only trial.' }
-    $Sample = "$Root/Saved/CL12/UE07"
+if ($ContactShots) {
+    if (!$FitB -or !$Study -or $Wear -or $Footwork -or $Mode -notin 'Court','Motion') { throw 'ContactShots requires -Study -FitB and Court or Motion.' }
+    $Tune += '-M1ContactShots'
+}
+if ($StaticTest) {
+    if (!$ContactShots) { throw 'StaticTest requires ContactShots.' }
+    $Tune += "-M1StaticTest=$StaticTest"
+}
+if ($UE07 -or $UE08) {
+    if ($UE07 -and $UE08) { throw 'Select only one court.' }
+    $Version = if ($UE08) { 'UE08' } else { 'UE07' }
+    if (!$FitA -or $Mode -in 'Editor','Tests','PIE','Play') { throw 'Court sample is a game-only trial.' }
+    $Sample = "$Root/Saved/CL12/$Version"
     $Files = Get-Content -LiteralPath "$Sample/packages.json" -Raw | ConvertFrom-Json
     $Sub = 'Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit'
-    if (@($Files.psobject.Properties).Count -ne 35) { throw 'UE07 package count' }
+    if (@($Files.psobject.Properties).Count -ne 35) { throw 'Court package count' }
     foreach ($File in $Files.psobject.Properties) {
-        if ((Get-FileHash -LiteralPath "$Sample/$Sub/$($File.Name)").Hash -ne $File.Value) { throw "UE07 mismatch $($File.Name)" }
+        if ((Get-FileHash -LiteralPath "$Sample/$Sub/$($File.Name)").Hash -ne $File.Value) { throw "$Version mismatch $($File.Name)" }
     }
-    $Tune += '-M1UE07'
+    $Tune += "-M1$Version"
 }
 if ($Wear) {
     if (!$FitB -or !$Study -or $Footwork) { throw 'Wear requires -FitB -Study and no -Footwork.' }
@@ -201,8 +211,8 @@ Write-Output "M1EngineExit mode=$Mode code=$EngineResult"
 if ($EngineResult -ne 0) { throw "Engine failed, see $Log" }
 $CurrentLog = Get-Item -LiteralPath $Log
 if ($CurrentLog.LastWriteTime -lt $Start -or $CurrentLog.Length -eq 0) { throw "Missing current log: $Log" }
-if ($UE07 -and (Select-String -LiteralPath $Log -Pattern 'Error opening file|Failed to compile Material|Failed to load package')) {
-    throw "UE07 package or material failed to load, see $Log"
+if (($UE07 -or $UE08) -and (Select-String -LiteralPath $Log -Pattern 'Error opening file|Failed to compile Material|Failed to load package')) {
+    throw "$Version package or material failed to load, see $Log"
 }
 if ($FitB -and !(Select-String -LiteralPath $Log -SimpleMatch 'M1Garment afterPose=1 driver=307af89')) {
     throw "Missing B garment driver, see $Log"

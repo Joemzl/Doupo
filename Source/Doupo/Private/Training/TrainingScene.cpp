@@ -66,7 +66,7 @@ void ATrainingPawn::PrepareScene()
     const FString Court = TEXT("/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit");
     FString Character = TEXT("/Game/Doupo/Characters/XiaoYan/Teen/QingYi");
     bool Trial = false, WearB = false, SampleCourt=false;
-    FString Alternate=Character;
+    FString Alternate=Character,SampleName;
 #if WITH_EDITOR
     Trial = FParse::Param(FCommandLine::Get(),TEXT("M1FitA"));
     TrialBody = Trial;
@@ -74,13 +74,15 @@ void ATrainingPawn::PrepareScene()
     {
         Alternate /= TEXT("Trials/FitB_v01");
         WearB=FParse::Param(FCommandLine::Get(),TEXT("M1FitB"));
-        SampleCourt=FParse::Param(FCommandLine::Get(),TEXT("M1UE07")) && IsRunningGame();
+        if (FParse::Param(FCommandLine::Get(),TEXT("M1UE07"))) SampleName=TEXT("UE07");
+        if (FParse::Param(FCommandLine::Get(),TEXT("M1UE08"))) SampleName=TEXT("UE08");
+        SampleCourt=!SampleName.IsEmpty() && IsRunningGame();
         if (SampleCourt)
         {
             const FString Alias=Court+TEXT("/");
-            const FString Base=FPaths::ProjectSavedDir()/TEXT("CL12/UE07/Content")/Alias.RightChop(6);
+            const FString Base=FPaths::ProjectSavedDir()/TEXT("CL12")/SampleName/TEXT("Content")/Alias.RightChop(6);
             FPackageName::RegisterMountPoint(Alias,Base);
-            UE_LOG(LogTemp,Display,TEXT("M1StudyCourt UE07 base=%s"),*Base);
+            UE_LOG(LogTemp,Display,TEXT("M1StudyCourt %s base=%s"),*SampleName,*Base);
         }
         if (WearB || FParse::Param(FCommandLine::Get(),TEXT("M1C3")))
         {
@@ -175,7 +177,7 @@ void ATrainingPawn::PrepareScene()
     {
         const FString Source=Target ? Target->GetOutermost()->GetLoadedPath().GetLocalFullPath() : TEXT("");
         UE_LOG(LogTemp,Display,TEXT("M1StudyCourt target=%s"),*Source);
-        if (!Source.Contains(TEXT("CL12/UE07/"))) { FailEntry(ETrainingEntry::Court); return; }
+        if (!Source.Contains(TEXT("CL12/")+SampleName+TEXT("/"))) { FailEntry(ETrainingEntry::Court); return; }
     }
     Dummy->SetStaticMesh(Target ? Target : Fixture ? Cylinder : nullptr);
     DummyLift = Target ? 0 : 80;

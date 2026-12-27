@@ -67,6 +67,8 @@ void ATrainingPawn::BeginPlay()
     Motion = Replay && FParse::Param(Args,TEXT("M1Motion"));
     Study = Motion && FParse::Param(Args,TEXT("M1Study"));
     BodyReview=Study && FParse::Param(Args,TEXT("M1Wear"));
+    if (Study && FParse::Param(Args,TEXT("M1ContactShots")))
+        FParse::Value(Args,TEXT("M1StaticTest="),Rig.StaticTest);
     StepReview=Study && FParse::Param(Args,TEXT("M1Footwork"));
     Trace = Motion || FParse::Param(Args,TEXT("M1Trace"));
     Audit = FParse::Param(Args,TEXT("M1Audit"));
@@ -662,6 +664,24 @@ void ATrainingPawn::Capture(double Delta)
             Snap |= Tick%FMath::Max(1,Step/5)==0 || Tick==1;
         for (const auto& E : Loop.Events)
             Snap |= E.Kind=="Hit" || E.Kind=="Apex" || E.Kind=="Land" || E.Kind=="DodgePlant" || E.Kind=="DodgeBlock";
+    }
+    if (Study && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1ContactShots")))
+    {
+        const int Slot=Frame/MotionSpan;
+        const double T=2.*(Frame%MotionSpan)/MotionSpan;
+        const bool Combo=Slot==3 || Slot==4 || Slot==14 || Slot==26 || Slot==27 || Slot==33 || Slot==34;
+        Snap=(Combo && T>=.8 && T<=1.14) || (Slot==3 && T>=.35 && T<=.54) ||
+            (Slot==13 && T>=.25 && T<1.28) || (Slot==8 && T>=.63 && T<1.18);
+        if (Loop.Camera.Framing.StaticTest)
+            Snap=Combo && T>=.84 && T<=1.06;
+        else if (!Side)
+        {
+            Snap |= (Slot==5 || Slot==16) && T>=.34 && T<=.77;
+            Snap |= (Slot==17 || Slot==23) && T>=.80 && T<=1.22;
+            Snap |= Slot>=28 && Slot<=32 && T>=.28 && T<=1.15;
+            Snap |= Slot==20 && T>=1.43;
+            Snap |= Slot<=2 && (Frame%MotionSpan==MotionSpan/4 || Frame%MotionSpan==3*MotionSpan/4);
+        }
     }
     if (Motion && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1Feedback")))
     {

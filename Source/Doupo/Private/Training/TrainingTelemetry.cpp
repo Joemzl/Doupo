@@ -167,7 +167,8 @@ FInput ATrainingPawn::MotionInput(double Dt)
     if (Study)
     {
         static constexpr int Distances[] = {550,220,170,108,66,66,550,66,66,108,108,108,550,550,140};
-        const int Slots=BodyReview ? 16 : StepReview ? 4 : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
+        const bool ContactShots=FParse::Param(FCommandLine::Get(),TEXT("M1ContactShots"));
+        const int Slots=ContactShots ? 35 : BodyReview ? 16 : StepReview ? 4 : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
         MotionFrames=Slots*Span;
         if (Slot>=Slots) return In;
         if (Tick==0)
@@ -187,6 +188,14 @@ FInput ATrainingPawn::MotionInput(double Dt)
             if (Slot==18) { Loop.P={-90,-115,0}; Loop.T={75,105,0}; Loop.Facing=(Loop.T-Loop.P).GetSafeNormal(); Loop.Camera.Yaw=Loop.Facing.Rotation().Yaw; }
             if (Slot==21 || Slot==22) Loop.P.Y=-73;
             if (Slot==13) { Loop.P = {-50,-270,0}; Loop.T = {-50,180,0}; Loop.Camera.Yaw = 90; Loop.Facing = FVector(0,1,0); }
+            if (ContactShots && Slot>=27)
+            {
+                Loop.P.Y=Loop.T.Y+134;
+                if (Slot==34) Loop.P.Y=Loop.T.Y+140;
+                if (Slot==28 || Slot==29 || Slot==31) Loop.P.Y=Loop.T.Y+550;
+                if (Slot==30) { Loop.T={75,-530,0}; Loop.P={75,20,0}; }
+                if (Slot==32) Loop.P.Y=Loop.T.Y+220;
+            }
             if (BodyReview)
             {
                 Loop.T={0,-100,0};
@@ -205,6 +214,23 @@ FInput ATrainingPawn::MotionInput(double Dt)
             UE_LOG(LogTemp,Display,TEXT("M1Study slot=%d first=%d last=%d round=%d d=%.2f"),Slot,Frame,Frame+Span-1,Loop.Round,Loop.Distance());
         }
         auto AtTime = [=](double Time) { return Tick==FMath::RoundToInt(Hz*Time); };
+        if (ContactShots && Slot>=27)
+        {
+            In.Lock=Tick==0;
+            if (Slot==27 || Slot>=33)
+            {
+                const int Delay=Slot==27 ? 0 : 1;
+                for (double Time : {.20,.70,1.23})
+                    if (Tick==FMath::RoundToInt(Hz*Time)+Delay) In.Attack=EMove::Punch1;
+            }
+            else
+            {
+                if (AtTime(.4))
+                    In.Attack=Slot==28 ? EMove::Punch1 : Slot==29 || Slot==32 ? EMove::Burst : EMove::Pull;
+                In.Reset=(Slot==31 && AtTime(.65)) || (Slot==32 && AtTime(.77));
+            }
+            return In;
+        }
         if (BodyReview)
         {
             const double T=Tick*Dt;
@@ -435,6 +461,11 @@ void ATrainingPawn::CheckMotion(double Dt)
     if (Study)
     {
         if (Loop.Airborne || ((BodyReview ? Slot==3 || Slot==15 : Slot==6 || Slot==8) && Loop.LandedAt<0)) ++AuditErrors;
+        if (FParse::Param(FCommandLine::Get(),TEXT("M1ContactShots")))
+        {
+            if ((Slot==27 || Slot>=33) && Loop.Hits!=3) ++AuditErrors;
+            if (Slot>=28 && Slot<=32 && Loop.Hits!=0) ++AuditErrors;
+        }
         UE_LOG(LogTemp,Display,TEXT("M1StudyEnd slot=%d hits=%d errors=%d"),Slot,Loop.Hits,AuditErrors);
         return;
     }
