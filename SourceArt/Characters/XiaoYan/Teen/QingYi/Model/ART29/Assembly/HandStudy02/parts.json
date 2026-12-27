@@ -1,0 +1,89 @@
+{
+  "sha256": "fb99489b5445e932d6bb5a94a938e5c8334118a64433dfdebb0f6584e8a2a0d8",
+  "verified": {
+    "Digit_Index_L": {
+      "verts": 182,
+      "tris": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c",
+      "uv": "06beb43def8a3bae8fe125a6d54b3ff28b02debe63b5a9688eb6f741d5896dc7",
+      "position": "e4f7a726e1612051f19cef464a027020225555323e509f131de323b0f33ef10d",
+      "shapes": "a676d6bd5e1180c87870d9866b0f51312ffdd806e2bf80c3c67c0eead84f60d7"
+    },
+    "Digit_Middle_L": {
+      "verts": 182,
+      "tris": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c",
+      "uv": "06beb43def8a3bae8fe125a6d54b3ff28b02debe63b5a9688eb6f741d5896dc7",
+      "position": "acdb7ec0dcf5e19c407ec3e9ecf0ac49c12657fe5d4d57c65655df3e8825b549",
+      "shapes": "74fd1665536c6f070f3378fc6773d9464ae647979b6c9d58b94bfc8a3e8d0b37"
+    },
+    "Digit_Ring_L": {
+      "verts": 182,
+      "tris": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c",
+      "uv": "06beb43def8a3bae8fe125a6d54b3ff28b02debe63b5a9688eb6f741d5896dc7",
+      "position": "6a326d780efd276f09e8caa226069a868c45c7d0a1bb33328fb6b36cfebf5789",
+      "shapes": "50beaa6e9622f13bfa886230bc7d2c7e2c7dac06ff7fda89bc8cd3d732e1c4df"
+    },
+    "Digit_Pinky_L": {
+      "verts": 182,
+      "tris": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c",
+      "uv": "06beb43def8a3bae8fe125a6d54b3ff28b02debe63b5a9688eb6f741d5896dc7",
+      "position": "ba87f5365a60d2d4c0b43b1afcdb01d18b690a350db53a0903848f71e5e0ec49",
+      "shapes": "1177464ceb15f85dcf00066b17475281baedb4a7f40e09cd54c81c06b3662a15"
+    },
+    "Digit_Thumb_L": {
+      "verts": 140,
+      "tris": "90ed05ad657df563941a47170c0255cf45acb9568558eaf6d61c06a8a56c0238",
+      "uv": "e11cc0d1b2ef0ac3eab0b729466da8920ba85ab784c2af5505a031aca63f41d6",
+      "position": "2baf4fc240c8eb6df02bfc600fe39b56ac03f128a727e129c60ff4452d758c59",
+      "shapes": "bdc5513bf287cf95c2425eb83238dd5a7130fb9cb5df4fcf320a52931d140363"
+    },
+    "Digit_Index_R": {
+      "verts": 182,
+      "tris": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c",
+      "uv": "06beb43def8a3bae8fe125a6d54b3ff28b02debe63b5a9688eb6f741d5896dc7",
+      "position": "138ee032ac7831897245dc611f72bc9602ce96ddcea2f0056625a0ab97e7d762",
+      "shapes": "f050d4fa7397ea67327c3365d2058ad0fea9c0ec2b1591952f5015b8385c2b21"
+    },
+    "Digit_Middle_R": {
+      "verts": 182,
+      "tris": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c",
+      "uv": "06beb43def8a3bae8fe125a6d54b3ff28b02debe63b5a9688eb6f741d5896dc7",
+      "position": "f69735169ce6973d18b1a17c14f5a0b5228c1ff9fbd75cc6f7a9fd1e4d1699d1",
+      "shapes": "7a65f507be654642a920a38699becec787970f28f479d09381e913c1f36a127a"
+    },
+    "Digit_Ring_R": {
+      "verts": 182,
+      "tris": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c",
+      "uv": "06beb43def8a3bae8fe125a6d54b3ff28b02debe63b5a9688eb6f741d5896dc7",
+      "position": "a46fc5bfb435ef7b8ba996623577e49f025156653cf0847e0d200cc2f7b42153",
+      "shapes": "18068d062d55d6ab80d80ea2ca564c69e5e1c0a466885a8d78516cd1edad0534"
+    },
+    "Digit_Pinky_R": {
+      "verts": 182,
+      "tris": "ef77bc534a8f0f15f18b2d9ca0292a7998b06eeea4e92fad1f9e0fcb77d49c4c",
+      "uv": "06beb43def8a3bae8fe125a6d54b3ff28b02debe63b5a9688eb6f741d5896dc7",
+      "position": "bb372e6080f6ab209f0b624e093f233ca0b39781add2440877651f342c74bca5",
+      "shapes": "a0ea9f522b62e4a2e2739aee129c8def3fe2aaedad595c184178259485df7363"
+    },
+    "Digit_Thumb_R": {
+      "verts": 140,
+      "tris": "90ed05ad657df563941a47170c0255cf45acb9568558eaf6d61c06a8a56c0238",
+      "uv": "e11cc0d1b2ef0ac3eab0b729466da8920ba85ab784c2af5505a031aca63f41d6",
+      "position": "4410fb4c07b6d1747e9e3956c27a82ecd9e243210e5b6d05f912e0da8ef50010",
+      "shapes": "2b9f057034f5af7d8a9ba79355d1ca2e45283c80df91f65587d8adacbda84aba"
+    },
+    "QY_Palm_L": {
+      "verts": 1563,
+      "tris": "98b28660188917c3f0bcd4520b04b1140c795a190568e5ddc2baa7e1bae2aed9",
+      "uv": "f608ff45ba5579061c318e43bbba9fc03141c32c6315ce3b0a8881b34b04e328",
+      "position": "0f17a7827478ab193602b45baa703e19e8613fc84b040e292cd29a462f458be6",
+      "shapes": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "QY_Palm_R": {
+      "verts": 1522,
+      "tris": "03528da9b00a0c54f3c468bb41514cbaec04d98e00478252a4a1e34bc40e1411",
+      "uv": "8a096ff9ebf1cdde7f99e2897f20dde4bc40c284ec449fc49025de1e995bcf43",
+      "position": "235b4400c434d38524a8e4c6a93ee54e5696fbd16a0a6a51967f367dc28bce31",
+      "shapes": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}
