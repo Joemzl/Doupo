@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import sys
 import unittest
+from unittest.mock import patch
 
 import index as ix
 
@@ -37,7 +38,7 @@ class Index(unittest.TestCase):
     def test_all(self):
         out = StringIO()
         with redirect_stdout(out):
-            self.assertEqual(ix.review(ROOT, BUILD), [])
+            self.assertEqual(ix.review(ROOT, BUILD,history=True), [])
         self.assertEqual(len(ix.CASES), 19)
         for case in ix.CASES:
             self.assertEqual(out.getvalue().split("待补反例")[0].count("\n"+case+" "), 1)
@@ -86,20 +87,142 @@ Log file closed,"""
             raw = f"LogTemp: Display: M1Asset requested={package} actual={package}.{package.split('/')[-1]}\n"+raw
         return raw
 
+    def test_entry_kind(self):
+        game = self.normal_log()
+        pie = game.replace("map=L_Training","map=UEDPIE_0_L_Training")
+        pie = re.sub(r"LogInit: Command Line: .*","LogInit: Command Line: Doupo.uproject",pie)
+        ix.ordinary(game,ix.qa.read_log(game))
+        ix.ordinary(pie,ix.qa.read_log(pie),pie=True)
+        for raw,editor in [(game,True),(pie,False),(self.auto,True),
+                           (game.replace("map=L_Training","map=UEDPIE_0_L_Training"),False),
+                           (pie.replace("Doupo.uproject","Doupo.uproject -RenderOffscreen"),True),
+                           (pie+"\nLogAutomationController: M1Entry trial=1 viewport=1",True),
+                           (game.replace("-game","-game -ExecCmds=\"Automation RunTests Doupo.\""),False)]:
+            with self.assertRaises(ValueError):
+                ix.ordinary(raw,ix.qa.read_log(raw),pie=editor)
+
+    def test_near_config(self):
+        data = json.dumps({"training_hill_court":ix.live.COURT|ix.live.NEAR}).encode()
+        md5 = hashlib.md5(data,usedforsecurity=False).hexdigest()
+        sha = hashlib.sha256(data).hexdigest()
+        load = LOAD.replace(SHA,sha)+" md5="+md5+(
+            " near_lock_yaw_deg=66.000 near_free_yaw_deg=50.000 near_full_m=1.0800"
+            " near_end_m=1.7000 dodge_follow_deg_per_sec=255.000")
+        raw = self.court_log().replace(LOAD,load).replace(SHA,sha).replace(MD5,md5)
+        with redirect_stdout(StringIO()):
+            self.assertTrue(ix.live.configuration(raw,ix.qa.read_log(raw),data)["current"])
+            self.assertFalse(ix.live.configuration(self.court_log(),ix.qa.read_log(self.court_log()),DATA)["current"])
+            for k in ix.live.NEAR:
+                for value in ("",k+"=0"):
+                    bad = re.sub(k+r"=\S+",value,raw)
+                    with self.subTest(k=k),self.assertRaises(ValueError):
+                        ix.live.configuration(bad,ix.qa.read_log(bad),data)
+            with self.assertRaises(ValueError):
+                ix.live.configuration(self.court_log(),ix.qa.read_log(self.court_log()),data)
+
+    def single_log(self):
+        token = "b"*32
+        module = f"LogTemp: Display: M1Binary run={token} md5={'e'*32} bytes=967680 module=UnrealEditor-Doupo.dll"
+        raw = "\n".join(["LogInit: Command Line: -game",
+                         "LogWorld: Bringing World /Game/Doupo/Maps/L_Training.L_Training up for play",
+                         f"LogTemp: Display: M1Origin run={token} role=Game pie=0 game=1 auto=0 assisted=0 "
+                         "replay=0 offscreen=0 map=/Game/Doupo/Maps/L_Training",
+                         module,f"LogTemp: Display: M1Run run={token}",LOAD+" run="+token,
+                         f"LogTemp: Display: M1Sources run={token}",f"LogTemp: Display: M1SourcePolicy run={token}",
+                         "LogTemp: Display: M1Event round=1 id=0 event=Reset action=Idle t=0 real=0 hits=0 damage=0 qi=50 d=550 frame=0",
+                         f"LogTemp: Display: M1Start map=L_Training replay=0 run={token}",
+                         f"LogTemp: Display: M1Ready run={token}","LogExit: Exiting.","Log file closed,"])
+        return raw,module,token
+
+    def test_one_run(self):
+        raw,module,token = self.single_log()
+        self.assertEqual(ix.live.session(raw,ix.qa.read_log(raw))["module"],"UnrealEditor-Doupo.dll")
+        pie = raw.replace("-game","").replace("Game pie=0 game=1","PIE pie=1 game=0").replace(
+            "Maps/L_Training","Maps/UEDPIE_0_L_Training").replace("map=L_Training","map=UEDPIE_0_L_Training")
+        ix.live.session(pie,ix.qa.read_log(pie),pie=True)
+        for old,bad in [(module,""),(module,module+"\n"+module),(module,module.replace(token,"c"*32)),
+                        (LOAD+" run="+token,LOAD+" run="+"a"*32),(LOAD,LOAD+"\n"+LOAD),
+                        ("auto=0","auto=1"),("role=Game","role=AutoPIE"),("assisted=0","assisted=1"),
+                        ("M1Sources run="+token,"M1Sources run="+"a"*32),
+                        ("M1Ready run="+token,"M1Ready run="+"a"*32),
+                        ("Maps/L_Training","Maps/Other"),("bytes=967680","bytes=0"),("event=Reset","event=Hit")]:
+            changed = raw.replace(old,bad)
+            with self.assertRaises(ValueError):
+                ix.live.session(changed,ix.qa.read_log(changed))
+
+    def test_build_pair(self):
+        # 构建与逐场回执仅在内存合成。保留 BOM 和 CRLF，不能用规范化后的文本复算。
+        raw,_,token = self.single_log()
+        raw = "\ufeff"+raw.replace("\n","\r\n").replace("role=Game",
+            "receipt=manual utc=2026-12-27T17:05:46.674Z role=Game").replace(
+            "M1Run run=","M1Run build=unversioned dirty=0 run=")
+        files = {k:"F"*64 for k in ["Doupo.uproject","Source/Doupo/Private/Training/TrainingTelemetry.cpp",
+            "Content/Doupo/Maps/L_Training.umap","Content/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit.umap",
+            "Config/Training/C3/arc.bin","Config/Training/C3/hands.bin","Config/Training/C3/target.bin",
+            "Config/Training/C3/yield.bin"]}
+        files["data/combat_params.json"]=SHA
+        ident = "a"*32
+        record = dict(build=BUILD,module="UnrealEditor-Doupo.dll",md5="E"*32,sha256="D"*64,paramsSHA256=SHA,files=files)
+        cert = dict(record,receipt=ident,run=token,role="Game",unassisted=True)
+        record.update(id=ident,changes=[],target="Editor",paramsMD5=MD5,builtUtc="2026-12-27T17:04:54.4836956Z",
+                      digest=hashlib.sha256(json.dumps(files,separators=(",",":")).encode()).hexdigest().upper())
+        def sign(text):
+            cert.update(logSHA256=hashlib.sha256(text.encode()).hexdigest(),
+                        origin=next(s for s in text.splitlines() if "M1Origin " in s),
+                        sources=next(s for s in text.splitlines() if "M1Sources " in s))
+        def check(text,rt=False):
+            with patch.object(Path,"read_bytes",side_effect=[json.dumps(x).encode() for x in (record,cert)]), \
+                    redirect_stdout(StringIO()):
+                return ix.live.provenance(text,ix.qa.read_log(text),BUILD,dict(sha256=SHA.lower(),md5=MD5.lower()),
+                                          Path("Build-"+ident+".json"),realtime=rt)
+        sign(raw)
+        self.assertEqual(check(raw)[1],record["sha256"])
+        for obj,key,bad in [(record,"changes",[" M config"]),(record,"digest","0"*64),
+                            (record,"builtUtc","2026-12-28T17:04:54Z"),(record,"paramsMD5","0"*32),
+                            (record,"md5","0"*32),(record,"build","0"*40),(cert,"run","c"*32),
+                            (cert,"role","AutoPIE"),(cert,"receipt","c"*32),(cert,"files",{}),
+                            (cert,"origin",""),(cert,"sources",""),(cert,"logSHA256","0"*64)]:
+            with self.subTest(key=key),patch.dict(obj,{key:bad}),self.assertRaises(ValueError):
+                check(raw)
+        with self.assertRaises(ValueError):
+            check(raw.replace("\r\n","\n"))
+        rt = raw.replace("-game",f"-game -M1Realtime -M1Replay -M1Receipt={ident}").replace(
+            "receipt=manual","receipt="+ident).replace("role=Game","role=Realtime").replace(
+            "replay=0","replay=1").replace("unversioned",BUILD)
+        cert.update(role="Realtime",unassisted=False)
+        sign(rt)
+        self.assertEqual(check(rt,True)[0],ident)
+        fixed = rt.replace("-M1Realtime ","").replace("role=Realtime","role=Replay")
+        def fixed_check(text):
+            with patch.object(Path,"read_bytes",return_value=json.dumps(record).encode()):
+                ix.test_build(text,ix.qa.read_log(text),BUILD,dict(sha256=SHA.lower(),md5=MD5.lower()),
+                              Path("Build-"+ident+".json"),"Replay")
+        fixed_check(fixed)
+        for bad in (fixed.replace("M1Sources run="+token,"M1Sources run="+"c"*32),
+                    fixed.replace("role=Replay","role=Game"),fixed.replace("dirty=0","dirty=1")):
+            with self.assertRaises(ValueError):
+                fixed_check(bad)
+        for bad in (rt.replace("e"*32,"d"*32),rt.replace("-M1Receipt="+ident,""),
+                    rt.replace("-M1Receipt="+ident,"-M1Receipt="+"f"*32),
+                    rt.replace("M1Sources ", "M1Asset requested=/Game/Doupo/Unknown\r\nLogTemp: Display: M1Sources ")):
+            sign(bad)
+            with self.assertRaises(ValueError):
+                check(bad,True)
+
     def test_normal_source_only(self):
         raw = self.normal_log()
-        self.assertEqual(ix.player(raw, BUILD), "b"*32)
+        self.assertEqual(ix.player(raw, BUILD,history=True), "b"*32)
         for key,bad in [("fixture=0","fixture=1"),("trial=0","trial=1"),("shading=ready","shading=wait"),
                         ("actual=/Game/Hero","actual=None"),("/Game/Hero","/Game/Trials/Hero"),
                         ("close=0","close=25"),("A_QY_Land","A_QY_Unknown")]:
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                ix.player(raw.replace(key,bad),BUILD)
+                ix.player(raw.replace(key,bad),BUILD,history=True)
         for flag in ("M1Fixture","M1FitA","M1NoShake","M1Replay","M1Clean","M1Side","M1CloseView",
                      "M1Legacy","M1NoFX","M1Unlocked","M1Reach=82","M1Dirty","NullRHI","UseFixedTimeStep"):
             with self.subTest(flag=flag), self.assertRaises(ValueError):
-                ix.player(raw.replace("-game", "-game -"+flag), BUILD)
+                ix.player(raw.replace("-game", "-game -"+flag), BUILD,history=True)
         with self.assertRaises(ValueError):
-            ix.player(raw.replace("replay=0","replay=1"),BUILD)
+            ix.player(raw.replace("replay=0","replay=1"),BUILD,history=True)
 
     def court_log(self):
         # 合成正式路径与 M1 字段，只验证解析、拒收逻辑，不作为实机记录。
@@ -128,7 +251,7 @@ LogTemp: Display: M1Event round=1 id=1 event=Hit action=Punch1 t=0.22 real=0.22 
         raw = self.court_log()
         self.assertEqual(ix.live.court_source(raw,ix.qa.read_log(raw),False,DATA)["sha256"],SHA.lower())
         with self.assertRaises(ValueError):
-            ix.player(raw,BUILD,hill_court=True,params=DATA)  # 单拳不能冒充完整教学
+            ix.player(raw,BUILD,hill_court=True,params=DATA,history=True)  # 单拳不能冒充完整教学
         for old,bad in [(" -game"," -game -M1FitB"),(" -game"," -game -M1C3"),
                         (" -game"," -game -M1Arm=430"),("M1HillCourt ","M1Removed "),
                         ("body=QingYi","body=FitA_v01"),("trial=0","trial=1"),("orbit=180","orbit=210"),
@@ -154,8 +277,8 @@ LogTemp: Display: M1Event round=1 id=1 event=Hit action=Punch1 t=0.22 real=0.22 
                 raw += f"\nLogTemp: Display: M1ArcEvent {key} fit=66 low=66 high=79 alpha=0 sector=1 end=6"
             raw += f"\nLogTemp: Display: M1Event {key} action={move} hits={h} damage={d} qi=50 d=66"
         with redirect_stdout(StringIO()):
-            self.assertEqual(ix.player(raw,BUILD,params=DATA),"b"*32)
-            self.assertEqual(ix.player(raw.replace(LOAD,LOAD+" md5="+MD5),BUILD,params=DATA),"b"*32)
+            self.assertEqual(ix.player(raw,BUILD,params=DATA,history=True),"b"*32)
+            self.assertEqual(ix.player(raw.replace(LOAD,LOAD+" md5="+MD5),BUILD,params=DATA,history=True),"b"*32)
             realtime = raw.replace("-game","-game -M1Trace -M1Replay -M1Realtime -M1Profile").replace("replay=0","replay=1")
             self.assertEqual(ix.live.court_source(realtime,ix.qa.read_log(realtime),True,DATA)["shoulder"],85)
             for old,bad in [(SHA,SHA[:-1]), (MD5,MD5+"a"),(FLAGS,FLAGS.lower()+" "+FLAGS),
@@ -168,9 +291,9 @@ LogTemp: Display: M1Event round=1 id=1 event=Hit action=Punch1 t=0.22 real=0.22 
                             ("build="+BUILD,"build=unversioned"),("dirty=0","dirty=1"),("damage=185","damage=184")]:
                 self.assertIn(old,raw)
                 with self.subTest(bad=bad),self.assertRaises(ValueError):
-                    ix.player(raw.replace(old,bad,1),BUILD,params=DATA)
+                    ix.player(raw.replace(old,bad,1),BUILD,params=DATA,history=True)
             with self.assertRaises(ValueError):
-                ix.player(raw,BUILD,params=DATA.replace(b"\r\n",b"\n"))
+                ix.player(raw,BUILD,params=DATA.replace(b"\r\n",b"\n"),history=True)
 
     def test_integrated_automation(self):
         raw = re.sub(r"(LogInit: Command Line: .*?)-M1Reach=110 .*?-M1Close=0",

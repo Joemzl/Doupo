@@ -83,7 +83,7 @@ def fields(pairs):
 def read_log(text):
     tags = defaultdict(list)
     for i, line in enumerate(text.splitlines(), 1):
-        match = re.search(r"(?:^|Display: )M1(Run|Contact|Start|Event|Lesson|Result|Profile|Timing|Detail|Sample|Assets|Motion|Input|Case|ArcEvent|Arc|HillCourt|SourcePolicy|ContactCase)\b(.*)", line)
+        match = re.search(r"(?:^|Display: )M1(Run|Contact|Start|Event|Lesson|Result|Profile|Timing|Detail|Sample|Assets|Motion|Input|Case|ArcEvent|Arc|HillCourt|SourcePolicy|ContactCase|Walk|Binary)\b(.*)", line)
         if not match:
             continue
         tag, body = match.groups()

@@ -28,13 +28,13 @@ class Realtime(unittest.TestCase):
 
     def test_pair(self):
         with redirect_stdout(StringIO()):
-            self.assertEqual(live.audit(ROOT, BUILD), [])
+            self.assertEqual(live.audit(ROOT, BUILD,history=True), [])
 
     def test_smoke(self):
         if not SMOKE:
             self.skipTest("未传开发样例")
         with redirect_stdout(StringIO()):
-            errors = live.audit(SMOKE, "d10083557b03e5ef44d922a87a56cb99ba0ae927")
+            errors = live.audit(SMOKE, "d10083557b03e5ef44d922a87a56cb99ba0ae927",history=True)
         self.assertEqual(len(errors), 2, errors)
         self.assertTrue(any("dirty" in e for e in errors))
         self.assertTrue(any("缺 30" in e for e in errors))
@@ -65,6 +65,38 @@ class Realtime(unittest.TestCase):
             tags["engine"][0] += " "+flag
             with self.subTest(flag=flag), self.assertRaises(ValueError):
                 live.realtime(tags, 60)
+
+    def test_realtime_walk(self):
+        tags = deepcopy(self.tags)
+        tags["HillCourt"] = [live.NEAR.copy()]
+        tags["Walk"] = [dict(run=self.token,realtime="1",begin="1.400",end="2.150")]
+        self.assertEqual(live.walk_end(tags),2.15)
+        with self.assertRaises(ValueError):
+            live.walk_end(dict(tags,HillCourt=[]))
+        times = (1.39,1.40,2.10,2.149,2.15,2.25,2.65)
+        for end,expected in [(2.15,[0,1,1,1,0,0,0]),(2.10,[0,1,0,0,0,0,0])]:
+            keys = list(live.inputs(times,end=end))
+            self.assertEqual([v[0] for v in keys],expected)
+            self.assertTrue(keys[5][5])
+            self.assertEqual(keys[6][4],3)
+        for bad in ([],tags["Walk"]*2,*([dict(tags["Walk"][0],**change)] for change in
+                    (dict(run="a"*32),dict(realtime="0"),dict(begin="1.401"),dict(end="2.100"),
+                     dict(_line=tags["Sample"][0]["_line"]+1)))):
+            with self.assertRaises(ValueError):
+                live.walk_end(dict(tags,Walk=bad))
+        live.qa.verify_trace(tags,tags["Run"][0],60)
+        with self.assertRaisesRegex(ValueError,"输入或时刻错"):
+            live.verify_inputs(tags,self.sim)
+        for s,v in zip(tags["Sample"],self.sim,strict=True):
+            if 2.10<=float(v["at"])+.00001<2.15:
+                s["keys"] = (1,*s["keys"][1:])
+        live.verify_inputs(tags,self.sim)
+        tags["engine"] = [tags["engine"][0].replace("-m1realtime","-usefixedtimestep")]
+        tags["Run"][0]["fixed"]="1"
+        with self.assertRaises(ValueError):
+            live.walk_end(tags)
+        tags["Walk"][0].update(realtime="0",end="2.100")
+        self.assertEqual(live.walk_end(tags),2.10)
 
     def test_pressed_and_held(self):
         for f, key, bad in [(35, "input", "(0,1,0,0,0,0,0,0)"), (49, "yaw", "-90"),
