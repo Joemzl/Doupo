@@ -295,7 +295,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
         {
             const int Case=Frame/(3*Span), K=Frame%(3*Span);
             const double T=K*Dt;
-            MotionFrames=(Veil ? 11 : 5)*3*Span;
+            MotionFrames=(Veil ? 12 : 5)*3*Span;
             if (Frame>=MotionFrames) return In;
             if (K==0)
             {
@@ -342,6 +342,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
                 if (Case==8 && K==3*Hz) { In.Dodge=true; In.Forward=-1; }
                 if (Case==9 && K==3*Hz) In.Reset=true;
                 if (Case==10 && K==3*Hz) { In.Lock=true; In.Attack=EMove::Burst; }
+                if (Case==11 && K==3*Hz) { In.Yaw=174.; In.Attack=EMove::Burst; }
                 if (Case==0 && T>=3. && T<4.) In.Yaw=70.*Dt;
             }
             else if (Case==2) In.Lock=K==4*Hz;
@@ -766,6 +767,17 @@ void ATrainingPawn::CheckMotion(double Dt)
                 Frame,Loop.Round,Loop.Id,*Reject.ToString(),Loop.Qi,Loop.Regen,Loop.PullCD,Loop.Hits,Loop.Chains,AuditErrors);
         return;
     }
+    if (Veil && Study && FParse::Param(FCommandLine::Get(),TEXT("M1HoldProof")))
+    {
+        const int Case=Slot/3;
+        const double Age=2.*(Frame%(3*Span))/Span;
+        const bool Hit=Loop.Events.ContainsByPredicate([](const FCue& C){return C.Kind=="Hit";});
+        if ((Case==7 || Case==8) && Age>=2.9 && Age<=4. && VeilAmount<.999) ++AuditErrors;
+        if (Hit && (VeilAmount>0. || Dummy->GetMaterial(0)!=SolidPost)) ++AuditErrors;
+        if (Hit || ((Case==7 || Case==8) && Age==4.))
+            UE_LOG(LogTemp,Display,TEXT("M1VeilCheck frame=%d case=%d hit=%d lock=%d fade=%.3f errors=%d"),
+                Frame,Case,Hit,Loop.Camera.Locked,VeilAmount,AuditErrors);
+    }
     if (Frame%Span!=Span-1) return;
     if (Study)
     {
@@ -789,7 +801,8 @@ void ATrainingPawn::CheckMotion(double Dt)
             const bool ExpectedLock=Case==3 || (Case==1 && Slot%3>0) || (Case==2 && Slot%3==2);
             if (Loop.Airborne || Loop.Camera.Locked!=(ExpectedLock || (Case==10 && Slot%3>0)) ||
                 Loop.Round!=Case+1+int(Case>9 || (Case==9 && Slot%3>0))) ++AuditErrors;
-            if (Case==10 && Slot%3==2 && Loop.Hits!=1) ++AuditErrors;
+            if ((Case==10 || Case==11) && Slot%3==2 && Loop.Hits!=1) ++AuditErrors;
+            if ((Case==7 || Case==8) && Loop.Hits) ++AuditErrors;
             if (Veil && (Case==5 || Loop.Camera.Locked || (Case==9 && Slot%3>0)) && VeilAmount>0.) ++AuditErrors;
             if ((Case<2 || Case==4) && Span==120 &&
                 FVector::Dist2D(Loop.P,FVector(68.166,-254.989,0))>.01) ++AuditErrors;

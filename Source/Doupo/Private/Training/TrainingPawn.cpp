@@ -229,12 +229,17 @@ void ATrainingPawn::UpdatePostVisibility(double Delta,bool Reset)
         const double Radius=VeilAmount>0. ? 18. : 14.;
         return Hit.Z>0. && Hit.Z<160. && Hit.SizeSquared2D()<Radius*Radius;
     };
-    const bool Hidden=!Reset && !Loop.Camera.Locked && Loop.Stage==EStage::Ready &&
-        Occluded(TEXT("pelvis")) && Occluded(TEXT("spine_02"));
+    // Preserve an established silhouette through a back-facing whiff
+    // or a blocked roll. Never initiate a fade during an action.
+    const bool Hit=Loop.Events.ContainsByPredicate([](const FCue& C){return C.Kind=="Hit";});
+    const bool Continue=VeilAmount>0. && BlockedTime>=.25-1.e-6 &&
+        (Loop.Move==EMove::Dodge || (Loop.Facing | (Loop.T-Loop.P))<=0.);
+    const bool Hidden=!Reset && !Hit && !Loop.Camera.Locked &&
+        (Loop.Stage==EStage::Ready || Continue) && Occluded(TEXT("pelvis")) && Occluded(TEXT("spine_02"));
     BlockedTime=Hidden ? BlockedTime+Delta : 0.;
     const bool Fade=BlockedTime>=.25-1.e-6;
     const double Prev=VeilAmount;
-    VeilAmount=Reset ? 0. : FMath::Clamp(Prev+(Fade ? Delta/.12 : -Delta/.10),0.,1.);
+    VeilAmount=(Reset || Hit) ? 0. : FMath::Clamp(Prev+(Fade ? Delta/.12 : -Delta/.10),0.,1.);
     if (VeilAmount<1.e-6) VeilAmount=0.;
     if (VeilAmount>0. && Prev==0.)
     {
@@ -896,7 +901,8 @@ void ATrainingPawn::Capture(double Delta)
             const int Case=Slot/3;
             const double Age=T+2.*(Slot%3);
             Snap=(Veil && ((Age>=1.65 && Age<=2.30) || (Age>=2.92 && Age<3.35) ||
-                  (Case==4 && Age>4.3 && Age<4.7))) || Frame%10==0 || Frame%MotionSpan==MotionSpan-1 ||
+                  (Case==4 && Age>4.3 && Age<4.7) ||
+                  ((Case==7 || Case==8 || Case==11) && Age>=3.35 && Age<=4.20))) || Frame%10==0 || Frame%MotionSpan==MotionSpan-1 ||
                 (Case<2 && ((Age>=1.62 && Age<2.10) || (Age>=3. && Age<3.50))) ||
                 (Case==2 && Age>=4. && Age<4.50) || (Case==3 && Age>=.3 && Age<2.10);
         }
