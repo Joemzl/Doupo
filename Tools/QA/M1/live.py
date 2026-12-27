@@ -1,6 +1,7 @@
 """QA-02 只读核对 CL-12 Realtime 游戏窗口自动回放（167e22f 起）。
 
 python -X utf8 -B Tools/QA/M1/live.py <单批目录> --build <40 位候选提交>
+后山集成版追加 --hill-court，强制核对 JSON、生效参数、实装来源与终点。旧样本仅复核时钟及回放。
 每档各一套 Realtime-档位-32位场次号.log/.csv/.json/.mp4。忽略轮转日志。
 依赖 ffprobe、OpenCV、NumPy。只用日志、影片和既有规则复算，不运行客户端。
 退出 0 仅说明双档数据自洽。打印的 SHA256 用于后续比对，不能证明二进制来源。
@@ -27,6 +28,100 @@ COLUMNS = "video_index frame round game_start delta wall present pts_90k".split(
 def rows(text, name):
     return [qa.fields(re.findall(r"(\w+)=(\S+)", line))
             for line in re.findall(r"LogTemp: Display: M1"+name+r" (.*)", text)]
+
+
+TAKES = set("""Idle Run Dodge Punch1 Punch2 Punch3 Pull Burst DodgeBack DodgeLeft DodgeRight
+Jump Land AirPunch1 AirPunch2 AirPunch3 AirPull AirBurst DodgeBackSettle RunStart RunLeftStart
+RunRightStart RunBackStart RunStop RunLeftStop RunRightStop RunBackStop RunLeft RunRight RunBack""".split())
+
+
+BANDS = (66,79,82,92,95,105,106,107,108)
+
+
+def source(raw, trial, *, court=False):
+    """独立核实装载路径，不能只看命令行。普通入口也必须有来源。"""
+    src = one(rows(raw,"Sources"),"M1Sources")
+    require(src["fixture"]=="0" and src["trial"]==str(int(trial)) and src["short"]=="0"
+            and src["takes"]=="30", "替身、试装或取段混用")
+    loaded = [s for s in rows(raw,"Asset") if "requested" in s]
+    actual = set()
+    for item in loaded:
+        package = item["requested"]
+        require(item["actual"]==package+"."+package.rsplit("/",1)[-1], "资产缺失或替换 "+package)
+        actual.add(item["actual"])
+    require(src["skin"] in actual and src["target"] in actual
+            and src["target"]==src["court"]+"/SM_TrainingTarget.SM_TrainingTarget", "角色或木桩来源缺失")
+    takes = [p for p in actual if "/A_QY_" in p]
+    if court:
+        folder = "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/"
+        require(src["skin"]==folder+"SK_XiaoYan_Teen_QingYi.SK_XiaoYan_Teen_QingYi"
+                and src["court"]=="/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit"
+                and all(p.startswith(folder) for p in takes), "正式青衣或场景来源不符")
+        arcs = {f"A_QY_Arc{i}_{d:03}" for i in (1,2,3) for d in BANDS}
+        extra = [p for p in takes if "/A_QY_Arc" in p]
+        require(len(extra)==27 and {p.rsplit("/",1)[1].split(".")[0] for p in extra}==arcs,
+                "缺九档三拳实装动作")
+        takes = [p for p in takes if p not in extra]
+    require(len(takes)==30 and {p.rsplit("/",1)[-1].split(".")[0][5:] for p in takes}==TAKES,
+            "三十段实装来源不全")
+    if trial:
+        folder = "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/"
+        require(src["skin"]==folder+"SK_QY_FitA.SK_QY_FitA" and all(p.startswith(folder) for p in takes),
+                "试身错版或混用动作")
+    else:
+        require(all(not re.search(r"/trials/|fit[ab]|/saved/",p,re.I) for p in actual),
+                "普通入口载入试件")
+    return src
+
+
+def contacts(raw, tags):
+    """依 TrainingContact.h 的掌面位与五指位，从终点掩码复算，扫掠不能替代实触。"""
+    punches = [e for e in tags["Event"] if e["event"] in ("Hit","Miss") and e["action"].startswith("Punch")]
+    require(punches, "缺徒手结算")
+    for e,r in zip(punches,rows(raw,"ArcEvent"),strict=True):
+        require((e["frame"],e["round"],e["id"],e["event"])==
+                (int(r["frame"]),int(r["round"]),int(r["id"]),r["event"]), "拳面记录错轮或错帧")
+        for k in ("t","real"):
+            close(r[k],e[k],.000001)
+        lo,hi = int(r["low"]),int(r["high"])
+        require((lo,hi) in zip(BANDS,BANDS[1:]), "插值档位不相邻")
+        distance = float(r["fit"])
+        require(math.isfinite(distance) and 0<=float(r["alpha"])<=1, "无效插值")
+        close(lo+float(r["alpha"])*(hi-lo),max(66,min(distance,108)),.00006)
+        end = int(r["end"])
+        require(0<=end<64 and r["sector"] in ("0","1"), "实触掩码错误")
+        hit = r["sector"]=="1" and bool(end&1 or end.bit_count()>=2)
+        require(hit==(e["event"]=="Hit"), f"f{e['frame']} 徒手终点与命中不符")
+
+
+def court_source(raw, tags, replay):
+    cmd = one(tags["engine"],"启动行")
+    allowed = {"trace"}
+    if replay:
+        allowed.update(("replay","realtime","profile","volume=0"))
+    require(all(v in allowed or re.fullmatch(r"(build|runid|branch)=\S+",v)
+                for v in re.findall(r"(?:^|\s)-m1(\S+)",cmd))
+            and not re.search(r"(?:^|\s)-(?:fit[ab]|c3)\b",cmd)
+            and not re.search(r"Display: M1(?:Trial\b|(?:Arc|Asset|Sources) .*(?:fit[ab]|[/\\]saved[/\\]))",raw,re.I),
+            "混入试装、辅助开关或参数覆盖")
+    cfg = one(rows(raw,"HillCourt"),"后山独立配置")
+    require(cfg["source"]=="json","未读后山 JSON")
+    close(cfg["lesson"],140)
+    start,ready = one(tags["Start"],"地图"),one(rows(raw,"Ready"),"就绪")
+    require(start["replay"]==ready["replay"]==str(int(replay)) and ready["shading"]=="ready",
+            "回放来源或流送状态错误")
+    qa.check_setup(tags)
+    close(start["shoulder"],85)
+    for k,v in dict(reach=110,stop=66,shoulder=85,free=430,lock=485,height=140,
+                    close=25,orbit=180,inputFov=68).items():
+        close(ready[k],v)
+    source(raw,False,court=True)
+    motion = one(rows(raw,"MotionC3"),"后撤与跳跃动作")
+    require(all(motion[k]==v for k,v in dict(back="18",settle="13",jump="34",land="13",static="1").items()),
+            "后撤、回架或跳跃动作与 C3 不符")
+    arc = one(rows(raw,"Arc"),"实触动作链")
+    require(arc["clips"]=="27" and arc["yield66"]=="1","实触链或贴身三段缺失")
+    contacts(raw,tags)
 
 
 def identity(tags, hz, token, build):
@@ -241,7 +336,7 @@ def report(tags, rec, table):
               f" 战斗/真实 {e['t']}/{e['real']}s 局末 {s['t']}/{s['real']}s")
 
 
-def examine(base, hz, token, build, errors):
+def examine(base, hz, token, build, errors, *, hill_court=False):
     raw = base.with_suffix(".log").read_text(encoding="utf-8-sig")
     tags = qa.read_log(raw)
     sim, views = rows(raw, "Realtime"), rows(raw, "Video")
@@ -255,6 +350,10 @@ def examine(base, hz, token, build, errors):
 
     check("版本", identity, tags, hz, token, build)
     check("采集方式", realtime, tags, hz)
+    if hill_court or re.search(r"Display: M1(?:HillCourt|Trial|Arc|Sources)\b| -m1fit[ab]\b",raw,re.I):
+        check("后山实装来源与拳面", court_source, raw, tags, True)
+    else:
+        print("  历史回放未核后山独立配置和实触链")
     check("帧序与墙钟", validate_clocks, tags, sim, views, hz)
     check("输入与四局", gameplay, tags, sim, hz)
     if "M1Audio " in raw:
@@ -301,7 +400,7 @@ def discover(paths, errors):
             yield hz, token, paths
 
 
-def audit(root, build):
+def audit(root, build, *, hill_court=False):
     require(re.fullmatch("[a-f0-9]{40}", build), "需完整 40 位候选提交")
     errors, configs, hashes = [], [], set()
     for hz, token, paths in discover(root.iterdir(), errors):
@@ -313,7 +412,7 @@ def audit(root, build):
                 if sha in hashes:
                     errors.append(f"{hz} 跨档重复文件 {kind}")
                 hashes.add(sha)
-            configs.append(examine(paths["log"].with_suffix(""), hz, token, build, errors))
+            configs.append(examine(paths["log"].with_suffix(""), hz, token, build, errors, hill_court=hill_court))
         except (ValueError, KeyError, IndexError, TypeError, ArithmeticError, OSError) as ex:
             errors.append(f"{hz} 套件不完整或格式错误 {ex}")
     if len(configs) == 2 and configs[0] != configs[1]:
@@ -325,9 +424,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--build", required=True)
+    parser.add_argument("--hill-court", action="store_true")
     args = parser.parse_args()
     try:
-        issues = audit(args.root, args.build)
+        issues = audit(args.root, args.build, hill_court=args.hill_court)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     for issue in issues:

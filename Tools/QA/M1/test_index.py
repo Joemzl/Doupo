@@ -38,7 +38,7 @@ class Index(unittest.TestCase):
             with self.subTest(src=src), self.assertRaises(ValueError):
                 ix.entry(self.auto.replace(src,bad), BUILD, False)
 
-    def test_normal_source_only(self):
+    def normal_log(self):
         # 合成入口只验字段，不能当作实机。非回放的内部 GUID 独立生成。
         raw = f"""LogInit: Command Line: -game -M1Build={BUILD} -M1RunId={'a'*32} -M1Branch=play -M1Reach=110 -M1Stop=66
 LogTemp: Display: M1Run build={BUILD} dirty=0 fixed=0 nullrhi=0 branch=play run={'b'*32}
@@ -50,8 +50,12 @@ LogTemp: Display: M1Ready streamWait=1 replay=0 shading=ready reach=110 stop=66 
 LogTemp: Display: M1Sources fixture=0 trial=0 short=0 takes=30 skin=/Game/Hero.Hero target=/Game/Court/SM_TrainingTarget.SM_TrainingTarget court=/Game/Court
 LogExit: Exiting.
 Log file closed,"""
-        for package in ["/Game/Hero","/Game/Court/SM_TrainingTarget"]+[f"/Game/A_QY_{i}" for i in ix.fit.TAKES]:
+        for package in ["/Game/Hero","/Game/Court/SM_TrainingTarget"]+[f"/Game/A_QY_{i}" for i in ix.live.TAKES]:
             raw = f"LogTemp: Display: M1Asset requested={package} actual={package}.{package.split('/')[-1]}\n"+raw
+        return raw
+
+    def test_normal_source_only(self):
+        raw = self.normal_log()
         self.assertEqual(ix.player(raw, BUILD), "b"*32)
         for key,bad in [("fixture=0","fixture=1"),("trial=0","trial=1"),("shading=ready","shading=wait"),
                         ("actual=/Game/Hero","actual=None"),("/Game/Hero","/Game/Trials/Hero"),
@@ -64,6 +68,39 @@ Log file closed,"""
                 ix.player(raw.replace("-game", "-game -"+flag), BUILD)
         with self.assertRaises(ValueError):
             ix.player(raw.replace("replay=0","replay=1"),BUILD)
+
+    def test_court_source(self):
+        # 合成正式路径与 M1 字段，只验证解析、拒收逻辑，不作为实机记录。
+        root = "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/"
+        raw = (self.normal_log().replace(" -M1Reach=110 -M1Stop=66","")
+               .replace("shoulder=45","shoulder=85").replace("free=480 lock=580 height=170 close=0",
+                   "free=430 lock=485 height=140 close=25 orbit=180 inputFov=68")
+               .replace("/Game/Hero",root+"SK_XiaoYan_Teen_QingYi").replace(".Hero",".SK_XiaoYan_Teen_QingYi")
+               .replace("/Game/A_QY_",root+"A_QY_")
+               .replace("/Game/Court","/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit"))
+        for i in (1,2,3):
+            for d in ix.live.BANDS:
+                name = f"A_QY_Arc{i}_{d:03}"
+                raw += f"\nLogTemp: Display: M1Asset requested={root}{name} actual={root}{name}.{name}"
+        raw += """
+LogTemp: Display: M1HillCourt source=json lesson=140.00
+LogTemp: Display: M1MotionC3 back=18 settle=13 jump=34 land=13 static=1
+LogTemp: Display: M1Arc clips=27 body=QingYi query=Hand02 post=UE03 yield66=1
+LogTemp: Display: M1ArcEvent frame=12 round=1 id=1 event=Hit fit=66 low=66 high=79 alpha=0 sector=1 end=1 swept=0 t=0.22 real=0.22
+LogTemp: Display: M1Event round=1 id=1 event=Hit action=Punch1 t=0.22 real=0.22 hits=1 damage=25 qi=58.66 d=66 frame=12"""
+        ix.live.court_source(raw,ix.qa.read_log(raw),False)
+        with self.assertRaises(ValueError):
+            ix.player(raw,BUILD,hill_court=True)  # 单拳不能冒充完整教学
+        for old,bad in [(" -game"," -game -M1FitB"),(" -game"," -game -M1C3"),
+                        (" -game"," -game -M1Arm=430"),("M1HillCourt ","M1Removed "),
+                        ("body=QingYi","body=FitA_v01"),("trial=0","trial=1"),("orbit=180","orbit=210"),
+                        ("free=430","free=480"),("lesson=140","lesson=108"),("yield66=1","yield66=0"),
+                        ("back=18","back=16"),("jump=34","jump=32"),
+                        ("A_QY_Arc3_066","A_QY_Arc3_079"),("body=QingYi","body=../Saved/Temp")]:
+            bad_raw = raw.replace(old,bad)
+            self.assertNotEqual(raw,bad_raw)
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                ix.live.court_source(bad_raw,ix.qa.read_log(bad_raw),False)
 
     def test_replay(self):
         for frame,key,bad in [(276,"input","(0,0,0,0,0,0,0,0)"),(279,"face","(0,1)"),
