@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$Wear, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$NearTrial, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -53,6 +53,10 @@ if ($FitB) {
         }
     }
     $Tune += '-M1FitB'
+}
+if ($NearTrial) {
+    if (!$Study -or !$FitB -or $StaticTest) { throw 'NearTrial requires a moving B study.' }
+    $Tune += '-M1NearTrial'
 }
 if ($ContactShots) {
     if (!$FitB -or !$Study -or $Wear -or $Footwork -or $Mode -notin 'Court','Motion') { throw 'ContactShots requires -Study -FitB and Court or Motion.' }
@@ -97,6 +101,18 @@ if ($Study) {
     $Tune += '-M1Study'
 }
 if ($Short -and !$FitA) { throw 'Short studies require the FitA skeleton.' }
+if ($Circle) {
+    if (!$FitB) { throw 'Circle requires FitB.' }
+    $Steps = Get-Content -LiteralPath "$Root/Saved/FitA/ue_circle.json" -Raw | ConvertFrom-Json
+    $Sub = 'Content/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v01'
+    foreach ($Clip in 'R066','L066','R108','L108') {
+        $Name = "A_QY_Circle$Clip"
+        if ((Get-FileHash -LiteralPath "$Root/Saved/FitA/$Sub/$Name.uasset").Hash -ne $Steps.packages.$Name) {
+            throw "Circle package mismatch $Name"
+        }
+    }
+    $Tune += '-M1Circle'
+}
 if ($Footwork) {
     if (!$Study -or !$Arc) { throw 'Footwork requires -Study -Arc.' }
     $Tune += @('-M1Footwork','-M1TravelTrace')
@@ -260,7 +276,7 @@ if ($Mode -in 'Court','Shots','Movie','MotionMovie','Audit','Rocks','Hits','Chec
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
     $Expected = if ($Mode -eq 'Court') { 6 } elseif ($Mode -eq 'MotionMovie') { 78*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
     if ($Study -and $Mode -eq 'MotionMovie') {
-        $Expected = if ($Wear) { 32*$FPS } elseif ($Footwork) { 8*$FPS } elseif ($C3) { 54*$FPS } else { 30*$FPS }
+        $Expected = if ($Wear) { 32*$FPS } elseif ($Footwork) { (8+4*[int]$Circle.IsPresent)*$FPS } elseif ($C3) { 54*$FPS } else { 30*$FPS }
     }
     if ($Study -and $Mode -eq 'Court') {
         $Expected = @(Select-String -LiteralPath $Log -Pattern 'Display: M1Shot frame=').Count

@@ -32,6 +32,7 @@ struct FFraming
 {
     bool Legacy = true;
     int StaticTest = 0;
+    bool CloseTrial = false;
     double FreeArm = 320, LockArm = 315, Height = 119, BasePitch = -11;
     double FarAngle = 14, CloseAngle = 60, Fov = 68;
 };
@@ -75,7 +76,9 @@ struct FGuide
 {
     ELesson Step = ELesson::Approach;
     int32 Punches = 0;
-    bool RetreatBlocked = false;
+    bool RetreatBlocked = false, ApproachBlocked = false;
+    double BlockedWalkSeconds=0;
+    int Bypass=0;
     double LessonDistance = 140;
     bool Walked = false, Turned = false, Dodged = false;
     FString Hint;
@@ -106,6 +109,8 @@ struct FLoop
     EDodgeDir DodgeDir = EDodgeDir::Forward;
     double DodgeBlockedAt = -1, SettleAt = -1;
     bool MotionC3 = false;
+    // Read by presentation only. Resolve remains the sole gameplay advance.
+    double FootTravel = 0;
     double DodgeStarted = 0, DodgeRoom = 0, AnticipateStop = -1;
     bool DodgePlanted = false, DodgePushed = false;
     FVector DodgeOrigin = FVector::ZeroVector;

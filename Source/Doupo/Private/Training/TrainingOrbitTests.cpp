@@ -35,6 +35,51 @@ bool FTrainingOrbitControl::RunTest(const FString& Parameters)
                 In={In.Forward,In.Right};
             }
         };
+        if (Limit==180)
+        {
+            for (int Sign : {1,-1})
+            {
+                S.Reset();
+                FInput Toggle,Strafe,Go,Lock;
+                Toggle.Mode=true;
+                Lock.Lock=true;
+                Strafe.Right=Sign;
+                Go.Forward=1;
+                Play(Dt,Toggle);
+                Play(2./3,Strafe);
+                Play(7./6,Go);
+                Play(Dt,Lock);
+                Play(Dt,Toggle);
+                Play(1.5,Go);
+                const auto Stuck=S;
+                Play(1.,Go);
+                UE_LOG(LogTemp,Display,TEXT("M1Approach hz=%d side=%d p=(%.3f,%.3f) d=%.3f blocked=%d drift=%.4f"),
+                    Hz,Sign,S.P.X,S.P.Y,S.Distance(),S.Guide.ApproachBlocked,(S.P-Stuck.P).Size2D());
+                TestTrue(TEXT("blocked advance suggests side step"),S.Guide.ApproachBlocked && S.Camera.Locked);
+                if (Sign==1) TestTrue(TEXT("right rock reproduction"),FMath::Abs(S.Distance()-396.58)<1.);
+                TestTrue(TEXT("A is clear on both approaches"),S.Guide.Bypass==-1);
+                if (Sign<0)
+                {
+                    Strafe.Right=1;
+                    Play(.5,Strafe);
+                    Play(.6,Go);
+                    TestTrue(TEXT("blocked D cannot clear advice"),S.Guide.ApproachBlocked);
+                }
+                Strafe.Right=-1;
+                Play(.5,Strafe);
+                Play(1.5,Go);
+                UE_LOG(LogTemp,Display,TEXT("M1ApproachExit hz=%d side=%d d=%.3f blocked=%d step=%d"),
+                    Hz,Sign,S.Distance(),S.Guide.ApproachBlocked,int(S.Guide.Step));
+                TestTrue(TEXT("detour clears bad approach"),!S.Guide.ApproachBlocked && S.Guide.Step==ELesson::Punch);
+                S=Stuck;
+                Play(Dt,Toggle);
+                TestFalse(TEXT("H clears blocked advice"),S.Guide.ApproachBlocked);
+                S=Stuck;
+                S.Reset();
+                Play(.4,Go);
+                TestFalse(TEXT("clear walk after F5"),S.Guide.ApproachBlocked);
+            }
+        }
         const double Edge=S.Rules.Speed/FMath::DegreesToRadians(double(Limit));
         for (double D : {66.,108.,Edge-.01,Edge+.01,220.})
         for (int Side : {-1,1})

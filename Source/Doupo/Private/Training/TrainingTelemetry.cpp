@@ -39,11 +39,11 @@ void ATrainingPawn::LogProjection() const
     const bool Projected = PC->ProjectWorldLocationToScreen(Top,Check);
     const auto& POV = PC->PlayerCameraManager->GetCameraCacheView();
     const auto Axis = POV.AspectRatioAxisConstraint.Get(Local->AspectRatioAxisConstraint.GetValue());
-    UE_LOG(LogTemp,Display,TEXT("M1Projection frame=%d width=%d height=%d axis=%d input=%.3f aspect=%.6f horizontal=%.4f vertical=%.4f yaw=%.4f post=(%.2f,%.2f) palm=(%.2f,%.2f) delta=%.4f"),
+    UE_LOG(LogTemp,Display,TEXT("M1Projection frame=%d width=%d height=%d axis=%d input=%.3f aspect=%.6f horizontal=%.4f vertical=%.4f yaw=%.4f post=(%.2f,%.2f) palm=(%.2f,%.2f) delta=%.4f near=%.3f"),
         Frame-1,Rect.Width(),Rect.Height(),int(Axis),POV.FOV,POV.AspectRatio,
         2.*FMath::RadiansToDegrees(FMath::Atan(1./Data.ProjectionMatrix.M[0][0])),
         2.*FMath::RadiansToDegrees(FMath::Atan(1./Data.ProjectionMatrix.M[1][1])),
-        POV.Rotation.Yaw,Target.X,Target.Y,Hand.X,Hand.Y,Projected ? FVector2D::Distance(Check,Target) : -1.);
+        POV.Rotation.Yaw,Target.X,Target.Y,Hand.X,Hand.Y,Projected ? FVector2D::Distance(Check,Target) : -1.,POV.PerspectiveNearClipPlane);
 }
 
 void ATrainingPawn::LogRun()
@@ -98,7 +98,7 @@ void ATrainingPawn::LogSample(const FInput& Input)
         // actual skinned LOD0 boot triangles against the unchanged post, never
         // a projected overlap, and never feed these measurements into Resolve.
         if (Study && Loop.FistGeometry && Replay && FParse::Param(FCommandLine::Get(),TEXT("M1Soles")) &&
-            (StepReview || Loop.Round==8 || Loop.Round==9 || (Loop.Round>=16 && Loop.Round!=27)))
+            (StepReview || BodyReview || Loop.Round==8 || Loop.Round==9 || (Loop.Round>=16 && Loop.Round!=27)))
         {
             auto* Mesh=Body->GetSkeletalMeshRenderData();
             auto* Weights=Body->GetSkinWeightBuffer(0);
@@ -168,7 +168,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
     {
         static constexpr int Distances[] = {550,220,170,108,66,66,550,66,66,108,108,108,550,550,140};
         const bool ContactShots=FParse::Param(FCommandLine::Get(),TEXT("M1ContactShots"));
-        const int Slots=ContactShots ? 35 : BodyReview ? 16 : StepReview ? 4 : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
+        const int Slots=ContactShots ? 35 : BodyReview ? 16 : StepReview ? (Circles[0] ? 6 : 4) : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
         MotionFrames=Slots*Span;
         if (Slot>=Slots) return In;
         if (Tick==0)
@@ -187,7 +187,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
             if (Slot==17 || Slot==19 || Slot==20) Loop.P.Y=-92;
             if (Slot==18) { Loop.P={-90,-115,0}; Loop.T={75,105,0}; Loop.Facing=(Loop.T-Loop.P).GetSafeNormal(); Loop.Camera.Yaw=Loop.Facing.Rotation().Yaw; }
             if (Slot==21 || Slot==22) Loop.P.Y=-73;
-            if (Slot==13) { Loop.P = {-50,-270,0}; Loop.T = {-50,180,0}; Loop.Camera.Yaw = 90; Loop.Facing = FVector(0,1,0); }
+            if (Slot==13 && !BodyReview) { Loop.P = {-50,-270,0}; Loop.T = {-50,180,0}; Loop.Camera.Yaw = 90; Loop.Facing = FVector(0,1,0); }
             if (ContactShots && Slot>=27)
             {
                 Loop.P.Y=Loop.T.Y+134;
@@ -207,7 +207,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
             if (StepReview)
             {
                 Loop.T=Slot==3 ? FVector(-50,130,0) : FVector::ZeroVector;
-                Loop.P=Loop.T+FVector(0,Slot==2 ? 220 : 66,0);
+                Loop.P=Loop.T+FVector(0,Slot==2 ? 220 : Slot>=4 ? 108 : 66,0);
             }
             Loop.Camera.Follow = Loop.P;
             Loop.Camera.Update(Loop.P,Loop.T,0,0,0,Loop.Shoulder);
@@ -267,7 +267,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
         {
             const double T=Tick*Dt;
             In.Lock=Tick==0 || (Slot==2 && AtTime(1.4));
-            if (Slot<2 && T>=.2 && T<1.8) In.Right=Slot ? -1 : 1;
+            if ((Slot<2 || Slot>=4) && T>=.2 && T<1.8) In.Right=Slot%2 ? -1 : 1;
             if (Slot==2 && T>=.1 && T<1.6)
             {
                 In.Right=T<.95 ? 1 : -1;

@@ -306,6 +306,22 @@ void ATrainingPawn::PrepareScene()
             UseCloseStudy = Found==15;
             UE_LOG(LogTemp,Display,TEXT("M1CloseStudy valid=%d enabled=%d"),Found,UseCloseStudy);
         }
+        if (WearB && FParse::Param(FCommandLine::Get(),TEXT("M1Circle")))
+        {
+            const TCHAR* Steps[]={TEXT("A_QY_CircleR066"),TEXT("A_QY_CircleL066"),
+                TEXT("A_QY_CircleR108"),TEXT("A_QY_CircleL108")};
+            for (int I=0; I<4; ++I)
+            {
+                auto* Clip=TrainingAsset<UAnimSequence>(Alternate,Steps[I]);
+                if (!Conforms(Clip,I<2 ? .50 : .40,I<2 ? 31 : 25))
+                {
+                    FailEntry(ETrainingEntry::Character);
+                    return;
+                }
+                Circles[I]=Clip;
+            }
+            UE_LOG(LogTemp,Display,TEXT("M1Circle clips=4 source=14bbe0b"));
+        }
         if (Official || !FParse::Param(FCommandLine::Get(),TEXT("M1NoTravel")))
         {
             const TCHAR* Directions[] = {TEXT(""),TEXT("Left"),TEXT("Right"),TEXT("Back")};

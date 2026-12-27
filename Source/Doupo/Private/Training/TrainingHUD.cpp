@@ -99,6 +99,13 @@ FString Objective(const Doupo::Training::FLoop& S)
             return TEXT("轻移鼠标，或按 Tab 锁定木桩");
         if (!G.Walked && Distance<=G.LessonDistance+.0001)
             return S.Camera.Locked ? TEXT("按 A 或 D 侧移一步") : TEXT("按 A 或 D 侧移一步，转向木桩");
+        if (G.ApproachBlocked)
+        {
+            if (!S.Camera.Locked) return TEXT("按 Tab 锁定，再侧移绕开岩石");
+            if (G.Bypass<0) return TEXT("前路受阻，按 A 向左绕开岩石");
+            if (G.Bypass>0) return TEXT("前路受阻，按 D 向右绕开岩石");
+            return TEXT("前路受阻，先退一步再侧移");
+        }
         if (S.Camera.Locked) return FString::Printf(TEXT("按 W 走到木桩前 %s 米内"),*FString::SanitizeFloat(G.LessonDistance/100.));
         const FVector Path = S.T-S.P;
         const FVector Forward = FRotator(0,S.Camera.Yaw,0).Vector();

@@ -218,7 +218,9 @@ void FView::Update(FVector Player, FVector Target, double Dt, double Trauma, dou
     // Keep the approved side angle at 170 cm and beyond. Reserve room
     // for both boots before takeoff, so Ctrl itself never turns the lens.
     const double Clearance=(1.-FMath::SmoothStep(68.,130.,ToTarget.Size2D()))*LockBlend;
-    const double Goal = FMath::Lerp(Framing.FarAngle,Framing.CloseAngle+24.*Clearance,Close*Weight);
+    const double Trial=1.-FMath::SmoothStep(108.,170.,ToTarget.Size2D());
+    const double Extra=Framing.CloseTrial ? Trial*(25.+16.*LockBlend) : 24.*Clearance;
+    const double Goal = FMath::Lerp(Framing.FarAngle,Framing.CloseAngle+Extra,Close*Weight);
     SideAngle = FMath::Lerp(SideAngle,Goal,Smooth(4.,Dt));
     // Fixed study cameras only. Keep the steering yaw, sweep, shoulder,
     // boom length, pitch, action and damage identical between capture sets.
