@@ -79,9 +79,10 @@ void ATrainingPawn::PrepareScene()
             FParse::Param(FCommandLine::Get(),TEXT("M1Fixture")) ||
             IFileManager::Get().DirectoryExists(*(FPaths::ProjectContentDir()/Alias.RightChop(6))))
         { FailEntry(ETrainingEntry::Character); return; }
-        const FString Base=FPaths::ProjectSavedDir()/TEXT("CL12/CL05/Content")/Alias.RightChop(6);
+        const bool P2=FParse::Param(FCommandLine::Get(),TEXT("M1ClothP2"));
+        const FString Base=FPaths::ProjectSavedDir()/(P2 ? TEXT("CL12/CL05P2/Content") : TEXT("CL12/CL05/Content"))/Alias.RightChop(6);
         FPackageName::RegisterMountPoint(Alias,Base);
-        UE_LOG(LogTemp,Display,TEXT("M1Trial run=%s variant=CL05 ta=066fb1e release=0 base=%s"),*RunIdentity,*Base);
+        UE_LOG(LogTemp,Display,TEXT("M1Trial run=%s variant=CL05 ta=066fb1e release=0 clothP2=%d base=%s"),*RunIdentity,P2,*Base);
     }
     if (Trial || Bake05)
     {
