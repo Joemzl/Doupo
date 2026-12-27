@@ -251,7 +251,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
             const double T=Frame*Dt;
             In.Lock=At(0) || At(21.4);
             In.Reset=At(18.5) || At(22.6);
-            In.Mode=At(18.6);
+            In.Mode=At(18.6) || At(24.5);
             if (T<1.) In.Forward=1.;
             if (At(1.1) || At(1.74) || At(2.42)) In.Attack=EMove::Punch1;
             if (At(3.55)) { In.Forward=-1; In.Dodge=true; }
@@ -708,7 +708,7 @@ void ATrainingPawn::CheckMotion(double Dt)
             if (Slot==8 && (Loop.Guide.Step!=ELesson::Complete || Loop.Chains!=1)) ++AuditErrors;
             if (Slot==9 && (Loop.Guide.Step!=ELesson::Free || Loop.Camera.Locked)) ++AuditErrors;
             if (Slot==10 && !Loop.Camera.Locked) ++AuditErrors;
-            if (Slot>=11 && (Loop.Camera.Locked || Loop.Guide.Step!=ELesson::Approach)) ++AuditErrors;
+            if (Slot>=11 && (Loop.Camera.Locked || Loop.Guide.Step!=(Slot==11 ? ELesson::Free : ELesson::Approach))) ++AuditErrors;
             UE_LOG(LogTemp,Display,TEXT("M1RetryEnd slot=%d step=%d hits=%d d=%.3f errors=%d"),
                 Slot,int(Loop.Guide.Step),Loop.Hits,Loop.Distance(),AuditErrors);
             return;
