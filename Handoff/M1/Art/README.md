@@ -2,7 +2,7 @@
 
 第一章第 1 关 1-3 · ART-27 · [返回 M1](../README.md) · [验收单](../../../docs/qa/M1_ACCEPTANCE.md)
 
-**确认稿通过，试绑可动性通过，正式同版视觉未验。** [ART-24 用户决定](../../../docs/project/DECISIONS.md)覆盖青衣 v01 和 C「月下独练」v01。下列图直引原件，左右按人物自身，动态帧从 0 计。跨岗文件在集成分支复核。
+**确认稿通过，试绑可动性通过，发布版固定白光审形通过，正式主关时序未验。** [ART-24 用户决定](../../../docs/project/DECISIONS.md)覆盖青衣 v01 和 C「月下独练」v01。下列图直引原件，左右按人物自身，动态帧从 0 计。跨岗文件在集成分支复核。
 
 ## 萧炎 · 少年期 · 青衣
 
@@ -46,15 +46,42 @@
 | Turn `0cfdb459` | f29 背、f59/119 侧向、f74/89/104 正面附近，f224/239/254/269 距靶 210 cm | 环绕中发领、交襟和袖口可辨，受光正脸偏淡。人物朝向不变，肩偏 85 cm，机位偏航不能当头部转角。 |
 | Six `f3c4989a` | 第 22–24 轮依次为 A、B220、B170。自由 / 锁定 f1229/1258、f1289/1318、f1349/1378 | 六帧均为 Idle。自由偏航 −90°、−109.85°、−113.11°，锁定 −90°、−110.21°、−113.54°。人靶分开，实触看 Run。 |
 
-## 原版定妆接片
+## 发布版青衣 · 固定白光
 
-制作人已选原版 `066fb1e`（清单 `17f3ef32…`，Cloth `ebc41b92…`，源件 `f553785`），排除 P2 试件。下表的旧照仅定位取景。新照须核实际发布清单、灯组、姿势、机位和原图摘要，再按人物左右配对。
+**静态审形通过，保留近景修色项。** 版本 [bbbf1f0](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.sha256) 沿用原版 CL05，清单 `17f3ef32…`、衣料 `ebc41b92…`、源件 `f553785`，排除 P2 试件。[TA 取景记录](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Bake05.json) `cc2cc78` 和 [25 张原照索引](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/index.json) `ad0e11c` 逐图核对。五盏固定白光，手动 EV0，全驻留，Idle 0 秒。近脸 21°、全身 32°，皆为 1024²。下图并排看辨识度，原画和旧试绑仅供造型对照。
 
-| 视角 | 试绑前同组原片 | 原版定妆 |
+| [用户确认 v01](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) | [ART-27 头部设计](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/XiaoYan_Teen_QingYi_Head_ART27_v01.png) | [正面](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_Front.png) | [左前](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_P38.png) | [右前](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_N38.png) |
+| --- | --- | --- | --- | --- |
+| ![青衣](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) | ![头部四向](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/XiaoYan_Teen_QingYi_Head_ART27_v01.png) | ![正](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_Front.png) | ![左](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_P38.png) | ![右](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_N38.png) |
+
+| 机位 | 试绑前 | 发布版近脸 | 发布版全身 | 同机位眨眼 |
+| --- | --- | --- | --- | --- |
+| 正面 | [自然姿](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/01_Front_Base.png) | [头发与领口](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_Front.png) | [全身](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Body_Front.png) | [半闭](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Half_Front.png) · [闭眼](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Closed_Front.png) · [复开](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Reopen_Front.png) |
+| 人物左 38° | [自然姿](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/02_Left38_Base.png) | [头发与领口](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_P38.png) | [全身](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Body_P38.png) | [半闭](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Half_P38.png) · [闭眼](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Closed_P38.png) · [复开](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Reopen_P38.png) |
+| 人物右 38° | [自然姿](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/03_Right38_Base.png) | [头发与领口](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_N38.png) | [全身](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Body_N38.png) | [半闭](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Half_N38.png) · [闭眼](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Closed_N38.png) · [复开](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Reopen_N38.png) |
+| 人物左 90° | [自然姿](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/04_Left_Base.png) | [头发与领口](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_P90.png) | [全身](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Body_P90.png) | 未拍眨眼 |
+| 人物右 90° | [自然姿](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/05_Right_Base.png) | [头发与领口](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_N90.png) | [全身](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Body_N90.png) | 未拍眨眼 |
+| 背面 | [自然姿](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/06_Back_Base.png) | [头发与领口](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_Rear.png) | [全身](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Body_Rear.png) | 未拍眨眼 |
+
+| [试绑前越肩](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/08_Shoulder_Base.png) | [发布版背面](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Body_Rear.png) | [右肩后方](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/OverShoulder_R.png) |
 | --- | --- | --- |
-| 正 / 背 | [正](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/01_Front_Base.png) · [背](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/06_Back_Base.png) | 待收头部与全身，核发尖、肩线、腰背 |
-| 左 / 右 38° | [左](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/02_Left38_Base.png) · [右](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/03_Right38_Base.png) | 待收双角度，核远眼、半闭、全闭、复开 |
-| 左 / 右 90° | [左](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/04_Left_Base.png) · [右](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/05_Right_Base.png) | 待收双侧，核颏下、右颈、发领间隙 |
-| 越肩 | [后发与领袖](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/08_Shoulder_Base.png) | 待收实际越肩，单列眼位和视场 |
+| ![试绑前](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Natural/Views/08_Shoulder_Base.png) | ![全身背面](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Body_Rear.png) | ![越肩](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/OverShoulder_R.png) |
 
-客户端另交普通入口 A / B 自由与锁定、真实流送和原速跑停、跳落、闪避、三拳、牵引接崩与中断。主美在本页并排核同版原帧，标机位、轮次与遗留项。
+- **脸与造型**　少年下颌、斜刘海和微笑保留，双侧 38° 都能见远眼。三组全闭未见露白或虹膜残留，复开与睁眼的 SHA-256 分别相同。白光下发束高光偏亮蓝，白交领、左带尾和靴口可辨。侧照能看见古戒与胸前的空隙，绳仍相连。
+- **双手**　[张手](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Grip_Open.png) → [半握](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Grip_Half.png) → [满握](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Grip_Fist.png)。双侧指节随握度收拢，满握仍有拇食指间隙。只验三档静态形状。
+- **后颈**　[独立越肩](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/README.md) 1920×1080，眼位 (30,113,159) cm，瞄准 (22,0,138)，水平 64°。补拍头背与全身背原机位 RGB 最大差均为 0。发际下中央棕块有硬折边，右肩后照约 x650–685、y445–484。白领边缘有碎点，后腰暗褶保留。
+
+### 后颈与手部 · 主关原版合样旁证
+
+下表使用上方 Bake05B 索引中的 1280×720 原帧。左上角为原点，在发际与后领之间取最大 8 连通暖色区（8 位 RGB，R−G ≥ 12 且 G−B ≥ 2），报告外框和像素数。含相邻肤色，用于估计可见范围。棕色核心另看 R−G ≥ 20。
+
+| 取样 | 暖色区宽×高 / 像素数 | 主美判断 |
+| --- | --- | --- |
+| Run f0 / f15 | 9×5 / 39，9×6 / 39 | f0 左上 (495,352)，核心 4×5 内 15 像素，约占全屏 0.0016% |
+| Run f87 / 104 / 125 | 4×5 / 12，5×6 / 15，3×5 / 10 | 侧身时缩小，未妨碍读拳 |
+| Run f172 | 7×4 / 24 | 吸掌抬臂后仍见短暗色 |
+| Six f865 / 1289 / 1349 | 5×7 / 23，7×6 / 35，7×6 / 36 | 距桩 66 / 220 / 170 cm，未扩大为整颈色带 |
+
+**P2，先保留发布包。** 近景优先试后颈局部过渡，复验发根、耳后、领缘与同机位色差。客户端 `Saved/W/CL-12/Saved/CL12/Bind05/` 原速合样 `bcb2400`，30 Hz `f0485d9d` 三拳命中 f86/102/123，60 Hz `7828f5e5` f172/205/247。抽看命中前后，握拳轮廓可辨，戒绳与指隙未造成明显干扰。Six f2179–2181 由正转侧，戒轮廓随领口转入遮挡，未见脱绳。胸口在三拳中常被前臂或身体遮住，近距正侧连续摆动仍未验。
+
+**正式主关时序未验。** 两组主关旁证均为 `release=0`。待制作人指定同版普通入口 A / B 自由与锁定、实际流送和原速跑停、跳落、闪避、三拳、牵引接崩与中断后，补主关帧号、机位和复核结论。
