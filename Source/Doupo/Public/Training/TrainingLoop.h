@@ -57,6 +57,16 @@ struct FCue
     int32 Hits, Damage;
 };
 
+// Visual selection at the start of a single swing. Indices are not hit ranges.
+struct FPunchFit
+{
+    static constexpr int Distances[] = {66,82,95,108,112};
+    FVector End = FVector::ZeroVector;
+    double Distance = 0, Weight = 0;
+    int Low = INDEX_NONE;
+    bool Eligible() const { return Low!=INDEX_NONE; }
+};
+
 struct FGuide
 {
     ELesson Step = ELesson::Approach;
@@ -78,6 +88,8 @@ struct FLoop
     FRules Rules{};
     FView Camera;
     FGuide Guide;
+    FPunchFit PunchFit;
+    double FitBias = 0;
     FVector P = FVector(0,350,0), T = FVector(0,-200,0), Facing = FVector(0,-1,0);
     EDodgeDir DodgeDir = EDodgeDir::Forward;
     double DodgeBlockedAt = -1, SettleAt = -1;
@@ -109,6 +121,7 @@ struct FLoop
     const FStrike& Spec() const;
     int32 PunchIndex() const;
     FVector Aim() const;
+    FPunchFit PredictPunch() const;
 private:
     void Emit(FName Kind);
     void CancelChain();

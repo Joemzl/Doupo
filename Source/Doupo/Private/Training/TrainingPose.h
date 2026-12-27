@@ -5,8 +5,6 @@
 
 namespace Doupo::Training
 {
-// Direction slots are Run, RunLeft, RunRight and RunBack. Only the latter
-// three are optional. The gameplay move stays Run across direction changes.
 struct FLookWeights
 {
     static const FName Names[8];
@@ -14,6 +12,7 @@ struct FLookWeights
     FLookWeights(double YawDeg,double PitchDeg);
 };
 
+// Weights are ordered Run, RunLeft, RunRight and RunBack.
 struct FTravelBlend
 {
     double Weight[4] = {1,0,0,0};
@@ -39,7 +38,8 @@ public:
     void Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move, const Doupo::Training::FLoop& Loop,
         bool Reset, TConstArrayView<TObjectPtr<UAnimSequence>> Variants,
         double BasePhase = -1, UAnimSequence* Overlay = nullptr,
-        TConstArrayView<TObjectPtr<UAnimSequence>> Edges = {}, UAnimSequence* Rest = nullptr);
+        TConstArrayView<TObjectPtr<UAnimSequence>> Edges = {}, UAnimSequence* Rest = nullptr,
+        UAnimSequence* ShortA = nullptr, UAnimSequence* ShortB = nullptr);
 private:
     TWeakObjectPtr<UAnimSequence> Previous;
     FVector Weights = FVector::ZeroVector, Incoming = FVector::ZeroVector;

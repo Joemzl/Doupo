@@ -192,6 +192,22 @@ void ATrainingPawn::PrepareScene()
                 Specials[10] ? Specials[10]->GetNumberOfSampledKeys() : 0);
             Specials[0] = Specials[10] = nullptr;
         }
+        if (Trial && FParse::Param(FCommandLine::Get(),TEXT("M1CloseStudy")))
+        {
+            FParse::Value(FCommandLine::Get(),TEXT("M1ShortBias="),Loop.FitBias);
+            Loop.FitBias = FMath::Clamp(Loop.FitBias,0.,1.);
+            int Found = 0;
+            for (int I=0; I<15; ++I)
+            {
+                const FString Name = FString::Printf(TEXT("A_QY_Close%d_%03d"),1+I/5,FPunchFit::Distances[I%5]);
+                auto* Seq = TrainingAsset<UAnimSequence>(Character,Name);
+                if (!Conforms(Seq,I<10 ? .62 : .88,I<10 ? 38 : 54)) continue;
+                CloseStudy[I] = Seq;
+                ++Found;
+            }
+            UseCloseStudy = Found==15;
+            UE_LOG(LogTemp,Display,TEXT("M1CloseStudy valid=%d enabled=%d"),Found,UseCloseStudy);
+        }
         if (!FParse::Param(FCommandLine::Get(),TEXT("M1NoTravel")))
         {
             const TCHAR* Directions[] = {TEXT(""),TEXT("Left"),TEXT("Right"),TEXT("Back")};

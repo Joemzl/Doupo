@@ -1,9 +1,45 @@
 #include "Training/TrainingPawn.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "SceneView.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Misc/Guid.h"
 #include "Misc/EngineVersion.h"
 
 using namespace Doupo::Training;
+
+// Measure the view after PlayerCameraManager has applied its final POV.
+// CalcCamera's input angle is not necessarily the horizontal projection angle.
+void ATrainingPawn::LogProjection() const
+{
+    if (!Trace || !TrialBody || Frame<=0) return;
+    auto* PC = Cast<APlayerController>(Controller);
+    ULocalPlayer* Local = PC ? PC->GetLocalPlayer() : nullptr;
+    auto* Client = GetWorld()->GetGameViewport();
+    FSceneViewProjectionData Data;
+    if (!Client || !Client->Viewport || !Local || !PC->PlayerCameraManager ||
+        !Local->GetProjectionData(Client->Viewport,Data)) return;
+    const FIntRect& Rect = Data.GetConstrainedViewRect();
+    const FMatrix VP = Data.ComputeViewProjectionMatrix();
+    auto Pixel = [&](const FVector& Point)
+    {
+        FVector2D Screen;
+        if (!FSceneView::ProjectWorldToScreen(Point,Rect,VP,Screen)) return FVector2D(-1,-1);
+        return Screen;
+    };
+    const FVector Top = Dummy->GetComponentTransform().TransformPosition(FVector(0,0,160));
+    const FVector2D Target = Pixel(Top), Hand = Pixel(Palm());
+    FVector2D Check;
+    const bool Projected = PC->ProjectWorldLocationToScreen(Top,Check);
+    const auto& POV = PC->PlayerCameraManager->GetCameraCacheView();
+    const auto Axis = POV.AspectRatioAxisConstraint.Get(Local->AspectRatioAxisConstraint.GetValue());
+    UE_LOG(LogTemp,Display,TEXT("M1Projection frame=%d width=%d height=%d axis=%d input=%.3f aspect=%.6f horizontal=%.4f vertical=%.4f yaw=%.4f post=(%.2f,%.2f) palm=(%.2f,%.2f) delta=%.4f"),
+        Frame-1,Rect.Width(),Rect.Height(),int(Axis),POV.FOV,POV.AspectRatio,
+        2.*FMath::RadiansToDegrees(FMath::Atan(1./Data.ProjectionMatrix.M[0][0])),
+        2.*FMath::RadiansToDegrees(FMath::Atan(1./Data.ProjectionMatrix.M[1][1])),
+        POV.Rotation.Yaw,Target.X,Target.Y,Hand.X,Hand.Y,Projected ? FVector2D::Distance(Check,Target) : -1.);
+}
 
 void ATrainingPawn::LogRun()
 {
@@ -43,6 +79,15 @@ void ATrainingPawn::LogSample(const FInput& Input)
         {
             return Body->GetBoneIndex(Bone)==INDEX_NONE ? FString(TEXT("NA")) : Body->GetSocketLocation(Bone).ToString();
         };
+        if (Loop.PunchIndex())
+        {
+            const auto& Fit = Loop.PunchFit;
+            const int A = Fit.Eligible() ? Fit.Distances[Fit.Low] : -1;
+            const int B = Fit.Eligible() ? Fit.Distances[Fit.Low+1] : -1;
+            UE_LOG(LogTemp,Display,TEXT("M1Fit frame=%d round=%d id=%d step=%d lock=%d air=%d predicted=%.4f actual=%.4f residual=%.4f short=%d a=%d b=%d w=%.6f bias=%.3f"),
+                Frame,Loop.Round,Loop.Id,Loop.PunchIndex(),Loop.Camera.Locked,Loop.AirAttack,Fit.Distance,Loop.Distance(),
+                FVector::Dist2D(Fit.End,Loop.P),UseCloseStudy && Fit.Eligible(),A,B,Fit.Weight,Loop.FitBias);
+        }
         UE_LOG(LogTemp,Display,TEXT("M1Bones frame=%d round=%d left=(%s) right=(%s) ballL=(%s) ballR=(%s) hip=(%s) chest=(%s) handL=(%s) handR=(%s)"),
             Frame,Loop.Round,*At(TEXT("foot_l")),*At(TEXT("foot_r")),*At(TEXT("ball_l")),*At(TEXT("ball_r")),
             *At(TEXT("pelvis")),*At(TEXT("spine_02")),*At(TEXT("hand_l")),*At(TEXT("hand_r")));
@@ -67,6 +112,56 @@ FInput ATrainingPawn::MotionInput(double Dt)
     const int32 Hz = FMath::RoundToInt(1./Dt);
     const int32 Span = 2*Hz, Slot = Frame/Span, Tick = Frame%Span;
     FInput In;
+    if (Study)
+    {
+        static constexpr int Distances[] = {550,220,170,108,66,66,550,66,66,108,108,108,550,550,140};
+        MotionFrames = UE_ARRAY_COUNT(Distances)*Span;
+        if (Slot>=UE_ARRAY_COUNT(Distances)) return In;
+        if (Tick==0)
+        {
+            if (Frame)
+            {
+                Loop.Reset();
+                Seeding = true;
+                Present(Loop.Events[0]);
+                Seeding = false;
+            }
+            if (Slot>=1 && Slot<=2) Loop.T.Y = 130;
+            Loop.P.Y = Loop.T.Y+Distances[Slot];
+            if (Slot==13) { Loop.P = {-50,-270,0}; Loop.T = {-50,180,0}; Loop.Camera.Yaw = 90; Loop.Facing = FVector(0,1,0); }
+            Loop.Camera.Follow = Loop.P;
+            Loop.Camera.Update(Loop.P,Loop.T,0,0,0,Loop.Shoulder);
+            UE_LOG(LogTemp,Display,TEXT("M1Study slot=%d first=%d last=%d round=%d d=%.2f"),Slot,Frame,Frame+Span-1,Loop.Round,Loop.Distance());
+        }
+        auto AtTime = [=](double Time) { return Tick==FMath::RoundToInt(Hz*Time); };
+        In.Lock = Slot<=2 ? AtTime(1.) : Slot!=6 && Slot!=14 && Tick==0;
+        if (Slot==3 || Slot==4 || Slot==14)
+        {
+            if (AtTime(.20) || AtTime(.70) || AtTime(1.23)) In.Attack = EMove::Punch1;
+        }
+        if (Slot==5 || (Slot>=9 && Slot<=12))
+        {
+            In.Dodge = AtTime(.4);
+            if (In.Dodge)
+            {
+                In.Forward = Slot==12 ? 1 : Slot==5 || Slot==9 ? -1 : 0;
+                In.Right = Slot==10 ? -1 : Slot==11 ? 1 : 0;
+            }
+            if (Slot==9 && AtTime(.64)) In.Attack = EMove::Pull;
+        }
+        if (Slot==6)
+        {
+            In.Forward = Tick>=.1*Hz && Tick<.6*Hz;
+            In.Jump = AtTime(.85);
+        }
+        if (Slot==7 || Slot==8)
+        {
+            In.Right = Tick>=.5*Hz && Tick<1.5*Hz;
+            In.Jump = Slot==8 && AtTime(.5);
+        }
+        if (Slot==13) In.Forward = Tick>=.4*Hz && Tick<1.1*Hz;
+        return In;
+    }
     if (Slot>=UE_ARRAY_COUNT(Cases)) return In;
     MotionFrames = UE_ARRAY_COUNT(Cases)*Span;
     auto At = [=](double Seconds) { return Tick==FMath::RoundToInt(Seconds*Hz); };
@@ -184,6 +279,12 @@ void ATrainingPawn::CheckMotion(double Dt)
         !(Loop.Airborne && Loop.Invulnerable()) && !Loop.Camera.Eye.ContainsNaN();
     if (!Valid) ++AuditErrors;
     if (Frame%Span!=Span-1) return;
+    if (Study)
+    {
+        if (Loop.Airborne || ((Slot==6 || Slot==8) && Loop.LandedAt<0)) ++AuditErrors;
+        UE_LOG(LogTemp,Display,TEXT("M1StudyEnd slot=%d hits=%d errors=%d"),Slot,Loop.Hits,AuditErrors);
+        return;
+    }
     const int ExpectedHits = Slot==2 ? 2 :
         (Slot>=30 && Slot<=33) || Slot==35 || Slot==37 || Slot==38 ? 1 : Slot==3 || Slot==7 || Slot==24 || Slot==26 ? 1 : Slot==5 ? int(Loop.FistReach>=82) :
         Slot>=16 && Slot<=19 ? int(FMath::Max(Loop.StopDistance-26.,Slot==16 ? 69. : Slot==17 ? 82. : Slot==18 ? 110. : 111.)<=Loop.FistReach) : 0;

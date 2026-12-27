@@ -57,11 +57,13 @@ void FLoop::Reset()
     const int32 NextRound = Round+1;
     const FRules Saved = Rules;
     const FFraming Framing = Camera.Framing;
+    const double Bias = FitBias;
     const double Offset = Shoulder, Reach = FistReach, Standoff = StopDistance;
     const FVector2D Bands[] = {FistBand[0],FistBand[1],FistBand[2]};
     *this = FLoop();
     for (int I=0; I<3; ++I) FistBand[I] = Bands[I];
     Rules = Saved;
+    FitBias = Bias;
     Shoulder = Offset;
     FistReach = Reach;
     StopDistance = Standoff;
@@ -164,7 +166,34 @@ void FLoop::Start(EMove Next, FVector Direction)
         Stage = EStage::Windup;
         Facing = Aim();
     }
+    PunchFit = PredictPunch();
     Emit(TEXT("Start"));
+}
+
+FPunchFit FLoop::PredictPunch() const
+{
+    FPunchFit Fit;
+    if (!PunchIndex()) return Fit;
+    // Run the same no-slide sweep on a snapshot. Only Resolve moves this pawn.
+    const FStrike& Strike = Spec();
+    FLoop Preview = *this;
+    Preview.Slide(Facing*Strike.Lunge,false);
+    Fit.End = Preview.P;
+    Fit.Distance = Preview.Distance();
+    if (Airborne || AirAttack || (Facing | (T-P).GetSafeNormal2D())<.999999 ||
+        SweepRocks(P,T-P,0)<1 || SweepRocks(P,Fit.End-P,Rules.Radius)<1 ||
+        !Combat::FAction::Intersects(Strike,Facing,T-Fit.End,26.00001f)) return Fit;
+    const auto& D = FPunchFit::Distances;
+    if (Fit.Distance<D[0]-Eps || Fit.Distance>D[4]+Eps) return Fit;
+    const double Dressed = FMath::Min(112.,Fit.Distance+FitBias);
+    for (int I=0; I<4; ++I)
+    {
+        if (Dressed>D[I+1]+Eps) continue;
+        Fit.Low = I;
+        Fit.Weight = FMath::Clamp((Dressed-D[I])/(D[I+1]-D[I]),0.,1.);
+        break;
+    }
+    return Fit;
 }
 
 void FLoop::Hit()

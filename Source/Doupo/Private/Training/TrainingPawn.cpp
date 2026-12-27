@@ -62,6 +62,7 @@ void ATrainingPawn::BeginPlay()
     }
     LogRun();
     Motion = Replay && FParse::Param(Args,TEXT("M1Motion"));
+    Study = Motion && FParse::Param(Args,TEXT("M1Study"));
     Trace = Motion || FParse::Param(Args,TEXT("M1Trace"));
     Audit = FParse::Param(Args,TEXT("M1Audit"));
     Profile = FParse::Param(Args,TEXT("M1Profile"));
@@ -383,7 +384,10 @@ void ATrainingPawn::SyncPresentation(double Delta)
             if (!Clip) { Current = EMove::Idle; Clip = Clips[0].Get(); }
             if (Clip)
             {
-                Instance->Sample(Clip,Current,Loop,LastClip<0,TravelClips,Phase,Upper,RunEdges,Clips[0].Get());
+                const bool Fit = UseCloseStudy && Loop.PunchFit.Eligible() && Loop.PunchIndex() && Current==Loop.Move;
+                const int Low = (Loop.PunchIndex()-1)*5+Loop.PunchFit.Low;
+                Instance->Sample(Clip,Current,Loop,LastClip<0,TravelClips,Phase,Upper,RunEdges,Clips[0].Get(),
+                    Fit ? CloseStudy[Low].Get() : nullptr,Fit ? CloseStudy[Low+1].Get() : nullptr);
                 LastClip = int(Current);
                 Body->TickAnimation(0.f,false);
                 Body->RefreshBoneTransforms();
@@ -558,6 +562,14 @@ void ATrainingPawn::Capture(double Delta)
     const int MotionSpan = 2*FMath::RoundToInt(1./Delta);
     bool Snap = Movie || (Motion && Shots && Frame/MotionSpan>=20 && Frame/MotionSpan<=22 &&
         (Frame%MotionSpan==MotionSpan/2-1 || Frame%MotionSpan==MotionSpan-2));
+    if (Study && Shots)
+    {
+        const int Tick = Frame%MotionSpan;
+        const int Step = MotionSpan/2;
+        Snap |= Tick==Step/2 || Tick==Step+Step/2;
+        for (const auto& E : Loop.Events)
+            Snap |= E.Kind=="Hit" || E.Kind=="Apex" || E.Kind=="Land" || E.Kind=="DodgePlant" || E.Kind=="DodgeBlock";
+    }
     if (Motion && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1Feedback")))
     {
         // Deliberately keep the six framing shots. Add the live palm and
