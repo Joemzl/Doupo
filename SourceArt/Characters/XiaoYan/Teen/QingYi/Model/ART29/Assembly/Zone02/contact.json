@@ -1,0 +1,114 @@
+{
+ "Front": {
+  "Cord_L": {
+   "Neck": 0,
+   "Tunic": 0,
+   "Collar": 0,
+   "Ring": 0,
+   "Head_H35": 0
+  },
+  "Cord_R": {
+   "Neck": 0,
+   "Tunic": 0,
+   "Collar": 0,
+   "Ring": 0,
+   "Head_H35": 0
+  }
+ },
+ "Up": {
+  "Cord_L": {
+   "Neck": 0,
+   "Tunic": 0,
+   "Collar": 0,
+   "Ring": 0,
+   "Head_H35": 0
+  },
+  "Cord_R": {
+   "Neck": 0,
+   "Tunic": 0,
+   "Collar": 0,
+   "Ring": 0,
+   "Head_H35": 0
+  }
+ },
+ "UpL": {
+  "Cord_L": {
+   "Neck": 0,
+   "Tunic": 0,
+   "Collar": 0,
+   "Ring": 0,
+   "Head_H35": 0
+  },
+  "Cord_R": {
+   "Neck": 0,
+   "Tunic": 0,
+   "Collar": 0,
+   "Ring": 0,
+   "Head_H35": 0
+  }
+ },
+ "UpR": {
+  "Cord_L": {
+   "Neck": 0,
+   "Tunic": 0,
+   "Collar": 0,
+   "Ring": 0,
+   "Head_H35": 0
+  },
+  "Cord_R": {
+   "Neck": 0,
+   "Tunic": 0,
+   "Collar": 0,
+   "Ring": 0,
+   "Head_H35": 0
+  }
+ },
+ "Down": {
+  "Cord_L": {
+   "Neck": 0,
+   "Tunic": 0,
+   "Collar": 0,
+   "Ring": 0,
+   "Head_H35": 0
+  },
+  "Cord_R": {
+   "Neck": 0,
+   "Tunic": 0,
+   "Collar": 0,
+   "Ring": 0,
+   "Head_H35": 0
+  }
+ },
+ "Eyes": {
+  "Cord_L": {
+   "Neck": 0,
+   "Tunic": 0,
+   "Collar": 0,
+   "Ring": 0,
+   "Head_H35": 0
+  },
+  "Cord_R": {
+   "Neck": 0,
+   "Tunic": 0,
+   "Collar": 0,
+   "Ring": 0,
+   "Head_H35": 0
+  }
+ },
+ "Arm": {
+  "Cord_L": {
+   "Neck": 0,
+   "Tunic": 0,
+   "Collar": 0,
+   "Ring": 0,
+   "Head_H35": 0
+  },
+  "Cord_R": {
+   "Neck": 0,
+   "Tunic": 0,
+   "Collar": 0,
+   "Ring": 0,
+   "Head_H35": 0
+  }
+ }
+}
