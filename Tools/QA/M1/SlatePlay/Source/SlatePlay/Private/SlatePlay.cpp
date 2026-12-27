@@ -12,7 +12,13 @@
 #include "Widgets/SWindow.h"
 #include "GenericPlatform/GenericWindow.h"
 #include "Interfaces/IMainFrameModule.h"
+#include "HAL/PlatformApplicationMisc.h"
+#include "Settings/LevelEditorPlaySettings.h"
 #include "UnrealClient.h"
+#include "ImageUtils.h"
+#include "Misc/FileHelper.h"
+#include "Misc/ConfigCacheIni.h"
+#include "FileHelpers.h"
 #include "RHI.h"
 
 // Never consume another source's events. Once interrupted the run cannot re-arm.
@@ -37,6 +43,11 @@ class FSlatePlayModule final : public IModuleInterface
     TSharedPtr<FSlatePlayWatch> Watch;
     bool Window = false;
     bool SawEnd = false, Closing = false;
+    bool ObserveOnly = false;
+    bool Isolated = false;
+    bool ExitOwned = false, Success = false;
+    TWeakObjectPtr<UWorld> InitialWorld;
+    double MainReady = 0, LastProbe = 0;
     TWeakPtr<SWindow> Main;
     FTSTicker::FDelegateHandle Handle;
     FString Id, Folder;
@@ -94,7 +105,7 @@ class FSlatePlayModule final : public IModuleInterface
     {
         auto& Slate = FSlateApplication::Get();
         const auto Widget = Target.Pin();
-        if (!Widget || !Widget->HasKeyboardFocus() || Interrupted() || Slate.GetActiveModalWindow()) return false;
+        if (ObserveOnly || !Widget || !Widget->HasKeyboardFocus() || Interrupted() || Slate.GetActiveModalWindow()) return false;
         Expected = Key;
         Edge = Down ? IE_Pressed : IE_Released;
         Delivered = 0;
@@ -125,6 +136,7 @@ class FSlatePlayModule final : public IModuleInterface
 
     bool Finish(const TCHAR* Why)
     {
+        Success = FCString::Strcmp(Why,TEXT("PASS"))==0 || FCString::Strcmp(Why,TEXT("PLAY_ONLY"))==0;
         UE_LOG(LogTemp, Display, TEXT("QA02Result id=%s %s step=%d walk=%d"), *Id, Why, Step, int32(SawWalk));
         if (Client.IsValid()) Client->OnInputKey().RemoveAll(this);
         if (Requested && GEditor && !SawEnd)
@@ -156,44 +168,83 @@ class FSlatePlayModule final : public IModuleInterface
             UE_LOG(LogTemp, Display, TEXT("QA02Stopped id=%s end=%d active=0"), *Id,int32(SawEnd));
             const bool User = Foreign || (Watch && Watch->Interrupted);
             Disarm();
-            // Never quit a game project. Only this opt-in disposable blank host may close.
+            // Only the disposable host or a separately marked, successful test may close.
             if (Clean && Own) FPlatformMisc::RequestExit(false);
-            else if (Clean && Closing && !User && !FSlateApplication::Get().GetActiveModalWindow())
+            else if (Closing || ExitOwned)
             {
+                TArray<UPackage*> Worlds, Assets;
+                FEditorFileUtils::GetDirtyWorldPackages(Worlds);
+                FEditorFileUtils::GetDirtyContentPackages(Assets);
+                const bool Same = InitialWorld.IsValid() && GEditor &&
+                    InitialWorld.Get()==GEditor->GetEditorWorldContext().World() &&
+                    InitialWorld->GetPackage()->GetName()==TEXT("/Game/Doupo/Maps/L_Training");
+                if (!Clean || User || !Worlds.IsEmpty() || !Assets.IsEmpty() ||
+                    (ExitOwned && (!Success || !SawEnd || !Same)) ||
+                    !FSlateApplication::IsInitialized() || FSlateApplication::Get().GetActiveModalWindow()
+                    || FSlateApplication::Get().AnyMenusVisible())
+                {
+                    UE_LOG(LogTemp, Warning, TEXT("QA02Hold id=%s user=%d same=%d success=%d dirty=%d"),
+                        *Id, int32(User), int32(Same), int32(Success), Worlds.Num()+Assets.Num());
+                    return false;
+                }
                 if (auto* Frame = FModuleManager::GetModulePtr<IMainFrameModule>("MainFrame"))
+                {
+                    UE_LOG(LogTemp, Display, TEXT("QA02Close id=%s owned=%d"), *Id, int32(ExitOwned));
                     Frame->RequestCloseEditor();
+                }
             }
             return false;
         }
-        if (Now-Started > 40 || Foreign || (Watch && Watch->Interrupted)) return Finish(TEXT("FAIL timeout/input"));
+        if (Now-Started > 60 || Foreign || (Watch && Watch->Interrupted)) return Finish(TEXT("FAIL timeout/input"));
         if (!GEditor || Now-Started < 2 || !FSlateApplication::IsInitialized()) return true;
         if (Window && !Requested)
         {
             auto* Frame = FModuleManager::GetModulePtr<IMainFrameModule>("MainFrame");
             if (!Frame || !Frame->GetParentWindow()) return true;
-            Main = Frame->GetParentWindow();
-            if (!ActiveMain())
+            auto Parent = Frame->GetParentWindow();
+            if (!Parent->GetNativeWindow()) return true;
+            if (!MainReady) { Main = Parent; MainReady = Now; }
+            if (Main.Pin() != Parent) return Finish(TEXT("FAIL main changed"));
+            auto& Slate = FSlateApplication::Get();
+            if (Slate.GetActiveModalWindow() || Slate.AnyMenusVisible()) return Finish(TEXT("FAIL popup"));
+            if (!LastProbe || Now-LastProbe >= 1 || ActiveMain())
             {
-                if (Now-Started < 6) return true;
-                UE_LOG(LogTemp, Display, TEXT("QA02Inactive id=%s slate=%d native=%d"), *Id,
-                    int32(FSlateApplication::Get().IsActive()), int32(Main.Pin()->GetNativeWindow() && Main.Pin()->GetNativeWindow()->IsForegroundWindow()));
+                UE_LOG(LogTemp, Display, TEXT("QA02Main id=%s wait=%.3f process=%d native=%d slate=%d active=%d top=%d passive=%d"),
+                    *Id, Now-MainReady, int32(FPlatformApplicationMisc::IsThisApplicationForeground()),
+                    int32(Parent->GetNativeWindow()->IsForegroundWindow()), int32(Slate.IsActive()),
+                    int32(Parent->IsActive()), int32(Parent==Slate.GetActiveTopLevelWindow()), int32(ObserveOnly));
+                LastProbe = Now;
+            }
+            if (ObserveOnly)
+            {
+                // Never let default PIE request mouse control in the passive blank-host trial.
+                if (GetDefault<ULevelEditorPlaySettings>()->GameGetsMouseControl)
+                    return Finish(TEXT("FAIL automatic mouse capture"));
+            }
+            else if (!ActiveMain())
+            {
+                if (Now-MainReady < 20) return true;
+                UE_LOG(LogTemp, Display, TEXT("QA02Inactive id=%s wait=%.3f"), *Id, Now-MainReady);
                 return Finish(TEXT("FAIL inactive main"));
             }
         }
-        if (SawEnd || Interrupted()) return Finish(TEXT("FAIL interrupted"));
+        if (SawEnd || (!ObserveOnly && Interrupted())) return Finish(TEXT("FAIL interrupted"));
         if (FSlateApplication::Get().GetActiveModalWindow()) return Finish(TEXT("FAIL modal"));
         if (!Requested)
         {
             if (GEditor->PlayWorld || GEditor->IsPlaySessionInProgress()) return Finish(TEXT("FAIL existing"));
-            const auto* Map = GEditor->GetEditorWorldContext().World();
+            auto* Map = GEditor->GetEditorWorldContext().World();
             if (!Map || Map->GetPackage()->GetName() != (FString(FApp::GetProjectName()) == TEXT("Doupo")
                 ? TEXT("/Game/Doupo/Maps/L_Training") : TEXT("/Engine/Maps/Templates/Template_Default")))
                 return Finish(TEXT("FAIL map"));
             auto* Subsystem = GEditor->GetEditorSubsystem<ULevelEditorSubsystem>();
             if (!Subsystem) return true;
+            InitialWorld = Map;
             Requested = true;
             FEditorDelegates::EndPIE.AddRaw(this,&FSlatePlayModule::EndPIE);
-            UE_LOG(LogTemp, Display, TEXT("QA02Origin id=%s mode=EditorSlate host=%d null=%d"), *Id, int32(Own), int32(GUsingNullRHI));
+            UE_LOG(LogTemp, Display, TEXT("QA02Origin id=%s mode=%s host=%d null=%d"), *Id,
+                ObserveOnly ? TEXT("ObserveOnly") : TEXT("EditorSlate"),
+                int32(FString(FApp::GetProjectName())==TEXT("QA02Host")), int32(GUsingNullRHI));
             Subsystem->EditorRequestBeginPlay();
             return true;
         }
@@ -201,6 +252,41 @@ class FSlatePlayModule final : public IModuleInterface
         auto* V = World ? World->GetGameViewport() : nullptr;
         auto* PC = World ? World->GetFirstPlayerController() : nullptr;
         const auto Widget = V ? V->GetGameViewportWidget() : nullptr;
+        if (ObserveOnly)
+        {
+            if (FSlateApplication::Get().AnyMenusVisible()) return Finish(TEXT("FAIL menu"));
+            if (!PC || !Widget || !V->Viewport || V->Viewport->GetSizeXY().GetMin()<100)
+                return Ready ? Finish(TEXT("FAIL passive viewport")) : true;
+            if (FSlateApplication::Get().FindWidgetWindow(Widget.ToSharedRef()) != Main.Pin())
+                return Finish(TEXT("FAIL passive owner"));
+            if (!Ready)
+            {
+                Client = V;
+                Target = Widget;
+                Ready = Now;
+                UE_LOG(LogTemp, Display, TEXT("QA02Passive id=%s map=%s size=%s focus=%d input=0"), *Id,
+                    *World->GetMapName(), *V->Viewport->GetSizeXY().ToString(), int32(Widget->HasKeyboardFocus()));
+                return true;
+            }
+            if (V!=Client.Get() || Widget!=Target.Pin()) return Finish(TEXT("FAIL passive change"));
+            // A global screenshot request can be consumed by the previous editor viewport.
+            if (Now-Ready < 2 || World->GetTimeSeconds()<1) return true;
+            FViewport* Game = V->Viewport;
+            if (Game->GetClient()!=V || !Game->GetRenderTargetTexture().IsValid())
+                return Finish(TEXT("FAIL passive target"));
+            const FIntPoint Size = Game->GetSizeXY();
+            TArray<FColor> Pixels;
+            if (!GetViewportScreenShot(Game, Pixels, FIntRect(FIntPoint::ZeroValue,Size))
+                || Pixels.Num()!=Size.X*Size.Y) return Finish(TEXT("FAIL passive pixels"));
+            for (FColor& Pixel : Pixels) Pixel.A = 255;
+            TArray64<uint8> Png;
+            FImageUtils::PNGCompressImageArray(Size.X, Size.Y,
+                TArrayView64<const FColor>(Pixels.GetData(), Pixels.Num()), Png);
+            if (Png.IsEmpty() || !FFileHelper::SaveArrayToFile(Png, *Shot(0)))
+                return Finish(TEXT("FAIL passive png"));
+            UE_LOG(LogTemp, Display, TEXT("QA02Readback id=%s viewport=game age=%.3f size=%s"), *Id, Now-Ready, *Size.ToString());
+            return Finish(TEXT("PLAY_ONLY"));
+        }
         if (!Ready)
         {
             if (!PC || !Widget || !V->Viewport || World->GetTimeSeconds() < 0.5f) return true;
@@ -211,7 +297,7 @@ class FSlatePlayModule final : public IModuleInterface
             if (Window && FSlateApplication::Get().FindWidgetWindow(Widget.ToSharedRef()) != Main.Pin())
                 return Finish(TEXT("FAIL viewport owner"));
             // One Slate-only initialization after natural focus has had a chance. Never retry.
-            if (!Widget->HasKeyboardFocus() && (Own || (ActiveMain() && !Interrupted())))
+            if (!Widget->HasKeyboardFocus() && (Own || Isolated || (ActiveMain() && !Interrupted())))
             {
                 UE_LOG(LogTemp, Display, TEXT("QA02Focus id=%s initial=1"), *Id);
                 FSlateApplication::Get().SetKeyboardFocus(Widget, EFocusCause::SetDirectly);
@@ -265,12 +351,54 @@ public:
             || !Token.IsValid() || FParse::Param(Cmd,TEXT("game")) || FCString::Strifind(Cmd,TEXT("-M1"))
             || FCString::Strifind(Cmd,TEXT("-ExecCmds")) || FCString::Strifind(Cmd,TEXT("-Automation"))) return;
         const bool Blank = FString(FApp::GetProjectName()) == TEXT("QA02Host");
+        const bool Training = FString(FApp::GetProjectName()) == TEXT("Doupo");
         const bool Offscreen = FParse::Param(Cmd,TEXT("RenderOffscreen"));
+        Isolated = FParse::Param(Cmd,TEXT("QA02Isolated"));
+        ExitOwned = Training && FParse::Param(Cmd,TEXT("QA02ExitOwned"));
+        ObserveOnly = FParse::Param(Cmd,TEXT("QA02ObserveOnly"));
+        if (Training)
+        {
+            if (!GConfig || GUsingNullRHI || FParse::Param(Cmd,TEXT("QA02OwnHost")) ||
+                FParse::Param(Cmd,TEXT("QA02CloseBlank")) || (Isolated && ObserveOnly) ||
+                Isolated!=Offscreen || Isolated!=FParse::Param(Cmd,TEXT("unattended")) ||
+                Isolated==FParse::Param(Cmd,TEXT("QA02Window"))) return;
+            constexpr const TCHAR* Section = TEXT("/Script/EngineSettings.GameMapsSettings");
+            constexpr const TCHAR* Map = TEXT("/Game/Doupo/Maps/L_Training.L_Training");
+            FString EditorMap, GameMap, Mode;
+            GConfig->GetString(Section,TEXT("EditorStartupMap"),EditorMap,GEngineIni);
+            GConfig->GetString(Section,TEXT("GameDefaultMap"),GameMap,GEngineIni);
+            GConfig->GetString(Section,TEXT("GlobalDefaultGameMode"),Mode,GEngineIni);
+            if (EditorMap!=Map || GameMap!=Map || Mode!=TEXT("/Script/Doupo.TrainingGameMode")) return;
+            TArray<FString> Tokens, Switches;
+            FCommandLine::Parse(Cmd,Tokens,Switches);
+            if (!Tokens.IsEmpty()) return; // use the unmodified startup map
+            TSet<FString> Seen;
+            for (FString Arg : Switches)
+            {
+                FString Name, Value;
+                if (Arg.Split(TEXT("="), &Name, &Value)) Arg = Name;
+                Arg.ToLowerInline();
+                static const TSet<FString> Allowed = {
+                    TEXT("plugin"), TEXT("enableplugins"), TEXT("qa02slate"), TEXT("abslog"),
+                    TEXT("qa02window"), TEXT("qa02observeonly"), TEXT("qa02isolated"), TEXT("qa02exitowned"),
+                    TEXT("renderoffscreen"), TEXT("unattended"), TEXT("nop4"), TEXT("nosplash"),
+                    TEXT("nolivecoding"), TEXT("norestoreopenassets"), TEXT("noanalytics")
+                };
+                if (!Allowed.Contains(Arg) || Seen.Contains(Arg) ||
+                    (Arg==TEXT("enableplugins") && Value!=TEXT("SlatePlay")) ||
+                    (Arg==TEXT("plugin") && !Value.EndsWith(TEXT("SlatePlay.uplugin")))) return;
+                Seen.Add(Arg);
+            }
+            if (!Seen.Contains(TEXT("plugin")) || !Seen.Contains(TEXT("enableplugins"))) return;
+        }
+        else if (!Blank || Isolated) return;
         Own = Blank && Offscreen && FParse::Param(Cmd,TEXT("QA02OwnHost")) && FParse::Param(Cmd,TEXT("unattended"));
         Window = !Offscreen && FParse::Param(Cmd,TEXT("QA02Window")) && !GUsingNullRHI
             && !FParse::Param(Cmd,TEXT("unattended")) && !FParse::Param(Cmd,TEXT("QA02OwnHost"));
-        if (!Own && (!Window || (!Blank && FString(FApp::GetProjectName()) != TEXT("Doupo")))) return;
+        if (!Own && !Window && !Isolated) return;
         Closing = Window && Blank && FParse::Param(Cmd,TEXT("QA02CloseBlank"));
+        if (ObserveOnly && !Closing && !(Training && Window)) return;
+        if (FParse::Value(Cmd,TEXT("-Seconds="),Started) || FParse::Param(Cmd,TEXT("benchmark"))) return;
         if (Window)
         {
             if (!FSlateApplication::IsInitialized()) return;

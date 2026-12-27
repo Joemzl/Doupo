@@ -13,17 +13,27 @@ QA-02 空工程，从本工作树执行。与客户端协调 UBT，Frames 另约
   $Id = [guid]::NewGuid().ToString('N')
   $Log = Join-Path (Split-Path $Project) "Saved/QA02-$Id.log"
   & "$Engine/Binaries/Win64/UnrealEditor.exe" $Project /Engine/Maps/Templates/Template_Default "-Plugin=$Plugin" -EnablePlugins=SlatePlay -QA02Window -QA02CloseBlank "-QA02Slate=$Id" "-abslog=$Log"
+主窗可用后最多被动等待 20 秒。确认仍无前台且获准分验后，换新 Id 和 Log 分开记录。
+A 仅上述空工程窗口命令再加 -QA02ObserveOnly，禁止自动聚焦及键鼠，查 PLAY_ONLY 和首帧。
+B 保持相同插件 DLL，-Mode Frames 独立离屏。两者均不计前台输入成功，不混签。
 正式同版由 CL 另设已构建的 $Project，保持默认玩家地图，不改项目、设置、角色或 DLL。
   $Id = [guid]::NewGuid().ToString('N')
   $Log = Join-Path (Split-Path $Project) "Saved/QA02-$Id.log"
   & "$Engine/Binaries/Win64/UnrealEditor.exe" $Project "-Plugin=$Plugin" -EnablePlugins=SlatePlay -QA02Window "-QA02Slate=$Id" "-abslog=$Log"
-不带 -M1、回放、Automation、-game、-RenderOffscreen、-unattended、-nullrhi 或固定帧。
-禁止 PIE 期间定时退出或强退。仅当前台主窗口无接管或弹窗，允许一次内部 Slate 初始聚焦，失焦即停。
+正式测试仅开制作人指定的新实例，每场单独生成 Id 和 Log。仅支持 Doupo 默认 L_Training 和 TrainingGameMode。
+上例为前台专窗。其余类型只替换 -QA02Window 所在参数组，按 CL-12 的 Provenance.ps1 和 index.py 配对。
+  前台 -QA02Window                                  -Slate           --slate
+  A    -QA02Window -QA02ObserveOnly                 -PlayOnly        --play-only
+  B    -RenderOffscreen -unattended -QA02Isolated    -SlateOffscreen  --slate-offscreen
+不传地图、-M1、回放、Automation、-game、-nullrhi 或固定帧。离屏参数只适用 B，A 只允许零输入。
+禁止 PIE 期间定时退出或强退。前台键鼠仅当前台主窗口无人接管或弹窗时，允许一次内部 Slate 初始聚焦，失焦即停。
 仅结束本次 PIE，等待 QA02EndPIE 和 QA02Stopped。QA02CloseBlank 只用于无人操作的空工程。
-正式工程由 CL 在确认 PIE 结束后正常关闭专用编辑器，保存完整日志、外置模块版本、两张原帧和构建回执。
+正式工程默认由 CL 在确认 PIE 结束后正常关闭专用编辑器。仅为获准的一次性实例加 -QA02ExitOwned，
+成功、无用户接管或弹窗、地图没换、无未保存地图与内容且 EndPIE 后，才向本实例请求正常关窗。
+出现 QA02Hold 或保存提示应保留现场交还。不得自动操作提示。保存完整日志、外置模块版本、A 一张或其余两张原帧与回执。
   $Frames = Join-Path (Split-Path $Project) "Saved/QA02/$Id"
   python -X utf8 -B Tools/QA/M1/index.py --slate $Log --frames $Frames --build $Sha --receipt $BuildJson --params $Params --rig $ReleaseJson --content $Content
-单列“正常编辑器 Play，编辑器自动键鼠，非真人”。不签普通玩家操作、音画质量或手感。
+按上表替换 --slate。前台单列“正常编辑器 Play，编辑器自动键鼠，非真人”。A/B 不互签，不签普通玩家操作、音画质量或手感。
 键盘走 Slate 事件，鼠标直达已聚焦 SViewport 的鼠标事件，不覆盖 OS 指针、桌面命中或其他 UI 拦截。
 不带插件参数重新打开即回到默认入口。普通入口另用 --pie，切勿沿用本场。
 #>
