@@ -1,0 +1,84 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "source": "39bd0f13c73a2689481811efb7ba79a1bdf4024b85a6162b532531678ee64ad1",
+  "packages": {
+    "A_QY_FreeSideL": "879ad1dbdeadaa63863b2b3e432531350de0b59f0e91f61283561d22eff257f9",
+    "A_QY_FreeSideR": "4803219e225c75b10bdf0d5b8a3be87118aed9c6ea39a856316324dce736ceee"
+  },
+  "clips": {
+    "A_QY_FreeSideL": {
+      "raw": {
+        "nodes": 25,
+        "read_times": 25,
+        "source_s": 0.4,
+        "ue_s": 0.4000000059604645,
+        "contact_s": -1.0,
+        "peak_cm": 0.0022434832758371605,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.198883056640625E-06
+      },
+      "compressed": {
+        "nodes": 25,
+        "read_times": 25,
+        "source_s": 0.4,
+        "ue_s": 0.4000000059604645,
+        "contact_s": -1.0,
+        "peak_cm": 0.009754720161860322,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083E-06,
+        "scale_error": 6.318093809909442E-06
+      }
+    },
+    "A_QY_FreeSideR": {
+      "raw": {
+        "nodes": 25,
+        "read_times": 25,
+        "source_s": 0.4,
+        "ue_s": 0.4000000059604645,
+        "contact_s": -1.0,
+        "peak_cm": 0.002196236749039739,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 5.78165019504695E-06
+      },
+      "compressed": {
+        "nodes": 25,
+        "read_times": 25,
+        "source_s": 0.4,
+        "ue_s": 0.4000000059604645,
+        "contact_s": -1.0,
+        "peak_cm": 0.008887182259872131,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083E-06,
+        "scale_error": 6.318093809909442E-06
+      }
+    }
+  },
+  "skeleton": "f3089d9884bb633dbb88ffafa38483b1568003743d9bc1d4534cfd581f63083f",
+  "destination": "Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v02",
+  "warnings": {
+    "import": 3,
+    "reload": 0
+  },
+  "FitB02": {
+    "FreeSideL": {
+      "sole": -0.32879121135920286,
+      "drift": 0.06762031236812688,
+      "boots": 0,
+      "trousers": 0,
+      "front": 228,
+      "tail": 122,
+      "local_translation_seam_cm": 0.0
+    },
+    "FreeSideR": {
+      "sole": -0.3266680985689163,
+      "drift": 0.06903858376597415,
+      "boots": 0,
+      "trousers": 0,
+      "front": 300,
+      "tail": 135,
+      "local_translation_seam_cm": 0.0
+    }
+  }
+}
