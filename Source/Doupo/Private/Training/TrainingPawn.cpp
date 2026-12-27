@@ -209,6 +209,43 @@ void ATrainingPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
     }
 }
 
+void ATrainingPawn::UpdatePostVisibility(double Delta,bool Reset)
+{
+    if (!Veil) return;
+    // Test the opaque wooden core, not the rope ends. Require both sight
+    // lines to pass well inside it. Never change actor or camera transforms.
+    const FVector Eye=Loop.Camera.Eye;
+    auto Occluded=[&](FName Bone)
+    {
+        const FVector Ray=Body->GetBoneLocation(Bone)-Eye;
+        const double Sq=Ray.SizeSquared2D();
+        if (Sq<1.) return false;
+        const double U=FVector::DotProduct((Loop.T-Eye)*FVector(1,1,0),Ray)/Sq;
+        if (U<=0. || U>=1.) return false;
+        const FVector Hit=Eye+Ray*U-Loop.T;
+        const double Radius=VeilAmount>0. ? 18. : 14.;
+        return Hit.Z>0. && Hit.Z<160. && Hit.SizeSquared2D()<Radius*Radius;
+    };
+    const bool Hidden=!Reset && !Loop.Camera.Locked && Loop.Stage==EStage::Ready &&
+        Occluded(TEXT("pelvis")) && Occluded(TEXT("spine_02"));
+    BlockedTime=Hidden ? BlockedTime+Delta : 0.;
+    const bool Fade=BlockedTime>=.25-1.e-6;
+    const double Prev=VeilAmount;
+    VeilAmount=Reset ? 0. : FMath::Clamp(Prev+(Fade ? Delta/.12 : -Delta/.10),0.,1.);
+    if (VeilAmount<1.e-6) VeilAmount=0.;
+    if (VeilAmount>0. && Prev==0.)
+    {
+        Veil->SetScalarParameterValue(TEXT("OcclusionFade"),0.f);
+        Dummy->SetMaterial(0,Veil);
+    }
+    const float Alpha=float(FMath::SmoothStep(0.,1.,VeilAmount));
+    if (Prev!=VeilAmount) Veil->SetScalarParameterValue(TEXT("OcclusionFade"),Alpha);
+    if (VeilAmount==0. && (Prev>0. || Reset)) Dummy->SetMaterial(0,SolidPost);
+    if (Trace)
+        UE_LOG(LogTemp,Display,TEXT("M1Veil frame=%d round=%d reset=%d blocked=%d duration=%.4f alpha=%.5f solid=%d"),
+            Frame,Loop.Round,Reset,Hidden,BlockedTime,Alpha,Dummy->GetMaterial(0)==SolidPost);
+}
+
 void ATrainingPawn::ClearFX()
 {
     for (UNiagaraComponent* Part : FX) if (IsValid(Part))
@@ -401,6 +438,7 @@ void ATrainingPawn::Present(const FCue& C)
     if (C.Kind==TEXT("Reset"))
     {
         ClearFX();
+        UpdatePostVisibility(0.,true);
         CueSerial = 0;
     }
     ++CueSerial;
@@ -733,6 +771,7 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
         if (C.Kind==TEXT("Chain") && Loop.Guide.Step==ELesson::Free && C.Hits==2 && C.Damage==85) ++Passes;
     }
     SyncPresentation(Delta);
+    if (Veil) UpdatePostVisibility(Delta);
     // Read-only residency snapshots. Do not pin mips or change streaming policy.
     if (GDynamicRHI && !GUsingNullRHI && (Frame==0 || Frame==30 || Frame==120 || Frame==300))
     {
@@ -838,7 +877,8 @@ void ATrainingPawn::Capture(double Delta)
         {
             const int Case=Slot/3;
             const double Age=T+2.*(Slot%3);
-            Snap=Frame%10==0 || Frame%MotionSpan==MotionSpan-1 ||
+            Snap=(Veil && ((Age>=1.65 && Age<=2.30) || (Age>=2.92 && Age<3.35) ||
+                  (Case==4 && Age>4.3 && Age<4.7))) || Frame%10==0 || Frame%MotionSpan==MotionSpan-1 ||
                 (Case<2 && ((Age>=1.62 && Age<2.10) || (Age>=3. && Age<3.50))) ||
                 (Case==2 && Age>=4. && Age<4.50) || (Case==3 && Age>=.3 && Age<2.10);
         }

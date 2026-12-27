@@ -10,6 +10,7 @@ class UNiagaraComponent;
 class ULevelStreamingDynamic;
 class UAnimSequence;
 class UMaterialInstanceDynamic;
+class UMaterialInterface;
 
 DECLARE_MULTICAST_DELEGATE_SixParams(FTrainingCue, FName, FName, int32, int32, FVector, double);
 
@@ -47,6 +48,10 @@ private:
     Doupo::Training::FLoop Loop;
     UPROPERTY() TObjectPtr<USkeletalMeshComponent> Body;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Dummy;
+    UPROPERTY() TObjectPtr<UMaterialInterface> SolidPost;
+    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> Veil;
+    double BlockedTime=0., VeilAmount=0.;
+    void UpdatePostVisibility(double Delta, bool Reset=false);
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Thread;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> PalmStroke;
     UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> StrokeMaterial;
