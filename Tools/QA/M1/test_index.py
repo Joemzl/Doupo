@@ -1,4 +1,4 @@
-"""python -X utf8 -B Tools/QA/M1/test_index.py <b6df0c4 原始批次目录>"""
+"""python -X utf8 -B Tools/QA/M1/test_index.py <b6df0c4 原始批次目录> [Boundary02 试装目录]"""
 from contextlib import redirect_stdout
 from copy import deepcopy
 import hashlib
@@ -203,6 +203,118 @@ LogTemp: Display: M1Event round=1 id=1 event=Hit action=Punch1 t=0.22 real=0.22 
         with self.assertRaises(ValueError):
             ix.replay(t,60)
 
+    def test_contact_matrix(self):
+        self.assertFalse(ix.qa.contact_matrix("C3 disabled."))
+        lines = []
+        for hz in (30,60,120):
+            for lock in (0,1):
+                for d,sector,end,hit in [(127,1,61,1),(140,1,61,1),(168,1,0,0),(169,0,0,0)]:
+                    lines.append(f"LogTemp: Display: M1C3 hz={hz} punch=1 start={d} angle=0 lock={lock} "
+                                 f"jump=-1.000 turn=0.0 fit={d-32} d={d-32} z=0.0000 "
+                                 f"t={.22 if hit else .220010} real=0.220010 sector={sector} end={end} "
+                                 f"swept={end} hit={hit} damage={25*hit}")
+        raw = "\n".join(lines)
+        self.assertTrue(ix.qa.contact_matrix(raw))
+        for old,bad in [(lines[-1],""),(lines[0],lines[0]+"\n"+lines[0]),("lock=0","lock=1"),
+                        ("end=61","end=32"),("hit=0 damage=0","hit=1 damage=25"),
+                        ("sector=1 end=0","sector=0 end=0"),("sector=0 end=0","sector=1 end=0")]:
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                ix.qa.contact_matrix(raw.replace(old,bad,1))
+
+    def test_motion_contact(self):
+        # 旧 Motion 原件保留。仅在内存模拟实触四槽，不作为候选录像或整局证据。
+        for hz in (30,60):
+            t = ix.qa.read_log((ROOT/f"Motion-{hz}.log").read_text(encoding="utf-8-sig"))
+            ix.qa.verify_run(t,BUILD,hz)
+            ix.motion(t,hz)
+            t["Arc"] = [{"clips":"27"}]
+            with self.assertRaises(ValueError):
+                ix.motion(t,hz)
+            t["Event"] = [e for e in t["Event"] if e["event"]!="OverPost"]
+            for r in (5,6):
+                e = ix.one([x for x in t["Event"] if x["round"]==r and x["event"] in ("Hit","Miss")],"空拳")
+                e["event"]="Miss"
+                for x in t["Event"]:
+                    if x["round"]==r:
+                        x.update(hits=0,damage=0)
+                arc = {k:str(e[k]) for k in ("round","id","frame","event","t","real")}
+                t["ArcEvent"].append(dict(arc,air="1",fit="108",sector="1",end="0"))
+            t["Motion"][5].update(hits="0",expectedHits="0")
+            cases = t["ContactCase"]
+            for i in range(16,20):
+                r = int(t["Case"][i]["round"])
+                e = ix.one([x for x in t["Event"] if x["round"]==r and x["event"] in ("Hit","Miss")],"结果")
+                if i==18:
+                    e.update(event="Miss",hits=0,damage=0)
+                    t["Event"] = [x for x in t["Event"] if x["round"]!=r or x["event"]!="Break"]
+                    t["Motion"][i].update(hits="0",expectedHits="0")
+                arc = {k:str(e[k]) for k in ("round","id","frame","event","t","real")}
+                arc.update(air="0",fit=str(e["d"]),sector="0" if i==19 else "1",
+                           end="61" if i<=17 else "0",swept="0")
+                t["ArcEvent"].append(arc)
+                cases.append(dict(slot=str(i),geometry="1",sector=arc["sector"],end=arc["end"],
+                                  expected=str(e["hits"]),actual=str(e["hits"])))
+            ix.motion(t,hz)
+            with self.assertRaises(ValueError):
+                ix.motion(dict(t,ContactCase=cases[:-1]),hz)
+            cases[2]["expected"]="1"
+            with self.assertRaises(ValueError):
+                ix.motion(t,hz)
+            cases[2]["expected"]="0"
+            for arc in t["ArcEvent"][:2]:
+                arc["air"]="0"
+                with self.assertRaises(ValueError):
+                    ix.motion(t,hz)
+                arc["air"]="1"
+            for i,key,bad in [(0,"end","32"),(1,"end","0"),(2,"end","61"),(2,"sector","0"),
+                              (3,"sector","1"),(2,"fit","108"),(2,"air","1"),(2,"frame","0")]:
+                arc = t["ArcEvent"][i+2]
+                old,arc[key] = arc[key],bad
+                with self.subTest(hz=hz,key=key,i=i),self.assertRaises(ValueError):
+                    ix.motion(t,hz)
+                arc[key] = old
+            t["Motion"][18]["expectedHits"]="1"
+            with self.assertRaises(ValueError):
+                ix.motion(t,hz)
+            t["Motion"][18]["expectedHits"]="0"
+            t["Event"] = [dict(x,event="Hit",hits=1,damage=25) if x["round"]==20 and x["event"]=="Miss"
+                          else x for x in t["Event"]]
+            t["ArcEvent"][4].update(event="Hit",end="61")
+            cases[2].update(expected="1",actual="1",end="61")
+            t["Motion"][18].update(hits="1",expectedHits="1")
+            with self.assertRaises(ValueError):
+                ix.motion(t,hz)
+
+    def test_boundary_trial(self):
+        if BOUNDARY is None:
+            self.skipTest("未提供 Boundary02 试装原件")
+        raw = (BOUNDARY/"Suite.log").read_text(encoding="utf-8-sig")
+        with redirect_stdout(StringIO()):
+            ix.qa.contact_suite(raw)
+        for old,new in [("M1C3 hz=120","Missing hz=120"),("M1C3Combo hz=60","Missing hz=60"),
+                        ("M1C3Compressed count=45","M1C3Compressed count=44"),
+                        ("M1C3Air count=18","Missing count=18"),
+                        ("M1C3Rock hz=30","Missing hz=30"),("end=49 swept=49","end=32 swept=49")]:
+            self.assertIn(old,raw)
+            with self.subTest(old=old),self.assertRaises(ValueError):
+                ix.qa.contact_suite(raw.replace(old,new,1))
+        for hz in (30,60):
+            log = (BOUNDARY/f"Base{hz}.log").read_text(encoding="utf-8-sig")
+            t = ix.qa.read_log(log)
+            run = ix.one(t["Run"],"试装")
+            with self.assertRaises(ValueError):
+                ix.qa.verify_identity(t,run["build"])
+            ix.qa.validate_events(t)
+            ix.qa.verify_trace(t,run,hz)
+            ix.live.contacts(log,t)
+            ix.motion(t,hz)
+            for f,yaw in [(72*hz+round(.6*hz)-1,"90"),(74*hz-1,"-90")]:
+                sample = t["Sample"][f]
+                old,sample["yaw"] = sample["yaw"],yaw
+                with self.assertRaises(ValueError):
+                    ix.motion(t,hz)
+                sample["yaw"] = old
+
     def test_motion(self):
         for f,key,bad in [(373,"lock","1"),(433,"lock","0"),(1880,"stage","1"),
                           (1942,"action","Pull"),(1993,"air","0"),(2219,"yaw","90"),
@@ -223,4 +335,5 @@ LogTemp: Display: M1Event round=1 id=1 event=Hit action=Punch1 t=0.22 real=0.22 
 
 if __name__ == "__main__":
     ROOT = Path(sys.argv[1])
+    BOUNDARY = Path(sys.argv[2]) if len(sys.argv)>2 else None
     unittest.main(argv=sys.argv[:1], verbosity=2)

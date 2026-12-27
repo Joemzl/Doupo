@@ -1,6 +1,7 @@
 """QA-02 | CL-12 离线审计。只读，不签署画面、手感或 19 项验收。
 
 python -X utf8 -B Tools/QA/M1/audit.py --rules Saved/CL12/FirstTests.log
+python -X utf8 -B Tools/QA/M1/audit.py --contact Saved/CL12/Boundary02/Suite.log
 python -X utf8 -B Tools/QA/M1/audit.py --rules Saved/M1/Tests-30.log --court
 python -X utf8 -B Tools/QA/M1/audit.py --logs Saved/M1 --build <客户端完整提交>
 python -X utf8 -B Tools/QA/M1/audit.py --trace Replay-30.log
@@ -82,7 +83,7 @@ def fields(pairs):
 def read_log(text):
     tags = defaultdict(list)
     for i, line in enumerate(text.splitlines(), 1):
-        match = re.search(r"(?:^|Display: )M1(Run|Contact|Start|Event|Lesson|Result|Profile|Timing|Detail|Sample|Assets|Motion|Input|Case)\b(.*)", line)
+        match = re.search(r"(?:^|Display: )M1(Run|Contact|Start|Event|Lesson|Result|Profile|Timing|Detail|Sample|Assets|Motion|Input|Case|ArcEvent|Arc|HillCourt|SourcePolicy|ContactCase)\b(.*)", line)
         if not match:
             continue
         tag, body = match.groups()
@@ -320,6 +321,125 @@ def continuous(tags, *, trace=False):
     return reports
 
 
+C3_STARTS = (127,140,168,169)
+
+
+def physical(tags):
+    # 任一集成版痕迹即要求实触。丢失 ArcEvent 不得回退到历史初筛。
+    return any(c["geometry"]=="1" for c in tags.get("ContactCase",())) or any(
+        tags.get(k) for k in ("ArcEvent","Arc","HillCourt","SourcePolicy")) or any(
+        re.search(r"\s-m1(?:config|arc\b)",cmd) for cmd in tags.get("engine",()))
+
+
+def front_hit(d, geometry):
+    """仅用于四个正面地面首拳对照点，不是任意角度的命中公式。"""
+    require(d in C3_STARTS,"未知 C3 首拳起距")
+    return d in (127,140) if geometry else d-32-26<=110
+
+
+def front_parts(d, row):
+    close(row["fit"],d-32,.0001)
+    end = int(row["end"])
+    hit = front_hit(d,True)
+    require(row["sector"]==str(int(front_hit(d,False))) and 0<=end<64 and
+            (bool(end&1 or end.bit_count()>=2) if hit else end==0),f"C3-{d} 初筛或终点部位错误")
+    return hit
+
+
+def contact_matrix(text):
+    """Contact 测试可直接跳过并返回 Success。仅核有逐招日志的正面四距子集。"""
+    rows = re.findall(r"LogTemp: Display: M1C3 (.*)",text)
+    if not rows:
+        require(not re.search(r"(?i)\s-m1contacttest\b",text),"启用 Contact 但无 M1C3 明细")
+        return False
+    require("C3 disabled" not in text,"混合了启用和跳过 Contact 的记录")
+    pending = {(hz,lock,d) for hz in (30,60,120) for lock in (0,1) for d in C3_STARTS}
+    for line in rows:
+        r = fields(re.findall(r"(\w+)=(\S+)",line))
+        d = int(r["start"])
+        if d not in C3_STARTS or r["punch"]!="1" or float(r["angle"]) or float(r["turn"]) or float(r["jump"])!=-1:
+            continue
+        key = int(r["hz"]),int(r["lock"]),d
+        require(key in pending,f"重复或错号的 M1C3 {key}")
+        pending.remove(key)
+        hit = front_parts(d,r)
+        close(r["d"],d-32,.0001)
+        close(r["z"],0,.0001)
+        # Contact 夹具多走 10 微秒，命中进入顿帧，落空走完余量。
+        close(r["real"],.220010,1e-6)
+        close(r["t"],.22 if hit else .220010,1e-6)
+        require((int(r["hit"]),int(r["damage"]))==(int(hit),25*hit),f"M1C3 {key} 击数或伤害错误")
+    require(not pending,f"缺 M1C3 正面首拳 {sorted(pending)}")
+    return True
+
+
+def contact_suite(text):
+    """按 TrainingContactTests 的输入组合复算，单独核试装，绝不代签普通入口。"""
+    require(contact_matrix(text),"缺 Contact 原始事件，测试可能跳过")
+    cmd = one([s.lower() for s in text.splitlines() if "LogInit: Command Line:" in s],"启动行")
+    build = one(re.findall(r"-m1build=(\S+)",cmd),"版本")
+    require("-m1contacttest" in cmd.split() and re.findall(
+            r"Test Completed\. Result=\{(\w+)\} Name=\{Contact\} Path=\{Doupo\.M1\.Contact\}",text)==["Success"],
+            "Contact 未启用、重复或失败")
+    def rows(label):
+        return [fields(re.findall(r"(\w+)=(\S+)",line))
+                for line in re.findall(r"LogTemp: Display: M1C3"+label+r" (.*)",text)]
+
+    gaps = (66,82,95,108,127,140,141,142,143,168,169)
+    angles = (0,-3,3,-5,5,-10,10,-15,15)
+    keys = {(1,d,a,l,-1,0) for d in gaps for a in angles for l in (0,1)}
+    keys |= {(p,d,a,0,-1,0) for p in (2,3) for d in gaps for a in angles if abs(a)!=3}
+    keys |= {(1,140,0,l,-1,t) for l in (0,1) for t in (-90,-15,15,90)}
+    keys |= {(1,d,0,l,j,0) for d in (95,108,127,130,135,138,140) for l in (0,1)
+             for j in (.055,.275,.30,.32,.35,.48,.54,.56)}
+    hz = (30,60,120)
+    pending = {(f,k) for f in hz for k in keys}
+    masks = {}
+    for r in rows(""):
+        p,d,a,l = (int(r[k]) for k in ("punch","start","angle","lock"))
+        j,t = float(r["jump"]),float(r["turn"])
+        key = (p,d,a,l,j,t)
+        item = int(r["hz"]),key
+        require(item in pending,f"C3 重复或意外输入 {item}")
+        pending.remove(item)
+        sector,end,swept = mask = tuple(int(r[k]) for k in ("sector","end","swept"))
+        require(sector in (0,1) and 0<=end<64 and 0<=swept<64 and masks.setdefault(key,mask)==mask,
+                f"C3 掩码越界或跨档不一致 {item}")
+        hit = int(sector and (end&1 or end.bit_count()>=2))
+        require(int(r["hit"])==hit and int(r["damage"])==hit*(25,30,45)[p-1],f"C3 终点或伤害不符 {item}")
+        if p==1 and a==t==0 and j==-1:
+            require(hit==int(d<=141),f"正面实触临界错 {item}")
+        if j==.35 and d in (108,127,140):
+            require(hit==int(d==127) and (d!=108 or (swept and not end)),f"跨落地单次实触错 {item}")
+    require(not pending,f"C3 缺 {len(pending)} 组实触明细")
+    require(Counter((int(r["hz"]),int(r["lock"]),int(r["hits"]),int(r["damage"]),float(r["d"]))
+                    for r in rows("Combo"))==Counter((f,l,3,100,66) for f in hz for l in (0,1)),
+            "三档锁定、自由三拳不全")
+    require(Counter((int(r["hz"]),int(r["hit"])) for r in rows("Rock"))==
+            Counter((f,0) for f in hz),"缺三档隔岩落空")
+    if "-m1arc" in cmd.split():
+        for label,count in (("Compressed",45),("Air",18)):
+            # Yield1 早于 5383206 的空中压缩回读，只作为历史试件对照。
+            if label=="Air" and build=="13b817af1eb0c0100d296e8b401b9f735a3fc423" and not rows(label):
+                print("历史 Yield1 缺 M1C3Air，18 组空中压缩回读未验")
+                continue
+            r = one(rows(label),label)
+            require(int(r["count"])==count and 0<=float(r["peak"])<.01,f"C3 {label} 回读异常")
+    print("C3 30/60/120 Hz 各",len(keys),"组，含正面四距、跨落地、六组三拳和三档隔岩")
+    print("仅专项复算，未签普通入口、版本或画面",build,
+          "dirty",int("-m1dirty" in cmd.split()))
+
+
+def punch_arc(tags, event, air):
+    arc = one([a for a in tags["ArcEvent"] if int(a["round"])==event["round"]
+               and int(a["id"])==event["id"]],"首拳终点实触")
+    require(int(arc["frame"])==event["frame"] and arc["event"]==event["event"]
+            and int(arc["air"])==int(air),"实触错帧、错事件或起手状态错误")
+    for k in ("t","real"):
+        close(arc[k],event[k],1e-6)
+    return arc
+
+
 def special(case, variant, ev, tags):
     """Reject contradictions in a marked clip. Return a locator, never a visual verdict."""
     name = variant.rsplit(".", 1)[0] if case in VIEWS else variant
@@ -457,7 +577,23 @@ def special(case, variant, ev, tags):
             require(outcome["action"] == action and outcome["id"] == start["id"], "落地重起招")
             ordered(start, outcome)
             close(outcome["t"]-start["t"], .22 if action=="Punch1" else .28, .00001)
-            if name == "over":
+            if name in ("over","landAttack") and physical(tags):
+                # 实触分支不发旧白模的 OverPost。140 空中起拳即使跨落地也不补判。
+                arc = punch_arc(tags,outcome,True)
+                close(start["d"],140)
+                close(outcome["d"],108)
+                close(arc["fit"],108)
+                require(arc["sector"]=="1" and arc["end"]=="0" and outcome["event"]=="Miss"
+                        and (outcome["hits"],outcome["damage"])==(start["hits"],start["damage"]),
+                        "B9 空拳实触或伤害错误")
+                if name=="over":
+                    ordered(outcome,land)
+                    require(float(outcome["z"])+100>160,"缺高位挥空")
+                else:
+                    ordered(land,outcome)
+                    require(land["id"]==start["id"],"落地重起招")
+                    close(outcome["z"],0)
+            elif name == "over":
                 ordered(get("OverPost"), outcome)
                 require(outcome["event"] == "Miss" and float(outcome["z"])+100 > 160, "缺越顶挥空")
                 ordered(outcome, land)
@@ -479,8 +615,15 @@ def special(case, variant, ev, tags):
         close(start["d"], d)
         close(contact["d"], d-32)
         close(contact["t"]-start["t"], .22, .00001)
+        geometry = physical(tags)
+        hit = front_hit(d,geometry)
         require(contact["id"] == start["id"] and contact["action"] == "Punch1"
-                and contact["event"] == ("Hit" if d <= 168 else "Miss"), "首拳结算不符")
+                and contact["event"] == ("Hit" if hit else "Miss"), f"C3-{d} 首拳结算不符")
+        if geometry:
+            arc = punch_arc(tags,contact,False)
+            front_parts(d,arc)
+            require((contact["hits"]-start["hits"],contact["damage"]-start["damage"])==
+                    (int(hit),25*hit),f"C3-{d} 结算增量错误")
         return contact
 
     if case == "C5":
@@ -688,6 +831,12 @@ def motion(tags, fps, retry=False, entry=False):
         slots += ("A4-Qi A4-Arrive A4-Wave A4-Step B6-BackBurst B2-RefuseCast "
                   "C4-Orbit C5-InstantPull B2-BurstCancel").split()
     cuts = (12,27,30,31,32,33) if entry else (12,27)
+    geometry = physical(tags)
+    cases = tags.get("ContactCase",[])
+    if cases:
+        require([int(c["slot"]) for c in cases]==[16,17,18,19],"M1ContactCase 缺失、重复或错序")
+    elif geometry:
+        print("缺 M1ContactCase 槽尾对照，仅按 ArcEvent 与 Motion 复核实触")
     require(len(sm) == 2*len(slots)*fps and int(tags["Result"][0]["rounds"]) ==
             len(slots)+sum(c<len(slots) for c in cuts), "专项时长或轮数不符")
     reports = []
@@ -710,7 +859,20 @@ def motion(tags, fps, retry=False, entry=False):
                 hits += 1
                 damage += DAMAGE[e["action"]]
             require((e["hits"],e["damage"]) == (hits,damage), f"{slot} 重复或漏结算")
-        require(hits == (2 if i == 2 else int(i in (3,5,7,16,17,18,24,26,30,31,32,33,35,37,38))) and
+        expected = 2 if i==2 else int(i in (3,7,24,26,30,31,32,33,35,37,38) or (i==5 and not geometry))
+        if case=="C3":
+            expected = int(front_hit(int(name),geometry))
+            start = one([e for e in ev if e["event"]=="Start"],slot)
+            require(start["frame"]==a+round(.4*fps) and sm[start["frame"]]["keys"][4]==3,
+                    f"{slot} 首拳输入错键或错帧")
+            if cases:
+                c = cases[i-16]
+                event = one([e for e in ev if e["event"] in ("Hit","Miss")],slot)
+                end = int(punch_arc(tags,event,False)["end"]) if geometry else 0
+                require([int(c[k]) for k in ("geometry","sector","end","expected","actual")]==
+                        [int(geometry),int(front_hit(int(name),False)),end,expected,hits],
+                        f"{slot} M1ContactCase 与实触事件不符")
+        require(hits == expected and
                 [int(summary[k]) for k in ("slot","frame","round","hits","expectedHits","errors")]
                 == [i,b,int(part[-1]["round"]),hits,hits,0], f"{slot} 汇总不符")
         close(summary["d"], math.dist(vector(part[-1]["p"],3)[:2],point(part[-1]["target"])))
@@ -757,7 +919,8 @@ def motion(tags, fps, retry=False, entry=False):
                 special(case, "pull", ev, tags)
                 require(ev[-1]["action"]=="Pull" and ev[-1]["event"]=="Hit", "后闪未拉中")
         keyframes = " ".join(f"{e['event']}@{e['frame']}" for e in ev if e["event"]!="Reset")
-        reports.append(f"{slot} f{a}–{b} 轮{anchor['round']} {locate(anchor)} {keyframes}")
+        mode = (" 实触" if physical(tags) else " 历史初筛") if case=="C3" else ""
+        reports.append(f"{slot} f{a}–{b} 轮{anchor['round']} {locate(anchor)} {keyframes}{mode}")
     return reports
 
 
@@ -860,6 +1023,7 @@ def check_rules(text, court=False, build=None, retry=False, entry=False):
     rows = re.findall(r"M1Case case=C3 hz=(\d+) reach=(\d+) d=(\d+) surface=([\d.]+) hits=(\d+)", text)
     require(Counter(rows) == Counter((str(h),str(reach),str(d),f"{d-58:.3f}",str(int(d-58<=reach)))
             for h in (30,60,120) for reach in ((70,82,108,110) if entry else (70,110)) for d in (127,140,168,169)), "C3 对照矩阵错误")
+    print("C3 正面四距实触三档双模式已核" if contact_matrix(text) else "C3 仅初筛，未见 Contact 实触明细")
     if court or telemetry(text,"M1Lap") or telemetry(text,"M1Path"):
         check_court(text)
     if court or telemetry(text,"M1Retreat"):
@@ -977,13 +1141,14 @@ def main():
     parser.add_argument("--build")
     parser.add_argument("--court",action="store_true",help="--rules 强制新三岩 R546、X75/115、跨落地和后闪明细，--logs 要求 28 段")
     parser.add_argument("--rules", type=Path, help="核查九项自动化回执")
+    parser.add_argument("--contact",type=Path,help="单查 Contact 试装矩阵，不作候选归属")
     parser.add_argument("--logs", type=Path, help="核对 CL-12 两档 Replay 和 Motion 的 -Trace 记录")
     parser.add_argument("--movie",type=Path,help="单场原速采集，旁放原名 MP4，需 --build 和 ffprobe")
     parser.add_argument("--trace", type=Path, help="仅独立复算单份连续日志，始终注明证据不全")
     parser.add_argument("--c2-only", action="store_true", help="只查连续两档，其他 18 项不计入本次")
     parser.add_argument("--needs", action="store_true", help="列出 19 项证据定位名")
     args = parser.parse_args()
-    if sum(map(bool, (args.needs,args.rules,args.logs,args.trace,args.movie,args.root))) != 1:
+    if sum(map(bool, (args.needs,args.rules,args.contact,args.logs,args.trace,args.movie,args.root))) != 1:
         parser.error("请选择一种核查模式")
     if (args.needs and args.build) or ((args.needs or args.rules) and args.c2_only):
         parser.error("规则摘要和索引不合并 C2 选项")
@@ -996,6 +1161,10 @@ def main():
             print(case, *needed(case))
         return 0
     try:
+        if args.contact:
+            require(not args.build and not args.c2_only,"专项单查不绑定候选或 C2")
+            contact_suite(args.contact.read_text(encoding="utf-8-sig"))
+            return 0
         if args.movie:
             require(not args.c2_only, "单场核查无需 --c2-only")
             movie(args.movie,args.build)
