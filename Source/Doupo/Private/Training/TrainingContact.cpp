@@ -149,6 +149,14 @@ bool FContactGeometry::Visit(int Node,const FFace& End,const FBox& Sweep,FVector
     return Any;
 }
 
+#if WITH_EDITOR
+bool FContactGeometry::OverlapTriangles(const FVector* A,const FVector* B)
+{
+    bool End=false;
+    return Intersect(FFace{{A[0],A[1],A[2]}},FFace{{B[0],B[1],B[2]}},FVector::ZeroVector,End);
+}
+#endif
+
 bool FContactGeometry::IntersectsPost(FVector A,FVector B,FVector C) const
 {
     FFace F{{A,B,C}};
