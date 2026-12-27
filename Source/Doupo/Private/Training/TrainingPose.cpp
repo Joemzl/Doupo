@@ -709,8 +709,28 @@ struct FPoseSampler : FAnimInstanceProxy
 
     int PassSupport=-1;
     FTransform RestingFoot;
+    double CircleRelease=0., SupportDt=0.;
     void CarrySupport(FCompactPose& Pose,bool Entering)
     {
+        // Release the outgoing diagonal stance once. The normal circle
+        // support takes over on its own phase, without a second anchor.
+        if (StudyFeet && Step.Active && !Step.Rim && !FreshStep && HasLastFeet &&
+            !Entering && PassSupport>=0 && (CircleRelease>0. || FootWorld[PassSupport].GetLocation().Z<=10.))
+        {
+            const int Leg=PassSupport;
+            const auto Foot=Pose.GetBoneContainer().MakeCompactPoseIndex(FMeshPoseBoneIndex(FootIndex[Leg]));
+            CircleRelease+=SupportDt;
+            if (Foot.GetInt()!=INDEX_NONE && CircleRelease<.05-1.e-6)
+            {
+                const auto Actual=LocalToComponent(Pose,Foot);
+                const FVector Delta=BodyFrame.InverseTransformPosition(RestingFoot.GetLocation())-Actual.GetLocation();
+                const double T=FMath::SmoothStep(0.,.05,CircleRelease);
+                const double Lift=1.6*FMath::Square(FMath::Sin(PI*CircleRelease/.05));
+                FitAnkle(Pose,Leg,Delta*(1.-T)+FVector(0,0,Lift));
+                return;
+            }
+        }
+        CircleRelease=0.;
         if (!StudyFeet || PassPhase<0 || Step.Active || !HasLastFeet)
         {
             PassSupport=-1;
@@ -821,6 +841,7 @@ struct FPoseSampler : FAnimInstanceProxy
             FitAnkle(Output.Pose,1);
         }
         const FVector Shift = StabilizeStep(Output.Pose);
+        SupportDt=SinceLast;
         SinceLast = 0;
         if (PelvisIndex!=INDEX_NONE && !Shift.IsNearlyZero())
         {
@@ -861,7 +882,7 @@ struct FPoseSampler : FAnimInstanceProxy
         if (StudyFeet) FirstStance(Output,Entering);
         BridgeFeet(Output.Pose,Entering);
         if (Brace<0 && !SideStep(Output,Entering)) CarrySupport(Output.Pose,Entering);
-        else PassSupport=-1;
+        else { PassSupport=-1; CircleRelease=0.; }
         if (Stopping) GroundStop(Output.Pose);
         ShortLanding(Output);
         // Correct after the crossfade and keep that pose for interrupted starts.

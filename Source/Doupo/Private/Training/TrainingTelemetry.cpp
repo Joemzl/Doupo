@@ -158,9 +158,11 @@ void ATrainingPawn::LogSample(const FInput& Input)
                 double MinZ[2]={DBL_MAX,DBL_MAX},Radius=DBL_MAX,NearestZ=0;
                 int Count=0,Overlap=0;
                 // A proxy-shoe overlap is not evidence of a skinned boot collision.
-                // Limit the pair probe to JumpFollow's second landing / orbit handoff.
-                const bool PairProbe=Loop.Round==2 && FParse::Param(FCommandLine::Get(),TEXT("M1JumpFollow"))
-                    && Loop.Real>=1.10 && Loop.Real<=1.45;
+                // Both orbit joins and both lateral starts. Only in the
+                // explicit offline sole trace, never during normal gameplay.
+                const bool PairProbe=FParse::Param(FCommandLine::Get(),TEXT("M1JumpFollow")) &&
+                    (((Loop.Round==2 || Loop.Round==4) && Loop.Real>=1.10 && Loop.Real<=1.45) ||
+                    ((Loop.Round==5 || Loop.Round==6) && Loop.Real<=.40));
                 struct FBootFace { FVector P[3]; FBox Bounds; };
                 TArray<FBootFace> Boots[2];
                 FBox FootBounds[2]={FBox(ForceInit),FBox(ForceInit)};
