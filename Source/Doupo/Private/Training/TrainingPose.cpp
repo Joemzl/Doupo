@@ -36,6 +36,13 @@ FVector HandWeights(EMove Move, double Age)
 double SourceTime(EMove Move, const FLoop& Loop, double SinceSwitch)
 {
     if (Move==EMove::Idle || Move==EMove::Run) return FMath::Fmod(SinceSwitch,Lengths[int(Move)]);
+    if (Move==EMove::Dodge && Loop.DodgeBlockedAt>=0)
+    {
+        const double T = Loop.Elapsed, Brake = Loop.DodgeBlockedAt;
+        const double End = Loop.Rules.DodgeDuration;
+        const double Weight = FMath::SmoothStep(0.,.068,T-Brake);
+        return FMath::Lerp(T,FMath::Max(T,End*15.6/17.),Weight);
+    }
     if (Move!=EMove::Pull || Loop.Stage==EStage::Windup) return Loop.Clock-Loop.Started;
     // Keep the palm and fingers moving during variable travel. Active and recovery
     // each have their own source interval and must not rewind to 0.18.
@@ -50,7 +57,8 @@ double SourceTime(EMove Move, const FLoop& Loop, double SinceSwitch)
 
 EMove FTravelBlend::Update(const FLoop& Loop, const FVector& Displacement, double Dt, bool Reset)
 {
-    if (Reset || Loop.Stage!=EStage::Ready || Dt<=0)
+    const bool OverlayWalk = Loop.AirAttack && Loop.Move>=EMove::Punch1 && Loop.Walking;
+    if (Reset || (Loop.Stage!=EStage::Ready && !OverlayWalk) || Dt<=0)
     {
         *this = FTravelBlend{};
         return Loop.Move;
@@ -117,7 +125,10 @@ struct FPoseSampler : FAnimInstanceProxy
     TWeakObjectPtr<UAnimSequence> Assets[4];
     float Weights[4] = {};
     double Phase = 0;
-    int32 PelvisIndex = INDEX_NONE;
+    int32 PelvisIndex = INDEX_NONE, SpineIndex = INDEX_NONE;
+    TWeakObjectPtr<UAnimSequence> OverlayClip;
+    double UpperPhase = 0;
+    float UpperWeight = 0;
     float Alpha = 1;
     TArray<FTransform> Last, From;
     bool Switch = false;
@@ -313,6 +324,25 @@ struct FPoseSampler : FAnimInstanceProxy
         }
         for (const FCompactPoseBoneIndex Index : Output.Pose.ForEachBoneIndex())
             Last[Index.GetInt()] = Output.Pose[Index];
+        // Last stores the base only. A landing must not re-blend the attack
+        // from an already composited pose or move pelvis and legs.
+        if (UpperWeight>0 && SpineIndex!=INDEX_NONE && OverlayClip.IsValid())
+        {
+            const auto Spine = Output.Pose.GetBoneContainer().MakeCompactPoseIndex(FMeshPoseBoneIndex(SpineIndex));
+            if (Spine.GetInt()==INDEX_NONE) return true;
+            FPoseContext Other(Output);
+            FAnimationPoseData Data(Other);
+            OverlayClip->GetAnimationPose(Data,FAnimExtractContext(UpperPhase*OverlayClip->GetPlayLength()));
+            for (const auto Index : Output.Pose.ForEachBoneIndex())
+            {
+                auto Parent = Index;
+                while (Parent.GetInt()>0 && Parent!=Spine) Parent = Output.Pose.GetParentBoneIndex(Parent);
+                if (Parent!=Spine) continue;
+                FTransform Blended;
+                Blended.Blend(Output.Pose[Index],Other.Pose[Index],UpperWeight);
+                Output.Pose[Index] = Blended;
+            }
+        }
         return true;
     }
 };
@@ -330,6 +360,7 @@ void UTrainingPose::NativeInitializeAnimation()
     {
         Pelvis = GetSkelMeshComponent()->GetBoneIndex(TEXT("pelvis"));
         auto& Proxy = GetProxyOnGameThread<Doupo::Training::FPoseSampler>();
+        Proxy.SpineIndex = GetSkelMeshComponent()->GetBoneIndex(TEXT("spine_01"));
         Proxy.FootIndex[0] = GetSkelMeshComponent()->GetBoneIndex(TEXT("foot_r"));
         Proxy.FootIndex[1] = GetSkelMeshComponent()->GetBoneIndex(TEXT("foot_l"));
         Compensate = FParse::Param(FCommandLine::Get(),TEXT("M1TrialFootIK"));
@@ -341,11 +372,12 @@ void UTrainingPose::NativeInitializeAnimation()
 }
 
 void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
-    const Doupo::Training::FLoop& Loop, bool Reset, TConstArrayView<TObjectPtr<UAnimSequence>> Variants)
+    const Doupo::Training::FLoop& Loop, bool Reset, TConstArrayView<TObjectPtr<UAnimSequence>> Variants,
+    double BasePhase, UAnimSequence* Overlay)
 {
     using namespace Doupo::Training;
     auto& Proxy = GetProxyOnGameThread<FPoseSampler>();
-    if (Previous.Get()!=Sequence || LastId!=Loop.Id || Reset)
+    if (Previous.Get()!=Sequence || (!Overlay && LastId!=Loop.Id) || Reset)
     {
         SwitchTime = Reset ? 0. : Move<=EMove::Run ? Loop.Clock : Loop.Started;
         LastId = Loop.Id;
@@ -360,11 +392,16 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
     if (Reset) { Proxy.From.Reset(); Proxy.Last.Reset(); }
     const double Elapsed = Loop.Clock-SwitchTime;
     Proxy.StartAge = Elapsed;
-    const double Duration = Move<=EMove::Run ? .13 : Move==EMove::Dodge ? .055 : .085;
+    const double Duration = BasePhase>=0 || Move==EMove::Dodge ? .28/17 : Move<=EMove::Run ? .13 : .085;
     const double Alpha = Reset ? 1 : FMath::SmoothStep(0.,Duration,Elapsed);
     const double Age = SourceTime(Move,Loop,Move==EMove::Run ? Travel.RunTime : Elapsed);
     Proxy.Alpha = float(Alpha);
-    Proxy.Phase = FMath::Clamp(Age/Lengths[int(Move)],0.,1.);
+    Proxy.Phase = BasePhase>=0 ? BasePhase : FMath::Clamp(Age/Lengths[int(Move)],0.,1.);
+    Proxy.OverlayClip = Overlay;
+    const double UpperAge = Overlay ? SourceTime(Loop.Move,Loop,0) : 0.;
+    const double End = Lengths[int(Loop.Move)];
+    Proxy.UpperPhase = FMath::Clamp(UpperAge/End,0.,1.);
+    Proxy.UpperWeight = float(FMath::SmoothStep(0.,.055,UpperAge)*(1.-FMath::SmoothStep(End-.1,End,UpperAge)));
     Proxy.Weights[0] = 1;
     for (int I=1; I<4; ++I)
     {
@@ -383,6 +420,7 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
         UE_LOG(LogTemp,Display,TEXT("M1Gait clock=%.4f phase=%.4f forward=%.4f left=%.4f right=%.4f back=%.4f"),
             Loop.Clock,Proxy.Phase,Proxy.Weights[0],Proxy.Weights[1],Proxy.Weights[2],Proxy.Weights[3]);
     Weights = Reset ? FVector::ZeroVector : FMath::Lerp(Incoming,HandWeights(Move,Age),Alpha);
+    if (Overlay) Weights = FMath::Lerp(Weights,HandWeights(Loop.Move,UpperAge),double(Proxy.UpperWeight));
     if (HasLeft) GetSkelMeshComponent()->SetMorphTarget(TEXT("Fist_L"),float(Weights.X));
     if (HasRight) GetSkelMeshComponent()->SetMorphTarget(TEXT("Fist_R"),float(Weights.Y));
     if (HasBlink) GetSkelMeshComponent()->SetMorphTarget(TEXT("Blink"),float(Weights.Z));

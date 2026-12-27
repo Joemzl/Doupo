@@ -34,6 +34,9 @@ void ATrainingPawn::LogSample(const FInput& Input)
         Loop.Facing.X,Loop.Facing.Y,Loop.DodgeAxis.X,Loop.DodgeAxis.Y,Eye.X,Eye.Y,Eye.Z,R.Yaw,R.Pitch,
         Loop.Camera.Arm,(Loop.Camera.Follow-Loop.P).Size2D(),Bones,Input.Forward,Input.Right,
         Input.Jump,Input.Dodge,int(Input.Attack),Input.Lock,Input.Mode,Input.Reset);
+    if (Motion && Frame%FMath::Max(1,FMath::RoundToInt(.5/FApp::GetDeltaTime()))==0)
+        UE_LOG(LogTemp,Display,TEXT("M1Lens frame=%d fov=%.2f near=%.2f shoulder=%.1f side=%d"),
+            Frame,View.FOV,View.PerspectiveNearClipPlane,Loop.Shoulder,Side);
     if (Bones)
     {
         auto At = [this](FName Bone)
@@ -56,7 +59,8 @@ FInput ATrainingPawn::MotionInput(double Dt)
         TEXT("C5-Left"),TEXT("C5-Right"),TEXT("C5-Neutral"),TEXT("C5-Blocked"),
         TEXT("A4-AirReset"),TEXT("B9-Rim"),TEXT("B9-Post"),TEXT("B9-Deny"),
         TEXT("C3-127"),TEXT("C3-140"),TEXT("C3-168"),TEXT("C3-169"),
-        TEXT("C4-550"),TEXT("C4-220"),TEXT("C4-170"),TEXT("C5-Forward")
+        TEXT("C4-550"),TEXT("C4-220"),TEXT("C4-170"),TEXT("C5-Forward"),
+        TEXT("B3-Pass"),TEXT("B3-Clip"),TEXT("B3-Near"),TEXT("A4-ResetPull"),TEXT("C5-Double"),TEXT("C5-RimRetry")
     };
     const int32 Hz = FMath::RoundToInt(1./Dt);
     const int32 Span = 2*Hz, Slot = Frame/Span, Tick = Frame%Span;
@@ -80,6 +84,14 @@ FInput ATrainingPawn::MotionInput(double Dt)
             Loop.T.Y = 130;
             Loop.P.Y = Loop.T.Y+Range[Slot-16];
         }
+        if (Slot==28) { Loop.P = {115,-380,0}; Loop.T = {115,-500,0}; }
+        if (Slot==29) Loop.P.Y = 110;
+        if (Slot==24 || Slot==25)
+        {
+            Loop.T = {Slot==24 ? 115. : 75.,-530,0};
+            Loop.P = {Loop.T.X,20,0};
+        }
+        if (Slot==26) Loop.T.Y = Loop.P.Y-170;
         if (Slot==3) Loop.T.Y = Loop.P.Y-220;
         if (Slot==4 || Slot==5 || (Slot>=6 && Slot<=9) || Slot==14) Loop.P.Y = Loop.T.Y+140;
         if (Slot==11 || Slot==13) Loop.P.Y = 540;
@@ -93,7 +105,7 @@ FInput ATrainingPawn::MotionInput(double Dt)
     In.Jump = (Slot<=5 || (Slot>=12 && Slot<=15)) && At(.3);
     if (Slot==1 || Slot==14) In.Forward = Tick>=.2*Hz && Tick<.9*Hz ? 1 : 0;
     if (Slot==13) In.Forward = Tick>=.3*Hz && Tick<.8*Hz ? -1 : 0;
-    if (Slot==2 && At(.4)) In.Attack = EMove::Pull;
+    if ((Slot==2 || (Slot>=24 && Slot<=27)) && At(.4)) In.Attack = EMove::Pull;
     if ((Slot==2 && At(.7)) || (Slot==3 && At(.4))) In.Attack = EMove::Burst;
     if ((Slot==4 && At(.355)) || (Slot==5 && At(.65)) || (Slot>=16 && Slot<=19 && At(.4))) In.Attack = EMove::Punch1;
     if ((Slot>=6 && Slot<=11) || Slot==23)
@@ -104,6 +116,15 @@ FInput ATrainingPawn::MotionInput(double Dt)
         if (In.Dodge && (Slot==8 || Slot==9)) In.Right = Slot==8 ? -1 : 1;
         if (Slot==7 && At(.95)) In.Attack = EMove::Pull;
     }
+    if (Slot>=28)
+    {
+        In.Lock = Tick==0;
+        In.Dodge = At(.03333) || At(.86667) || (Slot==29 && At(1.7));
+        if (In.Dodge) In.Forward = -1;
+        if (Slot==29 && Tick>=FMath::RoundToInt(1.2*Hz) && Tick<FMath::RoundToInt(1.6*Hz)) In.Forward = 1;
+    }
+    if (Slot==27 && At(.63333)) In.Reset = true;
+    if (Slot==24 && At(.6)) In.Mode = true;
     if (Slot==12 && At(.5)) In.Reset = true;
     if (Slot==15 && At(.55)) In.Jump = In.Dodge = true;
     return In;
@@ -119,7 +140,7 @@ void ATrainingPawn::CheckMotion(double Dt)
         !(Loop.Airborne && Loop.Invulnerable()) && !Loop.Camera.Eye.ContainsNaN();
     if (!Valid) ++AuditErrors;
     if (Frame%Span!=Span-1) return;
-    const int ExpectedHits = Slot==2 ? 2 : Slot==3 || Slot==5 || Slot==7 ? 1 :
+    const int ExpectedHits = Slot==2 ? 2 : Slot==3 || Slot==5 || Slot==7 || Slot==24 || Slot==26 ? 1 :
         Slot>=16 && Slot<=19 ? int((Slot==16 ? 69 : Slot==17 ? 82 : Slot==18 ? 110 : 111)<=Loop.FistReach) : 0;
     bool Pass = Loop.Hits==ExpectedHits && !Loop.Airborne && Loop.VerticalSpeed==0;
     if (Slot==2) Pass &= Loop.Chains==1 && Loop.Damage==85;
@@ -130,6 +151,10 @@ void ATrainingPawn::CheckMotion(double Dt)
     if (Slot==12) Pass &= Loop.LandedAt<0 && Loop.P.Y==350;
     if (Slot==14) Pass &= FMath::Abs(Loop.Distance()-Loop.StopDistance)<.01;
     if (Slot==15) Pass &= Loop.Id==0 && Loop.DodgeCD==0;
+    if (Slot==24) Pass &= FMath::Abs(Loop.T.Y+200)<.001 && Loop.Guide.Step==ELesson::Free;
+    if (Slot==25) Pass &= FMath::Abs(Loop.T.Y+382.00619+40.-RockShift())<.001 && Loop.Chains==0;
+    if (Slot==27) Pass &= Loop.Id==0 && Loop.PullCD==0 && Loop.T.Y==-200;
+    if (Slot>=28) Pass &= Loop.Id==(Slot==28 ? 2 : 3) && FMath::Abs(Loop.P.Y-(Slot==28 ? 520 : 560))<.01;
     if (!Pass) ++AuditErrors;
     UE_LOG(LogTemp,Display,TEXT("M1Motion slot=%d frame=%d round=%d expectedHits=%d hits=%d d=%.3f errors=%d"),
         Slot,Frame,Loop.Round,ExpectedHits,Loop.Hits,Loop.Distance(),AuditErrors);

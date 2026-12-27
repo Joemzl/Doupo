@@ -30,7 +30,8 @@ public:
     Doupo::Training::FTravelBlend Travel;
     bool Compensate = true;
     void Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move, const Doupo::Training::FLoop& Loop,
-        bool Reset, TConstArrayView<TObjectPtr<UAnimSequence>> Variants);
+        bool Reset, TConstArrayView<TObjectPtr<UAnimSequence>> Variants,
+        double BasePhase = -1, UAnimSequence* Overlay = nullptr);
 private:
     TWeakObjectPtr<UAnimSequence> Previous;
     FVector Weights = FVector::ZeroVector, Incoming = FVector::ZeroVector;

@@ -9,7 +9,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -30,6 +30,10 @@ if (!$BuildId -or $BuildId -notmatch '^[0-9a-f]{40}$') { throw 'Cannot resolve G
 $RunId = [guid]::NewGuid().ToString('N')
 $Tune = @("-M1Build=$BuildId","-M1RunId=$RunId","-M1Branch=$Branch","-M1Reach=$Reach","-M1Stop=$StopCm")
 if (git -C $Root status --porcelain -- Source Config Tools/Training Doupo.uproject Content/Doupo) { $Tune += '-M1Dirty' }
+if ($Feedback) {
+    if ($Mode -ne 'Court') { throw 'Feedback is only valid for Court' }
+    $Tune += '-M1Feedback'
+}
 if ($Trace) { $Tune += '-M1Trace' }
 if ($Art27Original) { $Tune += '-M1Art27Original' }
 if ($Mode -in 'Motion','MotionMovie','Court') { $Tune += '-M1Motion' }
@@ -48,6 +52,13 @@ if ($Mode -eq 'Play') {
     return
 }
 $Flags = @('-ForceRes','-unattended','-NoSplash','-NoLiveCoding','-nosound','-nop4','-stdout','-NoRestoreOpenAssets',"-abslog=$Log")
+if ($EnglishCI) {
+    if ($Mode -ne 'Tests') { throw 'EnglishCI is limited to automation control runs.' }
+    $Flags += '-language=en'
+}
+if ($AudioProbe) {
+    $Flags = @($Flags | Where-Object { $_ -ne '-nosound' }) + @('-M1Volume=0','-LogCmds=LogTemp Verbose')
+}
 if ($Mode -in 'Tests','PIE','Editor') {
     $Flags += '-RenderOffscreen'
     if ($Mode -eq 'Editor') {
@@ -80,10 +91,16 @@ Write-Output "M1EngineExit mode=$Mode code=$EngineResult"
 if ($EngineResult -ne 0) { throw "Engine failed, see $Log" }
 $CurrentLog = Get-Item -LiteralPath $Log
 if ($CurrentLog.LastWriteTime -lt $Start -or $CurrentLog.Length -eq 0) { throw "Missing current log: $Log" }
+if ($Mode -notin 'Tests','PIE','Editor') {
+    $ExpectedRun = "M1Run build=$BuildId run=$RunId fps=$FPS "
+    $Runs = @(Select-String -LiteralPath $Log -SimpleMatch $ExpectedRun)
+    if ($Runs.Count -ne 1) { throw "Run mismatch, expected $ExpectedRun in $Log" }
+    Write-Output $ExpectedRun
+}
 if ($Mode -in 'Tests','PIE','Editor') {
     $Results = @(Select-String -LiteralPath $Log -SimpleMatch 'Test Completed. Result=')
     $Required = if ($Mode -eq 'Editor') { 'Doupo.M1.Editor','Doupo.M1.PIE' } elseif ($Mode -eq 'PIE') { 'Doupo.M1.PIE' } else {
-        'Doupo.Core.CombatRules','Doupo.M1.Boundaries','Doupo.M1.Flight','Doupo.M1.Editor','Doupo.M1.PIE','Doupo.M1.Practice','Doupo.M1.Prompts','Doupo.M1.Recovery','Doupo.M1.Training'
+        'Doupo.Core.CombatRules','Doupo.M1.Boundaries','Doupo.M1.Flight','Doupo.M1.Media','Doupo.M1.Editor','Doupo.M1.PIE','Doupo.M1.Practice','Doupo.M1.Prompts','Doupo.M1.Recovery','Doupo.M1.Training'
     }
     foreach ($Test in $Required) {
         if (!($Results.Line -like "*Result={Success}*Path={$Test}*")) { throw "$Test missing or failed, see $Log" }
@@ -105,7 +122,12 @@ if ($Mode -in 'Tests','PIE','Editor') {
 if ($Mode -in 'Court','Shots','Movie','MotionMovie','Audit','Rocks','Hits','Checks','Dodge') {
     $Dir = if ($Mode -in 'Movie','MotionMovie') { 'Frames' } elseif ($Mode -eq 'Dodge') { if ($Unlocked) { 'FreeDodge' } else { 'Dodge' } } elseif ($Mode -eq 'Checks') { 'Audit' } elseif ($Mode -in 'Audit','Rocks','Hits') { $Mode } else { 'Shots' }
     $Frames = @(Get-ChildItem (Join-Path $Out $Dir) -Filter 'M1_*.png' | Where-Object { $_.LastWriteTime -ge $Start -and $_.Length -gt 0 })
-    $Expected = if ($Mode -eq 'Court') { 6 } elseif ($Mode -eq 'MotionMovie') { 48*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
+    $Expected = if ($Mode -eq 'Court') { 6 } elseif ($Mode -eq 'MotionMovie') { 60*$FPS } elseif ($Mode -in 'Movie','MotionMovie') { [int](15.2*$FPS) } elseif ($Mode -eq 'Dodge') { [int](.6*$FPS) } elseif ($Mode -eq 'Checks') { 9 } elseif ($Mode -eq 'Hits') { 33 } elseif ($Mode -eq 'Rocks') { 27 } elseif ($Mode -eq 'Audit') { 20 } else { 18 }
+    if ($Feedback) {
+        $Events = @(Select-String -LiteralPath $Log -Pattern 'Display: M1Shot frame=')
+        $Expected = $Events.Count
+        if ($Expected -lt 20) { throw "Incomplete feedback checks: $Expected" }
+    }
     if ($Frames.Count -ne $Expected) { throw "Expected $Expected captures, got $($Frames.Count). See $Log" }
     foreach ($Frame in $Frames) {
         $Reader = [System.IO.File]::OpenRead($Frame.FullName)

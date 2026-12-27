@@ -3,6 +3,7 @@
 #if WITH_EDITOR && WITH_DEV_AUTOMATION_TESTS
 #include "Training/TrainingPawn.h"
 #include "Editor.h"
+#include "Misc/PackageName.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "EngineUtils.h"
@@ -33,7 +34,8 @@ class FExercisePIE : public IAutomationLatentCommand
     // Check the actual scene after each F5, not just the combat counters.
     void CheckReset(ATrainingPawn* Pawn)
     {
-        if (Cycles==1) return;
+        const bool Level = FPackageName::DoesPackageExist(TEXT("/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit"));
+        const bool Mesh = FPackageName::DoesPackageExist(TEXT("/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/SM_TrainingTarget"));
         UWorld* World = Pawn->GetWorld();
         const FLoop& S = Pawn->GetLoop();
         int32 Players = 0, Targets = 0, TransientMeshes = 0, Residue = 0;
@@ -43,11 +45,11 @@ class FExercisePIE : public IAutomationLatentCommand
             TInlineComponentArray<UStaticMeshComponent*> Meshes(*It);
             for (UStaticMeshComponent* Part : Meshes)
             {
-                if (Part->GetStaticMesh() && Part->GetStaticMesh()->GetFName()==TEXT("SM_TrainingTarget"))
+                if (Part->GetStaticMesh() && (Part->GetStaticMesh()->GetFName()==TEXT("SM_TrainingTarget") || (!Mesh && Part->GetFName()=="WoodTarget")))
                 {
                     ++Targets;
                     Test.TestTrue(TEXT("Reset restores the visible movable target"),
-                        Part->GetOwner()==Pawn && Part->IsVisible() && Part->GetComponentLocation().Equals(S.T,.01));
+                        Part->GetOwner()==Pawn && Part->IsVisible() && Part->GetComponentLocation().Equals(S.T+FVector(0,0,Mesh ? 0 : 80),.01));
                 }
                 if (Part->GetOwner()==Pawn && (Part->GetFName()==TEXT("PullThread") || Part->GetFName()==TEXT("GroundWave")))
                 {
@@ -61,9 +63,9 @@ class FExercisePIE : public IAutomationLatentCommand
             if (Part->IsActive() || Part->IsVisible()) ++Residue;
 
         Test.TestTrue(TEXT("F5 preserves one court and the original player"),
-            World->GetStreamingLevels().Num()==1 && Players==1 && OriginalPawn.Get()==Pawn);
-        Test.TestTrue(TEXT("F5 clears the four Niagara components, thread and wave"),
-            Effects.Num()==4 && TransientMeshes==2 && Residue==0);
+            World->GetStreamingLevels().Num()==int(Level) && Players==1 && OriginalPawn.Get()==Pawn);
+        Test.TestTrue(TEXT("F5 clears the six Niagara components, thread and wave"),
+            Effects.Num()==(FParse::Param(FCommandLine::Get(),TEXT("M1NoFX")) ? 0 : 6) && TransientMeshes==2 && Residue==0);
         Test.TestTrue(TEXT("F5 restores the start positions and clears the impact"),
             Targets==1 && S.P.Equals(FVector(0,350,0),.01) && S.T.Equals(FVector(0,-200,0),.01) &&
             Pawn->LastImpact<0 && Pawn->LastDamage==0);

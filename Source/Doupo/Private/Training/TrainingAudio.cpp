@@ -60,6 +60,7 @@ void UTrainingAudio::StopActions()
             Sound->Stop();
         }
     }
+    UE_LOG(LogTemp,Verbose,TEXT("M1Audio reset stops=%d"),OneShots.Num());
     OneShots.Reset();
     Stride = 0;
     LeftFoot = false;
@@ -121,6 +122,12 @@ void UTrainingAudio::OnCue(FName Event, FName Move, int32 Round, int32 Action, F
     if (Event == TEXT("Reset"))
     {
         StopActions();
+    }
+    else if (Event == TEXT("Jump") || Event == TEXT("Land"))
+    {
+        Stride = 0;
+        LastFootPosition = GetOwner()->GetActorLocation();
+        Play(TEXT("Step"), Event=="Jump" ? .28f : .50f, Event=="Jump" ? 1.15f : .86f);
     }
     else if (Event == TEXT("Start"))
     {
