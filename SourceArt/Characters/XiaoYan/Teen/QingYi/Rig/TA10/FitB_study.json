@@ -1,0 +1,852 @@
+{
+  "meshes": 63,
+  "vertices": 156468,
+  "triangles": 303066,
+  "sha256": "dc78973c67d5ada0c62b6cf5aec36d0f9d1029ed104d170d1486a42a0746b03e",
+  "poses": {
+    "Run600ms": {
+      "QY_BackFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0
+      },
+      "QY_FrontFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Tail_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0,
+        "QY_BackFlap": 0,
+        "QY_FrontFlap": 0
+      },
+      "QY_Facing_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_FacingRear_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Lining_L": {
+        "QY_Trouser_L": 138,
+        "QY_Trouser_R": 0
+      }
+    },
+    "DodgePull166ms": {
+      "QY_BackFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0
+      },
+      "QY_FrontFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Tail_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0,
+        "QY_BackFlap": 0,
+        "QY_FrontFlap": 0
+      },
+      "QY_Facing_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_FacingRear_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Lining_L": {
+        "QY_Trouser_L": 220,
+        "QY_Trouser_R": 0
+      }
+    },
+    "F100": {
+      "QY_BackFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0
+      },
+      "QY_FrontFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Tail_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0,
+        "QY_BackFlap": 0,
+        "QY_FrontFlap": 0
+      },
+      "QY_Facing_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_FacingRear_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Lining_L": {
+        "QY_Trouser_L": 170,
+        "QY_Trouser_R": 0
+      }
+    },
+    "F101": {
+      "QY_BackFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0
+      },
+      "QY_FrontFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Tail_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0,
+        "QY_BackFlap": 0,
+        "QY_FrontFlap": 0
+      },
+      "QY_Facing_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_FacingRear_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Lining_L": {
+        "QY_Trouser_L": 133,
+        "QY_Trouser_R": 0
+      }
+    },
+    "F102": {
+      "QY_BackFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0
+      },
+      "QY_FrontFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Tail_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0,
+        "QY_BackFlap": 0,
+        "QY_FrontFlap": 0
+      },
+      "QY_Facing_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_FacingRear_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Lining_L": {
+        "QY_Trouser_L": 220,
+        "QY_Trouser_R": 0
+      }
+    },
+    "F145": {
+      "QY_BackFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0
+      },
+      "QY_FrontFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Tail_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0,
+        "QY_BackFlap": 0,
+        "QY_FrontFlap": 0
+      },
+      "QY_Facing_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_FacingRear_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Lining_L": {
+        "QY_Trouser_L": 285,
+        "QY_Trouser_R": 0
+      }
+    },
+    "F146": {
+      "QY_BackFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0
+      },
+      "QY_FrontFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 45,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Tail_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0,
+        "QY_BackFlap": 0,
+        "QY_FrontFlap": 0
+      },
+      "QY_Facing_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_FacingRear_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Lining_L": {
+        "QY_Trouser_L": 268,
+        "QY_Trouser_R": 0
+      }
+    },
+    "Rest": {
+      "QY_BackFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0
+      },
+      "QY_FrontFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Tail_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0,
+        "QY_BackFlap": 8,
+        "QY_FrontFlap": 10
+      },
+      "QY_Facing_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_FacingRear_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Lining_L": {
+        "QY_Trouser_L": 141,
+        "QY_Trouser_R": 0
+      }
+    },
+    "Knee10": {
+      "QY_BackFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0
+      },
+      "QY_FrontFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Tail_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0,
+        "QY_BackFlap": 20,
+        "QY_FrontFlap": 2
+      },
+      "QY_Facing_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_FacingRear_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Lining_L": {
+        "QY_Trouser_L": 169,
+        "QY_Trouser_R": 0
+      }
+    },
+    "Knee20": {
+      "QY_BackFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0
+      },
+      "QY_FrontFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Tail_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0,
+        "QY_BackFlap": 23,
+        "QY_FrontFlap": 0
+      },
+      "QY_Facing_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_FacingRear_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Lining_L": {
+        "QY_Trouser_L": 206,
+        "QY_Trouser_R": 0
+      }
+    },
+    "Knee40": {
+      "QY_BackFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0
+      },
+      "QY_FrontFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Tail_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0,
+        "QY_BackFlap": 11,
+        "QY_FrontFlap": 0
+      },
+      "QY_Facing_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_FacingRear_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Lining_L": {
+        "QY_Trouser_L": 234,
+        "QY_Trouser_R": 0
+      }
+    },
+    "Knee55": {
+      "QY_BackFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0
+      },
+      "QY_FrontFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Tail_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0,
+        "QY_BackFlap": 3,
+        "QY_FrontFlap": 0
+      },
+      "QY_Facing_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_FacingRear_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Lining_L": {
+        "QY_Trouser_L": 291,
+        "QY_Trouser_R": 0
+      }
+    },
+    "Knee65": {
+      "QY_BackFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0
+      },
+      "QY_FrontFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Tail_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0,
+        "QY_BackFlap": 0,
+        "QY_FrontFlap": 0
+      },
+      "QY_Facing_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_FacingRear_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Lining_L": {
+        "QY_Trouser_L": 294,
+        "QY_Trouser_R": 0
+      }
+    },
+    "Knee78": {
+      "QY_BackFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0
+      },
+      "QY_FrontFlap": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Tail_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0,
+        "QY_BackFlap": 0,
+        "QY_FrontFlap": 0
+      },
+      "QY_Facing_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_FacingRear_L": {
+        "QY_Trouser_L": 0,
+        "QY_Trouser_R": 0,
+        "QY_Forearm_L": 0,
+        "QY_Cuff_L": 0,
+        "QY_Palm_L": 0,
+        "Digit_Thumb_L": 0,
+        "Digit_Index_L": 0,
+        "Digit_Middle_L": 0,
+        "Digit_Ring_L": 0,
+        "Digit_Pinky_L": 0
+      },
+      "QY_Lining_L": {
+        "QY_Trouser_L": 294,
+        "QY_Trouser_R": 0
+      }
+    }
+  },
+  "neck": {
+    "samples": 51,
+    "failed": []
+  }
+}
