@@ -51,7 +51,7 @@ bool FContactGeometry::Load(const FString& Folder)
             Soft.Point=ReadPoint(Skin);
         }
     }
-    return !Skin.IsError() && Skin.AtEnd() && Surface.AtEnd();
+    return !Skin.IsError() && Skin.AtEnd() && Surface.AtEnd() && LoadArc(Folder);
 }
 
 int FContactGeometry::Build(int Start,int Count)
@@ -177,5 +177,95 @@ FContactResult FContactGeometry::Query(bool Right,const FTransform& Hand,const F
         if (AtEnd) Result.AtEnd |= 1<<I;
     }
     return Result;
+}
+
+bool FContactGeometry::LoadArc(const FString& Folder)
+{
+    TArray<uint8> Bytes;
+    if (!FFileHelper::LoadFileToArray(Bytes,*(Folder/TEXT("arc.bin"))) || Bytes.Num()!=39592 ||
+        FCrc::MemCrc32(Bytes.GetData(),Bytes.Num())!=0x0398efe7) return false;
+    FMemoryReader Reader(Bytes);
+    Reader.Seek(4);
+    auto Rotation=[&]()
+    {
+        FQuat Q;
+        Reader << Q.X << Q.Y << Q.Z << Q.W;
+        return Q.GetNormalized();
+    };
+    auto Translation=[&]()
+    {
+        FVector P;
+        Reader << P.X << P.Y << P.Z;
+        return P;
+    };
+    auto Pose=[&]()
+    {
+        const FQuat Q=Rotation();
+        return FTransform(Q,Translation());
+    };
+    for (auto& B : Bind)
+    {
+        Reader << B.Parent;
+        B.Offset=Translation();
+        B.Reference=Rotation();
+    }
+    for (auto& Hit : Track)
+        for (auto& Row : Hit)
+            for (auto& Joint : Row) Joint=Pose();
+    constexpr int Count[] = {34,13,217};
+    for (int I=0; I<3; ++I)
+    {
+        Lower[I].SetNum(Count[I]);
+        for (auto& Key : Lower[I]) Key=Pose();
+    }
+    return !Reader.IsError() && Reader.AtEnd();
+}
+
+int FContactGeometry::ArcBand(double Distance,double& Alpha)
+{
+    const double D=FMath::Clamp(Distance,66.,108.);
+    int J=0;
+    while (J<7 && D>Bands[J+1]) ++J;
+    Alpha=(D-Bands[J])/(Bands[J+1]-Bands[J]);
+    return J;
+}
+
+FContactResult FContactGeometry::Strike(int Index,double Predicted,double FlightAge,
+    const FTransform& FeetInPost,FVector Advance) const
+{
+    const auto& Hit=Track[Index-1];
+    auto Blend=[](const FTransform& A,const FTransform& B,double W)
+    {
+        return FTransform(FQuat::Slerp(A.GetRotation(),B.GetRotation(),W),
+            FMath::Lerp(A.GetTranslation(),B.GetTranslation(),W));
+    };
+    auto Sample=[&](int Clip,double T)
+    {
+        const auto& Keys=Lower[Clip];
+        const double X=FMath::Clamp(T*60.,0.,double(Keys.Num()-1));
+        const int J=FMath::Min(int(X),Keys.Num()-2);
+        return Blend(Keys[J],Keys[J+1],X-J);
+    };
+    double W;
+    const int A=2+ArcBand(Predicted,W);
+    const int Hand=Index==2 ? 12 : 8;
+    FTransform World[13];
+    for (int J=0; J<=Hand; ++J)
+    {
+        FTransform Local;
+        if (J>0) Local=FlightAge>=0 ? Hit[1][J] : Blend(Hit[A][J],Hit[A+1][J],W);
+        else if (FlightAge<0) Local=Hit[0][0];
+        else if (FlightAge<.55) Local=Sample(0,FlightAge);
+        else
+        {
+            const double T=FlightAge-.55;
+            Local=Blend(Sample(1,T),Sample(2,T),FMath::SmoothStep(.10,.20,T));
+        }
+        Local.AddToTranslation(Bind[J].Offset);
+        World[J]=J==0 ? Local : Local*World[Bind[J].Parent];
+    }
+    for (int J=Hand-1; J<=Hand; ++J)
+        World[J].SetRotation(World[J].GetRotation()*Bind[J].Reference);
+    return Query(Index==2,World[Hand],World[Hand-1],FeetInPost,Advance);
 }
 }

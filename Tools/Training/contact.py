@@ -59,10 +59,49 @@ def build_hands(source):
     print(f"Hand02 SHA256={hashlib.sha256(out).hexdigest()}")
 
 
+
+ARC = "39c65d100d4ef4e59c0403e296e5d27f726353cd2acddfee3cdffc2242c3e6e5"
+CHECKS = "2f8911c10920742b81b47fbaf735660509ca5a9195f66747b216f28a9f50d89c"
+
+
+def build_arc(folder):
+    raw = (folder / "chain.json").read_bytes()
+    refs = (folder / "readback.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != ARC or hashlib.sha256(refs).hexdigest() != CHECKS:
+        raise ValueError("Expected ANIM03 Arc 6698822")
+    doc = json.loads(raw)
+    if doc["sources"]["Hand02_closed.json"] != HAND:
+        raise ValueError("Arc hand revision mismatch")
+    out = bytearray(b"C3A1")
+    for name, parent, pt in zip(doc["order"], doc["parent"], doc["bind"]):
+        # Rebase the component-axis translation to the parent bind pivot.
+        # Rotations are xyzw deltas. Only ref_wxyz needs reordering.
+        j = doc["order"].index(parent) if parent != "root" else -1
+        offset = [a - b for a, b in zip(pt, doc["bind"][j])] if j >= 0 else pt
+        ref = doc["ref_wxyz"][name]
+        out.extend(struct.pack("<i7d", j, *offset, *ref[4:], ref[3]))
+    for i in (1, 2, 3):
+        keys = [f"Punch{i}", f"AirPunch{i}"] + [f"Arc{i}_{d:03}" for d in doc["nodes"]]
+        for k in keys:
+            for q in doc["tracks"][k]:
+                out.extend(struct.pack("<7d", *q))
+    for k in ("Jump", "Land", "Idle"):
+        for q in doc["base"][k]["pelvis"]:
+            out.extend(struct.pack("<7d", *q))
+    (CACHE / "arc.bin").write_bytes(out)
+    tests = bytearray()
+    for case in json.loads(refs):
+        tests.extend(struct.pack("<iidd", case["i"], int(case["k"] == "air"), case["x"], case["band"][0]))
+    (CACHE / "checks.bin").write_bytes(tests)
+    print(f"Arc SHA256={hashlib.sha256(out).hexdigest()}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--post", type=Path, required=True)
     parser.add_argument("--hand", type=Path, required=True)
+    parser.add_argument("--arc", type=Path, required=True)
     args = parser.parse_args()
     build_post(args.post)
     build_hands(args.hand)
+    build_arc(args.arc)

@@ -19,6 +19,10 @@ public:
     bool Load(const FString& Folder);
     FContactResult Query(bool Right,const FTransform& Hand,const FTransform& Forearm,
         const FTransform& FeetInPost,FVector Advance = FVector::ZeroVector) const;
+    static constexpr int Bands[] = {66,79,82,92,95,105,106,107,108};
+    static int ArcBand(double Distance,double& Alpha);
+    FContactResult Strike(int Index,double Predicted,double FlightAge,
+        const FTransform& FeetInPost,FVector Advance) const;
     bool Probe(FVector Center, FVector Delta, bool& AtEnd) const;
 
 private:
@@ -31,6 +35,12 @@ private:
         TArray<FSoft> Weights;
         TArray<uint16> Indices;
     };
+    // Component-axis deltas around bind pivots (ANIM-03 6698822).
+    struct FBind { int Parent; FVector Offset; FQuat Reference; };
+    FBind Bind[13];
+    FTransform Track[3][11][13];
+    TArray<FTransform> Lower[3];
+    bool LoadArc(const FString& Folder);
     TArray<FFace> Post;
     TArray<FNode> Tree;
     FPart Sections[2][6];

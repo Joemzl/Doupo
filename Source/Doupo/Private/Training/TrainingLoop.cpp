@@ -1,4 +1,5 @@
 #include "Training/TrainingLoop.h"
+#include "TrainingContact.h"
 #include "TrainingCourt.h"
 
 namespace Doupo::Training
@@ -60,7 +61,9 @@ void FLoop::Reset()
     const double Bias = FitBias;
     const double Offset = Shoulder, Reach = FistReach, Standoff = StopDistance;
     const FVector2D Bands[] = {FistBand[0],FistBand[1],FistBand[2]};
+    auto Retained=FistGeometry;
     *this = FLoop();
+    FistGeometry=MoveTemp(Retained);
     for (int I=0; I<3; ++I) FistBand[I] = Bands[I];
     Rules = Saved;
     FitBias = Bias;
@@ -166,6 +169,8 @@ void FLoop::Start(EMove Next, FVector Direction)
         Stage = EStage::Windup;
         Facing = Aim();
     }
+    EndParts = SweptParts = 0;
+    SectorPass = false;
     PunchFit = PredictPunch();
     Emit(TEXT("Start"));
 }
@@ -175,8 +180,16 @@ bool FLoop::InReach(const FStrike& Action) const
     FLoop Preview = *this;
     const FVector Axis = Aim();
     Preview.Slide(Axis*Action.Lunge,false);
-    return SweepRocks(Preview.P,T-Preview.P,0)>=1 &&
-        Combat::FAction::Intersects(Action,Axis,T-Preview.P,26.00001f);
+    if (SweepRocks(Preview.P,T-Preview.P,0)<1 ||
+        !Combat::FAction::Intersects(Action,Axis,T-Preview.P,26.00001f)) return false;
+    if (FistGeometry && !Airborne)
+    {
+        for (int I=0; I<3; ++I)
+            if (&Action==&Rules.Combo[I])
+                return FistGeometry->Strike(I+1,Preview.Distance(),-1.,
+                    FTransform(Axis.Rotation(),Preview.P-T),FVector::ZeroVector).PalmOrPair();
+    }
+    return true;
 }
 
 FPunchFit FLoop::PredictPunch() const
@@ -237,8 +250,25 @@ void FLoop::Resolve()
     const FStrike& S = Spec();
     if (Move!=EMove::Pull)
     {
+        const FVector Origin=P;
         Slide(Facing*S.Lunge,false);
-        if (const int Index = PunchIndex())
+        SectorPass=SweepRocks(P,T-P,0)>=1 && Combat::FAction::Intersects(S,Facing,T-P,26.00001f);
+        if (const int Index = PunchIndex(); Index && FistGeometry)
+        {
+            // No animation component, socket or render delta participates here.
+            // Resolve once at windup end, after the only gameplay translation.
+            const double Flight=AirAttack ? (Airborne ? AirTime : Rules.JumpTime+Clock-LandedAt) : -1.;
+            const FTransform FeetInPost(Facing.Rotation(),Feet()-T);
+            const FContactResult Result=FistGeometry->Strike(Index,PunchFit.Distance,Flight,FeetInPost,P-Origin);
+            EndParts=Result.AtEnd;
+            SweptParts=Result.During;
+            if (!SectorPass || !Result.PalmOrPair())
+            {
+                Miss(TEXT("Miss"));
+                return;
+            }
+        }
+        else if (Index)
         {
             const FVector2D Band = FistBand[Index-1];
             if (Height+Band.X>160.+Eps || Height+Band.Y<-Eps)
@@ -247,7 +277,7 @@ void FLoop::Resolve()
                 return;
             }
         }
-        if (SweepRocks(P,T-P,0)<1 || !Combat::FAction::Intersects(S,Facing,T-P,26.00001f)) Miss(TEXT("Miss"));
+        if (!SectorPass) Miss(TEXT("Miss"));
         else Hit();
         return;
     }
