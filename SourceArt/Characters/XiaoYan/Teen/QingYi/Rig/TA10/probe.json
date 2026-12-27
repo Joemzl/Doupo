@@ -1,0 +1,35 @@
+{
+  "blender": "5.3.0",
+  "self_test": true,
+  "rejected": [
+    "root",
+    "cross-arm",
+    "unweighted",
+    "active morph",
+    "collapsed UV"
+  ],
+  "bend_opposite_reset_mm": {
+    "l": [
+      171.3008,
+      0.0,
+      0.0
+    ],
+    "r": [
+      171.3008,
+      0.0,
+      0.0
+    ]
+  },
+  "fbx": {
+    "bones": 22,
+    "parts": 2,
+    "vertices": 36,
+    "shape_keys": 2,
+    "max_head_error_m": 1.4995161118044505e-07,
+    "max_rest_axis_delta": 6.49807967864564e-06,
+    "max_position_error_m": 1.7188894741325568e-07,
+    "max_shape_error_m": 3.259629011154175e-08,
+    "max_weight_delta": 0.0,
+    "max_normal_or_rebuilt_tangent_delta": 4.702534304569002e-06
+  }
+}
