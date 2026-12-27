@@ -60,6 +60,7 @@ private:
     UPROPERTY() TArray<TObjectPtr<UAnimSequence>> Clips;
     UPROPERTY() TObjectPtr<UAnimSequence> TravelClips[3];
     UPROPERTY() TObjectPtr<UAnimSequence> Circles[4];
+    UPROPERTY() TObjectPtr<UAnimSequence> PassClips[2];
     // ANIM-03: back, left, right, jump, land, five upper actions, back settle.
     UPROPERTY() TObjectPtr<UAnimSequence> Specials[11];
     // Four starts, four stops. Optional research clips stay outside the 30.

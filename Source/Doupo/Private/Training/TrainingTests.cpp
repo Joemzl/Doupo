@@ -541,6 +541,32 @@ bool FTrainingTests::RunTest(const FString& Parameters)
             Steps.Advance(Orbit,FVector::ZeroVector,FrameSeconds,true,false);
             Near(TEXT("unlock releases"),Steps.Blend,0.);
         }
+        {
+            FLoop Walker=S;
+            Walker.Reset();
+            Walker.Walking=true;
+            const FVector Right(-Walker.Facing.Y,Walker.Facing.X,0);
+            const double Cm=Walker.Rules.Speed*FrameSeconds;
+            FTravelBlend Gait;
+            Gait.Update(Walker,Right*Cm,FrameSeconds,false,true);
+            Near(TEXT("PassSide forward phase"),Gait.PassPhase,Cm/240.);
+            Gait.Update(Walker,-Right*Cm,FrameSeconds,false,true);
+            Near(TEXT("PassSide opposite direction keeps phase"),Gait.PassPhase,2.*Cm/240.);
+            Gait.Update(Walker,(Right+Walker.Facing).GetSafeNormal()*Cm,FrameSeconds,false,true);
+            const double Length=360.-120.*(Gait.Weight[1]+Gait.Weight[2]);
+            Near(TEXT("diagonal uses resolved distance once"),Gait.PassPhase,2.*Cm/240.+Cm/Length);
+            Walker.Airborne=true;
+            Gait.Update(Walker,Right*Cm,FrameSeconds,false,true);
+            TestFalse(TEXT("air releases side phase"),Gait.Passing);
+            Walker.Airborne=false;
+            Gait.Update(Walker,Right*Cm,FrameSeconds,false,true);
+            Walker.Stage=EStage::Dodge;
+            Gait.Update(Walker,Right*Cm,FrameSeconds,false,true);
+            TestFalse(TEXT("dodge releases side phase"),Gait.Passing);
+            Walker.Reset();
+            Gait.Update(Walker,{},FrameSeconds,true,true);
+            TestFalse(TEXT("reset releases side phase"),Gait.Passing);
+        }
         FTravelBlend Travel;
         auto Walk = [&](double Forward, double Right, bool Toggle = false)
         {

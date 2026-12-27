@@ -189,7 +189,8 @@ FInput ATrainingPawn::MotionInput(double Dt)
         const bool JumpFollow=FParse::Param(FCommandLine::Get(),TEXT("M1JumpFollow"));
         const bool Cover=FParse::Param(FCommandLine::Get(),TEXT("M1CoverShots"));
         const bool PalmProof=BodyReview && FParse::Param(FCommandLine::Get(),TEXT("M1PalmProof"));
-        const int Slots=PalmProof ? 25 : Cover ? 37 : JumpFollow ? 6 : ContactShots ? 35 : BodyReview ? 16 : StepReview ? (Circles[0] ? 6 : 4) : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
+        const bool Controls=Cover && FParse::Param(FCommandLine::Get(),TEXT("M1ControlProof"));
+        const int Slots=Controls ? 40 : PalmProof ? 25 : Cover ? 37 : JumpFollow ? 6 : ContactShots ? 35 : BodyReview ? 16 : StepReview ? (Circles[0] ? 6 : 4) : UE_ARRAY_COUNT(Distances)+(Loop.MotionC3 ? 12 : 0);
         MotionFrames=Slots*Span;
         if (Slot>=Slots) return In;
         if (Tick==0)
@@ -208,8 +209,8 @@ FInput ATrainingPawn::MotionInput(double Dt)
             if (Slot==17 || Slot==19 || Slot==20) Loop.P.Y=-92;
             if (Cover)
             {
-                Loop.Camera.Framing.ProbeHips=Slot>=27;
-                Loop.Camera.Framing.DodgeView=Slot>=29;
+                Loop.Camera.Framing.ProbeHips=Controls || Slot>=27;
+                Loop.Camera.Framing.DodgeView=Controls || Slot>=29;
                 if (Slot>=29) Loop.P.Y=Loop.T.Y+108.;
                 if (Slot==33 || Slot==34) { Loop.T.Y=-240; Loop.P.Y=85; }
             }
@@ -286,6 +287,19 @@ FInput ATrainingPawn::MotionInput(double Dt)
         if (Cover && Slot>=27)
         {
             const double T=Tick*Dt;
+            if (Slot>=37)
+            {
+                In.Lock=Tick==0 || (Slot==39 && AtTime(.53));
+                In.Dodge=AtTime(.4) || (Slot!=39 && AtTime(1.30));
+                if (In.Dodge) In.Right=(Slot==38 ? 1 : -1)*(T<1. ? 1 : -1);
+                if (Slot==39 && T>=.53)
+                {
+                    In.Forward=1;
+                    if (T>=.9) In.Right=1;
+                    if (T>=1.25) In.Yaw=75.*Dt;
+                }
+                return In;
+            }
             const bool Exit=Slot==31 || Slot==32 || Slot>=35;
             const int Sign=Slot%2 ? -1 : 1;
             In.Lock=Tick==0 || (Exit && AtTime(.8));
@@ -559,6 +573,11 @@ void ATrainingPawn::CheckMotion(double Dt)
     if (Study)
     {
         if (Loop.Airborne || ((BodyReview ? Slot==3 || Slot==15 : Slot==6 || Slot==8) && Loop.LandedAt<0)) ++AuditErrors;
+        if (FParse::Param(FCommandLine::Get(),TEXT("M1ControlProof")))
+        {
+            if ((Slot==37 || Slot==38) && (Loop.Id!=2 || !Loop.Camera.Locked)) ++AuditErrors;
+            if ((Slot==31 || Slot==32 || Slot==35 || Slot==36 || Slot==39) && Loop.Camera.Locked) ++AuditErrors;
+        }
         if (FParse::Param(FCommandLine::Get(),TEXT("M1JumpFollow")))
         {
             if (Slot>=4)
