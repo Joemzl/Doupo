@@ -1,0 +1,38 @@
+{
+  "source": "77a802bb2a1b96dd3d173487109c459a068179e4421555076090f972ee603b59",
+  "meshes": 60,
+  "vertices": 155012,
+  "triangles": 300426,
+  "max_weights": 4,
+  "keys": {
+    "Fist_L": 5,
+    "Fist_R": 5,
+    "Look00": 12,
+    "Look01": 12,
+    "Look02": 12,
+    "Look10": 12,
+    "Look11": 12,
+    "Look12": 12,
+    "Look21": 12,
+    "Look22": 12,
+    "Blink": 8
+  },
+  "base": "5460c55826e2fed8b8fc3a00e29da56f4bc3389e67e54d80884fb94ff922159d",
+  "hand": "fb99489b5445e932d6bb5a94a938e5c8334118a64433dfdebb0f6584e8a2a0d8",
+  "changed": [
+    "Digit_Index_L",
+    "Digit_Index_R",
+    "Digit_Middle_L",
+    "Digit_Middle_R",
+    "Digit_Pinky_L",
+    "Digit_Pinky_R",
+    "Digit_Ring_L",
+    "Digit_Ring_R",
+    "Digit_Thumb_L",
+    "Digit_Thumb_R",
+    "QY_Palm_L",
+    "QY_Palm_R"
+  ],
+  "unchanged": 48,
+  "sha256": "02fefe363f6b79bb52d444fa2b56146aa2fb1dd459020d2eac8cc304873408bd"
+}
