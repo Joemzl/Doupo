@@ -350,6 +350,26 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
         Play(.30);
         Press(EMove::Pull,.55);
         TestTrue(TEXT("B7 retry after regen"),S.Hits==1 && S.PullCD>0);
+        // Two empty bursts consume 60. Frame-adjacent presses must not
+        // move either deadline or pay again. There is no hit-stop here.
+        Case=TEXT("B7.MissRetry");
+        S=Initial;
+        const double Tick=1./Hz;
+        Press(EMove::Burst,Tick);
+        Press(EMove::Burst,1.-Tick);
+        TestTrue(TEXT("B7 early repeat pays once"),S.Id==1 && !S.Hits && Near(S.Qi-S.Regen,20) && Near(S.BurstCD,6));
+        Press(EMove::Burst,6.-Tick);
+        TestTrue(TEXT("B7 same cooldown immutable"),Seen.Contains(TEXT("Cooldown")) && Near(S.BurstCD,Tick));
+        Press(EMove::Burst,Tick);
+        TestTrue(TEXT("B7 one tick before CD"),Seen.Contains(TEXT("Cooldown")) && S.Id==1 && Near(S.Qi-S.Regen,20));
+        Press(EMove::Burst,1.);
+        TestTrue(TEXT("B7 exact CD"),S.Id==2 && !S.Hits && Near(S.Qi,14) && Near(S.BurstCD,6));
+        Press(EMove::Pull,2.-Tick);
+        TestTrue(TEXT("B7 different skill rejected after miss"),Seen.Contains(TEXT("Exhausted")) && !S.PullCD && Near(S.BurstCD,4.+Tick));
+        Press(EMove::Pull,Tick);
+        TestTrue(TEXT("B7 last insufficient tick"),Seen.Contains(TEXT("Exhausted")) && !S.PullCD && Near(S.Qi,20) && Near(S.BurstCD,4));
+        Press(EMove::Pull,.5);
+        TestTrue(TEXT("B7 exact Qi accepts once"),S.Id==3 && S.Hits==1 && Near(S.Qi-S.Regen,-30) && Near(S.Started,10));
         UE_LOG(LogTemp,Display,TEXT("M1Boundary hz=%d reset=%d through=%d dodge=%.0f pull=%d chain=%d/%d buffer=%d"),
             Hz,Resets,int(Crossed),Moved,Pulls,Chains[0],Chains[1],Buffered);
     }
