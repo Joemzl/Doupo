@@ -55,7 +55,7 @@ if ($Portrait) {
     $Tune += '-M1Portrait'
 }
 if ($CL05) {
-    if ($Mode -notin 'Shots','Court','Hits','Dodge','Motion','Replay' -or $FitA -or $FitB -or $FitB02 -or $FitB03 -or $FitB03f -or $Fixture -or $UE07 -or $NoFX -or (Test-Path "$Root/Content/Doupo/Characters/XiaoYan/Teen/QingYi")) { throw 'CL05 is an isolated offscreen trial only' }
+    if ($Mode -notin 'Shots','Court','Hits','Dodge','Motion','Replay','Realtime' -or $FitA -or $FitB -or $FitB02 -or $FitB03 -or $FitB03f -or $Fixture -or $UE07 -or $NoFX -or (Test-Path "$Root/Content/Doupo/Characters/XiaoYan/Teen/QingYi")) { throw 'CL05 is an isolated offscreen trial only' }
     $UE08=$true
     $PalmTrial=$true
     $Tune += '-M1CL05'
@@ -216,7 +216,7 @@ if ($PalmProof) {
     $Tune += '-M1PalmProof'
 }
 if ($PalmTrial) {
-    if ((!$FitB -and !$CL05) -or $Mode -notin 'Court','Motion','Replay','Shots','Hits','Dodge','MotionMovie') { throw 'PalmTrial requires an isolated FitB run.' }
+    if ((!$FitB -and !$CL05) -or $Mode -notin 'Court','Motion','Replay','Shots','Hits','Dodge','MotionMovie','Realtime') { throw 'PalmTrial requires an isolated FitB run.' }
     $Sub = 'Content/Doupo/FX/VFX03'
     if ((Get-FileHash -LiteralPath "$Root/Saved/CL12/B4/$Sub/M_BurstPalm.uasset").Hash -ne 'e7b75a9c32098cf00f5c955abe362e75773a876dec76422f2586d89a0f55e2be') { throw 'Unexpected trial stroke' }
     foreach ($Package in Get-ChildItem -LiteralPath "$Root/$Sub" -Filter '*.uasset') {
