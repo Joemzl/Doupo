@@ -1,0 +1,153 @@
+{
+  "mesh": {
+    "engine": "5.8.4-58902052+++UE5+Release-5.8",
+    "bones": [
+      "root",
+      "pelvis",
+      "spine_01",
+      "spine_02",
+      "neck",
+      "head",
+      "clavicle_l",
+      "upperarm_l",
+      "lowerarm_l",
+      "hand_l",
+      "clavicle_r",
+      "upperarm_r",
+      "lowerarm_r",
+      "hand_r",
+      "thigh_l",
+      "calf_l",
+      "foot_l",
+      "ball_l",
+      "thigh_r",
+      "calf_r",
+      "foot_r",
+      "ball_r"
+    ],
+    "morphs": [
+      "Arc25_L",
+      "Arc25_R",
+      "Arc50_L",
+      "Arc50_R",
+      "Arc75_L",
+      "Arc75_R",
+      "Back25_L",
+      "Back25_R",
+      "Back50_L",
+      "Back50_R",
+      "Blink",
+      "CollarFront",
+      "CollarRear",
+      "Collar_L",
+      "Fist_L",
+      "Fist_R",
+      "HemDrop",
+      "HemFold",
+      "Lift100_L",
+      "Lift100_R",
+      "Lift20_L",
+      "Lift20_R",
+      "Lift40_L",
+      "Lift40_R",
+      "Lift60_L",
+      "Lift60_R",
+      "Lift80_L",
+      "Lift80_R",
+      "Look00",
+      "Look01",
+      "Look02",
+      "Look10",
+      "Look11",
+      "Look12",
+      "Look21",
+      "Look22",
+      "Pass_L",
+      "Spread_L",
+      "Spread_R"
+    ],
+    "materials": {
+      "Slot_Head": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/M_FitA_Head.M_FitA_Head",
+      "Slot_Cloth": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/M_FitA_Cloth.M_FitA_Cloth",
+      "Slot_Detail": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/M_FitA_Detail.M_FitA_Detail"
+    },
+    "pins": 116,
+    "sha": "07bafc4149dfaf1b9503612090aa1947ad65a7c58b6fa6955a56982baf01e613",
+    "fbx": "fa2f4d65cd761f1af6c039c2bf64bb9eb0128fd80f4e9954363daea73c18f7a4",
+    "skeleton": "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/SK_QY_FitA_Skeleton.SK_QY_FitA_Skeleton"
+  },
+  "take": {
+    "engine": "5.8.4-58902052+++UE5+Release-5.8",
+    "source": "2f91352af6338f8806ad90cd3e81076b90b5a7af76cdf23c0f9343e088304b48",
+    "packages": {
+      "A_QY_Run": "bfbadb4c43fc19c44bada0a54bb70792b747376fb3db207ff328bc6542494d3a",
+      "A_QY_RunStop": "39c81108451e59f4b1ac85fe0d4720349f468ab1e2a29e4409b6fd2a75fbb6d5",
+      "SK_QY_FitB02": "07bafc4149dfaf1b9503612090aa1947ad65a7c58b6fa6955a56982baf01e613"
+    },
+    "clips": {
+      "A_QY_Run": {
+        "raw": {
+          "nodes": 37,
+          "read_times": 73,
+          "source_s": 0.6,
+          "ue_s": 0.6000000238418579,
+          "contact_s": -1.0,
+          "peak_cm": 0.0005419145189625161,
+          "root_cm": 0.0,
+          "root_deg": 0.0,
+          "scale_error": 6.556510925292969E-06
+        },
+        "compressed": {
+          "nodes": 37,
+          "read_times": 73,
+          "source_s": 0.6,
+          "ue_s": 0.6000000238418579,
+          "contact_s": -1.0,
+          "peak_cm": 0.009462708120418549,
+          "root_cm": 0.0,
+          "root_deg": 4.325711104525083E-06,
+          "scale_error": 6.318093809909442E-06
+        }
+      },
+      "A_QY_RunStop": {
+        "raw": {
+          "nodes": 13,
+          "read_times": 25,
+          "source_s": 0.2,
+          "ue_s": 0.20000000298023224,
+          "contact_s": -1.0,
+          "peak_cm": 0.00036348246305313613,
+          "root_cm": 0.0,
+          "root_deg": 0.0,
+          "scale_error": 6.556510925292969E-06
+        },
+        "compressed": {
+          "nodes": 13,
+          "read_times": 25,
+          "source_s": 0.2,
+          "ue_s": 0.20000000298023224,
+          "contact_s": -1.0,
+          "peak_cm": 0.008918083037520067,
+          "root_cm": 0.0,
+          "root_deg": 4.325711104525083E-06,
+          "scale_error": 6.318093809909442E-06
+        }
+      }
+    },
+    "skeleton": "f3089d9884bb633dbb88ffafa38483b1568003743d9bc1d4534cfd581f63083f",
+    "destination": "Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v02",
+    "warnings": {
+      "import": 0,
+      "reload": 0
+    }
+  },
+  "arms": {
+    "straight": {},
+    "RunLeft": {},
+    "RunRight": {},
+    "RunBack": {}
+  },
+  "circleSamples": 428.0,
+  "circleTrouserFront": 294,
+  "circleTail": 0
+}
