@@ -11,7 +11,7 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
     using namespace Doupo::Training;
     FLoop Initial;
     Initial.Camera.Framing.Legacy = false;
-    Initial.Shoulder = 100;
+    Initial.Shoulder = 45;
     FString Error;
     if (!Initial.Initialize(Error)) { AddError(Error); return false; }
     TestTrue(TEXT("GD-06 live standoff and fist reach"),Initial.StopDistance==66 &&
@@ -43,7 +43,7 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
         };
         auto Near = [](double Actual, double Expected) { return FMath::Abs(Actual-Expected)<.0001; };
 
-        // A2 / A4. Derive five interruptible states by playing, including
+        // A2 / A4. Derive six interruptible states by playing, including
         // walking onto the previous target centre after a successful pull.
         int32 Resets = 0;
         bool Crossed = false;
@@ -54,13 +54,21 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
         {
             FInput Toggle;
             Toggle.Mode = true;
-            for (int32 Phase=0; Phase<5; ++Phase)
+            for (int32 Phase=0; Phase<6; ++Phase)
             {
                 S = Initial;
                 if (Free) Play(1./Hz,Toggle);
                 const ELesson Expected = Free ? ELesson::Free : ELesson::Approach;
                 switch (Phase)
                 {
+                case 5:
+                {
+                    FInput Jump;
+                    Jump.Jump = true;
+                    Play(.275,Jump);
+                    TestTrue(TEXT("A4 in flight"),S.Airborne && Near(S.Height,90));
+                    break;
+                }
                 case 0:
                     Press(EMove::Pull,.21);
                     TestTrue(TEXT("A4 moving target"),S.Stage==EStage::Travel && S.T.Y>-200 && S.T.Y<130);
@@ -111,6 +119,17 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
                         S.Stage==EStage::Ready && S.Move==EMove::Idle && S.Buffer==EMove::Idle && S.ChainUntil<0 &&
                         S.Stop==0 && S.Trauma==0 && S.Qi==50 && !S.Following && S.Clock==0 && S.Real==0 &&
                         S.Hits==0 && S.Damage==0 && S.Chains==0 && S.PullCD==0 && S.BurstCD==0 && S.DodgeCD==0;
+                    FLoop Retry = S;
+                    FInput Cast;
+                    Cast.Attack = EMove::Pull;
+                    Retry.Advance(Cast,1./Hz);
+                    const bool Fresh = Retry.Move==EMove::Pull && Retry.Id==1 && Retry.Started==0 &&
+                        Retry.Events.Num()==1 && Retry.Events[0].Kind=="Start" && Retry.Events[0].Round==S.Round;
+                    Retry.Advance({},.36);
+                    TestTrue(TEXT("A4 next frame recast"),Fresh && Retry.Hits==1 && Retry.T.Y==130 &&
+                        Retry.Chains==0 && !Retry.Airborne && Retry.DodgeCD==0);
+                    if (!Extra) AddInfo(FString::Printf(TEXT("M1Retry hz=%d free=%d phase=%d fresh=%d hits=%d y=%.3f"),
+                        Hz,Free,Phase,Fresh,Retry.Hits,Retry.T.Y));
                     // Holding a button does not produce another press edge.
                     Play(2.);
                     if (!Restored || !Seen.IsEmpty() || S.Id!=0 || S.P!=Initial.P || S.T!=Initial.T ||
@@ -150,6 +169,42 @@ bool FTrainingBoundaryTests::RunTest(const FString& Parameters)
         TestTrue(TEXT("B2 recovery cancel clears attack"),S.Stage==EStage::Dodge && S.Buffer==EMove::Idle);
         Play(1.);
         TestTrue(TEXT("B2 no delayed punch"),S.Id==2 && S.Hits==1 && S.Damage==25);
+
+        // C5. Preserve the round and held orientation across three distinct actions.
+        for (bool Rim : {false,true})
+        {
+            S = Initial;
+            if (!Rim)
+            {
+                S.P = {115,-380,0};
+                S.T = {115,-500,0};
+            }
+            else S.P.Y = 110;
+            S.Camera.Follow = S.P;
+            S.Camera.Locked = true;
+            const int Round = S.Round;
+            for (int N=1; N<=(Rim ? 3 : 2); ++N)
+            {
+                FInput Back;
+                Back.Forward = -1;
+                Back.Dodge = true;
+                const double From = S.P.Y;
+                Play(.28,Back);
+                int Push = 0, Plant = 0;
+                for (const FName Event : Seen)
+                {
+                    Push += Event=="DodgePush";
+                    Plant += Event=="DodgePlant";
+                }
+                const int Expect = Rim && N==2 ? 0 : 1;
+                AddInfo(FString::Printf(TEXT("M1Repeat hz=%d rim=%d round=%d id=%d travel=%.3f push=%d plant=%d"),
+                    Hz,Rim,S.Round,S.Id,S.P.Y-From,Push,Plant));
+                TestTrue(TEXT("C5 independent steps"),S.Round==Round && S.Id==N && Push==Expect && Plant==Expect &&
+                    S.Facing.Y<-.999 && Near(S.P.Y-From,N==3 ? 240. : 450.*Expect));
+                if (Rim && N==2) Play(.40,{1});
+                Play(.55);
+            }
+        }
 
         // B3. Keep the sight-line and the moving target's wider sweep separate.
         int32 Pulls = 0;

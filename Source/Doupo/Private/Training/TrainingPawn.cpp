@@ -470,6 +470,18 @@ void ATrainingPawn::Capture(double Delta)
     const int MotionSpan = 2*FMath::RoundToInt(1./Delta);
     bool Snap = Movie || (Motion && Shots && Frame/MotionSpan>=20 && Frame/MotionSpan<=22 &&
         (Frame%MotionSpan==MotionSpan/2-1 || Frame%MotionSpan==MotionSpan-2));
+    if (Motion && Shots && FParse::Param(FCommandLine::Get(),TEXT("M1Feedback")))
+    {
+        // Deliberately keep the six framing shots. Add the live palm and
+        // blocking transitions, then every step of the same-round retry.
+        const int Slot = Frame/MotionSpan;
+        if (Slot>=24)
+        {
+            for (const auto& C : Loop.Events)
+                Snap |= C.Kind=="PullStart" || C.Kind=="Hit" || C.Kind=="Blocked" ||
+                    C.Kind=="DodgePush" || C.Kind=="DodgePlant" || C.Kind=="DodgeBlock";
+        }
+    }
     if (FParse::Param(FCommandLine::Get(),TEXT("M1Dodge")) &&
         ReplayTime+1.e-5>=4.5 && ReplayTime+1.e-5<5.1)
     {

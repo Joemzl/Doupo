@@ -157,7 +157,7 @@ void FLoop::Start(EMove Next, FVector Direction)
             (Side<0 ? EDodgeDir::Left : EDodgeDir::Right);
         DodgeOrigin = P;
         DodgeBlockedAt = -1;
-        DodgePlanted = false;
+        DodgePushed = DodgePlanted = false;
     }
     else
     {

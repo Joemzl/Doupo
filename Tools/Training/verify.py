@@ -29,6 +29,7 @@ for path in sorted(root.glob("*.log")):
     if path.stem in ("Automation", "EnglishCI"):
         require(text.count("Test Completed. Result={Success}") >= 10, "automation")
         require(text.count("M1Cross hz=") == 15 and text.count("M1Lap hz=") == 6, "cross/lap")
+        require(text.count("M1Repeat hz=")==15 and text.count("M1Retry hz=")==36, "same-round/reset cases")
         require(text.count("M1Retreat hz=") >= 120 and "M1Seam seed=317 frame=5515" in text, "retreat/seam")
         summary[path.stem] = {"core_condition_failed": text.count("Error: Condition failed")}
         continue
@@ -39,7 +40,7 @@ for path in sorted(root.glob("*.log")):
     require(f"-M1RunId={token}" in text and "M1Result PASS" in text, "launch ID/result")
     runs[token] = path.stem
     motion = path.stem.startswith(("Motion", "Court"))
-    size = round(hz * (56 if motion else 15.2))
+    size = round(hz * (60 if motion else 15.2))
     samples = list(rows("Sample"))
     require([int(s["frame"]) for s in samples] == list(range(size)), "frame sequence")
     data = list(rows("Event"))
@@ -52,13 +53,20 @@ for path in sorted(root.glob("*.log")):
     require(int(wall["n"]) == size - 1, "wall samples")
     if motion:
         checks = list(rows("Motion"))
-        require(len(checks) == 28 and all(c["errors"] == "0" for c in checks), "fixtures")
+        require(len(checks) == 30 and all(c["errors"] == "0" for c in checks), "fixtures")
         require(len(events("AirDodgeDenied")) == 1 and resets.count("F5") == 2, "air/reset")
         require(len(events("Blocked")) == 1 and
                 events("Blocked")[0]["target"] == "(75.000,-382.006)", "rock")
         require(max(float(s["p"].rstrip(")").split(",")[2]) for s in samples) >= 89.8, "jump apex")
         require(all(abs(float(s["capsuleZ"]) - 90 - float(s["p"].rstrip(")").split(",")[2])) < .001 for s in samples), "capsule")
         for case in rows("Case"):
+            if case["case"] in ("C5-Double", "C5-RimRetry"):
+                expect = ["1","2"] if case["case"] == "C5-Double" else ["1","3"]
+                for kind in ("DodgePush", "DodgePlant"):
+                    require([e["id"] for e in events(kind) if e["round"] == case["round"]] == expect, kind)
+                if path.stem != "NoFX":
+                    actual = [e["id"] for e in rows("FX") if e.get("index") == "5" and e["round"] == case["round"]]
+                    require(actual == [v for v in expect for _ in range(2)], "foot FX")
             if case["case"] in ("C5-FreeBack", "C5-LockBack"):
                 segment = samples[int(case["first"]):int(case["last"])+1]
                 retreat = [s for s in segment if s["action"] == "Dodge"]

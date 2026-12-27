@@ -31,7 +31,7 @@ void ATrainingPawn::AuditFrame(double Dt)
             Present(Loop.Events[0]);
             if (Slot<3 || Slot==8) Loop.P.Y = Loop.T.Y+108;
             if (Slot<3) { Loop.Camera.Yaw = 90; Loop.Facing = FVector(0,1,0); }
-            if (Slot==3) { Loop.P = FVector(75,-100,0); Loop.T = FVector(75,-550,0); }
+            if (Slot==3) { Loop.P = FVector(75,20,0); Loop.T = FVector(75,-530,0); }
             if (Slot==4 || Slot==5 || Slot==7) Loop.T.Y = Loop.P.Y-220;
             Loop.Camera.Follow = Loop.P;
         }
