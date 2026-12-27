@@ -10,6 +10,10 @@
 #include "NiagaraComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "InputKeyEventArgs.h"
+#include "Engine/LevelStreaming.h"
+#include "GameFramework/InputSettings.h"
+#include "Framework/Application/SlateApplication.h"
+#include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "Misc/AutomationTest.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/AutomationCommon.h"
@@ -17,6 +21,166 @@
 
 namespace Doupo::Training
 {
+static void SendToViewport(UGameViewportClient* View, FKey Key, EInputEvent Event)
+{
+    const FInputDeviceId Device = IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
+    const bool Axis = Event==IE_Axis;
+    auto Args = FInputKeyEventArgs::CreateSimulated(Key,Event,Axis ? 24.f : float(Event!=IE_Released),
+        Axis ? 1 : -1,Device,false,View->Viewport);
+    if (Axis) View->InputAxis(Args);
+    else View->InputKey(Args);
+}
+
+// Hold back the real streaming level. Drive the first available input tick,
+// including the transition tick where a loading-screen tap must be discarded.
+class FStreamEntry : public IAutomationLatentCommand
+{
+    FAutomationTestBase& Test;
+    FDelegateHandle Handle;
+    TWeakObjectPtr<ULevelStreaming> Court;
+    double Deadline = 0;
+    int Phase = 0, Hidden = 0, Trial = 0;
+    bool Done = false;
+    void Probe(UWorld* World,ELevelTick,float Dt)
+    {
+        if (Done || World!=GEditor->PlayWorld || Dt<=0 || !Court.IsValid()) return;
+        UGameViewportClient* View = World->GetGameViewport();
+        auto* PC = World->GetFirstPlayerController();
+        ATrainingPawn* Pawn = PC ? Cast<ATrainingPawn>(PC->GetPawn()) : nullptr;
+        if (!Pawn || !View || !View->Viewport) return;
+        const auto& S = Pawn->GetLoop();
+        auto Key = [View](FKey K,EInputEvent E) { SendToViewport(View,K,E); };
+        auto Tap = [&](FKey K) { Key(K,IE_Pressed); Key(K,IE_Released); };
+        if (!Pawn->IsReady())
+        {
+            if (Phase!=0) return;
+            ++Hidden;
+            Tap(EKeys::LeftControl);
+            Tap(EKeys::Tab);
+            Tap(EKeys::F5);
+            Tap(EKeys::Two);
+            Tap(EKeys::H);
+            if (Hidden==6) Court->SetShouldBeVisible(true);
+            return;
+        }
+        if (Phase==0)
+        {
+            if (!Hidden) return;
+            Test.TestTrue(TEXT("Loading edges never leak into play"),
+                Court->IsLevelVisible() && Hidden>=6 && S.Round==Trial+1 && S.Id==0 &&
+                !S.Airborne && !S.Camera.Locked && S.Guide.Step==ELesson::Approach);
+            if (Trial==0)
+            {
+                const auto* Settings = GetDefault<UInputSettings>();
+                Test.TestTrue(TEXT("Interactive profile captures the initial mouse click"),
+                    Settings->DefaultViewportMouseCaptureMode==EMouseCaptureMode::CapturePermanently_IncludingInitialMouseDown &&
+                    Settings->DefaultViewportMouseLockMode==EMouseLockMode::LockOnCapture);
+                // GameViewportClient deliberately suppresses capture without rendering
+                // and never locks the user's mouse to an invisible window.
+                const bool Render = FApp::CanEverRender();
+                const bool Offscreen = FSlateApplication::Get().IsRenderingOffScreen();
+                Test.AddInfo(FString::Printf(TEXT("M1Mouse render=%d offscreen=%d capture=%d lock=%d"),
+                    Render,Offscreen,int(View->GetMouseCaptureMode()),int(View->GetMouseLockMode())));
+                Test.TestTrue(TEXT("Viewport respects headless and offscreen overrides"),
+                    View->GetMouseCaptureMode()==(Render ? EMouseCaptureMode::CapturePermanently_IncludingInitialMouseDown : EMouseCaptureMode::NoCapture) &&
+                    View->GetMouseLockMode()==(Render && !Offscreen ? EMouseLockMode::LockOnCapture : EMouseLockMode::DoNotLock));
+                Key(EKeys::W,IE_Pressed);
+                Tap(EKeys::LeftControl);
+                Key(EKeys::MouseX,IE_Axis);
+            }
+            else if (Trial==1)
+            {
+                Tap(EKeys::One);
+                Key(EKeys::Tab,IE_Pressed);
+            }
+            else
+            {
+                Key(EKeys::F5,IE_Pressed);
+                Tap(EKeys::LeftControl);
+                Tap(EKeys::One);
+                Tap(EKeys::Tab);
+            }
+        }
+        if (Phase==1)
+        {
+            if (!Trial)
+            {
+                Key(EKeys::W,IE_Released);
+                Test.TestTrue(TEXT("First viewport Ctrl + W + mouse"),S.Airborne && S.P.Y<350 && S.Camera.Yaw>-89);
+            }
+            else if (Trial==1)
+            {
+                Test.TestTrue(TEXT("First viewport 1 + Tab"),S.Move==EMove::Pull && S.Id==1 && S.Camera.Locked);
+                Key(EKeys::Tab,IE_Repeat);
+            }
+            else
+            {
+                Test.TestTrue(TEXT("First viewport F5 wins the frame"),S.Round==4 && !S.Airborne && !S.Camera.Locked && !S.Id);
+                Key(EKeys::F5,IE_Repeat);
+                Key(EKeys::H,IE_Pressed);
+            }
+        }
+        if (Phase==2)
+        {
+            if (Trial==1)
+            {
+                Test.TestTrue(TEXT("Holding Tab only locks once"),S.Camera.Locked && S.Id==1);
+                Key(EKeys::Tab,IE_Released);
+            }
+            if (Trial==2)
+            {
+                Test.TestTrue(TEXT("Holding F5 across H"),S.Round==4 && S.Guide.Step==ELesson::Free);
+                Key(EKeys::F5,IE_Released);
+                Key(EKeys::H,IE_Repeat);
+            }
+            else Tap(EKeys::F5);
+        }
+        if (Trial==2 && Phase==3)
+        {
+            Test.TestTrue(TEXT("Holding H only switches once"),S.Round==4 && S.Guide.Step==ELesson::Free);
+            Key(EKeys::H,IE_Repeat);
+            Tap(EKeys::F5);
+        }
+        if (Phase==3+int(Trial==2))
+        {
+            Test.TestTrue(TEXT("Held H across F5 preserves mode and view"),
+                S.Round==Trial+2+int(Trial==2) && S.Guide.Step==(Trial==2 ? ELesson::Free : ELesson::Approach) &&
+                !View->EngineShowFlags.ShaderComplexity && S.Buffer==EMove::Idle && S.Id==0 && !S.Airborne);
+            Test.AddInfo(FString::Printf(TEXT("M1Entry trial=%d hidden=%d round=%d viewport=1"),Trial,Hidden,S.Round));
+            if (++Trial==3) { Key(EKeys::H,IE_Released); Done = true; return; }
+            Phase = Hidden = 0;
+            Court->SetShouldBeVisible(false);
+            return;
+        }
+        ++Phase;
+    }
+public:
+    explicit FStreamEntry(FAutomationTestBase& Owner) : Test(Owner) {}
+    ~FStreamEntry() { FWorldDelegates::OnWorldPostActorTick.Remove(Handle); }
+    bool Update() override
+    {
+        if (Done) return true;
+        if (!Deadline) Deadline = FPlatformTime::Seconds()+25;
+        if (FPlatformTime::Seconds()>Deadline)
+        {
+            Test.AddError(FString::Printf(TEXT("Stream entry timeout trial=%d phase=%d hidden=%d"),Trial,Phase,Hidden));
+            return true;
+        }
+        UWorld* World = GEditor->PlayWorld;
+        if (!World || !World->HasBegunPlay() || Handle.IsValid()) return false;
+        if (!FPackageName::DoesPackageExist(TEXT("/Game/Doupo/Environments/XiaoFamily/HillCourt/Moonlit/L_Moonlit")))
+        {
+            Test.AddInfo(TEXT("M1Entry skipped without Moonlit"));
+            return true;
+        }
+        if (World->GetStreamingLevels().Num()!=1) return false;
+        Court = World->GetStreamingLevels()[0];
+        Court->SetShouldBeVisible(false);
+        Handle = FWorldDelegates::OnWorldPostActorTick.AddRaw(this,&FStreamEntry::Probe);
+        return false;
+    }
+};
+
 // Routes engine key events through the local controller, independently of the deterministic replay.
 class FExercisePIE : public IAutomationLatentCommand
 {
@@ -106,16 +270,17 @@ public:
         ATrainingPawn* Pawn = PC ? Cast<ATrainingPawn>(PC->GetPawn()) : nullptr;
         if (!Pawn || !Pawn->IsReady()) return false;
         const FLoop& S = Pawn->GetLoop();
-        auto Key = [PC](FKey K, bool Down)
+        UGameViewportClient* View = World->GetGameViewport();
+        if (!View || !View->Viewport) return false;
+        auto Key = [View](FKey K, bool Down)
         {
-            PC->InputKey(FInputKeyEventArgs::CreateSimulated(K,Down ? IE_Pressed : IE_Released,Down ? 1.f : 0.f));
+            SendToViewport(View,K,Down ? IE_Pressed : IE_Released);
         };
         auto Tap = [&](FKey K) { Key(K,true); Key(K,false); };
         const int32 RoundBase = Completed*4;
         switch (Step)
         {
         case 0:
-            if (S.Real<.05) return false;
             Test.TestTrue(TEXT("PIE defaults"),S.Round==RoundBase+1 && S.Guide.Step==ELesson::Approach && !S.Camera.Locked);
             Test.TestTrue(TEXT("Player HUD"),IsValid(Cast<ATrainingHUD>(PC->GetHUD())));
             Test.TestTrue(TEXT("Spawn eye"),PC->PlayerCameraManager->GetCameraLocation().Equals(S.Camera.Eye,1.));
@@ -126,7 +291,7 @@ public:
                 Capture(TEXT("Spawn"));
             }
             Key(EKeys::W,true);
-            PC->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::MouseX,IE_Axis,24.f,1));
+            SendToViewport(View,EKeys::MouseX,IE_Axis);
             break;
         case 1:
             if (S.P.Y>Start.Y-12) return false;
@@ -275,6 +440,10 @@ bool FTrainingPIETest::RunTest(const FString& Parameters)
         AddError(TEXT("Run from L_Training in an idle editor"));
         return false;
     }
+    ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+    ADD_LATENT_AUTOMATION_COMMAND(FStreamEntry(*this));
+    ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+    ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(.5f));
     for (int32 Run=0; Run<2; ++Run)
     {
         ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));

@@ -63,7 +63,7 @@ struct FGuide
     int32 Punches = 0;
     bool Walked = false, Turned = false, Dodged = false;
     FString Hint;
-    double Until = 0;
+    double Until = 0, InterruptedAt = -1;
     void OnCue(const FCue& Cue);
     void Observe(double Distance, bool Walk, bool Turn, double Now);
     void Prompt(const TCHAR* Text, double Now);
@@ -108,8 +108,8 @@ struct FLoop
     bool Perfect() const { return Stage==EStage::Dodge && Elapsed<Rules.Perfect; }
     const FStrike& Spec() const;
     int32 PunchIndex() const;
-private:
     FVector Aim() const;
+private:
     void Emit(FName Kind);
     void CancelChain();
     void Start(EMove Next, FVector Direction);

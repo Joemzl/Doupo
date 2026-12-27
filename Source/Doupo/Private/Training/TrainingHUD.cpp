@@ -77,10 +77,10 @@ FString Objective(const Doupo::Training::FLoop& S)
     const double Distance = S.Distance();
     if (G.Step==ELesson::Approach)
     {
-        if (G.Walked && !G.Turned && Distance<=140.0001)
+        if (!S.Camera.Locked && G.Walked && !G.Turned && Distance<=140.0001)
             return TEXT("轻移鼠标，或按 Tab 锁定木桩");
         if (!G.Walked && Distance<=140.0001)
-            return TEXT("按 A 或 D 侧移一步，转向木桩");
+            return S.Camera.Locked ? TEXT("按 A 或 D 侧移一步") : TEXT("按 A 或 D 侧移一步，转向木桩");
         if (S.Camera.Locked) return TEXT("按 W 走到木桩前 1.4 米内");
         const FVector Path = S.T-S.P;
         const FVector Forward = FRotator(0,S.Camera.Yaw,0).Vector();
@@ -98,12 +98,15 @@ FString Objective(const Doupo::Training::FLoop& S)
     }
     if (DisplayLesson(S)==ELesson::Punch)
         return TEXT("三拳命中，准备向后闪避");
-    if (G.Step==ELesson::Retreat && !G.Dodged)
-        return TEXT("按住 S 再按空格，向后闪避");
     if (G.Step==ELesson::Retreat || G.Step==ELesson::Pull)
     {
         if (S.Move==EMove::Pull && (S.Stage==EStage::Travel || S.Stage==EStage::Windup))
             return TEXT("等木桩到位，立刻按 2");
+        // S follows the control axis. The lens and chest can both lag it.
+        if (!S.Camera.Locked && (S.Aim() | (S.T-S.P).GetSafeNormal2D())<.77)
+            return TEXT("转向木桩，或按 Tab 锁定");
+        if (G.Step==ELesson::Retreat && !G.Dodged)
+            return TEXT("按住 S 再按空格，向后闪避");
         if (NeedsSideStep(S))
             return S.Camera.Locked ? TEXT("贴边了，按 A 或 D 绕到侧面再后退") :
                 TEXT("按 Tab 锁定，用 A 或 D 绕到侧面");
@@ -176,6 +179,12 @@ void ATrainingHUD::DrawHUD()
         Label.EnableShadow(FLinearColor(0,0,0,.95f),FVector2D(Scale,Scale));
         Canvas->DrawItem(Label);
     };
+    if (!Pawn->IsReady())
+    {
+        Box(0,0,W,H,Ink);
+        Text(TEXT("正在进入萧家后山…"),W*.5f,H*.5f-14,24,Ivory,true);
+        return;
+    }
     // Ink wash near the edges only. Two triangles per strip keep the gradient smooth.
     auto Wash = [&](float Left,float Top,float Right,float Bottom,float A,float B)
     {
@@ -357,8 +366,7 @@ void ATrainingHUD::DrawHUD()
     }
     else if (!G.Hint.IsEmpty())
     {
-        const bool Blocked = NeedsSideStep(S) && (G.Step==ELesson::Pull || G.Step==ELesson::Retreat);
-        Text(Blocked ? FString(TEXT("侧移后再按 S 拉开距离")) : G.Hint,Center,HintY-11,21,Complete ? Jade : Ivory,true);
+        Text(G.Hint,Center,HintY-11,21,Complete ? Jade : Ivory,true);
     }
     else
     {
@@ -459,6 +467,50 @@ bool FTrainingPrompts::RunTest(const FString& Parameters)
         S.T.Y = S.P.Y-Label.Cm;
         TestEqual(FString::Printf(TEXT("Range at %.2f cm"),Label.Cm),RangeLabel(S),FString(Label.Expected));
     }
+    S.Reset();
+    FInput LockWalk;
+    LockWalk.Lock = true;
+    LockWalk.Forward = 1;
+    S.Advance(LockWalk,1.);
+    FInput H;
+    H.Mode = true;
+    const FVector Before = S.P;
+    S.Advance(H,1./60);
+    S.Advance(H,1./60);
+    TestTrue(TEXT("Locked H H still requires new movement"),
+        S.Guide.Step==ELesson::Approach && S.Camera.Locked && S.P==Before && !S.Guide.Walked &&
+        Objective(S).Contains(TEXT("侧移")) && !Objective(S).Contains(TEXT("Tab")));
+    FInput Left;
+    Left.Right = -1;
+    S.Advance(Left,1./60);
+    TestTrue(TEXT("Locked side step returns to punches without toggling lock"),
+        S.Guide.Step==ELesson::Punch && S.Camera.Locked && S.P!=Before && !Objective(S).Contains(TEXT("Tab")));
+    S.Reset();
+    S.Guide.Step = ELesson::Pull;
+    FInput Cast;
+    Cast.Lock = true;
+    Cast.Attack = EMove::Pull;
+    S.Advance(Cast,.63);
+    TestTrue(TEXT("Arrived at 220"),S.Guide.Step==ELesson::Finish && FMath::IsNearlyEqual(S.Distance(),220.,.001));
+    FInput Turn;
+    Turn.Lock = true;
+    Turn.Yaw = 180;
+    S.Advance(Turn,1.25);
+    TestTrue(TEXT("Unlock and reverse camera before expiry requires aim before S"),
+        !S.Camera.Locked && S.Guide.Step==ELesson::Pull && Objective(S).Contains(TEXT("Tab")) &&
+        !Objective(S).Contains(TEXT("按 S")) && (S.Facing | (S.T-S.P))>0);
+    FInput Back;
+    Back.Forward = -1;
+    FLoop Wrong = S;
+    Wrong.Advance(Back,.05);
+    TestTrue(TEXT("Counterexample actually approaches the post"),Wrong.Distance()<220);
+    S.Facing = -S.Facing;
+    Turn.Yaw = 0;
+    S.Advance(Turn,.001);
+    TestTrue(TEXT("Lock uses target even during camera recenter"),Objective(S).Contains(TEXT("按 S")));
+    S.Advance(Back,.05);
+    TestTrue(TEXT("Recommended input opens distance"),S.Distance()>220);
+    S.Reset();
     S.Guide.Step = ELesson::Punch;
     S.T.Y = S.P.Y-141;
     TestTrue(TEXT("Outside first punch"),Objective(S).Contains(TEXT("走回")));

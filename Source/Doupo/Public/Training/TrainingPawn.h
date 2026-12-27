@@ -48,10 +48,10 @@ private:
     UPROPERTY() TObjectPtr<UAnimSequence> Specials[11];
     UPROPERTY() TArray<TObjectPtr<UNiagaraComponent>> FX;
     UPROPERTY() TArray<TObjectPtr<USceneComponent>> DevCourt;
-    bool Ready = false, Replay = false, Shots = false, Movie = false, Completed = false;
+    bool Initialized = false, Ready = false, Replay = false, Shots = false, Movie = false, Completed = false;
     double DummyLift = 0, WaveStart = -1;
     bool NoFX = false;
-    int32 PrewarmFrames = 0;
+    int32 PrewarmFrames = 0, StreamWait = 0;
     Doupo::VFX03::Router FXRouter;
     uint64 JumpSerial = 0;
     void StopSlots(unsigned Mask);
