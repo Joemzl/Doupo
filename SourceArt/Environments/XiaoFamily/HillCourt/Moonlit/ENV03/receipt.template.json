@@ -1,0 +1,54 @@
+{
+  "state": "NOT_SUBMITTED",
+  "workflowId": "doupo-env03-moonlit-hill-a01",
+  "scene": "Doupo_ENV03_Moonlit_8c17381_A01",
+  "requestId": "env03-8c17381-moonlit-a01-7b3f2ace",
+  "revision": null,
+  "runId": null,
+  "requestSha256": null,
+  "workflowSha256": null,
+  "approvedInputs": {
+    "art27": null,
+    "gd08": null,
+    "producer": null
+  },
+  "session": {
+    "provider": null,
+    "model": null,
+    "genesisVersion": null,
+    "recommended": null,
+    "tools": null
+  },
+  "billing": {
+    "authorizedScope": "个人订阅已覆盖部分",
+    "actualChannel": null,
+    "coverageEvidence": null,
+    "remainingBefore": null,
+    "remainingAfter": null,
+    "usage": null,
+    "extraCost": null
+  },
+  "startedAt": null,
+  "finishedAt": null,
+  "toolTrace": null,
+  "diagnostics": null,
+  "artifacts": {
+    "projectId": null,
+    "sceneId": null,
+    "nativeDirectory": null,
+    "buildDirectory": null,
+    "sourceHash": null,
+    "previewA": null,
+    "previewB": null,
+    "portableDirectory": null,
+    "exportWarnings": null
+  },
+  "checks": {
+    "independentReopen": null,
+    "blender": null,
+    "ue": null,
+    "adoptedScope": null,
+    "rework": null,
+    "unverified": null
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "sourceHash": "a5a082afbfd10cb7c033677399843dbfefe51ea99ec0b80e64ed3e3cbeb06c90",
+  "buildPassed": true,
+  "entrySha256": "42657c381e6962dd264fc15ce57220c44632fbc07a38d65387d1028d4ceb1a30",
+  "appSha256": "8105ea4b3bba9344db0717dbeac2f6bb05f57f8d7a9f6fdcd7adabd1f4731700",
+  "visualQualityApproved": false,
+  "performanceThresholdsEvaluated": false,
+  "inspections": {
+    "A": {
+      "sha256": "d24bf0eca6ee76a83f686ab23b2c992cec34484705e53462fde34f41ee67b831",
+      "view": {
+        "position": [
+          0.45,
+          2.86123,
+          8.15742
+        ],
+        "target": [
+          0.45,
+          0.4420110440033227,
+          -1.5455372627599644
+        ],
+        "fov": 41.554596568496,
+        "near": 0.08,
+        "far": 200
+      },
+      "errors": 0,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "stats": {
+        "instances": 44,
+        "layers": 2,
+        "triangles": 159332,
+        "drawCalls": 116,
+        "geometries": 45,
+        "textures": 65
+      }
+    },
+    "B220": {
+      "sha256": "5cfa4cdaae2405f43e65a0d2d88f882f9d11dadc3d03b8e86beb7d2282beb8cf",
+      "view": {
+        "position": [
+          0.45,
+          2.86123,
+          8.15742
+        ],
+        "target": [
+          0.45,
+          0.4420110440033227,
+          -1.5455372627599644
+        ],
+        "fov": 41.554596568496,
+        "near": 0.08,
+        "far": 191
+      },
+      "errors": 0,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "stats": {
+        "instances": 44,
+        "layers": 2,
+        "triangles": 159332,
+        "drawCalls": 116,
+        "geometries": 45,
+        "textures": 65
+      }
+    },
+    "B170": {
+      "sha256": "cc694806cb29eebd9dff7df8302a729684f26f2137be90564990f867fc9fdb18",
+      "view": {
+        "position": [
+          0.45,
+          2.86123,
+          7.65742
+        ],
+        "target": [
+          0.45,
+          0.4420110440033227,
+          -2.0455372627599644
+        ],
+        "fov": 41.554596568496,
+        "near": 0.08,
+        "far": 192
+      },
+      "errors": 0,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "stats": {
+        "instances": 44,
+        "layers": 2,
+        "triangles": 159332,
+        "drawCalls": 116,
+        "geometries": 45,
+        "textures": 65
+      }
+    }
+  }
+}

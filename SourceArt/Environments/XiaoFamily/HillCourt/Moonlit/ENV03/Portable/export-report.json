@@ -1,0 +1,27 @@
+{
+  "warnings": [
+    "普通 glTF 不包含源空间探针遮蔽；请使用 AGE.Scene 保留世界空间遮蔽。",
+    "源场景没有可用的碰撞声明，本次仅导出视觉模型：No physical mesh support found. Add reachable ground/platform geometry and explicit playable collisionRoots, or use playable:{enabled:false} for an intentionally visual-only scene.",
+    "材质 Court_SlateEarth：MaterialX 转换为标准 PBR，源图保真需要 AGE 模式。",
+    "材质 Post_WeatheredCedar：MaterialX 转换为标准 PBR，源图保真需要 AGE 模式。",
+    "导出当前已加载的静态几何及完整实例；受支持的程序化 PBR 转换为标准参数及贴图。脚本、交互、动态物理、动态流送和未识别的特效未迁移，色调映射与间接光仍存在差异。",
+    "材质 MeshBasicMaterial：基础颜色乘数超出 glTF 的 0–1 反射率范围，已限制到标准范围；亮度可能与源渲染不同。",
+    "使用当前导出器从已保存源码派生快照；原始场景包和播放运行时保持不变，未保存的运行时参数不随此次派生迁移。"
+  ],
+  "omissions": [],
+  "emptyScene": false,
+  "objects": 44,
+  "instances": 44,
+  "statistics": {
+    "captureMs": 108.90000003576279,
+    "materials": 51,
+    "portablePrograms": [],
+    "chunks": 1,
+    "terrains": 0,
+    "writeMs": 89.79110000000037,
+    "resourceBytes": 15127420,
+    "materialxTextureReferences": 0,
+    "materialxTextureFiles": 0,
+    "materialxTextureBytes": 0
+  }
+}
