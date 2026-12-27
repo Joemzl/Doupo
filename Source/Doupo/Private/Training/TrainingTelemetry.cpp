@@ -567,7 +567,7 @@ void ATrainingPawn::CheckMotion(double Dt)
         UE_LOG(LogTemp,Display,TEXT("M1ContactCase slot=%d geometry=%d sector=%d end=%u expected=%d actual=%d"),
             Slot,Loop.FistGeometry.IsValid(),Loop.SectorPass,unsigned(Loop.EndParts),Contact,Loop.Hits);
     const int ExpectedHits = Slot==2 ? 2 :
-        (Slot>=30 && Slot<=33) || Slot==35 || Slot==37 || Slot==38 ? 1 : Slot==3 || Slot==7 || Slot==24 || Slot==26 ? 1 : Slot==5 ? int(Loop.FistReach>=82) :
+        (Slot>=30 && Slot<=33) || Slot==35 || Slot==37 || Slot==38 ? 1 : Slot==3 || Slot==7 || Slot==24 || Slot==26 ? 1 : Slot==5 ? int(!Loop.FistGeometry && Loop.FistReach>=82) :
         Slot>=16 && Slot<=19 ? int(Contact) : 0;
     bool Pass = Loop.Hits==ExpectedHits && !Loop.Airborne && Loop.VerticalSpeed==0;
     if (Slot==2) Pass &= Loop.Chains==1 && Loop.Damage==85;

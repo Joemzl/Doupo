@@ -200,7 +200,14 @@ void ATrainingPawn::AuditFrame(double Dt)
         UE_LOG(LogTemp,Display,TEXT("M1Audit case=%s d=%.3f p=%s camera=%s arm=%.3f yaw=%.2f hits=%d damage=%d blink=%.2f fists=%.2f,%.2f"),
             Cases[Case],Loop.Distance(),*Loop.P.ToString(),*Loop.Camera.Eye.ToString(),Loop.Camera.Arm,Loop.Camera.Angles.Yaw,
             Loop.Hits,Loop.Damage,Body->GetMorphTarget(TEXT("Blink")),Body->GetMorphTarget(TEXT("Fist_L")),Body->GetMorphTarget(TEXT("Fist_R")));
-        if (Fist && (Loop.Hits==1)!=(Loop.Distance()<=Loop.FistReach+26.0001)) ++AuditErrors;
+        if (Fist)
+        {
+            // This set is frontal and grounded. The 141 cm case still
+            // connects. The 168 cm sector edge no longer reaches the wood.
+            const bool Expected=Loop.Distance()<=Loop.FistReach+26.0001 &&
+                (!Loop.FistGeometry || (Case!=8 && Case!=9));
+            if (Loop.Hits!=int(Expected)) ++AuditErrors;
+        }
         if ((Case==10 || Case==13 || Case==14) && (Loop.Hits || Loop.Trauma || Loop.Stop)) ++AuditErrors;
         if (Case==15 && (Loop.Hits!=1 || Loop.ChainUntil>=0)) ++AuditErrors;
     }
