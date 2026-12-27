@@ -1,0 +1,349 @@
+{
+  "source": "1173b2297ab824fec39b3eb70d17e35d1f8b6bd924d400230882bdac31a31258",
+  "clips": {
+    "Burst": {
+      "duration": 0.9,
+      "hit": 0.28,
+      "recovery": 0.4,
+      "samples": 55
+    },
+    "Idle": {
+      "duration": 3.6,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 217
+    },
+    "Jump": {
+      "duration": 0.55,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 34
+    },
+    "Land": {
+      "duration": 0.2,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 13
+    },
+    "Pull": {
+      "duration": 0.733125,
+      "hit": 0.18,
+      "recovery": 0.383125,
+      "samples": 45
+    },
+    "Punch1": {
+      "duration": 0.62,
+      "hit": 0.22,
+      "recovery": 0.34,
+      "samples": 38
+    },
+    "Punch2": {
+      "duration": 0.62,
+      "hit": 0.2,
+      "recovery": 0.32,
+      "samples": 38
+    },
+    "Punch3": {
+      "duration": 0.88,
+      "hit": 0.32,
+      "recovery": 0.46,
+      "samples": 54
+    },
+    "Run": {
+      "duration": 0.6,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 37
+    },
+    "RunBack": {
+      "duration": 0.6,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 37
+    },
+    "RunBackStart": {
+      "duration": 0.2,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 13
+    },
+    "RunBackStop": {
+      "duration": 0.2,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 13
+    },
+    "RunLeft": {
+      "duration": 0.6,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 37
+    },
+    "RunLeftStart": {
+      "duration": 0.2,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 13
+    },
+    "RunLeftStop": {
+      "duration": 0.2,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 13
+    },
+    "RunRight": {
+      "duration": 0.6,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 37
+    },
+    "RunRightStart": {
+      "duration": 0.2,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 13
+    },
+    "RunRightStop": {
+      "duration": 0.2,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 13
+    },
+    "RunStart": {
+      "duration": 0.2,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 13
+    },
+    "RunStop": {
+      "duration": 0.2,
+      "hit": -1.0,
+      "recovery": -1.0,
+      "samples": 13
+    }
+  },
+  "seams": {
+    "Idle": [
+      0.0,
+      0.0
+    ],
+    "Run": [
+      0.0,
+      0.0
+    ],
+    "RunRight": [
+      0.0,
+      0.0
+    ],
+    "RunLeft": [
+      0.0,
+      0.0
+    ],
+    "RunBack": [
+      0.0,
+      0.0
+    ],
+    "RunStart": [
+      0.0,
+      0.0
+    ],
+    "RunStop": [
+      0.0,
+      0.0
+    ],
+    "RunFromIdle": [
+      0.0,
+      0.0
+    ],
+    "RunToIdle": [
+      0.0,
+      0.0
+    ],
+    "RunRightStart": [
+      0.0,
+      0.0
+    ],
+    "RunRightStop": [
+      0.0,
+      0.0
+    ],
+    "RunRightFromIdle": [
+      0.0,
+      0.0
+    ],
+    "RunRightToIdle": [
+      0.0,
+      0.0
+    ],
+    "RunLeftStart": [
+      0.0,
+      0.0
+    ],
+    "RunLeftStop": [
+      0.0,
+      0.0
+    ],
+    "RunLeftFromIdle": [
+      0.0,
+      0.0
+    ],
+    "RunLeftToIdle": [
+      0.0,
+      0.0
+    ],
+    "RunBackStart": [
+      0.0,
+      0.0
+    ],
+    "RunBackStop": [
+      0.0,
+      0.0
+    ],
+    "RunBackFromIdle": [
+      0.0,
+      0.0
+    ],
+    "RunBackToIdle": [
+      0.0,
+      0.0
+    ],
+    "JumpLand": [
+      0.0,
+      0.0
+    ]
+  },
+  "tests": {
+    "Run": {
+      "minZ": -0.4548317287117243,
+      "maxSupport": 0.22674472032200307,
+      "hits": {}
+    },
+    "RunRight": {
+      "minZ": -0.41751032695174217,
+      "maxSupport": 0.21124212787762953,
+      "hits": {}
+    },
+    "RunLeft": {
+      "minZ": -0.40717325173318386,
+      "maxSupport": 0.23235641770570484,
+      "hits": {}
+    },
+    "RunBack": {
+      "minZ": -0.4239882342517376,
+      "maxSupport": 0.24754172111665718,
+      "hits": {}
+    },
+    "Jump": {
+      "minZ": -0.5405309610068798,
+      "maxSupport": null,
+      "hits": {}
+    },
+    "Idle": {
+      "minZ": -3.0384285309992265e-05,
+      "maxSupport": null,
+      "hits": {}
+    },
+    "Punch1": {
+      "minZ": -0.04996619536541402,
+      "maxSupport": null,
+      "hits": {}
+    },
+    "Punch2": {
+      "minZ": -0.08100069826468825,
+      "maxSupport": null,
+      "hits": {}
+    },
+    "Punch3": {
+      "minZ": -0.038034041062928736,
+      "maxSupport": null,
+      "hits": {}
+    },
+    "Pull": {
+      "minZ": -0.05858785007148981,
+      "maxSupport": null,
+      "hits": {}
+    },
+    "Burst": {
+      "minZ": -0.10244055883958936,
+      "maxSupport": null,
+      "hits": {}
+    },
+    "OneTwo": {
+      "minZ": -0.37738257087767124,
+      "maxSupport": null,
+      "hits": {}
+    },
+    "TwoThree": {
+      "minZ": -0.24690802674740553,
+      "maxSupport": null,
+      "hits": {}
+    },
+    "Link": {
+      "minZ": -0.2543727867305279,
+      "maxSupport": null,
+      "hits": {}
+    }
+  },
+  "contacts": [
+    {
+      "clip": "Punch1",
+      "start": 0,
+      "clock": 0.22,
+      "side": "_l",
+      "forward": 86.63860321044922,
+      "lateral": -3.637448892423085,
+      "lower": 109.89997100830078,
+      "upper": 116.33985137939453,
+      "ground": 0.0,
+      "worldLower": 109.89997100830078
+    },
+    {
+      "clip": "Punch2",
+      "start": 0,
+      "clock": 0.2,
+      "side": "_r",
+      "forward": 86.06945037841797,
+      "lateral": 3.672205230167934,
+      "lower": 107.04959869384766,
+      "upper": 113.65568542480469,
+      "ground": 0.0,
+      "worldLower": 107.04959869384766
+    },
+    {
+      "clip": "Punch3",
+      "start": 0,
+      "clock": 0.32,
+      "side": "_l",
+      "forward": 86.48963165283203,
+      "lateral": -0.9701811701564466,
+      "lower": 111.4853286743164,
+      "upper": 118.05489349365234,
+      "ground": 0.0,
+      "worldLower": 111.4853286743164
+    },
+    {
+      "clip": "Pull",
+      "start": 0,
+      "clock": 0.18,
+      "side": "_r",
+      "forward": 83.7664566040039,
+      "lateral": 11.896546784348375,
+      "lower": 138.1263427734375,
+      "upper": 141.12159729003906,
+      "ground": 0.0,
+      "worldLower": 138.1263427734375
+    },
+    {
+      "clip": "Burst",
+      "start": 0,
+      "clock": 0.28,
+      "side": "_r",
+      "forward": 88.39329528808594,
+      "lateral": -0.14717155575752258,
+      "lower": 118.1234359741211,
+      "upper": 124.8575668334961,
+      "ground": 0.0,
+      "worldLower": 118.1234359741211
+    }
+  ]
+}
