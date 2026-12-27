@@ -60,7 +60,7 @@ FVector HandWeights(EMove Move, double Age, bool Back)
 double SourceTime(EMove Move, const FLoop& Loop, double SinceSwitch)
 {
     if (Move==EMove::Idle || Move==EMove::Run) return FMath::Fmod(SinceSwitch,Lengths[int(Move)]);
-    if (Move==EMove::Dodge && Loop.DodgeBlockedAt>=0)
+    if (Move==EMove::Dodge && Loop.DodgeBlockedAt>=0 && !(Loop.MotionC3 && Loop.DodgeDir==EDodgeDir::Back))
     {
         const double T = Loop.Elapsed, Brake = Loop.DodgeBlockedAt;
         const double End = Loop.Rules.DodgeDuration;
@@ -240,6 +240,49 @@ struct FPoseSampler : FAnimInstanceProxy
         Pose[Foot].SetRotation((LowerQ.Inverse()*C.GetRotation()).GetNormalized());
     }
 
+    double ShortStop=-1, BackAge=0;
+    void ShortLanding(FPoseContext& Output)
+    {
+        // ANIM-03 ADOPT: keep the normal pelvis/guard. Sample the ankle
+        // endpoints from the same compressed clip, never a previous render.
+        if (ShortStop<0 || !Assets[0].IsValid()) return;
+        const bool InPlace=ShortStop<.05;
+        const double Trigger=FMath::Max(0.,ShortStop-.07);
+        if (!InPlace && BackAge<=Trigger) return;
+        FPoseContext Start(Output), Rest(Output);
+        FAnimationPoseData Original(Start), PlantData(Rest);
+        const auto* Clip=Assets[0].Get();
+        Clip->GetAnimationPose(Original,FAnimExtractContext(Trigger/.28*Clip->GetPlayLength()));
+        Clip->GetAnimationPose(PlantData,FAnimExtractContext(double(Clip->GetPlayLength())));
+        auto Component=[](const FCompactPose& Pose,FCompactPoseBoneIndex Bone)
+        {
+            FTransform Transform=FTransform::Identity;
+            for (; Bone.GetInt()!=INDEX_NONE; Bone=Pose.GetParentBoneIndex(Bone)) Transform*=Pose[Bone];
+            return Transform;
+        };
+        for (int Side=0; Side<2; ++Side)
+        {
+            if (FootIndex[Side]==INDEX_NONE) continue;
+            auto& Pose=Output.Pose;
+            const auto Bone=Pose.GetBoneContainer().MakeCompactPoseIndex(FMeshPoseBoneIndex(FootIndex[Side]));
+            if (Bone.GetInt()==INDEX_NONE) continue;
+            const FVector Idle=Side ? FVector(12.6,-16.9,8.8) : FVector(-13.,16.9,8.8);
+            const FVector Wide=Side ? FVector(19.9,-20.6,8.8) : FVector(-20.3,20.6,8.8);
+            const FTransform Begin=Component(Start.Pose,Bone);
+            const double K=InPlace ? 1. : FMath::SmoothStep(0.,Side ? .083 : .070,BackAge-Trigger);
+            const double ReturnAt=ShortStop+(Side ? .099 : .049);
+            const double Release=InPlace ? 1. : FMath::SmoothStep(ReturnAt,ReturnAt+.048,BackAge);
+            FVector Goal=FMath::Lerp(Begin.GetLocation(),Wide,K);
+            Goal.Z+=4.8*FMath::Sin(UE_DOUBLE_PI*K);
+            Goal=FMath::Lerp(Goal,Idle,Release);
+            Goal.Z+=3.6*FMath::Sin(UE_DOUBLE_PI*Release);
+            FitAnkle(Pose,Side,Goal-Component(Pose,Bone).GetLocation());
+            const FQuat Desired=FQuat::Slerp(Begin.GetRotation(),Component(Rest.Pose,Bone).GetRotation(),K);
+            const FQuat Shin=Component(Pose,Pose.GetParentBoneIndex(Bone)).GetRotation();
+            Pose[Bone].SetRotation((Shin.Inverse()*Desired).GetNormalized());
+        }
+    }
+
     FVector StabilizeStep(FCompactPose& Pose)
     {
         const double Frame = Phase*36.;
@@ -371,6 +414,7 @@ struct FPoseSampler : FAnimInstanceProxy
                 Local = Blended;
             }
         }
+        ShortLanding(Output);
         // Correct after the crossfade and keep that pose for interrupted starts.
         if (Starting && StartAge<.29 && From.Num()==Num)
         {
@@ -467,6 +511,8 @@ void UTrainingPose::Sample(UAnimSequence* Sequence, Doupo::Training::EMove Move,
         BasePhase>=0 || Move==EMove::Dodge ? .28/17 : Move<=EMove::Run ? .13 : .085;
     const double Alpha = Reset ? 1 : FMath::SmoothStep(0.,Duration,Elapsed);
     const double Age = SourceTime(Move,Loop,Move==EMove::Run ? Travel.RunTime : Elapsed);
+    Proxy.ShortStop=Loop.MotionC3 && Back ? Loop.AnticipateStop : -1.;
+    Proxy.BackAge=Age;
     Proxy.Alpha = float(Alpha);
     Proxy.Phase = BasePhase>=0 ? BasePhase : FMath::Clamp(Age/Lengths[int(Move)],0.,1.);
     Proxy.OverlayClip = Overlay;

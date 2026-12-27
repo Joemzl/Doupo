@@ -347,6 +347,10 @@ void ATrainingPawn::Present(const FCue& C)
             FContactGeometry::Bands[Low],FContactGeometry::Bands[Low+1],Loop.PunchFit.Weight,
             Loop.SectorPass,Loop.EndParts,Loop.SweptParts,C.Clock,C.Real);
     }
+    if (Loop.MotionC3 && C.Move==EMove::Dodge && (C.Kind==TEXT("Start") || C.Kind==TEXT("DodgeBlock") || C.Kind==TEXT("DodgeEnd")))
+        UE_LOG(LogTemp,Display,TEXT("M1Brake frame=%d round=%d id=%d event=%s dir=%d room=%.4f prediction=%.7f elapsed=%.7f displacement=%.4f"),
+            Frame,C.Round,C.Id,*C.Kind.ToString(),int(Loop.DodgeDir),Loop.DodgeRoom,Loop.AnticipateStop,
+            C.Clock-Loop.DodgeStarted,FVector::Dist2D(Loop.DodgeOrigin,C.Player));
     OnTrainingCue.Broadcast(C.Kind,FName(Doupo::Training::Name(C.Move)),C.Round,C.Id,AtTarget ? Contact : C.Player,C.Clock);
     UE_LOG(LogTemp,Display,TEXT("M1Event round=%d id=%d event=%s action=%s t=%.6f real=%.6f p=(%.3f,%.3f) target=(%.3f,%.3f) d=%.3f qi=%.3f regen=%.3f hits=%d damage=%d frame=%d"),
         C.Round,C.Id,*C.Kind.ToString(),Doupo::Training::Name(C.Move),C.Clock,C.Real,C.Player.X,C.Player.Y,
@@ -603,6 +607,8 @@ void ATrainingPawn::Capture(double Delta)
         const int Step = MotionSpan/2;
         Snap |= Tick==Step/2 || Tick==Step+Step/2;
         const int SceneIndex = Frame/MotionSpan;
+        if (SceneIndex>=15)
+            Snap |= Tick>=Step*.4 && Tick<=Step*.90 && Tick%FMath::Max(1,Step/15)==0;
         if (SceneIndex==13 || SceneIndex==8 || SceneIndex==7)
             Snap |= Tick%FMath::Max(1,Step/5)==0 || Tick==1;
         for (const auto& E : Loop.Events)
