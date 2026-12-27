@@ -13,6 +13,8 @@ class UMaterialInstanceDynamic;
 
 DECLARE_MULTICAST_DELEGATE_SixParams(FTrainingCue, FName, FName, int32, int32, FVector, double);
 
+enum class ETrainingEntry : uint8 { Loading, Ready, Configuration, Court, Character, Effects, StreamTimeout, Materials };
+
 UCLASS()
 class DOUPO_API ATrainingPawn : public APawn
 {
@@ -30,7 +32,9 @@ public:
     double LastImpact = -10;
     int32 LastDamage = 0;
     FVector ImpactPoint = FVector::ZeroVector;
-    bool IsReady() const { return Ready; }
+    bool IsReady() const { return Entry==ETrainingEntry::Ready; }
+    ETrainingEntry GetEntry() const { return Entry; }
+    bool TrialBody = false;
     bool HideOverlay = false;
     bool Technical = true;
 private:
@@ -51,12 +55,21 @@ private:
 
     UPROPERTY() TArray<TObjectPtr<UNiagaraComponent>> FX;
     UPROPERTY() TArray<TObjectPtr<USceneComponent>> DevCourt;
-    bool Initialized = false, Ready = false, Replay = false, Shots = false, Movie = false, Completed = false;
+    ETrainingEntry Entry = ETrainingEntry::Loading;
+    void FailEntry(ETrainingEntry Reason);
+    double WaitSince = 0;
+    bool Initialized = false, Replay = false, Shots = false, Movie = false, Completed = false;
     double DummyLift = 0, WaveStart = -1;
     bool NoFX = false;
     int32 PrewarmFrames = 0, StreamWait = 0;
     Doupo::VFX03::Router FXRouter;
     uint64 JumpSerial = 0;
+    struct FPendingEffect
+    {
+        Doupo::Training::FCue Cue;
+        FVector Contact, Normal;
+    };
+    TArray<FPendingEffect,TInlineAllocator<8>> PendingFX;
     void StopSlots(unsigned Mask);
     void RouteFX(const Doupo::Training::FCue& Event, FVector Contact, FVector Normal);
     FVector Palm() const;

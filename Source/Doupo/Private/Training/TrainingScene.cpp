@@ -62,6 +62,7 @@ void ATrainingPawn::PrepareScene()
     bool Trial = false;
 #if WITH_EDITOR
     Trial = FParse::Param(FCommandLine::Get(),TEXT("M1FitA"));
+    TrialBody = Trial;
     if (Trial)
     {
         Character /= TEXT("Trials/FitA_v01");
@@ -272,6 +273,17 @@ void ATrainingPawn::PrepareScene()
     UE_LOG(LogTemp,Display,TEXT("M1MotionAssets extra=%d back=%d left=%d right=%d jump=%d land=%d settle=%d palm=%d"),
         ExtraCount,Specials[0]!=nullptr,Specials[1]!=nullptr,Specials[2]!=nullptr,Specials[3]!=nullptr,
         Specials[4]!=nullptr,Specials[10]!=nullptr,Skin && Body->DoesSocketExist(TEXT("Palm_R")));
+    // Only the explicitly labelled automation fixture may use a development body.
+    bool Fixture = false;
+#if WITH_EDITOR
+    Fixture = !Trial && FParse::Param(FCommandLine::Get(),TEXT("M1Fixture"));
+#endif
+    if (!Fixture)
+    {
+        if (!Loaded || !Target) FailEntry(ETrainingEntry::Court);
+        else if (!Skin || Total!=30) FailEntry(ETrainingEntry::Character);
+        else if (!NoFX && (Count!=6 || !Line || !WaveMaterial)) FailEntry(ETrainingEntry::Effects);
+    }
     UE_LOG(LogTemp,Display,TEXT("CL12Entry technical=%d band=provisional"),Technical);
     UE_LOG(LogTemp,Display,TEXT("M1Assets environment=%d target=%d skin=%d animations=%d effects=%d line=%d wave=%d"),
         Loaded,Target!=nullptr,Skin!=nullptr,AnimCount,Count,Line!=nullptr,WaveMaterial!=nullptr);
