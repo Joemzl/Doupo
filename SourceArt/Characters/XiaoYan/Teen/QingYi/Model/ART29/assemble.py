@@ -614,7 +614,7 @@ def shoot_body(path,ref,pose):
     for label,target,span,angle in [
         ('01_Neck',(0,0,1.388),.36,0),('02_Nape',(0,0,1.455),.37,145),
         ('03_Hand',(.457 if pose else .246,0,.841),.236,78),
-        ('04_Thumb',(-.457 if pose else -.246,0,.841),.236,60),
+        ('04_Thumb',(-.457 if pose else -.246,0,.841),.236,60 if pose else 18),
         ('05_Hem',(.05,0,.862),.67,41),('06_Boot',(0,0,.231),.56,-30)]:
         cam.data.ortho_scale=span
         scene.render.resolution_x=scene.render.resolution_y=640
