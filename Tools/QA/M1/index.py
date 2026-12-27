@@ -1,6 +1,7 @@
 """QA-02 后山证据索引。只读 CL-12 单批目录，适配 b6df0c4 的 39 段格式。
 python -X utf8 -B Tools/QA/M1/index.py <批次目录> --build <候选完整提交>
 可加 --player <普通入口单场日志> 查启动来源，不代签真人操作。
+省略批次目录，仅 --player <普通入口单场日志> --build <完整提交> 强制核对后山集成版及一次完整教学。
 可加 --recordings <同版实时双档目录>，沿用 live.py。不递归拼接其他版本。
 退出 0 仅表示已列原始规则与固定步长记录自洽，缺证单独列出，不出验收签字。
 """
@@ -14,7 +15,6 @@ import re
 import audit as qa
 from audit import close, one, point, require
 import batch
-import fit
 import live
 import proof
 
@@ -55,8 +55,37 @@ DEFAULTS = {"reach=110", "stop=66", "shoulder=45", "arm=480", "lockarm=580",
             "height=170", "pitch=-14", "far=0", "close=0"}
 
 
-def player(raw, build):
-    """只筛普通入口单场来源。PIE 启动行与内部运行号可能不同。"""
+def lesson(tags):
+    """找出同轮内一次完整教学。失误后的非标准轮次留给人工定位。"""
+    steps = tags["Lesson"]
+    for i in range(len(steps)-4):
+        group = steps[i:i+5]
+        if [v["step"] for v in group]!=list("23456"):
+            continue
+        frames = [v["frame"] for v in group]
+        events = [e for e in tags["Event"] if frames[0]<=e["frame"]<=frames[-1]]
+        if not events or any(e["event"] in ("Reset","Mode") for e in events):
+            continue
+        hits = [e for e in events if e["event"]=="Hit"]
+        chain = [e for e in events if e["event"]=="Chain"]
+        if [h["action"] for h in hits]!=["Punch1","Punch2","Punch3","Pull","Burst"]:
+            continue
+        markers = [e["event"] for e in events if e["event"] in ("Hit","DodgeEnd","Arrive","Chain")]
+        if markers!=["Hit"]*3+["DodgeEnd","Arrive","Hit","Hit","Chain"]:
+            continue
+        require(len(set(e["round"] for e in events))==1 and frames==sorted(set(frames))
+                and [e["frame"] for e in events]==sorted(e["frame"] for e in events)
+                and [hits[2]["frame"],hits[3]["frame"],hits[4]["frame"]]==[frames[1],frames[3],frames[4]]
+                and chain[0]["frame"]==frames[-1] and chain[0]["id"]==hits[-1]["id"],
+                "教学跨轮或步骤错位")
+        require([(h["hits"],h["damage"]) for h in hits]==list(enumerate([25,55,100,130,185],1)),
+                "教学累计击数或伤害错误")
+        return hits[-1]["round"],frames
+    raise ValueError("未定位同轮五步 5 击 185 标准教学，失误补练另看")
+
+
+def player(raw, build, *, hill_court=False):
+    """旧入口仅筛来源。后山集成版另核标准教学，PIE 启动行与内部运行号可能不同。"""
     tags = qa.read_log(raw)
     cmd = one(tags["engine"], "启动行")
     run = one(tags["Run"], "单场运行")
@@ -74,16 +103,20 @@ def player(raw, build):
             and one(re.findall(r"-m1branch=(\S+)",cmd),"启动分支")==run["branch"].lower(),
             "入口地图、分支或退出错误")
     qa.check_setup(tags)
-    close(start["shoulder"],45)
     require(start["replay"]=="0" and one(live.rows(raw,"Ready"),"就绪")["replay"]=="0"
             and not tags["Motion"] and not tags["Case"],"来源混入回放")
     assets = one(tags["Assets"],"资产")
-    fit.source(raw,False)
-    ready = one(live.rows(raw,"Ready"),"就绪信息")
-    require(ready["shading"]=="ready" and "-m1fixture" not in cmd and "-m1fita" not in cmd,
-            "普通入口未就绪或混入试件")
-    for key,value in dict(reach=110,stop=66,shoulder=45,free=480,lock=580,height=170,close=0).items():
-        close(ready[key],value)
+    if hill_court or "M1HillCourt " in raw:
+        live.court_source(raw,tags,False)
+        number,frames = lesson(tags)
+        print("普通入口标准教学",number,"五步完成帧",frames)
+    else:
+        close(start["shoulder"],45)
+        live.source(raw,False)
+        ready = one(live.rows(raw,"Ready"),"就绪信息")
+        require(ready["shading"]=="ready", "普通入口未就绪")
+        for key,value in dict(reach=110,stop=66,shoulder=45,free=480,lock=580,height=170,close=0).items():
+            close(ready[key],value)
     require(all(assets[k]=="1" for k in ("environment","target","skin","line","wave"))
             and assets["effects"]=="6" and one(live.rows(raw,"Takes"),"动作") ==
             dict(total="30",edges="8",backPair="1"),"未见三十段实衣和完整场景特效")
@@ -294,7 +327,7 @@ def review(root, build, recordings=None, normal=None):
     if normal:
         token = player(normal.read_text(encoding="utf-8-sig"), build)
         require(token not in ids, "普通入口复用了自动化场次")
-        print("普通入口仅来源相符", token, qa.hash_file(normal), "须另看完整教学与正常操作")
+        print("普通入口日志", token, qa.hash_file(normal), "须另看完整教学与正常操作")
     else:
         print("缺独立普通入口单场日志，模拟 PIE 不能替代")
     if recordings is not None or any(root.glob("Realtime-*-*.*")):
@@ -306,14 +339,20 @@ def review(root, build, recordings=None, normal=None):
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root",type=Path)
+    parser.add_argument("root",type=Path,nargs="?")
     parser.add_argument("--build",required=True)
     parser.add_argument("--recordings",type=Path)
     parser.add_argument("--player",type=Path)
     args = parser.parse_args()
     try:
+        if args.root is None:
+            require(args.player and not args.recordings and re.fullmatch("[a-f0-9]{40}",args.build),
+                    "单独复核请传 --player 和 --build")
+            run = player(args.player.read_text(encoding="utf-8-sig"),args.build,hill_court=True)
+            print("入口日志",run,qa.hash_file(args.player),"｜ 画面、实际输入者及手感待验")
+            raise SystemExit(0)
         issues = review(args.root,args.build,args.recordings,args.player)
-    except (OSError,ValueError) as ex:
+    except (OSError,ValueError,KeyError,IndexError) as ex:
         parser.error(str(ex))
     for problem in issues:
         print("异常",problem)

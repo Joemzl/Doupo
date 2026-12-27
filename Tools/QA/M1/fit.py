@@ -12,37 +12,7 @@ import audit as qa
 from audit import close, one, point, require
 import batch
 import live
-from live import rows
-
-TAKES = set("""Idle Run Dodge Punch1 Punch2 Punch3 Pull Burst DodgeBack DodgeLeft DodgeRight
-Jump Land AirPunch1 AirPunch2 AirPunch3 AirPull AirBurst DodgeBackSettle RunStart RunLeftStart
-RunRightStart RunBackStart RunStop RunLeftStop RunRightStop RunBackStop RunLeft RunRight RunBack""".split())
-
-
-def source(raw, trial):
-    """独立核实装载路径，不能只看命令行。普通入口也必须有来源。"""
-    src = one(rows(raw,"Sources"),"M1Sources")
-    require(src["fixture"]=="0" and src["trial"]==str(int(trial)) and src["short"]=="0"
-            and src["takes"]=="30", "替身、试装或取段混用")
-    loaded = [s for s in rows(raw,"Asset") if "requested" in s]
-    actual = set()
-    for item in loaded:
-        package = item["requested"]
-        require(item["actual"]==package+"."+package.rsplit("/",1)[-1], "资产缺失或替换 "+package)
-        actual.add(item["actual"])
-    require(src["skin"] in actual and src["target"] in actual
-            and src["target"]==src["court"]+"/SM_TrainingTarget.SM_TrainingTarget", "角色或木桩来源缺失")
-    takes = [p for p in actual if "/A_QY_" in p]
-    require(len(takes)==30 and {p.rsplit("/",1)[-1].split(".")[0][5:] for p in takes}==TAKES,
-            "三十段实装来源不全")
-    if trial:
-        folder = "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/"
-        require(src["skin"]==folder+"SK_QY_FitA.SK_QY_FitA" and all(p.startswith(folder) for p in takes),
-                "试身错版或混用动作")
-    else:
-        require(all("/trials/" not in p.lower() and "fita" not in p.lower() for p in actual),
-                "普通入口载入试件")
-    return src
+from live import rows, source
 
 
 def projections(raw, side, size):
