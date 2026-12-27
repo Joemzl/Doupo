@@ -1,0 +1,398 @@
+{
+  "rest": {
+    "Head_H35_Collar": 0,
+    "Head_H35_Tunic": 0,
+    "Head_H35_Ring": 0,
+    "Ring_Tunic": 0,
+    "Ring_Neck": 0,
+    "Tail_L_Trouser_L": 0,
+    "FrontFlap_Trouser_L": 38,
+    "BackFlap_Trouser_L": 13,
+    "Sleeve_L_Tunic": 100,
+    "Cuff_L_Tunic": 0,
+    "Palm_L_Ring": 0,
+    "Cuff_L_Collar": 0,
+    "palm_L": [
+      112,
+      83,
+      77,
+      102,
+      161
+    ],
+    "digit_L": 29,
+    "palm_R": [
+      112,
+      93,
+      84,
+      82,
+      161
+    ],
+    "digit_R": 33
+  },
+  "left": {
+    "Head_H35_Collar": 0,
+    "Head_H35_Tunic": 0,
+    "Head_H35_Ring": 0,
+    "Ring_Tunic": 0,
+    "Ring_Neck": 0,
+    "Tail_L_Trouser_L": 0,
+    "FrontFlap_Trouser_L": 38,
+    "BackFlap_Trouser_L": 13,
+    "Sleeve_L_Tunic": 100,
+    "Cuff_L_Tunic": 0,
+    "Palm_L_Ring": 0,
+    "Cuff_L_Collar": 0,
+    "palm_L": [
+      112,
+      83,
+      77,
+      102,
+      161
+    ],
+    "digit_L": 29,
+    "palm_R": [
+      112,
+      93,
+      84,
+      82,
+      161
+    ],
+    "digit_R": 33
+  },
+  "right": {
+    "Head_H35_Collar": 0,
+    "Head_H35_Tunic": 0,
+    "Head_H35_Ring": 0,
+    "Ring_Tunic": 0,
+    "Ring_Neck": 0,
+    "Tail_L_Trouser_L": 0,
+    "FrontFlap_Trouser_L": 38,
+    "BackFlap_Trouser_L": 13,
+    "Sleeve_L_Tunic": 100,
+    "Cuff_L_Tunic": 0,
+    "Palm_L_Ring": 0,
+    "Cuff_L_Collar": 0,
+    "palm_L": [
+      112,
+      83,
+      77,
+      102,
+      161
+    ],
+    "digit_L": 29,
+    "palm_R": [
+      112,
+      93,
+      84,
+      82,
+      161
+    ],
+    "digit_R": 33
+  },
+  "up": {
+    "Head_H35_Collar": 0,
+    "Head_H35_Tunic": 0,
+    "Head_H35_Ring": 0,
+    "Ring_Tunic": 0,
+    "Ring_Neck": 0,
+    "Tail_L_Trouser_L": 0,
+    "FrontFlap_Trouser_L": 38,
+    "BackFlap_Trouser_L": 13,
+    "Sleeve_L_Tunic": 100,
+    "Cuff_L_Tunic": 0,
+    "Palm_L_Ring": 0,
+    "Cuff_L_Collar": 0,
+    "palm_L": [
+      112,
+      83,
+      77,
+      102,
+      161
+    ],
+    "digit_L": 29,
+    "palm_R": [
+      112,
+      93,
+      84,
+      82,
+      161
+    ],
+    "digit_R": 33
+  },
+  "down": {
+    "Head_H35_Collar": 12,
+    "collar_box_cm": [
+      [
+        0.326,
+        3.397,
+        143.91
+      ],
+      [
+        0.696,
+        3.645,
+        147.151
+      ]
+    ],
+    "Head_H35_Tunic": 0,
+    "Head_H35_Ring": 0,
+    "Ring_Tunic": 0,
+    "Ring_Neck": 0,
+    "Tail_L_Trouser_L": 0,
+    "FrontFlap_Trouser_L": 38,
+    "BackFlap_Trouser_L": 13,
+    "Sleeve_L_Tunic": 100,
+    "Cuff_L_Tunic": 0,
+    "Palm_L_Ring": 0,
+    "Cuff_L_Collar": 0,
+    "palm_L": [
+      112,
+      83,
+      77,
+      102,
+      161
+    ],
+    "digit_L": 29,
+    "palm_R": [
+      112,
+      93,
+      84,
+      82,
+      161
+    ],
+    "digit_R": 33
+  },
+  "left_down": {
+    "Head_H35_Collar": 32,
+    "collar_box_cm": [
+      [
+        4.956,
+        -5.826,
+        145.53
+      ],
+      [
+        5.288,
+        -5.296,
+        145.82
+      ]
+    ],
+    "Head_H35_Tunic": 0,
+    "Head_H35_Ring": 0,
+    "Ring_Tunic": 0,
+    "Ring_Neck": 0,
+    "Tail_L_Trouser_L": 0,
+    "FrontFlap_Trouser_L": 38,
+    "BackFlap_Trouser_L": 13,
+    "Sleeve_L_Tunic": 100,
+    "Cuff_L_Tunic": 0,
+    "Palm_L_Ring": 0,
+    "Cuff_L_Collar": 0,
+    "palm_L": [
+      112,
+      83,
+      77,
+      102,
+      161
+    ],
+    "digit_L": 29,
+    "palm_R": [
+      112,
+      93,
+      84,
+      82,
+      161
+    ],
+    "digit_R": 33
+  },
+  "left_up": {
+    "Head_H35_Collar": 0,
+    "Head_H35_Tunic": 0,
+    "Head_H35_Ring": 0,
+    "Ring_Tunic": 0,
+    "Ring_Neck": 0,
+    "Tail_L_Trouser_L": 0,
+    "FrontFlap_Trouser_L": 38,
+    "BackFlap_Trouser_L": 13,
+    "Sleeve_L_Tunic": 100,
+    "Cuff_L_Tunic": 0,
+    "Palm_L_Ring": 0,
+    "Cuff_L_Collar": 0,
+    "palm_L": [
+      112,
+      83,
+      77,
+      102,
+      161
+    ],
+    "digit_L": 29,
+    "palm_R": [
+      112,
+      93,
+      84,
+      82,
+      161
+    ],
+    "digit_R": 33
+  },
+  "shrug": {
+    "Head_H35_Collar": 0,
+    "Head_H35_Tunic": 0,
+    "Head_H35_Ring": 0,
+    "Ring_Tunic": 0,
+    "Ring_Neck": 0,
+    "Tail_L_Trouser_L": 0,
+    "FrontFlap_Trouser_L": 38,
+    "BackFlap_Trouser_L": 13,
+    "Sleeve_L_Tunic": 35,
+    "Cuff_L_Tunic": 0,
+    "Palm_L_Ring": 0,
+    "Cuff_L_Collar": 0,
+    "palm_L": [
+      112,
+      83,
+      77,
+      102,
+      161
+    ],
+    "digit_L": 29,
+    "palm_R": [
+      112,
+      93,
+      84,
+      82,
+      161
+    ],
+    "digit_R": 33
+  },
+  "stress": {
+    "Head_H35_Collar": 31,
+    "collar_box_cm": [
+      [
+        4.956,
+        -5.826,
+        145.41
+      ],
+      [
+        5.391,
+        -5.296,
+        145.925
+      ]
+    ],
+    "Head_H35_Tunic": 0,
+    "Head_H35_Ring": 0,
+    "Ring_Tunic": 0,
+    "Ring_Neck": 0,
+    "Tail_L_Trouser_L": 0,
+    "FrontFlap_Trouser_L": 38,
+    "BackFlap_Trouser_L": 13,
+    "Sleeve_L_Tunic": 35,
+    "Cuff_L_Tunic": 0,
+    "Palm_L_Ring": 0,
+    "Cuff_L_Collar": 0,
+    "palm_L": [
+      112,
+      83,
+      77,
+      102,
+      161
+    ],
+    "digit_L": 29,
+    "palm_R": [
+      112,
+      93,
+      84,
+      82,
+      161
+    ],
+    "digit_R": 33
+  },
+  "half": {
+    "Head_H35_Collar": 0,
+    "Head_H35_Tunic": 0,
+    "Head_H35_Ring": 0,
+    "Ring_Tunic": 0,
+    "Ring_Neck": 0,
+    "Tail_L_Trouser_L": 0,
+    "FrontFlap_Trouser_L": 38,
+    "BackFlap_Trouser_L": 13,
+    "Sleeve_L_Tunic": 100,
+    "Cuff_L_Tunic": 0,
+    "Palm_L_Ring": 0,
+    "Cuff_L_Collar": 0,
+    "palm_L": [
+      109,
+      84,
+      83,
+      114,
+      161
+    ],
+    "digit_L": 35,
+    "palm_R": [
+      106,
+      86,
+      71,
+      81,
+      132
+    ],
+    "digit_R": 39
+  },
+  "full": {
+    "Head_H35_Collar": 0,
+    "Head_H35_Tunic": 0,
+    "Head_H35_Ring": 0,
+    "Ring_Tunic": 0,
+    "Ring_Neck": 0,
+    "Tail_L_Trouser_L": 0,
+    "FrontFlap_Trouser_L": 38,
+    "BackFlap_Trouser_L": 13,
+    "Sleeve_L_Tunic": 100,
+    "Cuff_L_Tunic": 0,
+    "Palm_L_Ring": 0,
+    "Cuff_L_Collar": 0,
+    "palm_L": [
+      227,
+      81,
+      81,
+      232,
+      144
+    ],
+    "digit_L": 126,
+    "palm_R": [
+      222,
+      88,
+      74,
+      184,
+      134
+    ],
+    "digit_R": 134
+  },
+  "knee": {
+    "Head_H35_Collar": 0,
+    "Head_H35_Tunic": 0,
+    "Head_H35_Ring": 0,
+    "Ring_Tunic": 0,
+    "Ring_Neck": 0,
+    "Tail_L_Trouser_L": 45,
+    "FrontFlap_Trouser_L": 363,
+    "BackFlap_Trouser_L": 74,
+    "Sleeve_L_Tunic": 100,
+    "Cuff_L_Tunic": 0,
+    "Palm_L_Ring": 0,
+    "Cuff_L_Collar": 0,
+    "palm_L": [
+      227,
+      81,
+      81,
+      232,
+      144
+    ],
+    "digit_L": 126,
+    "palm_R": [
+      222,
+      88,
+      74,
+      184,
+      134
+    ],
+    "digit_R": 134
+  }
+}
