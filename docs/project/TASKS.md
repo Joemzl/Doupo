@@ -21,13 +21,13 @@
 | GD-08 | P0 | 主策划 | 待验收 | 维护 `docs/design/GD-06.md`，核对 [GD-06](../design/GD-06.md) 与战斗总规，明确教学、跳跃、空中操作与各向闪避的判据，给出木靶活动范围和场地净空 | 首轮规格 `47ebe78` 已合入。动作、客户端按文中时钟与临界样本对接。拳距和后闪据实机择定，主策划组织复测，制作人验收 |
 | ART-27 | P0 | 主美 | 进行中 | 按[青衣确认稿](../art/ART-17.md)补前置四图与头发结构，按[月下独练](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)补机位、木靶和布局 | [青衣](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/README.md) `65a8a89` 与[后山](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md) `03116a6` 完成前置交接。续核三维与实机，独占后山 `Concept/ART27/Materials/` 月夜材质设计，交 ENV-03 |
 | ART-28 | P0 | 角色美术 | 进行中 | 用 [MagicLomix](../../.agents/skills/magiclomix-modeling/SKILL.md) 按全身比例验证青衣头部或发型的一件小样 | [头部原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/README.md) `c078a44`，本次 H3.5 已用 1/1。主美和 TA 核准保留原件。继续修正眼区、刘海、鼻唇和颈口，交 TA 试绑 |
-| ART-29 | P0 | 角色美术 | 进行中 | 萧炎 · 少年期 · 青衣全身，按 `65a8a89` Full 四图和 TA-10 比例，用 magiclomix-modeling、create-game-assets 交实际工坊原件、分件粗模、头身装配和同光对照 | `cd00fb1` 起，`Saved/W/ART-29/` 独占 `QingYi/Model/ART29/`，全身 H3.5 已用 1/1，严禁重提。主美审形，TA 试绑，动作和客户端联调后再定精修 |
+| ART-29 | P0 | 角色美术 | 进行中 | 萧炎 · 少年期 · 青衣全身，按 `65a8a89` Full 四图和 TA-10 比例，用 magiclomix-modeling、create-game-assets 交实际工坊原件、分件粗模、头身装配和同光对照 | `cd00fb1` 起，`Saved/W/ART-29/` 独占 `QingYi/Model/ART29/`。`603bb1d` 工坊原件已验，1/1 已用。主美、TA 同意拆件装配，真实试绑和实机另验。 |
 | ENV-03 | P0 | 场景美术 | 进行中 | 以 [Genesis 原生场景](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.md) `1e82f7a` 为源，按 age-genesis 和 create-game-assets 交空间修整、独立夜景和活动木靶。 | 从 `b94c19a` 接手。独占 SourceArt 与 Content/Doupo 下 `Environments/XiaoFamily/HillCourt/Moonlit/`、`Tools/Environment/ENV03/` 和 `Handoff/ENV03/`。先补三岩轮廓、共面与材质，再交主美、TA、客户端实机复验 |
 | CL-12 | P0 | 客户端 | 进行中 | 主工程后山独立入口、输入、跳跃、闪避、教学、镜头、特效接口、HUD 和实机自测 | `5002dc3` 入口，`716bed7` 复用拟音与图集，`f58d0a1` 三岩碰撞。独占 Source/Doupo、Config、Tools/Training、玩法地图及 UI/Training、Audio/HillCourt。连续闪避及实测帧率退回复验，主策划组织 QA |
 | TA-10 | P0 | TA | 进行中 | 试绑、导入、骨架与动作接口。写 Tools/TechArt/TA10 及角色 Rig/TA10 | `2d93468` 已验头部来源与 B 支撑。复核 ENV-03、ART-29 后接真实试绑，独占 `Content/Doupo/Characters/XiaoYan/Teen/QingYi/`。动作和客户端复核 |
 | ANIM-03 | P0 | 动作设计 | 进行中 | 在角色 Animation/ANIM03 开发独立后闪、跳跃和空中动作，复核跑停、三拳与双招 | `3793d10` 支撑和回架、`a8f1a4d` 起跳和跑停、`b1556df` 护手后撤用于联调。修收手、急停和近地擦脚，主美、TA、客户端与主策划按实机复核 |
 | VFX-03 | P0 | 特效设计 | 进行中 | 斗气、三拳、牵引、爆发、中断与清理。独占 Content/Doupo/FX、Handoff/VFX03 | `3e0d5fe` 已交 6 套特效与 8 项材质，`11484c6` 定位启动对照。主美、客户端核对实机牵引断开、命中点、空招和复位。 |
-| PM-24 | P0 | 制作人 | 进行中 | 汇总两份小样实际耗时、额度、返修与复现结果，裁定各自是否具备继续生产条件 | 分线核对本次运行、时间、用量、真实采用范围和接手岗复验。只放行已过线项目，制作人按结果续派 |
+| PM-24 | P0 | 制作人 | 进行中 | 汇总两份小样实际耗时、额度、返修与复现结果，裁定各自是否具备继续生产条件 | 工坊头部和全身源、Genesis 原生场景均已通过本轮来源与下游重开复核。已续派拆件及独立地图，精修前后、实际采用及实机引用待补齐。 |
 | QA-02 | P0 | 主策划 / QA | 进行中 | 独立复核 M1 的 19 项证据，检查同版、缺项、错判和 C2 连续性。只写 `Tools/QA/M1/` 及本岗 `Saved/QA02/` | `4d08954` 首轮独立核验。game-feel、camera-systems，按 GD-06 查临界反例、画面与真实时间。汇入统一交付入口 |
 
 <details>

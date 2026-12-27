@@ -12,7 +12,7 @@
 | [B 晴昼青林](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/HillCourt_B_v01.png) | P173 青绿林地与晴空。靶后树干需错开，避免轮廓相连。 |
 | [C 月下独练](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/HillCourt_C_v01.png) | P226、228 练功与弯月，增加山下灯火。用户已确认，需复核暗部青衣与青绿斗气的区分。 |
 
-三图已释放。正式启动后由主美按选定方向补 A/B 机位，场景美术核布局拆件，客户端验近身遮挡。未改地图或玩法。
+三图已释放。主美已按 C 稿交付[玩家机位与拆件](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md)。[本次 Genesis A01](../../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.md)由场景美术交付并独立重开，TA 和客户端复核空间。近身可读性与最终灯光须在 UE 验证。
 
 ## 现有证据
 
@@ -23,14 +23,16 @@
 
 两图用途和机位不同，不能直接作为还原度对照。[ENV-01 俯视布局与四机位](../../../Handoff/ENV01/README.md)为 Blender 检查资料。旧客户端白模已在 CL-10 清理，[CL-07](../../engineering/CL-07.md) 仅供复盘。
 
-## 概念评审还缺什么
+## 本轮同机位对照
 
-| 制作人启动后要补的资料 | 可沿用的依据 | 主美与接手岗位要核对的内容 |
-| --- | --- | --- |
-| 主概念图细化 | C「月下独练」v01，漫画取样见 [ART-15](../ART-15.md) | 按月夜基准细化林地层次、主光与靶的材质，核对青衣暗部和技能可读性 |
-| [出生机位 A](../../../Handoff/ENV01/A.png) 的玩家视角稿 | 放入青衣少年等高剪影，可兼作主概念图 | 从越肩视角能找到训练靶，远景屋檐与树干不抢焦点 |
-| [近身机位 B](../../../Handoff/ENV01/B.png) 的战斗视角稿 | 对照[训练规格](../../design/GD-06.md)和[特效样例](../../../Handoff/VFX01/README.md) | 靶拉近后仍能看清底座、拖痕、拳面和爆点。不能靠特效掩盖拳靶间隙 |
-| [布局与拆件标注](../../../Handoff/ENV01/Plan.png) | 地形、木靶、岩石和留空区 | 场景美术标注遮挡、复用模块与材质，主策划核对尺度，客户端核碰撞与相机 |
+| 机位 | 主美设计 | Genesis 原生预览 | 实机复核重点 |
+| --- | --- | --- | --- |
+| 出生 550 cm | [A](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/HillCourt_Moonlit_ART27_A_v01.png) | [A01](../../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/A.png) | 青衣剪影、木靶与中岩分离、树冠和萧家暖灯 |
+| 牵引到位 220 cm | [B220](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/HillCourt_Moonlit_ART27_B220_v01.png) | [A01](../../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/B220.png) | 移动靶的绳芯、滑座与斗气断开 |
+| 八极崩近身 170 cm | [B170](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/HillCourt_Moonlit_ART27_B170_v01.png) | [A01](../../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/B170.png) | 拳靶间隙、越肩遮挡和命中侧 |
+| 布局与拆件 | [俯视](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/HillCourt_Moonlit_ART27_Plan_v01.png) · [木靶](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/HillCourt_Moonlit_ART27_Post_v01.png) | [实测](../../tech-art/TA-10.md) | 按 [03116a6 布局](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/layout.json)放置三岩，已含 +Y 40 cm 修订。活动靶只放一次 |
+
+原生预览没有角色与战斗逻辑。美术设计图用于核对造型，尺度按[训练规格](../../design/GD-06.md)和实测记录执行。
 
 ## 下一次交接
 
