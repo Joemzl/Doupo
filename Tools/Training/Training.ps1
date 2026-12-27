@@ -10,7 +10,7 @@ param(
     [ValidateRange(-140,140)][int]$Shoulder = 45,
     [int]$Arm = 480, [int]$LockArm = 580, [int]$HeightCm = 170, [int]$Pitch = -14,
     [int]$FarAngle = 0, [int]$CloseAngle = 0, [switch]$Legacy,
-    [switch]$PalmProof, [switch]$PalmTrial, [switch]$ClothShots, [switch]$FitB03f, [switch]$FitB03, [switch]$Rim, [switch]$PassSide, [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$HoldProof, [switch]$ControlProof, [switch]$CoverShots, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
+    [switch]$PalmProof, [switch]$PalmTrial, [switch]$ClothShots, [switch]$FitB03f, [switch]$FitB03, [switch]$Rim, [switch]$PassSide, [switch]$FitB02, [switch]$FitB, [switch]$UE07, [switch]$UE08, [switch]$DodgeView, [switch]$NearTrial, [switch]$ShiftStudy, [switch]$RetryProof, [switch]$HoldProof, [switch]$ControlProof, [switch]$CoverShots, [switch]$ContactShots, [ValidateSet(0,60,66,70)][int]$StaticTest=0, [switch]$JumpFollow, [switch]$Wear, [switch]$Circle, [switch]$Footwork, [switch]$Soles, [switch]$Yield66, [switch]$C3, [switch]$Arc, [switch]$ContactTest, [switch]$Fixture, [switch]$Study, [switch]$FitA, [switch]$Short, [ValidateRange(0,1)][double]$ShortBias = 1, [switch]$Feedback, [switch]$EnglishCI, [switch]$AudioProbe, [switch]$Art27Original, [switch]$Build, [switch]$Unlocked, [switch]$NoFX, [switch]$Clean, [switch]$Side, [switch]$NoShake, [switch]$Trace,
     [ValidateRange(1,20)][int]$PIECycles = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -108,6 +108,14 @@ if ($DodgeView) {
 if ($NearTrial) {
     if (!$Study -or !$FitB -or $StaticTest) { throw 'NearTrial requires a moving B study.' }
     $Tune += '-M1NearTrial'
+}
+if ($ShiftStudy) {
+    if (!$Rim -or !$Study -or !$JumpFollow) { throw 'ShiftStudy requires the separate Rim JumpFollow study.' }
+    $Tune += '-M1Shift'
+}
+if ($RetryProof) {
+    if (!$Study -or $Mode -notin 'Motion','Court' -or $Wear -or $ControlProof -or $Footwork -or $JumpFollow -or $HoldProof) { throw 'Use a separate -Study -RetryProof session.' }
+    $Tune += '-M1RetryProof'
 }
 if ($HoldProof) { $ControlProof=$true; $Tune += '-M1HoldProof' }
 if ($ControlProof) {
