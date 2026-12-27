@@ -667,9 +667,11 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
 #if WITH_EDITOR
     if (!IsReady() && FApp::CanEverRender() && !GUsingNullRHI && Body->GetSkeletalMeshAsset())
     {
-        for (int I=0; I<Body->GetNumMaterials(); ++I)
+        const int BodySlots=Body->GetNumMaterials();
+        for (int I=0; I<BodySlots+int(Veil!=nullptr)+int(StrokeMaterial!=nullptr); ++I)
         {
-            UMaterialInterface* Material = Body->GetMaterial(I);
+            UMaterialInterface* Material = I<BodySlots ? Body->GetMaterial(I) :
+                (I==BodySlots && Veil) ? Veil.Get() : StrokeMaterial.Get();
             UMaterial* Base = Material ? Material->GetMaterial() : nullptr;
             // A whole shader map can stay incomplete with on-demand compilation.
             // Check the current feature level and outstanding compilation instead.
@@ -713,6 +715,13 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
     {
         if (PrewarmFrames==6)
         {
+            if (Veil)
+            {
+                // First-use PSO creation can hide a freshly swapped mesh for
+                // one render. Exercise both slots before exposing the world.
+                Veil->SetScalarParameterValue(TEXT("OcclusionFade"),.5f);
+                Dummy->SetMaterial(0,Veil);
+            }
             if (StrokeMaterial)
             {
                 // Prime behind the loading HUD. No combat ID or cue is
@@ -729,6 +738,12 @@ void ATrainingPawn::PlayFrame(const FInput& LiveInput, double Delta)
                 Part->Activate(true);
                 Part->AdvanceSimulation(1,.016f);
             }
+        }
+        if (Veil && PrewarmFrames==3)
+        {
+            Dummy->SetMaterial(0,SolidPost);
+            Veil->SetScalarParameterValue(TEXT("OcclusionFade"),0.f);
+            UE_LOG(LogTemp,Display,TEXT("M1VeilWarm run=%s restored=%d"),*RunIdentity,Dummy->GetMaterial(0)==SolidPost);
         }
         if (--PrewarmFrames>0) return;
         ClearFX();
