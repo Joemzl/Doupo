@@ -56,6 +56,7 @@ private:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> PalmStroke;
     UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> StrokeMaterial;
     double StrokeBorn = -1;
+    bool RetainStroke=false;
     void StartStroke(const Doupo::Training::FCue& Event, FVector End);
     void EndStroke(const TCHAR* Reason);
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Wave;
