@@ -1,0 +1,512 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "source": "98cff7dad5f1cf47f662ae24c8375713e7ba43bde7e20cc01fe9474aca54160a",
+  "packages": {
+    "A_QY_Arc1_066": "7a9a1aebf490d552171e47d60dc420e086ffc102eea3cf3a3fbe7012ee159a32",
+    "A_QY_Arc2_066": "1fa551bd9ef117fc72c31c5a5b7857e6a3a3b1c4de101cd43fcea10724611f73",
+    "A_QY_Arc3_066": "16493a6f4e207953de54bcc2bc4f42ec64a98bca32bce56b72693ed4de1768dd"
+  },
+  "clips": {
+    "A_QY_Arc1_066": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.03240790205102218,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.22,
+        "peak_cm": 0.03175778730396437,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc2_066": {
+      "raw": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.058203808910741645,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 38,
+        "read_times": 40,
+        "source_s": 0.62,
+        "ue_s": 0.6166666746139526,
+        "contact_s": 0.2,
+        "peak_cm": 0.05805458503573625,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    },
+    "A_QY_Arc3_066": {
+      "raw": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.036459258893402575,
+        "root_cm": 0.0,
+        "root_deg": 0.0,
+        "scale_error": 6.079673767089844e-06
+      },
+      "compressed": {
+        "nodes": 54,
+        "read_times": 56,
+        "source_s": 0.88,
+        "ue_s": 0.8833333253860474,
+        "contact_s": 0.32,
+        "peak_cm": 0.034259465752491246,
+        "root_cm": 0.0,
+        "root_deg": 4.325711104525083e-06,
+        "scale_error": 6.318093809909442e-06
+      }
+    }
+  },
+  "skeleton": "f3089d9884bb633dbb88ffafa38483b1568003743d9bc1d4534cfd581f63083f",
+  "destination": "Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitB_v01",
+  "warnings": {
+    "import": 3,
+    "reload": 3
+  },
+  "inputs": {
+    "Hand02_closed.json": "58184bbb6109595eb696713d49ec08ce1617a9a07a8c39dee38d5bb6b8757213",
+    "SM_TrainingTarget.json": "3ff46ad0c082faab575310b06065824a33a0fde848523c3e816a3f9806f56f93",
+    "chain.json": "39c65d100d4ef4e59c0403e296e5d27f726353cd2acddfee3cdffc2242c3e6e5",
+    "readback.json": "2f8911c10920742b81b47fbaf735660509ca5a9195f66747b216f28a9f50d89c",
+    "fixed.json": "1ddc98164ea5ff41bcaa671d740e9ee55263219b468d264bdf48e135f96ac813",
+    "yield.json": "7c38385aeeefba160e46295a27fd97baf027f5b92eeb351e949e16ed37fcfdba"
+  },
+  "samples": [
+    {
+      "i": 1,
+      "d": 66,
+      "err_cm": 0.0006533429182740766,
+      "reach": 41.66313585461751,
+      "elbow": 116.39498851423647,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 1,
+      "d": 68,
+      "err_cm": 0.0006723050572227282,
+      "reach": 43.9285832794112,
+      "elbow": 113.99555671918934,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 1,
+      "d": 70,
+      "err_cm": 0.000716386764866549,
+      "reach": 46.15505947912572,
+      "elbow": 111.5718640922103,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 1,
+      "d": 72.5,
+      "err_cm": 0.0007719599072118277,
+      "reach": 48.869878614708966,
+      "elbow": 108.51723274065135,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 1,
+      "d": 75.4,
+      "err_cm": 0.000868018027337106,
+      "reach": 51.91920944741912,
+      "elbow": 104.95230429582242,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 1,
+      "d": 77,
+      "err_cm": 0.0009450990842358587,
+      "reach": 53.5521872695354,
+      "elbow": 102.98100924851919,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 1,
+      "d": 79,
+      "err_cm": 0.0010572937166536654,
+      "reach": 55.53542394390263,
+      "elbow": 100.51718242997715,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Middle": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 2,
+      "d": 66,
+      "err_cm": 0.0014463228429532492,
+      "reach": 41.46075736770481,
+      "elbow": 110.21672040993393,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 2,
+      "d": 68,
+      "err_cm": 0.001438138645761645,
+      "reach": 43.678479609080554,
+      "elbow": 107.93369552891131,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 2,
+      "d": 70,
+      "err_cm": 0.0014411043577288625,
+      "reach": 45.88664878538847,
+      "elbow": 105.64327355301758,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 2,
+      "d": 72.5,
+      "err_cm": 0.0014652875422437384,
+      "reach": 48.58711851907611,
+      "elbow": 102.77669096968742,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 2,
+      "d": 75.4,
+      "err_cm": 0.0015090114215949987,
+      "reach": 51.61233507634401,
+      "elbow": 99.45693216511609,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 2,
+      "d": 77,
+      "err_cm": 0.0015530939736760085,
+      "reach": 53.22743361719489,
+      "elbow": 97.63225395853634,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 2,
+      "d": 79,
+      "err_cm": 0.0015999687671016554,
+      "reach": 55.18820336421668,
+      "elbow": 95.36240451242269,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 3,
+      "d": 66,
+      "err_cm": 0.0024605993594423283,
+      "reach": 41.42627384094983,
+      "elbow": 127.82903937353964,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 3,
+      "d": 68,
+      "err_cm": 0.0024746705725519,
+      "reach": 43.63050598858088,
+      "elbow": 125.64467657507787,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 3,
+      "d": 70,
+      "err_cm": 0.0025028955306556785,
+      "reach": 45.82696608493388,
+      "elbow": 123.41800758489703,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 3,
+      "d": 72.5,
+      "err_cm": 0.002513972038736951,
+      "reach": 48.53618263093054,
+      "elbow": 120.58489975868909,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 3,
+      "d": 75.4,
+      "err_cm": 0.0025431195983517995,
+      "reach": 51.60323427094817,
+      "elbow": 117.24261499023505,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 3,
+      "d": 77,
+      "err_cm": 0.0025609885963584662,
+      "reach": 53.254714268750995,
+      "elbow": 115.37809629022664,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    },
+    {
+      "i": 3,
+      "d": 79,
+      "err_cm": 0.002566514321632755,
+      "reach": 55.27302572799355,
+      "elbow": 113.03115449895104,
+      "parts": {
+        "Palm": [
+          "rope"
+        ],
+        "Pinky": [
+          "rope"
+        ],
+        "Ring": [
+          "rope"
+        ]
+      },
+      "pass_surface": true
+    }
+  ],
+  "elbow_peak": {
+    "A_QY_Arc1_066": [
+      146.4155413882751,
+      "0.150810811"
+    ],
+    "A_QY_Arc2_066": [
+      145.78918572062824,
+      "0.134054054"
+    ],
+    "A_QY_Arc3_066": [
+      144.37418909065505,
+      "0.249056604"
+    ]
+  }
+}
