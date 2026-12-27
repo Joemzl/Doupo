@@ -1,0 +1,46 @@
+{
+  "00_Neutral": {
+    "Before": 0,
+    "After": 0
+  },
+  "01_Down": {
+    "Before": 12,
+    "After": 0
+  },
+  "02_LeftDown": {
+    "Before": 32,
+    "After": 0
+  },
+  "03_Shrug": {
+    "Before": 31,
+    "After": 0
+  },
+  "04_Left": {
+    "Before": 0,
+    "After": 0
+  },
+  "05_Right": {
+    "Before": 0,
+    "After": 0
+  },
+  "06_RightDown": {
+    "Before": 0,
+    "After": 0
+  },
+  "07_Up": {
+    "Before": 0,
+    "After": 0
+  },
+  "08_LeftUp": {
+    "Before": 0,
+    "After": 0
+  },
+  "09_RightUp": {
+    "Before": 0,
+    "After": 0
+  },
+  "10_Shoulder": {
+    "Before": 0,
+    "After": 0
+  }
+}
