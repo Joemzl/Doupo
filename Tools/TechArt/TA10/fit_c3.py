@@ -40,10 +40,36 @@ if circle:
     names = {f"Circle{s}{r:03}":(f"Circle{s}{r:03}",d,n)
              for s in "LR" for r,d,n in ((66,.5,30),(108,.4,24))}
 
-tilt = os.getenv("TA10_TILT")=="1"
+turn_test = os.getenv("TA10_TURN")=="1"
+tilt = turn_test or os.getenv("TA10_TILT")=="1"
 if tilt:
     assert not arm and not yield66 and not circle
-    names = {"NeckProbe":("NeckProbe",1.6,96)}
+    probe = "TurnProbe" if turn_test else "NeckProbe"
+    names = {probe:(probe,1.6,96)}
+
+hem = os.getenv("TA10_HEM","")
+if hem:
+    assert hem in ("12","14") and not (arm or yield66 or circle or tilt)
+    src = src.with_name("Hem04Arm.blend" if hem=="14" else "Hem04Twelve.blend")
+    sha = ("c6f807ff245043596e3cf2ddcc9004e08959a596129fd3615a682f65792cee7e" if hem=="14" else
+           "2f91352af6338f8806ad90cd3e81076b90b5a7af76cdf23c0f9343e088304b48")
+    names = {"RunHem04":("Run",.6,36),"RunStopHem04":("RunStop",.2,12)}
+    dest = dest.replace("FitB_v01","FitB_v02")
+
+pass_test = os.getenv("TA10_PASS")=="1"
+side_test = os.getenv("TA10_SIDE")=="1" or pass_test
+if side_test:
+    assert not (arm or yield66 or circle or tilt or hem)
+    src = src.with_name("FreeSide.blend")
+    sha = "39bd0f13c73a2689481811efb7ba79a1bdf4024b85a6162b532531678ee64ad1"
+    names = {"FreeSide"+s:("FreeSide"+s,.4,24) for s in "LR"}
+    dest = dest.replace("FitB_v01","FitB_v02")
+
+if pass_test:
+    src=src.with_name("PassSide.blend")
+    sha="b167f87ceb2938a466dfd5cfc40d13f4c701e1609c4480c5fbbc64f33773c21a"
+    names={"PassSide"+s:("PassSide"+s,.4,24) for s in "LR"}
+    dest=dest.replace("FitB_v02","FitB_v03")
 
 def neck_probe(rig):
     # Unsaved calibration sweep on the approved armature. Not a gameplay clip.
@@ -54,9 +80,14 @@ def neck_probe(rig):
         q = 16*math.sin(math.pi*i/48)
         p.rotation_mode = "QUATERNION"
         p.rotation_quaternion = Quaternion(axis,math.radians(-q))
+        if turn_test:
+            axis_z = p.bone.matrix_local.to_quaternion().inverted() @ Vector((0,0,1))
+            yaw = math.radians(45)*math.sin(math.pi*i/48)
+            pitch = math.radians(-18)*math.sin(math.pi*i/24+.8)
+            p.rotation_quaternion = Quaternion(axis_z,yaw) @ Quaternion(axis,pitch)
         p.keyframe_insert("rotation_quaternion",frame=i+1)
     action = rig.animation_data.action
-    action.name = "A_QY_NeckProbe"
+    action.name = "A_QY_"+probe
     action["duration_s"] = 1.6
     rig.animation_data_clear()
 
@@ -167,7 +198,7 @@ def execute():
             counts[label] = int(re.search(r"Success - 0 error\(s\), (\d+) warning",log).group(1))
         report = json.loads((root/"reload.json").read_bytes())
         report["warnings"] = counts
-        out = work/("BWear/Tilt" if tilt else "BWear/Circle" if circle else "BWear/Arm"+arm if arm else "TrialB/Yield66" if yield66 else "TrialB/C3")
+        out = work/("BWear/Pass" if pass_test else "BWear/Side" if side_test else "BWear/Hem"+hem if hem else "BWear/Turn" if turn_test else "BWear/Tilt" if tilt else "BWear/Circle" if circle else "BWear/Arm"+arm if arm else "TrialB/Yield66" if yield66 else "TrialB/C3")
         out.mkdir(parents=True,exist_ok=True)
         shutil.copytree(root/"Content"/dest,out/dest)
         shutil.copyfile(root/"c3poses.json",out/"c3poses.json")

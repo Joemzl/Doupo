@@ -4,7 +4,14 @@ import bpy,runpy,json,math
 from mathutils import Matrix,Vector
 from mathutils.bvhtree import BVHTree
 import numpy as np
-d = runpy.run_path(str(Path(__file__).with_name("wear_check.py")),run_name="circle")
+import sys,os
+updated = "--hem04" in sys.argv
+if updated:
+    study = runpy.run_path(str(Path(__file__).with_name("wear_p1.py")),run_name="circle")
+    study["hem_release"]()
+    d = study["data"]
+else:
+    d = runpy.run_path(str(Path(__file__).with_name("wear_check.py")),run_name="circle")
 w,obj,rig,tracks,at,blend,fit = [d[k] for k in ("work","obj","rig","tracks","at","blend","fit")]
 poses = json.loads((w/"Circle/c3poses.json").read_bytes())
 for k in poses:
@@ -51,4 +58,4 @@ for sign,prefix in ((1,"CircleR"),(-1,"CircleL")):
                     outer={a["i"]:a["panels"] for a in checks if a["panels"]})
         results[prefix+str(r)] = info
         print(prefix,r,info,flush=True)
-(w/"step.json").write_text(json.dumps(results,indent=1))
+(w/("steppants.json" if updated and os.getenv("TA10_PANTS")=="1" else "step04.json" if updated else "step.json")).write_text(json.dumps(results,indent=1))

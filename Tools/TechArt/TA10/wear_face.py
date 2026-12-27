@@ -6,9 +6,13 @@ import json
 import os
 
 def capture_review(neck):
+    import runpy
+    finish=runpy.run_path(str(Path(__file__).with_name("wear_png.py")))["finish"]
+    inspect = os.environ.get("TA10_SKIN","")
     root = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
     assert root==Path(__file__).resolve().parents[3]/"Saved/TA10/BWear/Wear/QYTest"
-    folder = root.parent/("Tilt" if neck else "Face")
+    assert inspect in ("","SkinA","SkinB","SkinD","FaceP1")
+    folder = root.parent/("FaceP1b" if inspect=="FaceP1" else inspect or ("Tilt" if neck else "Face"))
     folder.mkdir(exist_ok=True)
     A = "/Game/Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01/"
     B = A.replace("FitA_v01","FitB_v01")
@@ -20,7 +24,7 @@ def capture_review(neck):
     actor = actors.spawn_actor_from_class(u.SkeletalMeshActor,v(0,350,0),u.Rotator(yaw=-90),transient=True)
     comp = actor.get_component_by_class(u.SkeletalMeshComponent)
     comp.set_mobility(u.ComponentMobility.MOVABLE)
-    comp.set_skeletal_mesh_asset(load(B+"SK_QY_FitB"))
+    comp.set_skeletal_mesh_asset(load(B.replace("FitB_v01","FitB_v03")+"SK_QY_FitB03b" if inspect=="FaceP1" else B.replace("FitB_v01","FitB_v02")+"SK_QY_FitB02" if inspect=="SkinD" else B+"SK_QY_"+(inspect if inspect in ("SkinB","SkinD","FaceP1") else "FitB")))
     cam = actors.spawn_actor_from_class(u.SceneCapture2D,v(85,815.742,286.123),u.Rotator(yaw=-90,pitch=-14),transient=True)
     cap = cam.get_component_by_class(u.SceneCaptureComponent2D)
     cap.set_editor_property("capture_every_frame",False)
@@ -54,7 +58,7 @@ def capture_review(neck):
         for _ in range(2):
             u.FitBPreview.capture(cap)
         rl.export_render_target(world,rt,str(folder),name+".png")
-        assert (folder/(name+".png")).is_file()
+        finish(folder/(name+".png"))
         rows.append(dict(name=name,clip=path,phase=t,grip=grip,blink=blink,corrected=corrected,stats=stats))
         u.log("PREVIEW SHOT "+name+" "+stats)
 
@@ -69,6 +73,12 @@ def capture_review(neck):
     shot("Warm0","Idle",0,True)
     shot("Warm1","Idle",0,True)
     for j,angle in enumerate((0,38,-38)):
+        if inspect:
+            gaze(0,0)
+            for state in (0,.5,1):
+                for channel,suffix in (("SCS_FINAL_COLOR_LDR","lit"),("SCS_BASE_COLOR","base"),("SCS_NORMAL","normal")):
+                    shot(f"V{j}_{int(state*2)}_{suffix}","Idle",0,True,blink=state,channel=channel)
+            continue
         if neck:
             for i in range(48):
                 shot("N"+str(48*j+i).zfill(3),"NeckProbe",i/48,True)

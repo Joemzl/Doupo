@@ -10,7 +10,7 @@ SHA = "5460c55826e2fed8b8fc3a00e29da56f4bc3389e67e54d80884fb94ff922159d"
 DEST = "Doupo/Characters/XiaoYan/Teen/QingYi/Trials/FitA_v01"
 
 
-def assemble(stage,wear=False):
+def assemble(stage,wear=False,study=None):
     if not wear:
         assert sha256(FILE.read_bytes()).hexdigest()==SHA
         bpy.ops.wm.open_mainfile(filepath=str(FILE),load_ui=False,use_scripts=False)
@@ -36,6 +36,8 @@ def assemble(stage,wear=False):
             continue
         o.select_set(True)
         o.modifiers.clear()
+        if study:
+            study[0](o)
         mesh = o.data
         if mesh.shape_keys:
             mesh.shape_keys.animation_data_clear()
@@ -64,6 +66,8 @@ def assemble(stage,wear=False):
             if slot==2:
                 for i in p.loop_indices:
                     attr.data[i].color = iris.data[i if iris.domain=="CORNER" else mesh.loops[i].vertex_index].color if iris else mat.diffuse_color
+                    if study:
+                        study[1](o,p,i,mat,attr)
         if iris:
             mesh.color_attributes.remove(iris)
         mesh.color_attributes.active_color = mesh.color_attributes["FitColor"]
