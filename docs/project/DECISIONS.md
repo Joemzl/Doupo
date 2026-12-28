@@ -54,5 +54,5 @@
 | PM-28 空中首拳退修 | 空中近距挥拳须同时修正画面和实际终点姿势。保留空中下身与前冲上限、原判定时刻、初筛、掌面或至少两指实触要求，沿途扫过不记伤害。旧 d108 穿桩样本保留为反例，新姿势按实触复测。不得为通过旧计数保留穿模 | [GD-06](../design/GD-06.md) · [进度](PROGRESS_LOG.md) |
 | PM-28 青衣近景退回 | 用户指出工程近景与工坊原件观感差距明显。主美复审未通过，制作人撤回 `300cb12` 的静态审形放行。保留青衣 v01 及现有模型和绑定供对照。角色近景须重新验收 | [复盘](PROGRESS_LOG.md#pm28-face) · [交付入口](../../Handoff/M1/README.md) |
 | PM-28 全项目视觉验收 | 2026-12-28 用户确认各章节均以对应版本的用户确认概念稿为最高视觉验收标准。主美逐阶段直接对照，核心视觉偏差必须退修。重要角色和核心场景由制作人亲自复核对照后放行。技术通过不能抵消视觉偏差，改变方向由用户决定 | [视觉验收与放行](../art/ART_PIPELINE.md#视觉验收与放行) · [主美](../../.codex/agents/art-director.toml) · [制作人](../../.codex/agents/producer.toml) |
-| ART-30 青衣局部返修 | 用户认可 MagicLomix 全身原模方向，保留原头、五官比例与神态、发型、身材和服装。以青衣 v01 为准，仅修鬓发串色、面颊折痕、眉眼与唇角，五向同光及灰模对照后交用户终审。禁重生成、换头和全脸抹平。保留原件与现用依赖，清理本轮中间稿。本轮不启动 Persistent，不进入绑定、动作和 UE | [全身原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Full_v01/Received/original.glb) · [任务](TASKS.md) |
+| ART-30 青衣局部返修 | 用户认可 MagicLomix 全身原模方向，保留原头、五官比例与神态、发型、身材和服装。以青衣 v01 为准，仅修鬓发串色、面颊折痕、眉眼与唇角，用户于 2026-12-28 终审通过 `7b22624` 的 Blender 静态面部精修。禁重生成、换头和全脸抹平。保留原件与现用依赖，清理本轮中间稿。本轮不启动 Persistent，不进入绑定、动作和 UE | [全身原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Full_v01/Received/original.glb) · [验收记录](PROGRESS_LOG.md#art30-face) · [任务](TASKS.md) |
 | PM-28 美术验收权限 | 用户确认仅在非 Persistent 模式增加自动返修上限和分级审核，Persistent 沿用制作人阶段放行权 | [视觉验收与放行](../art/ART_PIPELINE.md#视觉验收与放行) |
