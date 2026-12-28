@@ -7,6 +7,7 @@
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
 | PM-28 | P0 | 制作人 | 进行中 | 以 `eb4c084` 为起点组织 M1 生产、阶段验收和版本管理。汇总至 `Handoff/M1/README.md`，由制作人独占。 | [交付入口](../../Handoff/M1/README.md)保留原件。青衣近景[复审未通过](PROGRESS_LOG.md#pm28-face)，转 ART-30。用户分阶段监看，暂停自动续派，整关验收另计 |
+| ART-30 工具 | P1 | 主美、角色美术、TA | 已完成 | 基于 `15b41f7` 整理[精修流程](../art/ART_PIPELINE.md#ai-生成角色原件审查与局部精修)与[项目技能](../../.agents/skills/blender-character-refinement/SKILL.md)。公共工具 `de423d1`，本分支 `59db1dc`。 | `17dc62a` 与 `7b22624` 静态[回归通过](PROGRESS_LOG.md#art30-skill)，[青衣案例](../../.agents/skills/blender-character-refinement/examples/ART30.md)保留复验步骤。已验资产未改 |
 | ART-30 | P0 | 角色美术、TA、主美 | 已完成 | `17dc62a` 青衣全身原头局部精修，已交[源件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART30/XiaoYan_Teen_QingYi_ART30.blend)和[五向对照](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART30/XiaoYan_Teen_QingYi_ART30.png)。沿用 MagicLomix 全身原件，按 create-game-assets、camera-systems 复核 | 按 [v01](../art/ART-15.md) 核发梢、面颊、眉眼与唇角。主美内审、制作人复核和用户终审通过（`7b22624`），[保留项见记录](PROGRESS_LOG.md#art30-face)。仅 Blender 静态，未进绑定、动作或 UE |
 | PM-26 | P0 | 制作人 | 已完成 | 汇总第一关 1-3 后山修炼的阶段条件、交付证据及用户终验 | [M1 验收单与 Persistent 启动指令](../qa/M1_ACCEPTANCE.md)。用户已确认标准，结果另验 |
 | PM-25 | P0 | 制作人 | 已完成 | 明确制作人对话接手顺序及监督责任 | 制作人按[配置](../../.codex/agents/producer.toml)监督和放行，已通过八个原专业对话按岗接手。主对话只处理排期、验收与版本协调 |
