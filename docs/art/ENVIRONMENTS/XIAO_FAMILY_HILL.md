@@ -2,9 +2,9 @@
 
 ## 本轮制作 · UE 原生后山
 
-沿用下列五图的视觉意图与玩法尺度。由空白地图从零制作完整可探索山林，不另做灰盒。先核实素材来源、许可范围、可再分发条件和外部依赖，再决定能否引入并入库。使用独立源件制作有地势起伏的山径、古树根系、溪潭河床和山下院落，训练区保持平整可用。水深、岸线、落差、植被疏密、地表磨损和建筑落地关系要能经受近看、转身与往返。
+沿用下列五图的视觉意图与玩法尺度。按[项目场景工作流](../ENVIRONMENT_PIPELINE.md)在独立 UE 地图制作完整可探索山林，不另做灰盒。先核实素材来源、许可范围、可再分发条件和外部依赖，再决定能否引入并入库。使用独立源件制作有地势起伏的山径、古树根系、溪潭河床和山下院落，训练区保持平整可用。水深、岸线、落差、植被疏密、地表磨损和建筑落地关系要能经受近看、转身与往返。
 
-旧 ENV-03、ENV-04、R2 及更早的 Genesis 产物仅保留历史版本。不得调用原工具、复用其工程、脚本、数据、模型、材质、贴图、地图、旧桩或间接衍生件。仅旧画面可供判断差距。核对[资产交接与隔离](../../project/TASKS.md#后山原生重制交接)，在 UE 玩家原帧中按各图用途验收。
+[早期验证](../../archive/ART-37-HILL.md)与旧场景已归档。不得调用原工具、复用其工程、脚本、数据、模型、材质、贴图、地图、旧桩或间接衍生件。仅旧画面可供判断差距。核对[资产交接与隔离](../../project/TASKS.md#后山原生重制交接)，在 UE 玩家原帧中按各图用途验收。
 
 ## ART-31 · 山腰月夜 B（当前确认稿）
 
@@ -12,38 +12,21 @@
 
 五图共同描述同一片小型可探索山林。直接在正式场景核对尺度、水流坡向、碰撞、视野和[训练净空](../../design/GD-06.md)。按[本轮任务](../../project/TASKS.md)交同版 UE 机位。旧 ART-24 晴昼 B 与本轮无关，原 C「月下独练」及 UE 实物保留作历史对照。
 
-## 历史 ART-24 · 玩家视角风格提案 v01
+## 后山实装与复验
 
-2026-12-27 主美交付三稿。以青衣 v01 和 ENV-01 出生图为图像参考，用 imagegen 绘制。三稿沿用左侧人物、中央木靶、后方三岩与右侧萧家屋檐。木滑座、红绳和拖痕为牵引玩法设计提案。人物姿势及背景有变化，未标定相机，不能代替同机位实机对照。
+ART-33 的本地试玩基线为 Veil。以各岗提交和清单为准，工作树路径仅适用于保留这些副本的机器。主工程的默认地图独立管理。新试件不覆盖这份基线。
 
-| 稿件 | 漫画依据（第 001–020 话 PDF）与设计取舍 |
-| --- | --- |
-| [A 金叶晨曦](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/HillCourt_A_v01.png) | P64 金叶树延伸为晨雾山谷，青衣与暖地分离清楚。墓地与修炼场分开表现。 |
-| [B 晴昼青林](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/HillCourt_B_v01.png) | P173 青绿林地与晴空。靶后树干需错开，避免轮廓相连。 |
-| [C 月下独练](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/HillCourt_C_v01.png) | P226、228 练功与弯月，增加山下灯火。用户已确认，需复核暗部青衣与青绿斗气的区分。 |
+| 顺序 | 交付 | 检查 |
+| --- | --- | --- |
+| 1 | ENV-05 `9b7b8fb` 的 Opal 90 包和 RTA-01 `5237afe` 的十包 | 环境 83 件和新桩 7 件分开加载，静态层无玩家、无固定靶。灯光已存入地图 |
+| 2 | ENV-05 `5ad530d` 的 Cedar 六件同名网格 | 按 Delta、Rollback 和 Assembled 清单核对，查古树枝根、溪口和弯草 |
+| 3 | ENV-05 `8a44a9b` 的 Veil 单件遮挡材质 | 仅替换 M_ElmVeil，重验首次遮挡、淡出、转锁和恢复 |
+| 4 | CL-14 `3c7cb0a` 独立入口 | 校验全部 203 包和运行文件。试玩使用当时的 TA-10 青衣与 63 段动作，新绑定与跑姿另交实载证据 |
 
-三图已释放。主美已按 C 稿交付[玩家机位与拆件](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md)。[旧版 Genesis A01](../../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.md)由场景美术交付并独立重开，TA 和客户端复核空间。近身可读性与最终灯光须在 UE 验证。
-
-## 现有证据
-
-| [ART-15 构图草稿](../ART-15.md#第一关镜头) | [ART-10 空间灰盒](../ART-10.md) |
-| --- | --- |
-| ![后山早期构图，仅参考空间关系](../../../SourceArt/Environments/XiaoFamily/ART15/HillCourt_Composition_Draft.png) | ![后山圆场、木桩及三岩试摆](../../../SourceArt/Environments/XiaoFamily/ART10/HillCourt.png) |
-| 只参考松树、屋檐与木靶的空间关系。人物白衣版已废弃，晨光和固定桩均未定稿。 | 12 米圆场仅供试摆。独立工程验证了网格和材质导入，未验证正式灯光、植被或战斗镜头。 |
-
-两图用途和机位不同，不能直接作为还原度对照。[ENV-01 俯视布局与四机位](../../../Handoff/ENV01/README.md)为 Blender 检查资料。旧客户端白模已在 CL-10 清理，[CL-07](../../engineering/CL-07.md) 仅供复盘。
-
-## 历史对照 · ART-27 与 ENV-03
-
-| 机位 | 主美设计 | Genesis 原生预览 | 实机复核重点 |
-| --- | --- | --- | --- |
-| 出生 550 cm | [A](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/HillCourt_Moonlit_ART27_A_v01.png) | [A01](../../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/A.png) | 青衣剪影、木靶与中岩分离、树冠和萧家暖灯 |
-| 牵引到位 220 cm | [B220](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/HillCourt_Moonlit_ART27_B220_v01.png) | [A01](../../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/B220.png) | 移动靶的绳芯、滑座与斗气断开 |
-| 八极崩近身 170 cm | [B170](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/HillCourt_Moonlit_ART27_B170_v01.png) | [A01](../../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/B170.png) | 拳靶间隙、越肩遮挡和命中侧 |
-| 布局与拆件 | [俯视](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/HillCourt_Moonlit_ART27_Plan_v01.png) · [木靶](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/HillCourt_Moonlit_ART27_Post_v01.png) | [实测](../../tech-art/TA-10.md) | 按 [03116a6 布局](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/layout.json)放置三岩，已含 +Y 40 cm 修订。活动靶只放一次 |
-
-原生预览没有角色与战斗逻辑。美术设计图用于核对造型，尺度按[训练规格](../../design/GD-06.md)和实测记录执行。
+本机试玩用 `Saved/W/CL-14/Tools/CL14/Play-HillCourt.cmd`，附 `--check` 可只做校验。主美五图对照在 `Saved/Handoff/ART33/index.html`。录像是 1280×720 固定步长，帧耗另测。
 
 ## 下一次交接
 
-沿用[场景概念图规范](../ART_PIPELINE.md#场景概念图)。ART-33 直接对照 ART-31 确认稿、全新环境与同版玩家实机，标注机位差异和待改项。RTA-01 交受光、材质和性能证据，CL-14 验探索、战斗及视野。排期与当前编辑人见[任务清单](../../project/TASKS.md)。
+- 训练区直径 12 米。玩家脚底 (0,350,0)，面谷 −Y，桩底 (0,−200,0)，单位厘米。保留三路往返、溪潭岸线和回访空间。远宅作为远景。
+- 复拍出生、来路尽头转身、古树与溪口、草地、桩后淡出与转锁。上版参考帧分别为 15、475、650、856、1160 和 1175。若轨迹或帧率改变，按事件与机位配对。
+- 比较远山林线与雾带、院落落坡、土路与草边、浅滩水底和移动反光。保留角色肩背与手脚可读性。探索录像、训练回归、性能与 GC 另附本版证据，按[当前任务](../../project/TASKS.md)交接。

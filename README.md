@@ -8,6 +8,8 @@ UE 5.8 第三人称动作 RPG。当前正在制作第一章第一关「乌坦城
 - **排期和验收**　[路线与阶段条件](docs/project/ROADMAP.md) · [M1 验收单与 Persistent 启动指令](docs/qa/M1_ACCEPTANCE.md) · [后山玩法及用例](docs/design/GD-06.md) · [美术交接](docs/art/ART_PIPELINE.md) · [资产索引](docs/art/ART_DIRECTION.md)
 - **查依据**　[决策](docs/project/DECISIONS.md) · [进度](docs/project/PROGRESS_LOG.md) · [分支规范](docs/project/GIT_BRANCHES.md) · [第一章剧情](docs/narrative/WORLDBUILDING.md)
 
+- **制作场景**　[UE 原生场景工作流](docs/art/ENVIRONMENT_PIPELINE.md) · [场景技能](.agents/skills/ue-environment-production/SKILL.md) · [后山五图和试玩基线](docs/art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)
+
 ## 选择工程版本
 
 | 目的 | 入口 |

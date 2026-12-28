@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | 萧炎 · 少年期 · 青衣 | 第一章第 1 关后山修炼。[概念稿 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png) 已确认。[四视图](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/README.md) · [全身原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/README.md) · [ART-30 全身原头精修](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART30/XiaoYan_Teen_QingYi_ART30.blend) · [五向同光对照](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART30/XiaoYan_Teen_QingYi_ART30.png)。用户于 2026-12-28 确认 Blender 静态面部精修版 `7b22624`。UE 仍用旧版 [74 包](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.sha256) `fb9c708`，旧版装配和复审见 [M1 交付入口](../../Handoff/M1/README.md) | ART-15、ART-17、ART-27 至 ART-30 |
 | 萧炎 · 少年期 · 青衣配件 | [ART-22 单件](ART-22.md)只作历史验证。本次[戒环、绳根与领口](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Zone02/README.md)随青衣复验 | ART-22、ART-29、TA-10 |
-| 萧家后山 · 修炼场 · 月夜 | [ART-31「山腰月夜」五图与原生重制要求](ENVIRONMENTS/XIAO_FAMILY_HILL.md)。旧 C 稿、ENV-03、ENV-04、ART-31/R2 均为历史版本，旧画面仅作差距对照 | ENV-05、RTA-01、CL-14、ART-33 |
+| 萧家后山 · 修炼场 · 月夜 | [ART-31 五图、装配顺序与玩家验收](ENVIRONMENTS/XIAO_FAMILY_HILL.md)。Veil 为本地独立试玩基线，后续候选按[任务清单](../project/TASKS.md)分开复核 | ENV-05、RTA-01、CL-14、ART-33 |
 | 负尺少年 | 评估头部、内搭、腰饰和靴子的复用。历练装、背带、玄重尺需兼顾越肩视野 | ART-03、TA-03 |
 | 紫晶翼狮王 | 区分常态与狂化，头部与双翼应帮助玩家判断攻击方向。参照 [Boss 规格](../design/BOSS/AMETHYST_LION.md) | ART-04 |
 | 魔兽山脉 | [祭坛、山道与平台的场景需求](ENVIRONMENTS/MOUNTAIN_TRIAL.md) | ART-05 |
@@ -39,7 +39,7 @@
 | --- | --- | --- |
 | 角色美术 | [MagicLomix 四视图建模](../../.agents/skills/magiclomix-modeling/SKILL.md) | [ART-22 古戒](ART-22.md)为历史单件。本轮头部和全身四图各提交一次，原件可读，两份回执均标记复用，结算未知。[AGE 角色试件](ART-13.md)仅供比例参考 |
 | 角色美术、TA、主美 | [Blender 角色局部精修](../../.agents/skills/blender-character-refinement/SKILL.md) | [ART-30 案例](../../.agents/skills/blender-character-refinement/examples/ART30.md)已用青衣原头验证静态查件、几何与 UV 差异、五向同光和后发复查。局部参数仅适用于本例 |
-| 场景美术 | 后山用 UE 5.8.4 原生工具、Blender 和权利可追溯的独立素材 | [制作交接](../project/TASKS.md#后山原生重制交接) · [同版验收](../qa/M1_ACCEPTANCE.md)。旧工具和资产不得接入 |
+| 场景美术 | 全项目用 UE 独立地图、可追溯的素材库及 Blender 定制源件 | [场景工作流](ENVIRONMENT_PIPELINE.md) · [场景技能](../../.agents/skills/ue-environment-production/SKILL.md) · [后山验收](../qa/M1_ACCEPTANCE.md) |
 
 ## 交付位置
 

@@ -7,10 +7,7 @@
 | 路径 | 本机实测可达 | 软件内 Agent 或人工环节 | 当前边界 |
 | --- | --- | --- | --- |
 | Codex → MagicLomix 1.4.7 | PowerShell 可读腰封配方、连线、运行回执和全部 9 个文件 | 角色美术在工坊中定位原画布，用内置 Agent 复核选中版本，主美审图 | 已有高模可定位。当前会话未提供工坊专用工具，未验证外部驱动画布或重跑 |
-| Codex → AGE Studio 3.10.11 通用库 | 通过 CLI 连接 Studio Edge，工作流功能 active，两条命令均返回空库 | 由库维护人确认已有 ID 和版本，或在另立任务后准备样例 | 没有可供 get、compile 实测的已保存工作流 |
-| Codex → AGE Genesis 0.2.10 | 核实插件清单、MCP 声明和 Studio 内置运行包存在 | 场景美术在 Studio 能力库确认启用，在指定会话核对实际工具和项目身份 | 未验证已启用、会话连接、构建、导出或 UE 兼容性 |
 
-当前 Codex 工具清单没有 MagicLomix、AGE Studio 或 age-genesis 专用入口。通用命令行和本地文件仍可读取。**已有腰封无需重跑即可核对产物。AGE 的空库不能用于判断 Genesis 是否有场景。**
 
 ## MagicLomix · 从腰封画布到已有文件
 
@@ -75,35 +72,5 @@ foreach ($item in $items) {
 2. 用 `magiclomix_art_services.query_nodes` 核对三类节点的可用性及端口。不同版本先核对历史选择，避免把最新一次记录当作指定结果。
 3. 编辑、固定历史输出、保存和 `magiclomix_art_plan.run_workflow` 均超出本次范围。若后续制作人批准试点，先在副本复核依赖，由主美确认四视图，角色美术核对积分渠道与实际执行范围。
 
-## AGE Studio · 通用库与场景会话分开验证
 
-### 已执行的 CLI 查询
-
-本机 `Get-Command sparkn,age` 指向 `D:/Softwares/AGE Studio/SparkRuntime/`。在 Studio Edge 可用时执行，无需在命令行指定端口。
-
-```powershell
-sparkn --version
-age --version
-sparkn feature list --all --json | ConvertFrom-Json | Where-Object { $_.id -eq 'sparkWorkflow' } | Select-Object id,enabled,state
-sparkn workflow list
-age workflow list
-sparkn workflow get --help
-sparkn workflow compile --help
-sparkn mcp --help
-```
-
-- Studio、Core 和 CLI 均为 3.10.11。功能清单中 sparkWorkflow 为 enabled=true、active。两次 list 都返回 `[]` 且退出码为 0。结论只适用于此次连接的全局工作流库。功能列表未列出 Genesis，插件状态需在 Studio 单独确认。
-- **只验证帮助**。有指定 ID 后，可用 `sparkn workflow get <ID> --revision <N> --schema` 看 Start 输入，去掉 --schema 读取图，再以 `sparkn workflow compile <ID> --revision <N>` 取诊断。本轮无 ID，没有执行这两项或分享预览。
-- `sparkn mcp --help` 说明 `--workflows` 可通过已有 Studio Edge 暴露保存的工作流，支持 codex 来源标识，有环境开关、登录和客户端配置前提。本轮未启动 MCP 服务或更改配置。该选项没有证明可调用 Genesis 场景工具。
-
-### Genesis 安装证据与后续检查
-
-读取 `%USERPROFILE%/.spark/plugins/managed/age-genesis/` 下的 `.spark-plugin/plugin.json` 得到版本 0.2.10，`.mcp.json` 声明服务名 age-genesis。Studio 的 `SparkRuntime/genesis/server.zip` 存在，大小 57,376,339 字节。未解包、启动或连接。
-
-**以下仅据插件 README、skills/age-genesis-scene/SKILL.md 和 references 下 terrain、scene-authoring、unreal-delivery 说明。**
-
-1. 场景美术在 Studio 能力库查看智能体插件启用状态。插件启用后由 Studio 在创建或恢复会话时连接每会话独立的 Genesis MCP。先核对实时工具清单及实际绑定的 projectDir，跨对话交接写绝对目录、构建目录和导出路径。
-2. 后续得到指定工程后，用 project_open 绑定该目录。新建另需明确任务。程序地形、生态与道路遮罩、地标和植被属场景能力。场景改动后用 build_scene 构建，用 inspect_scene_batch 或 inspect_scene 核对视图。没有证据表明这些操作均为通用库节点。
-3. 模型包由 export_scene_model 输出，portable 对应标准 PBR glTF，age 保留原生材质和植被约定，依赖 AGE Unreal 导入器。import_scene_ue 后台方式要求目标工程关闭，编辑器方式要求开启 Python 远程执行。TA 与客户端后续另验 UE 5.8 兼容性，本轮未操作。
-
-**建议验收顺序**。制作人先按脚本复核腰封路径和哈希。角色美术下一步确认工坊历史选择，场景美术确认 Genesis 会话内的实际工具清单。若要验证跨软件自动化，需另有已保存的通用工作流 ID 和明确的场景目录，再验证两者之间是否存在调用关系。
+场景工具试验已退役。当时的完整核查见 Git 版本 `1200158` 的本页。当前场景按[UE 工作流](ENVIRONMENT_PIPELINE.md)执行。

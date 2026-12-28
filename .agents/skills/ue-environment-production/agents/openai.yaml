@@ -1,0 +1,4 @@
+interface:
+  display_name: "UE 原生场景制作"
+  short_description: "斗破苍穹场景制作、独立地图交接与玩家视角验收，含性能和内存复测"
+  default_prompt: "请用 $ue-environment-production 按当前任务核对确认稿、原生场景素材与 UE 玩家实机交接。"
