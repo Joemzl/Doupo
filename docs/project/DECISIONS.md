@@ -28,3 +28,4 @@
 | PM-28 全项目视觉验收 | 2026-12-28 用户确认各章节均以对应版本的用户确认概念稿为最高视觉验收标准。主美逐阶段直接对照，核心视觉偏差必须退修。重要角色和核心场景由制作人亲自复核对照后放行。技术通过不能抵消视觉偏差，改变方向由用户决定 | [视觉验收与放行](../art/ART_PIPELINE.md#视觉验收与放行) · [主美](../../.codex/agents/art-director.toml) · [制作人](../../.codex/agents/producer.toml) |
 | PM-28 美术验收权限 | 用户确认仅在非 Persistent 模式增加自动返修上限和分级审核，Persistent 沿用制作人阶段放行权 | [视觉验收与放行](../art/ART_PIPELINE.md#视觉验收与放行) |
 | ART-30 角色局部精修 | 用户认可将原件审形、分层诊断、局部保护与同光复核纳入通用流程。操作和脚本由项目技能维护，青衣参数仅作案例，审批权限及返修次数不变 | [流程](../art/ART_PIPELINE.md#ai-生成角色原件审查与局部精修) · [技能](../../.agents/skills/blender-character-refinement/SKILL.md) |
+| PM-23 渲染 TA 入职 | 用户批准设立第 10 岗渲染技术美术并创建独立对话，等待主美在已授权范围内明确调度。本次不派单、不启动试制、不移交现有共享材质 | [员工名册](../../AGENTS.md#员工名册) · [渲染 TA](../../.codex/agents/rendering-technical-artist.toml) · [主美](../../.codex/agents/art-director.toml) |
