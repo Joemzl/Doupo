@@ -6,6 +6,7 @@
 
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
+| ART-38 | P0 | 主美 | 已派发 | 独占本机 `美术资产库/`，按 CL-15 `13c805c` Combined 和 CL-14 Veil 更新角色、动作与场景，执行[两版规则](DECISIONS.md)及 [ue-rendering-review 交付与清理](../../.agents/skills/ue-rendering-review/SKILL.md#07-交付与清理) | 复验固定入口、预览、收藏与批注。交制作人核对清理清单、前后容量和未验项，本地库不入 Git |
 | ART-37 | P0 | 主美 | 已完成 | [UE 原生场景流程](../art/ENVIRONMENT_PIPELINE.md)及[场景技能](../../.agents/skills/ue-environment-production/SKILL.md)已接入，全项目停用旧场景工具链 | 主美 `561da7a` 本地合入第一关 `a5eca60`。制作人已复核入口、配置和归档。保留 `Saved/W/ART-37/` 待主美核对 |
 | ART-34 | P0 | 主美 | 复核中 | `1200158`，用 ue-rendering-review、camera-systems 审青衣 v01、静态终审、Veil 和同速新动作 | 汇总跑姿、形变及衔接的前后原帧和退修项，制作人复核，用户定体验 |
 | ANIM-05 | P0 | 动作设计 | 已交接口 | ANIM-04 `c8971cd`。用 game-feel、camera-systems 修前跑高抬腿及启停，核后跑、横跑、转向、跳落和切招。仅写动作源 | 用 TA 绑定副本，交 TA-12 动作名、时长、帧率、根位移和改动表。交 CL-15 播放及衔接问题帧，主美审等速对照 |
