@@ -40,4 +40,4 @@ python -I -B -X utf8 .agents/skills/magiclomix-modeling/scripts/check_tripo.py S
 - 将 `$runId` 设为本次实际 UUID，运行 `python -I -B -X utf8 $check $manifest --run $runId`。核对提交时的 plan、画布、节点、模型、四路入库路径与源图摘要，以及云端和本地状态。检查失败时查 `workflows/<flow>/runs/<runId>.json`，勿按当前下拉框、最新文件或预览推断。保留原始回执，脱敏后交接。老版 `Check-SashRun.ps1` 只认腰封，`ART22/collect.py` 只认古戒。
 - 核对同一节点的 `request_id`、`job_id`。本地与云端标识冲突则拒收。缺失时 `job_link=unverified`，见 `unverified_ids`。这时只可归档候选，云端关联未核实，结算记为未知。即使标识一致也另查用量。
 - 成功后按输出 `glb` 从工坊 `assets/` 取回单文件 GLB，另存本版，若目标同名文件内容不同则停写。记录 `output.run_id`、`file`、`sha256`、`receipt_sha256`、`reused`、实际用量或 `settlement` 未知。复用不代表新推理。用 `python -I -B -X utf8 $check $manifest --local` 离线复核四张源图与已归档 GLB。只读检查可重复。确需再生成时，核实上次终态、本次授权与剩余额度后使用新画布和新清单。
-- 在空 Blender 场景读回，检查尺度、朝向、网格、材质和贴图。精修保留候选原件并说明实际沿用、重做的部件。全身试绑与代表动作通过后定拓扑、UV、烘焙，交 TA。仅[古戒单件测试](../../../docs/art/ART-22.md)实测过工坊自动点击，整角质量与批量运行须另验。
+- 在空 Blender 场景读回，检查尺度、朝向、网格、材质和贴图。保留原件，记录沿用与重做的部件。角色出现发肤混色、折痕或五官模糊时，交[Blender 角色局部精修](../blender-character-refinement/SKILL.md)定位原因并同光复核。全身试绑与代表动作通过后定拓扑、UV、烘焙，交 TA。仅[古戒单件测试](../../../docs/art/ART-22.md)实测过工坊自动点击，整角质量与批量运行须另验。
