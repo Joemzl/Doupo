@@ -38,6 +38,7 @@
 | 岗位 | 操作入口 | 已验证范围 |
 | --- | --- | --- |
 | 角色美术 | [MagicLomix 四视图建模](../../.agents/skills/magiclomix-modeling/SKILL.md) | [ART-22 古戒](ART-22.md)单件提交与取回，结算未知。整角待验。[AGE 角色试件](ART-13.md)仅供比例参考 |
+| 角色美术、TA、主美 | [Blender 角色局部精修](../../.agents/skills/blender-character-refinement/SKILL.md) | [ART-30 案例](../../.agents/skills/blender-character-refinement/examples/ART30.md)已用青衣原头验证静态查件、几何与 UV 差异、五向同光和后发复查。局部参数仅适用于本例 |
 | 场景美术 | [AGE Studio 与 Genesis](../../.agents/skills/age-genesis/SKILL.md) | [ART-10 后山灰盒](ART-10.md)与 [ENV-01 导入验证](../../Handoff/ENV01/README.md)。月夜成景待验 |
 
 ## 交付位置
