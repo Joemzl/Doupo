@@ -1,8 +1,10 @@
 # 萧家后山修炼 · 主美对照
 
-第一章第 1 关 1-3 · ART-27 · [返回 M1](../README.md) · [验收单](../../../docs/qa/M1_ACCEPTANCE.md)
+第一章第 1 关 1-3 · [返回 M1](../README.md) · [验收单](../../../docs/qa/M1_ACCEPTANCE.md)
 
-**旧版 CL05Nape 近景放行已撤回。** [复盘](../../../docs/project/PROGRESS_LOG.md#pm28-face)保留原有试绑和后颈修色的复核范围。ART-30 全身原头另见 [Blender 静态面部精修记录](../../../docs/project/PROGRESS_LOG.md#art30-face)，见[五向同光对照](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART30/XiaoYan_Teen_QingYi_ART30.png)。新模型尚未绑定或导入 UE。 [ART-24 用户决定](../../../docs/project/DECISIONS.md)覆盖青衣 v01 和 C「月下独练」v01。下列图直引原件，左右按人物自身，动态帧从 0 计。跨岗文件在集成分支复核。
+**本轮对照**　以 [ART-31 五图](../../../docs/art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)为视觉依据，以 [Veil 独立试玩](../../../docs/project/PROGRESS_LOG.md#art-33-后山-veil-独立试玩候选)为实机基线。五图审阅与影片在本机 `Saved/Handoff/ART33/index.html`、`Final/Player.mp4`。按[UE 原生场景流程](../../../docs/art/ENVIRONMENT_PIPELINE.md)交接。下方旧版试装只作溯源。
+
+**旧版 CL05Nape 近景放行已撤回。** [复盘](../../../docs/project/PROGRESS_LOG.md#pm28-face)保留原有试绑和后颈修色的复核范围。ART-30 全身原头另见 [Blender 静态面部精修记录](../../../docs/project/PROGRESS_LOG.md#art30-face)，见[五向同光对照](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART30/XiaoYan_Teen_QingYi_ART30.png)。新绑定与动作另见[本轮任务](../../../docs/project/TASKS.md#veil-双线优化交接)。下列图直引原件，左右按人物自身，动态帧从 0 计。跨岗文件在集成分支复核。
 
 ## 萧炎 · 少年期 · 青衣
 
@@ -23,11 +25,11 @@
 | 闭眼 · E042 | ![闭眼 · E042修前](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/FaceP1/Before_E042_Lit.png) | ![闭眼 · E042修后](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/FaceP1/After_E042_Lit.png) | [FaceP1](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/FaceP1/README.md) 沿用头骨相机、21°、30 Hz 帧号，核睑缘和颈色。 |
 | 右衩 · Step30 f315 | ![右衩 · Step30 f315修前](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Body04/Before_315.png) | ![右衩 · Step30 f315修后](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Body04/After_315.png) | [Body04](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Body04/README.md) 30° 局部近拍，右裤背面命中 986 → 0。另查 [f76 前](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Body04/Before_76.png) / [后](../../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Body04/After_76.png)。 |
 
-## 月下独练 · 固定机位
+## 月下独练 · 历史机位对照
 
-[确认稿 C](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/HillCourt_C_v01.png) 定冷月、云山、古树与暖窗。[ART-27 布局](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md) 取 `03116a6`，三岩已含一次 +Y 40 cm。下表按行看 550、220、170 cm，同一列采用同一机位规则。场景列不含玩家，保留各阶段原曝光。
+[旧稿 C](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/HillCourt_C_v01.png) 当时用于确定冷月、云山、古树与暖窗。[ART-27 布局](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md) 取 `03116a6`，三岩已含一次 +Y 40 cm。下表按行看 550、220、170 cm，同一列采用同一机位规则。场景列不含玩家，保留各阶段原曝光。
 
-| 站位 | 玩家概念 | [本轮 Genesis A01 空间灰盒](../../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.md) | [UE01 首包同眼位](../../ENV03/UE01/RHI.md) | [UE08 调整后自由眼位](../../ENV03/UE08/README.md) |
+| 站位 | 玩家概念 | A01 历史试件 | [UE01 首包同眼位](../../ENV03/UE01/RHI.md) | [UE08 调整后自由眼位](../../ENV03/UE08/README.md) |
 | --- | --- | --- | --- | --- |
 | A 出生 | ![A 设计](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/HillCourt_Moonlit_ART27_A_v01.png) | ![A 原生灰盒](../../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/A.png) | ![A 首包](../../ENV03/UE01/Shots/A.png) | ![A UE08](../../ENV03/UE08/Shots/ProposedA.png) |
 | B220 牵引停桩 | ![B220 设计](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/HillCourt_Moonlit_ART27_B220_v01.png) | ![B220 原生灰盒](../../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/B220.png) | ![B220 首包](../../ENV03/UE01/Shots/B220.png) | ![B220 UE08](../../ENV03/UE08/Shots/ProposedB220.png) |

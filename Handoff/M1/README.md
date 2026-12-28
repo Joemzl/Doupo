@@ -1,8 +1,10 @@
 # M1 · 萧家后山修炼
 
-**主关集成中，尚未完成同版验收。** 第一章第一关「乌坦城」1-3，`level/ch01-lv01-wutan`，启动基线 `eb4c084`。主美的[确认稿、试绑与空间对照](Art/README.md)和两条美术流程可先复核。**工程内旧版青衣头部近景未通过。** 主美与制作人已撤回原静态审形结论，见[用户反馈和复盘](../../docs/project/PROGRESS_LOG.md#pm28-face)。后颈单项修色和技术读回结果仍保留。新版 [ART-30 静态精修记录](../../docs/project/PROGRESS_LOG.md#art30-face)单列，绑定、动作与 UE 尚未验证。后山 36 个环境包已合入。下方各次试装分别标明适用范围，正式结论以完成回归的候选为准。
+**当前独立试玩为 Veil，视觉依据为 [ART-31 山腰月夜 B 五图](../../docs/art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)。** 在 Windows 文件资源管理器双击本机 `Saved/W/CL-14/Tools/CL14/Play-HillCourt.cmd`。参考[试玩版本与遗留](../../docs/project/PROGRESS_LOG.md#art-33-后山-veil-独立试玩候选)、[主美对照](Art/README.md)和[UE 原生场景流程](../../docs/art/ENVIRONMENT_PIPELINE.md)。后续优化在独立副本验证，尚未替换主工程或完成整关验收。
 
-## 主工程入口
+以下主工程与首轮试装均为历史记录，仅供版本追溯。旧版青衣近景结论已[撤回](../../docs/project/PROGRESS_LOG.md#pm28-face)，新版 [ART-30 静态终审](../../docs/project/PROGRESS_LOG.md#art30-face)单列。
+
+## 历史主工程入口
 
 1. Windows 使用 UE 5.8.4。按[客户端说明](../../docs/engineering/README.md)完成编辑器构建，打开 [Doupo.uproject](../../Doupo.uproject) 进入 [L_Training](../../Content/Doupo/Maps/L_Training.umap)。默认关卡路径为 `/Game/Doupo/Maps/L_Training`。
 2. 在当前视口点 Play，必要时点一下游戏画面使视口接收键鼠。第一次建议只看游戏内提示，完成或卡住后再看下面的操作表。
@@ -25,10 +27,10 @@
 
 </details>
 
-## 采用版本
+## 历史主工程采用版本
 
 - **角色、动作与材质**　[正式青衣网格](../../Content/Doupo/Characters/XiaoYan/Teen/QingYi/SK_XiaoYan_Teen_QingYi.uasset)由 TA 发布，见[交付回执](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.json)和 [74 包摘要](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.sha256)。首发 `bbbf1f0` 采用 CL05，`4cb6215` 固定两份回执换行。现行 `fb9c708` [修订](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/README.md)只换[头部底色](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Nape/README.md)，另 73 包不变。22 骨、39 个形态键、63 段动作、三份材质与六张纹理。可看[同光面部](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/Head_Front.png)、[全身](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/Body_Front.png)和[右肩后](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/OverShoulder_R.png)。未采用[后腰及带尾试色](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/CL05P2.md)。
-- **地图与木桩**　[月下独练现行 36 包](../ENV03/VeilD/Moonlit.sha256)含独立木桩遮挡材质。活动木桩只生成一份，位置和碰撞归客户端。独立环境工作图用于审美术，试玩进入 L_Training。
+- **地图与木桩**　[月下独练旧版 36 包](../ENV03/VeilD/Moonlit.sha256)含独立木桩遮挡材质。活动木桩只生成一份，位置和碰撞归客户端。独立环境工作图用于审美术，当时入口为 L_Training。
 - **参数、图标和反馈**　[战斗配置](../../data/combat_params.json) · [玩法、时间与距离](../../docs/design/GD-06.md) · [Niagara 与气痕](../VFX03/B4/README.md)。[技能图标](../../SourceArt/UI/Training/README.md)与[录音及拟音](../../SourceArt/Audio/HillCourt/README.md)沿用原型素材，已随主工程入库。
 
 ## 同版复测
@@ -41,7 +43,7 @@
 - [GD-06 教学与实测用例](../../docs/design/GD-06.md)以本次[配置](../../data/combat_params.json)为准。程序独占角色位移。保留[后闪、起跳选型对照](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/Review60.mp4)与[动作时点](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/MOTION.md)，上排为前版，下排为本轮选用的 C3。静态受阻按[交接表](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/ADOPT.md)核对。以上为离线试片，实机还要核对触地、撞岩和转招。
 - [客户端](../../docs/engineering/CL-12.md)的试穿、固定步采集和[特效首帧复验](../../Tools/VFX/VFX03/P1-FirstDraw.md)用于定位问题。最终候选需在[普通工程入口](../../docs/engineering/README.md)验证，按[主策核对工具](../../Tools/QA/M1/)区分规则推算、试装实机、正常实机和真人操作。
 
-## 两条美术流程的复查入口
+## 首轮美术复查记录
 
 按[本轮验收单](../../docs/qa/M1_ACCEPTANCE.md)和[交接规范](../../docs/art/ART_PIPELINE.md)核对。确认稿由用户审核，制作人组织深化、样件与实机复核。人员、技能、返修版本和授权见[进度记录](../../docs/project/PROGRESS_LOG.md)及[决策记录](../../docs/project/DECISIONS.md)。定义、原始交付、下游读回分别保留，复查时使用已有副本。
 
@@ -71,16 +73,16 @@
 | 三槽试装 | [CL05](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/CL05.md) `066fb1e` 和[试装清单](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/CL05.sha256)包含网格、骨架、63 段动作、3 份材质与 6 张纹理。用于核验主关加载和未修订的色彩，禁止将 rehearsal 当作正式发布。 |
 | 后颈 | [单纹理差分](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Nape/README.md) `2f80596` 在 Bake05 后替换 Portrait 底色。保留[原版背面](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05/Head_Rear.png)和[修色后](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/Head_Rear.png)。不要叠加内存试色。 |
 
-### 萧家后山 · 月下独练
+### 萧家后山 · 月下独练（历史）
 
-[月下独练 C 稿](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/HillCourt_C_v01.png) → 主美 [出生、近身、俯视与木靶设计](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md) → 场景美术 [AGE Genesis 独立工作流](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.workflow.json) `doupo-env03-moonlit-hill-a01` 修订 1。[输入布局](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.request.json) 已含三岩向 +Y 移 40 cm 的调整，不再平移。
+首轮 C 稿、ART-27 布局和 ENV-03 试装已退役。下列记录仅供溯源，不作为当前制作、复用或验收依据。
 
-个人订阅 OAuth，Genesis 员工身份用于本机工具。[运行 `5fbcc0d6bb597104e613d3e38a4eb02dbd29d9aa68ff2c6deb7df6e3a9f94682`](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.receipt.json) 耗时 667.957 秒。回执记录输入 81,652、缓存读取 1,312,466、缓存创建 0、输出 21,016。仅据回执列用量，未见团队扣费提示。
+旧布局、制作文件和订阅回执原件保留在 `SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/`。
 
-[原生场景与版本](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.md) · [构建检查](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/build.json) · [独立重开](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/Reopen.png) · [完整导出](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Portable/scenes/scene.gltf) · [Blender 读回](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/readback.json)。TA 和客户端独立复核 44 个网格、149,325 三角和 51 材质。采用场地、三岩、林木、远山云带、院落和木靶实物，派生资产保留独立活动靶。[首次空间验证](../../Handoff/ENV03/UE01/README.md) · [全周接缝问题定位](../../Handoff/ENV03/UE03/PM28.md)。
+[旧试装记录](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.md) · [构建检查](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/build.json) · [独立重开](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/Reopen.png) · [完整导出](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Portable/scenes/scene.gltf) · [Blender 读回](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/Review/readback.json)。TA 和客户端独立复核 44 个网格、149,325 三角和 51 材质。当时采用场地、三岩、林木、远山云带、院落和木靶实物，派生资产保留独立活动靶。[首次空间验证](../../Handoff/ENV03/UE01/README.md) · [全周接缝问题定位](../../Handoff/ENV03/UE03/PM28.md)。
 
 主美[纹理、远山及侧背设计](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/Materials/README.md)用于独立三维图层。场景岗[第六版 106 机位](../ENV03/UE06/Pass6D/README.md)复核接区，保留[背向](../ENV03/UE06/Pass6D/Shots/Turn180.png)和[贴岩](../ENV03/UE06/Pass6D/Shots/RockC.png)。这些画面不含玩家和 HUD。[活动靶实物回读](../ENV03/C3/README.md)区分 4,792 个受击实体三角和 572 个装饰三角，范围与唯一性由客户端另验。
 
 [第八版场景](../ENV03/UE08/README.md)沿用[第七版](../ENV03/UE07/README.md)地形、光照和木靶几何，更新麻绳、木纹、林缘与地表。原 [35 包清单](../ENV03/UE08/Moonlit.sha256)作为基底。现行版本加[木桩遮挡材质](../ENV03/VeilD/README.md)，全新副本按 **[36 包清单](../ENV03/VeilD/Moonlit.sha256)** 装齐 45,390,623 字节。第七版的 26 包差分表缺更新件，曾出现灰地。留样目录内的同名材质不装入 Content。
 
-[独立读回](../ENV03/VeilD/readback.json)确认新增材质只引用 T_Cedar，默认木桩仍为实心。试穿时背向吸掌或贴桩后闪会让木桩重新遮住角色。客户端 `59e7b1b` 保留持续遮挡的淡化，转锁、实际命中、复位恢复原槽。主美、场景、特效和制作人核过两档各 13 轮，详见[进度记录](../../docs/project/PROGRESS_LOG.md)。
+[旧版独立读回](../ENV03/VeilD/readback.json)确认新增材质只引用 T_Cedar，默认木桩仍为实心。试穿时背向吸掌或贴桩后闪会让木桩重新遮住角色。客户端 `59e7b1b` 保留持续遮挡的淡化，转锁、实际命中、复位恢复原槽。主美、场景、特效和制作人核过两档各 13 轮，详见[进度记录](../../docs/project/PROGRESS_LOG.md)。
