@@ -2,7 +2,7 @@
 
 **适用剧情**　第一章第 1 关「乌坦城 · 萧家后山修炼」。按[角色资产规范](ART_DIRECTION.md#重要角色的时期与服装)使用 `XiaoYan_Teen_QingYi`。
 
-**当前进度**　用户确认 [M1 验收单](../qa/M1_ACCEPTANCE.md)后已启动。角色美术以[头部](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/README.md)和[身体](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/README.md)两次工坊原件为源。阶段放行查[任务清单](../project/TASKS.md)。本方案不另授权工坊消费。
+**当前进度**　ART-30 按[青衣 v01](ART-15.md)复核 [MagicLomix 全身原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Full_v01/Received/original.glb)的原生头部与衣装。旧版独立头装配未通过[近景复审](../project/PROGRESS_LOG.md#pm28-face)，保留作对照。以[任务清单](../project/TASKS.md)记录看样与交接范围。本轮不新增工坊消费。
 
 **用户决定**　白衣萧炎已废弃，仅留历史记录供复盘。停止把白衣版作为造型参考、生产底稿、技术占位、验收基线或回退方案。旧网格、贴图、绑定、纠正曲线和 UE 预览已按 [ART-18](ART-18.md) 清理。旧文档中的修补建议和历史任务状态不能视作继续制作的指令。
 

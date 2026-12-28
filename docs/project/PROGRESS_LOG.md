@@ -471,3 +471,11 @@ CL-12 `5002dc3` 的首轮无窗口联调日志 `Saved/W/CL-12/Saved/CL12/FirstTe
 [全身原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Full_v01/Review/01_Front_Base.png)的 131,519 点、239,460 三角与用户工坊画面一致。[装配](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/README.md)仅以全身原头对位。对比[独立原头](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/Review/02_Left38_Base.png)、[修形 Edit02](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/Edit02/Views/02_Left38_Base.png)和 [UE 棚拍](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/Head_P38.png)，重做眉眼和鼻口并局部清理贴图后神态已变弱，棚拍明暗进一步减弱。各阶段光照不同，未分离 UE 材质、法线与灯光的影响。
 
 保留原件、眼控和身体。建议角色美术与 TA 先按相同构图、光照和脸部占屏对照正面及左右 38°，主美按 v01 复核眼神、鼻口、下颌与发束，制作人验收。此轮仅复盘，未重做资产或新增工坊调用。
+
+## 2026-12-28 · ART-30 全身原头局部看样
+
+按用户要求，以 `9165528` 为基线，保留 MagicLomix 全身 GLB（`c9171868…`）的原头与服装，未再次生成。角色美术交[可编辑样品](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART30/XiaoYan_Teen_QingYi_ART30.blend)和[同光三机位、眼部与全身对照](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART30/XiaoYan_Teen_QingYi_ART30.png)。仅在原虹膜亮点约 2.35 mm 半径内调整基础色，材质节点 `ART30` 强度归零可还原。Blender 5.3 重开核对网格、UV、法线与三张内嵌原贴图一致。
+
+主美与制作人对照[青衣 v01](../art/ART-15.md)建议保留此次调整。正面与人物右 38° 眼神光更清晰，左 38° 变化小。全身保留压眉浅笑、斜刘海和青衣轮廓。近景仍有眼缘、唇线模糊，左 38° 内眼角青色外溢，右 38° 远眼被挡。鼻尖暗点在灰模也可见，本轮保留。**近景未通过，停在用户看样。** 未接入绑定或 UE，旧版仍在工程内。
+
+清理 ART-28、ART-29 工作树各自 Saved 下已淘汰的局部试验、临时试装和烘焙中间件共 595 个文件，约 979 MiB。保留原始交付、回执、已入库证据及现用资产。本次临时稿已清。
