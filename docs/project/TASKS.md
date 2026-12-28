@@ -8,10 +8,10 @@
 | --- | --- | --- | --- | --- | --- |
 | TA-11 | P0 | 技术美术 | 进行中 | 基线 `19254bb`。独占 `Saved/W/TA-11/` 内绑定候选、权重、形态及独立 UE 布料试件。用 blender-character-refinement、ue-rendering-review 和 performance-optimization。先修下颌、头颈错权，再核全身及衣物，逐项登记旧 39 项形态的适配结果 | 收到 ART-32 同版分区后定衣物方案。交 `Handoff/TA11/README.md`，附同帧对照、测量、纯蒙皮回退及 Chaos Cloth 开关实测。主美审图、制作人复核，候选通过后交动作设计 |
 | ART-32 | P0 | 角色美术 | 进行中 | 基线 `19254bb`。独占 `Saved/W/ART-32/` 内服装分区、拓扑复核和必要的独立网格候选。用 blender-character-refinement、create-game-assets。先交网格版本、坐标、顶点索引及固定和可动区域，再核头颈、领肩、袖口、下摆、带尾及裤腿 | 交 `Handoff/ART32/README.md` 和分区实物给 TA-11。区分权重与结构缺陷，确需改网格时另交映射和同姿多视角证据。主美审形，TA 核兼容，制作人复核 |
-| ENV-05 | P0 | 场景美术 | 进行中 | 独占新环境、地形、布景、建筑、布光、地图及新桩源件。用 create-game-assets、camera-systems 和 UE 原生工具 | 先交布局、靶面和材质需求，再装配 RTA-01。交源件许可、依赖清单、复开和玩家画面。主美审图，客户端核尺度与接入 |
-| RTA-01 | P0 | 渲染 TA | 进行中 | 独占全新着色库与独立试场。用 ue-rendering-review、performance-optimization 验溪潭、跌水、夜空、雾层及青衣受光 | 先交材质路径、UV 和实例接口，再交可接入包、实机与帧耗。场景岗只读装配，主美验视觉 |
-| CL-14 | P0 | 客户端 | 进行中 | 独占隔离玩法入口、碰撞、单活动桩、同源判定及取证。用 unreal-cpp-gameplay、camera-systems、performance-optimization | 先交接口，再按 ENV-05、RTA-01 实物核依赖隔离、三路往返及训练回归。主策核玩法，主美审玩家画面，制作人复核 |
-| ART-33 | P0 | 主美 | 进行中 | 按 ART-31 五图调度以上现有岗位，用 ue-rendering-review 复核地貌、布景、光影与原速探索路线 | 对照同版原帧、明确退修项。制作人复核版本和依赖，用户终验。旧版和资产库保持不动 |
+| ENV-05 | P0 | 场景美术 | 已交试玩候选 | 独占新环境、地形、布景、建筑、布光、地图及新桩源件。用 create-game-assets、camera-systems 和 UE 原生工具 | Opal、Cedar 六件及 Veil 单材质已接入。主美审图，客户端核尺度与接入 |
+| RTA-01 | P0 | 渲染 TA | 已交试玩候选 | 独占全新着色库与独立试场。用 ue-rendering-review、performance-optimization 验溪潭、跌水、夜空、雾层及青衣受光 | 十包已由场景岗只读装配。雾层与溪潭高光待体验反馈 |
+| CL-14 | P0 | 客户端 | 独立入口可试玩 | 独占隔离玩法入口、碰撞、单活动桩、同源判定及取证。用 unreal-cpp-gameplay、camera-systems、performance-optimization | 本机 `Saved/W/CL-14/Tools/CL14/Play-HillCourt.cmd` 默认 Veil。主策玩法验收待核，主工程未切换 |
+| ART-33 | P0 | 主美 | 待用户试玩 | 按 ART-31 五图调度以上现有岗位，用 ue-rendering-review 复核地貌、布景、光影与原速探索路线 | 主美完成五图复核，制作人核对[版本和遗留](PROGRESS_LOG.md#art-33-后山-veil-独立试玩候选)。仅供独立试玩，未正式放行 |
 | ART-31 | P0 | 主美 | 确认稿沿用 | [山腰月夜五图](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)仍为视觉基准，前轮视觉监控已结束 | 新版由 ART-33 审核 |
 | ENV-04 | P0 | 场景美术 | 历史保留 | 首轮环境交接 `b3db8da`，旧场景未获最终视觉放行 | 禁止接入 ENV-05 |
 | CL-13 | P0 | 客户端 | 历史保留 | 首轮联调记录 `6f4c7c7`，旧环境、边界、活动靶与 C3 数据均不转入新版 | 原独立工作树保留 |
