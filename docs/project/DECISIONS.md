@@ -52,3 +52,4 @@
 | PM-28 闪避与补练 | 闪避以按下空格时的方向为准，后续走跑独立。三拳后走远可练两招，漏做后闪仍需补做。正常吸掌只在到位时提示接招，过期退距重试。保留同帧、贴边和错过窗口的反例 | [实现与取证](../engineering/CL-12.md) · [用例](../design/GD-06.md) |
 | PM-28 后颈定版 | 依据 25 张同光照和主关 22 组对应画面，采用 CL05Nape。以 `fb9c708` 的两份 LF 清单为准，仅变更 CL05 的头部底色包，保留原骨架、动作和其余材质。重建只换一张底色，不叠加临时材质试色 | [源图](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Nape/README.md) · [同光复核](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/README.md) · [回执](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.json) |
 | PM-28 空中首拳退修 | 空中近距挥拳须同时修正画面和实际终点姿势。保留空中下身与前冲上限、原判定时刻、初筛、掌面或至少两指实触要求，沿途扫过不记伤害。旧 d108 穿桩样本保留为反例，新姿势按实触复测。不得为通过旧计数保留穿模 | [GD-06](../design/GD-06.md) · [进度](PROGRESS_LOG.md) |
+| PM-28 青衣近景退回 | 用户指出工程近景与工坊原件观感差距明显。主美复审未通过，制作人撤回 `300cb12` 的静态审形放行。保留青衣 v01 及现有模型和绑定供对照。角色近景须重新验收 | [复盘](PROGRESS_LOG.md#pm28-face) · [交付入口](../../Handoff/M1/README.md) |

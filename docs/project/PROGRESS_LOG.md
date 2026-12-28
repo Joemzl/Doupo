@@ -461,3 +461,13 @@ CL-12 `5002dc3` 的首轮无窗口联调日志 `Saved/W/CL-12/Saved/CL12/FirstTe
 **拒收和返修**　[QA-02](../../Handoff/M1/QA/README.md) 的 Air01 `4a29fbc0` 虽写 PASS，日志末尾已关闭，启动器仍收到 −1073741819。该场不签收，保留 `Air01/N60.txt` 与 `N60-failed.log`。正式采集另验实际进程退出码。客户端排查，禁止沿用失败结果。
 
 `Air02/Side60` 的 `6c4e625a` 和 `Front30` 的 `bf632b78` 为试装，主美、TA、动作、客户端、主策与制作人复查。距桩 108 cm 原地跳，起跳后 0.30 秒首拳，判定时脚高约 18.57 cm。前冲后距桩 76 cm，60 Hz 第 337 帧末脚高 10.58 cm，腕心进入芯木约 16.2 cm，至 346 帧仍有前臂被吞没。沿途命中位掩码 63、终点 0，画面实穿而结算挥空。第 328–362 帧和摘要保留在 `Air02/D108/`。P1 退 CL-12 返修，暂停冻结，先核常规输入可达的第二拳、低空与跨落地，再按原判据复验。不能以仅扫到就记伤害。
+
+<a id="pm28-face"></a>
+
+## 2026-12-28 · PM-28 青衣近景复审未通过
+
+用户对比 UE 近景与 MagicLomix 全身预览，认为工程角色明显退步。原主美和制作人复看两张截图、[青衣 v01](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/XiaoYan_Teen_QingYi_Concept_v01.png)及各版原图，撤回 [`300cb12` 静态审形通过](../../Handoff/M1/Art/README.md)。当前集成版 `2fcf1ee`，角色包 `fb9c708`。当时已发现眉眼偏圆、嘴角趋平、神态减弱，却按 P2 处理。复验集中于露白、转视和远眼可见，制作人放行时也漏掉了神态退化。
+
+[全身原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Full_v01/Review/01_Front_Base.png)的 131,519 点、239,460 三角与用户工坊画面一致。[装配](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/README.md)仅以全身原头对位。对比[独立原头](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/Review/02_Left38_Base.png)、[修形 Edit02](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/Edit02/Views/02_Left38_Base.png)和 [UE 棚拍](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/Head_P38.png)，重做眉眼和鼻口并局部清理贴图后神态已变弱，棚拍明暗进一步减弱。各阶段光照不同，未分离 UE 材质、法线与灯光的影响。
+
+保留原件、眼控和身体。建议角色美术与 TA 先按相同构图、光照和脸部占屏对照正面及左右 38°，主美按 v01 复核眼神、鼻口、下颌与发束，制作人验收。此轮仅复盘，未重做资产或新增工坊调用。
