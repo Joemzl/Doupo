@@ -512,3 +512,7 @@ CL-12 `5002dc3` 的首轮无窗口联调日志 `Saved/W/CL-12/Saved/CL12/FirstTe
 第一关快进至 ART-30 `98697d7`。本地 `main` 仅接入公共技能 `de423d1` 和通用美术规范 `5e54ec7`，经 `14614ba` 同步回第一关，未带入关卡资产。[美术交接](../../Handoff/M1/Art/README.md) `b18d5f5` 区分旧版实机与新版静态证据。ART-27 原稿存于本机 `Saved/W/ART-27/Saved/ArtReview/CL05Nape-300cb12-before-withdrawal.md`，仅供复盘。
 
 九棵已合入的任务工作树已移除，原路径保留本机复验材料。CL-12 的 `dfaadc8` 和九个在制文件仍在独立工作树，待返修复验。原型 `709ebc1` 及远端保持不变。场景复审直接查看第一关的[主美对照](../../Handoff/M1/Art/README.md)和[环境清单](../../Handoff/ENV03/VeilD/Moonlit.sha256)，需要改资产时再开任务分支。
+
+### PM-28 · 山腰月夜完整场景启动
+
+用户确认直接交付可探索后山，跳过灰盒。从 `339a551` 原样归档[五张概念图](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)，逐张核对 SHA-256。ART-31 监控视觉，ENV-04 制作场景，CL-13 接入验证。尚无新 UE 实物验收结论。旧场景及 CL-12 的在制改动保留。

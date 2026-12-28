@@ -1,6 +1,10 @@
 # 萧家后山 · 修炼场 · 月夜
 
-第一章第 1 关 1-3 后山修炼。**2026-12-27 用户选定 C「月下独练」v01 为 M1 视觉基准。** 保留弯月、冷蓝林地、远山云雾与山下萧家暖灯。A、B 仅作备选留档。旧灰盒导入已验。本轮[机位深化和 Genesis 制作](../../project/TASKS.md)分别记录。
+## ART-31 · 山腰月夜 B（当前确认稿）
+
+第一章第 1 关 1-3。按[主视角](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART31/01_Valley.png)验冷月、古树、单桩、远山雾层与山下萧家暖灯。桩绳磨损、土面擦痕和旧树疤要轻微自然，打散规则弧痕。按[布局](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART31/02_Layout.png)验左侧古树溪潭、中央练功场、右侧草地和来路。按[水边](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART31/03_Pool.png)验小跌水、浅潭、歇脚石和绕树回场小径，水线留在训练区外。[反向](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART31/04_Trail.png)只核来路和草地视线，[夜色](../../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART31/05_Lighting.png)只核月光、雾层与院落灯色。
+
+五图共同描述同一片小型可探索山林。直接在正式场景核对尺度、水流坡向、碰撞、视野和[训练净空](../../design/GD-06.md)。按[本轮任务](../../project/TASKS.md)交同版 UE 机位。旧 ART-24 晴昼 B 与本轮无关，原 C「月下独练」及 UE 实物保留作历史对照。
 
 ## ART-24 · 玩家视角风格提案 v01
 
