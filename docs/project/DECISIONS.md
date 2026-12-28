@@ -55,3 +55,4 @@
 | PM-28 青衣近景退回 | 用户指出工程近景与工坊原件观感差距明显。主美复审未通过，制作人撤回 `300cb12` 的静态审形放行。保留青衣 v01 及现有模型和绑定供对照。角色近景须重新验收 | [复盘](PROGRESS_LOG.md#pm28-face) · [交付入口](../../Handoff/M1/README.md) |
 | PM-28 全项目视觉验收 | 2026-12-28 用户确认各章节均以对应版本的用户确认概念稿为最高视觉验收标准。主美逐阶段直接对照，核心视觉偏差必须退修。重要角色和核心场景由制作人亲自复核对照后放行。技术通过不能抵消视觉偏差，改变方向由用户决定 | [视觉验收与放行](../art/ART_PIPELINE.md#视觉验收与放行) · [主美](../../.codex/agents/art-director.toml) · [制作人](../../.codex/agents/producer.toml) |
 | ART-30 青衣局部返修 | 用户要求本次不用 Persistent，按阶段监看。从 MagicLomix 全身原件连同原头开始，对照青衣 v01 局部精修。允许清理废稿。保留原件、现用依赖和必要对照，不再生成或沿用已退回的换头方案 | [全身原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Full_v01/Received/original.glb) · [任务](TASKS.md) |
+| PM-28 美术验收权限 | 用户确认仅在非 Persistent 模式增加自动返修上限和分级审核，Persistent 沿用制作人阶段放行权 | [视觉验收与放行](../art/ART_PIPELINE.md#视觉验收与放行) |
