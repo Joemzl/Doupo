@@ -8,10 +8,13 @@
 | --- | --- | --- | --- | --- | --- |
 | TA-11 | P0 | 技术美术 | 进行中 | 基线 `19254bb`。独占 `Saved/W/TA-11/` 内绑定候选、权重、形态及独立 UE 布料试件。用 blender-character-refinement、ue-rendering-review 和 performance-optimization。先修下颌、头颈错权，再核全身及衣物，逐项登记旧 39 项形态的适配结果 | 收到 ART-32 同版分区后定衣物方案。交 `Handoff/TA11/README.md`，附同帧对照、测量、纯蒙皮回退及 Chaos Cloth 开关实测。主美审图、制作人复核，候选通过后交动作设计 |
 | ART-32 | P0 | 角色美术 | 进行中 | 基线 `19254bb`。独占 `Saved/W/ART-32/` 内服装分区、拓扑复核和必要的独立网格候选。用 blender-character-refinement、create-game-assets。先交网格版本、坐标、顶点索引及固定和可动区域，再核头颈、领肩、袖口、下摆、带尾及裤腿 | 交 `Handoff/ART32/README.md` 和分区实物给 TA-11。区分权重与结构缺陷，确需改网格时另交映射和同姿多视角证据。主美审形，TA 核兼容，制作人复核 |
-| PM-28 后山 B | P0 | 制作人、进度监控子 Agent | 进行中 | 从 `339a551` 直制[山腰月夜](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)，不做灰盒。制作人维护记录、复核实物并协调合入，子 Agent 只读跟踪交付、阻塞和清理 | 主美、制作人分渠道汇报实物，用户终验。仅限场景与必要接入，不重启其他制作 |
-| ART-31 | P0 | 主美、视觉监控子 Agent | 进行中 | 对照五张确认稿，按 create-game-assets、camera-systems 审查 ENV-04 与 CL-13 的同机位实物。只读监控，不改地图 | 子 Agent 报主美，主美审图、制作人复核。确认图由制作人原样归档 |
-| ENV-04 | P0 | 场景美术 | 进行中 | `339a551` 加 ART-31。独占 `Saved/W/ENV-04` 中本次 Genesis 源件、环境包、环境工作地图和 `Handoff/ENV04`。用 age-genesis、create-game-assets、camera-systems 直制完整后山，保留原生工程、构建、导出和 UE 玩家机位 | 先交尺度、锚点及净空，再交完整可集成版本。主美验视觉，TA 核导入，客户端接入，制作人复核 |
-| CL-13 | P0 | 客户端 | 进行中 | 同 ENV-04 基线。独占 `Saved/W/CL-13` 场景接入代码、玩法地图、碰撞和 `Handoff/CL13`。按 unreal-cpp-gameplay、camera-systems、performance-optimization 验 12 米训练区与外围往返、单活动靶及复位 | 先做独立接入准备，按 ENV-04 实际锚点接入发布版本。保留 CL-12 在制文件。交 UE 实机、帧耗、回退与清理证据，主策划验玩法、主美验视觉、制作人复核 |
+| ENV-05 | P0 | 场景美术 | 进行中 | 独占新环境、地形、布景、建筑、布光、地图及新桩源件。用 create-game-assets、camera-systems 和 UE 原生工具 | 先交布局、靶面和材质需求，再装配 RTA-01。交源件许可、依赖清单、复开和玩家画面。主美审图，客户端核尺度与接入 |
+| RTA-01 | P0 | 渲染 TA | 进行中 | 独占全新着色库与独立试场。用 ue-rendering-review、performance-optimization 验溪潭、跌水、夜空、雾层及青衣受光 | 先交材质路径、UV 和实例接口，再交可接入包、实机与帧耗。场景岗只读装配，主美验视觉 |
+| CL-14 | P0 | 客户端 | 进行中 | 独占隔离玩法入口、碰撞、单活动桩、同源判定及取证。用 unreal-cpp-gameplay、camera-systems、performance-optimization | 先交接口，再按 ENV-05、RTA-01 实物核依赖隔离、三路往返及训练回归。主策核玩法，主美审玩家画面，制作人复核 |
+| ART-33 | P0 | 主美 | 进行中 | 按 ART-31 五图调度以上现有岗位，用 ue-rendering-review 复核地貌、布景、光影与原速探索路线 | 对照同版原帧、明确退修项。制作人复核版本和依赖，用户终验。旧版和资产库保持不动 |
+| ART-31 | P0 | 主美 | 确认稿沿用 | [山腰月夜五图](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)仍为视觉基准，前轮视觉监控已结束 | 新版由 ART-33 审核 |
+| ENV-04 | P0 | 场景美术 | 历史保留 | 首轮环境交接 `b3db8da`，旧场景未获最终视觉放行 | 禁止接入 ENV-05 |
+| CL-13 | P0 | 客户端 | 历史保留 | 首轮联调记录 `6f4c7c7`，旧环境、边界、活动靶与 C3 数据均不转入新版 | 原独立工作树保留 |
 | PM-28 | P0 | 制作人 | 进行中 | 以 `eb4c084` 为起点组织 M1 生产、阶段验收和版本管理。汇总至 `Handoff/M1/README.md`，由制作人独占。 | [交付入口](../../Handoff/M1/README.md)保留原件。青衣近景[复审未通过](PROGRESS_LOG.md#pm28-face)，转 ART-30。用户分阶段监看，暂停自动续派，整关验收另计 |
 | ART-30 工具 | P1 | 主美、角色美术、TA | 已完成 | 基于 `15b41f7` 整理[精修流程](../art/ART_PIPELINE.md#ai-生成角色原件审查与局部精修)与[项目技能](../../.agents/skills/blender-character-refinement/SKILL.md)。公共工具 `de423d1`，本分支 `59db1dc`。 | `17dc62a` 与 `7b22624` 静态[回归通过](PROGRESS_LOG.md#art30-skill)，[青衣案例](../../.agents/skills/blender-character-refinement/examples/ART30.md)保留复验步骤。已验资产未改 |
 | ART-30 | P0 | 角色美术、TA、主美 | 已完成 | `17dc62a` 青衣全身原头局部精修，已交[源件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART30/XiaoYan_Teen_QingYi_ART30.blend)和[五向对照](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART30/XiaoYan_Teen_QingYi_ART30.png)。沿用 MagicLomix 全身原件，按 create-game-assets、camera-systems 复核 | 按 [v01](../art/ART-15.md) 核发梢、面颊、眉眼与唇角。主美内审、制作人复核和用户终审通过（`7b22624`），[保留项见记录](PROGRESS_LOG.md#art30-face)。仅 Blender 静态，未进绑定、动作或 UE |
@@ -19,6 +22,15 @@
 | PM-25 | P0 | 制作人 | 已完成 | 明确制作人对话接手顺序及监督责任 | 制作人按[配置](../../.codex/agents/producer.toml)监督和放行，已通过八个原专业对话按岗接手。主对话只处理排期、验收与版本协调 |
 | PM-23 | P0 | 制作人 | 已完成 | 从 `4fe20e0` 整理九个岗位、八项技能、资料入口和验收顺序。原型 `709ebc1` 单独归档 | 本轮八个原专业对话均实读对应岗位配置并使用项目技能，有交接实物。自定义岗位是否自动出现在客户端菜单不在此结论内 |
 | PM-27 | P0 | 制作人 | 已完成 | 明确选关、概念审核、验收标准与一次 Persistent 的分界 | [关卡开工](../../AGENTS.md#关卡开工) · [制作人](../../.codex/agents/producer.toml)。[M1 验收标准与一次启动指令](../qa/M1_ACCEPTANCE.md)。用户已确认并启动 |
+
+## 后山原生重制交接
+
+基线 `d210111`。沿用[五张确认稿](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)与青衣方向。按[最新决定](DECISIONS.md)彻底隔离旧环境和衍生资产，保留回访空间，暂不新增交互系统。各岗位在 `Saved/W/<编号>/` 独立工作，回执依次为 `Handoff/ENV05/`、`Handoff/RTA01/`、`Handoff/CL14/`。主美负责首批调度和视觉反馈，不重复派单。
+
+- **空间与文件。** 路径根为 `/Game/Doupo/Environments/HillCourt/`。ENV-05 在 `ENV05/` 发布零变换 `L_HillCourt_Native`、独立 `Target/SM_TrainingTarget` 及 `layout.json` 回执。环境层不放玩家或固定靶。UE 厘米，面谷 −Y，左 −X，玩家脚底 (0,350,0)，桩底 (0,−200,0)，新桩高 160、半径 26。水线在 12 米训练区外。RTA-01 只写 `RTA01/` 及自有试件，ENV-05 按交付版本只读装配。CL-14 依新布局重建路线、碰撞和镜头避障。
+- **版本与错峰。** 接口、独立建模、着色设计和客户端逻辑可并行。重型 UE 构建、着色器编译和 GPU 取证错峰，先让在跑作业结束。同等就绪时先 RTA-01 独立验证，后 ENV-05 合景，再 CL-14 同版采集。TA-11 布料实测错开上述窗口，ART-32 继续分区。回执记录占用、释放、提交、路径与摘要，按交接事件推进，不常驻轮询。
+- **CL-14 隔离清单。** 检查 `DefaultEngine.ini` 默认入口、`Doupo.cpp` 编辑器预览、`TrainingScene.cpp` 流送与试件回退、旧桩和 Veil 材质。查 `TrainingCourt` 旧三岩、入口及 PIE 测试、`Tools/Training` 对旧包的固定要求。新入口缺资产时明确报错，不回落到旧环境或占位物。
+- **判定与发布。** 核对 `TrainingContact.cpp` 的旧尺寸、CRC、4792 面假设及测试数据。禁止读取或改名复用旧 `Config/Training/C3`，按新靶实体、可追溯角色与动作源独立生成和验证。核 `DefaultGame.ini` 的 MapsToCook、DirectoriesToAlwaysCook 与 `Doupo.Build.cs` 的 target、hands、arc、yield 暂存依赖。随回执交来源、软硬引用、加载日志、构建清单及清理记录。按[验收单](../qa/M1_ACCEPTANCE.md)核实隔离。保留原入口，制作人复核前不并入或替换默认版。
 
 ## 青衣绑定与衣物交接
 
@@ -37,7 +49,7 @@
 | ART-27 | P0 | 主美 | 进行中 | 按[青衣确认稿](../art/ART-17.md)补前置四图与头发结构，按[月下独练](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)补机位、木靶和布局 | [青衣](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Concept/ART27/README.md) `65a8a89`、[后山](../../SourceArt/Environments/XiaoFamily/HillCourt/StyleStudy/Concept/ART27/README.md) `03116a6` 前置通过。主美独占 `Handoff/M1/Art/` 和 ART27 设计，`300cb12` [试绑、灰盒及定妆对照](../../Handoff/M1/Art/README.md)已交。复核后颈、同版实机 A/B 与原速动作，交制作人 |
 | ART-28 | P0 | 角色美术 | 已完成 | 用 [MagicLomix](../../.agents/skills/magiclomix-modeling/SKILL.md) 按全身比例验证青衣头部或发型的一件小样 | [头部](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART28/Head_v01/README.md) `c078a44` 已用 1/1。眼区修订 `fbd4881` 经主美和 [TA](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/Head_Edit02.md) 复核，已用在 `c902ffd`，颈肩和成品动态转 ART-29、TA-10 |
 | ART-29 | P0 | 角色美术 | 已完成 | 萧炎 · 少年期 · 青衣。按 `65a8a89` 四图和 TA 比例，用 magiclomix-modeling、create-game-assets 交全身原件、分件与同光对照。按验收范围修形、定 UV、做烘焙和材质 | 工坊全身 1/1。由[锁形](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Body04/README.md)、[三槽 UV](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/UV05/README.md)到 [Bake05](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Bake05/README.md) `f553785` 与[后颈单图](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Assembly/Nape/README.md) `2f80596`。`fe59051` 补正式交接，源件已释放。主美、TA、客户端与制作人核过，实机随 TA-10 复看 |
-| ENV-03 | P0 | 场景美术 | 进行中 | 以 [Genesis 原生场景](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.md) `1e82f7a` 为源，按 age-genesis 和 create-game-assets 交空间修整、独立夜景和活动木靶。 | `ed2e305` UE08 原 35 包保留，`6ad444d` 增[木桩材质](../../Handoff/ENV03/VeilD/README.md)，[现行 36 包清单](../../Handoff/ENV03/VeilD/Moonlit.sha256)交 CL。双档 `59e7b1b` 背向遮身已复核，成衣再看脚环。独占 SourceArt 和 Content/Doupo 内 `Environments/XiaoFamily/HillCourt/Moonlit/`、`Tools/Environment/ENV03/` 和 `Handoff/ENV03/` |
+| ENV-03 | P0 | 场景美术 | 历史保留 | [原版 A01](../../SourceArt/Environments/XiaoFamily/HillCourt/Moonlit/ENV03/A01.md)与[旧 36 包清单](../../Handoff/ENV03/VeilD/Moonlit.sha256)仅供版本追溯 | 当前场景和新靶禁止引用 |
 | CL-12 | P0 | 客户端 | 进行中 | 按 unreal-cpp-gameplay、game-feel、camera-systems 和 performance-optimization 做主工程后山入口、输入、跳闪、教学、镜头、特效接口、HUD 与实测 | 独占 Source/Doupo、Config、Tools/Training、玩法地图、UI/Training、Audio/HillCourt 及 `Handoff/M1/UE/`。`662415c` [补闪](../engineering/CL-12.md)、`299a76b` 复位和地面拳距已试拍。因跳后近距首拳穿靶退修。核连续出招、跨落地、收招和退出码，动作、TA、主美、主策复验，制作人冻结后方可跑主工程 |
 | TA-10 | P0 | TA | 进行中 | 试绑、导入、骨架与动作接口。写 Tools/TechArt/TA10 及角色 Rig/TA10 | 独占 `Content/Doupo/Characters/XiaoYan/Teen/QingYi/`。正式 [CL05Nape](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/Release.json) `fb9c708`，`58483ec` [定妆照](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/StudioCL05Nape/README.md)与[旧版清单](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Rig/TA10/UE/History/CL05/Release.sha256)已交。74 包独立复核通过。成衣同版复看发际、眼周、肩袖、腰腿、手和流送 |
 | ANIM-03 | P0 | 动作设计 | 进行中 | 在角色 Animation/ANIM03 内，按 game-feel、camera-systems 与 create-game-assets 做独立后闪、跳跃与空中动作，复核跑停、三拳与双招 | [独立后闪](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/ADOPT.md)、[双臂](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/HEM04.md)与[试穿](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/HEM05.md)已验。`0869b9f` [横起与近绕交接](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Animation/ANIM03/Arc/SHIFT.md)采用 Shift02、Join02。成衣复核 30 Hz 右绕第 99 帧、落脚、受阻、转招和原速后闪，交主策 |
