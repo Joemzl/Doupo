@@ -6,13 +6,13 @@
 
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
-| ART-37 | P0 | 主美 | 进行中 | `1200158`，独占 `Saved/W/ART-37/` 的项目与美术入口、岗位、技能及[UE 原生场景流程](../art/ENVIRONMENT_PIPELINE.md)。全项目停用旧场景工具链 | 主美交独立分支、变更范围及检查结果。制作人负责项目四份记录和 M1 两处交接索引，接收后统一核链接，旧证据保留 |
+| ART-37 | P0 | 主美 | 已完成 | [UE 原生场景流程](../art/ENVIRONMENT_PIPELINE.md)及[场景技能](../../.agents/skills/ue-environment-production/SKILL.md)已接入，全项目停用旧场景工具链 | 主美 `561da7a` 本地合入第一关 `a5eca60`。制作人已复核入口、配置和归档。保留 `Saved/W/ART-37/` 待主美核对 |
 | ART-34 | P0 | 主美 | 复核中 | `1200158`，用 ue-rendering-review、camera-systems 审青衣 v01、静态终审、Veil 和同速新动作 | 汇总跑姿、形变及衔接的前后原帧和退修项，制作人复核，用户定体验 |
 | ANIM-05 | P0 | 动作设计 | 已交接口 | ANIM-04 `c8971cd`。用 game-feel、camera-systems 修前跑高抬腿及启停，核后跑、横跑、转向、跳落和切招。仅写动作源 | 用 TA 绑定副本，交 TA-12 动作名、时长、帧率、根位移和改动表。交 CL-15 播放及衔接问题帧，主美审等速对照 |
 | TA-12 | P0 | 技术美术 | 已交接口 | TA-11 `7c5f242`。用 blender-character-refinement、ue-rendering-review、performance-optimization 修权重和纠正形态，独占绑定及角色、动画 UE 导入 | 先发 QY_01 绑定副本，接 ART-35、ANIM-05，交 CL-15 可安装包及 63 段回归。主美审形变，客户端验驱动 |
 | ART-35 | P0 | 角色美术 | 已交接口 | ART-32 `3d03edd`。用 blender-character-refinement、create-game-assets 核 R2 领肩、腋下、前闪穿摆、带尾与跑姿联动 | 交 TA-12 同姿分区、问题顶点及必要的独立修整候选，主美审形。不得覆盖终审原件 |
 | ART-36 | P0 | 主美 | 复核中 | `1200158`，用 ue-rendering-review、camera-systems 对照 ART-31 五图和 Veil 实机 | 交同路原速对比、改善和退化，制作人核版本与性能，用户定体验 |
-| ENV-06 | P0 | 场景美术 | 已交接口 | ENV-05 `8a44a9b`。用 create-game-assets、camera-systems 优化林线、植被、溪岸和布光，独占环境地图与布景 | 只读装配 RTA-02，交布局、净空、来源和可复开场景包。主美审图，CL-15 验路线 |
+| ENV-06 | P0 | 场景美术 | 已交接口 | ENV-05 `8a44a9b`。按第一关主树的 ue-environment-production，配合 create-game-assets、camera-systems 优化林线、植被、溪岸和布光，独占环境地图与布景 | 只读装配 RTA-02，交布局、净空、来源和可复开场景包。主美审图，CL-15 验路线 |
 | RTA-02 | P0 | 渲染 TA | 已交接口 | RTA-01 `c012af3`。用 ue-rendering-review、performance-optimization 核雾层、叶片与水面高光，限独立着色候选 | 先交材质路径、参数及依赖给 ENV-06，再交同机位单变量对照、成本和回退。主美验视觉，CL-15 验整机 |
 | CL-15 | P0 | 客户端 | 已交接口 | CL-14 `3c7cb0a`。用 unreal-cpp-gameplay、camera-systems、performance-optimization 独占新试玩入口、运行配置、判定与采集 | 接两线同版清单，交[独立试玩和回归](#veil-双线优化交接)。主策验玩法、主美验视觉、制作人复核 |
 | TA-11 | P0 | 技术美术 | 已交候选 | `7c5f242` 的 R2 绑定、形态与布料试验见 `Handoff/TA11/README.md` | 只读交 TA-12。Chaos Cloth 未满足接入条件 |
