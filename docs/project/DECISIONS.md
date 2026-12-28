@@ -59,3 +59,4 @@
 | ART-30 角色局部精修 | 用户认可将原件审形、分层诊断、局部保护与同光复核纳入通用流程。操作和脚本由项目技能维护，青衣参数仅作案例，审批权限及返修次数不变 | [流程](../art/ART_PIPELINE.md#ai-生成角色原件审查与局部精修) · [技能](../../.agents/skills/blender-character-refinement/SKILL.md) |
 | PM-23 渲染 TA 入职 | 用户批准设立第 10 岗渲染技术美术并创建独立对话，等待主美在已授权范围内明确调度。本次不派单、不启动试制、不移交现有共享材质 | [员工名册](../../AGENTS.md#员工名册) · [渲染 TA](../../.codex/agents/rendering-technical-artist.toml) · [主美](../../.codex/agents/art-director.toml) |
 | PM-28 后山 B | 用户确认 ART-31「山腰月夜」五图和完整可探索场景，跳过灰盒，直接制作。训练净空和探索通行在正式场景中验证。制作人与主美各派一名监控子 Agent，阶段成果经各自对话反馈。保留 C 稿与旧 UE 版本。回访、休闲和连招扩展只预留，不新增系统 | [确认稿](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md) · [任务](TASKS.md) |
+| PM-28 青衣绑定适配 | 用户同意由现有正式岗位分阶段处理下巴和衣物变形。主美首批调度 TA-11 与 ART-32，独立验证原生 Chaos Cloth，保留纯蒙皮回退。本轮不用临时制作人员，不启动 Persistent。保留静态终审造型、现用骨架、动作和 UE 包，不改场景、共享资产及用户美术资产库 | [交接与复验](TASKS.md#青衣绑定与衣物交接) |
