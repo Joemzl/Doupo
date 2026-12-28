@@ -57,3 +57,4 @@
 | ART-30 青衣局部返修 | 用户认可 MagicLomix 全身原模方向，保留原头、五官比例与神态、发型、身材和服装。以青衣 v01 为准，仅修鬓发串色、面颊折痕、眉眼与唇角，用户于 2026-12-28 终审通过 `7b22624` 的 Blender 静态面部精修。禁重生成、换头和全脸抹平。保留原件与现用依赖，清理本轮中间稿。本轮不启动 Persistent，不进入绑定、动作和 UE | [全身原件](../../SourceArt/Characters/XiaoYan/Teen/QingYi/Model/ART29/Full_v01/Received/original.glb) · [验收记录](PROGRESS_LOG.md#art30-face) · [任务](TASKS.md) |
 | PM-28 美术验收权限 | 用户确认仅在非 Persistent 模式增加自动返修上限和分级审核，Persistent 沿用制作人阶段放行权 | [视觉验收与放行](../art/ART_PIPELINE.md#视觉验收与放行) |
 | ART-30 角色局部精修 | 用户认可将原件审形、分层诊断、局部保护与同光复核纳入通用流程。操作和脚本由项目技能维护，青衣参数仅作案例，审批权限及返修次数不变 | [流程](../art/ART_PIPELINE.md#ai-生成角色原件审查与局部精修) · [技能](../../.agents/skills/blender-character-refinement/SKILL.md) |
+| PM-23 渲染 TA 入职 | 用户批准设立第 10 岗渲染技术美术并创建独立对话，等待主美在已授权范围内明确调度。本次不派单、不启动试制、不移交现有共享材质 | [员工名册](../../AGENTS.md#员工名册) · [渲染 TA](../../.codex/agents/rendering-technical-artist.toml) · [主美](../../.codex/agents/art-director.toml) |
