@@ -6,6 +6,7 @@
 
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
+| ART-46 / PROP-02 | 试制 | 13 岗道具美术，主美审形 | 已核派 | 13 岗从第一关 `71db52c` 自建 `feat/ch01-lv01/prop-02-rings`、`Saved/W/PROP-02/`，独写该树 `SourceArt/Props/PROP02/`、`Tools/Props/PROP02/`、`Handoff/PROP02/`，临时文件限 `Saved/PROP02/`。用本地 Blender、create-game-assets、performance-optimization、ue-rendering-review 制作三款初级纳戒及萧炎黑色古戒独立设计小样 | 按[道具交接](../art/ART_PIPELINE.md#角色与道具概念图)交可编辑模型、横排等比多视图、指戴尺度和枢轴、64 px 辨识图、几何及材质统计与扩展说明。主美复核后交用户审阅。沿用古戒深色中空特征，现有角色与历史试件只读，未授权替换或 UE 实装 |
 | GD-09 | P0 | 02 主策划 | 返修中 | 续 `c8a7c40` [第一章总案](#第一章策划交接)，独写 `CH01/README.md`，用 game-feel、camera-systems 统一自由修炼、跨关判定及美术需求 | 修复 11 处跨树链接。核两岗新提交、GD-10 和预期合入目录，交制作人复核并直接向用户汇报 |
 | LD-01 | P0 | 14 关卡策划 | 返修中 | 续 `036ef34`，独写 `CH01/Levels/`，按 camera-systems、game-feel 修订地图、通关、恢复点及路线表 | 复核 18 小节、17 处交接和失败读档，核 ART-44 往返稿，交 02 岗 |
 | BAL-01 | P0 | 15 数值策划 | 返修中 | 续 `efde44a`，独写 `CH01/Balance/`，按 game-feel 与同版配置统一成长、首放和跨段资源收支 | 复算失误与重试边界，区分不使用药品的算例与玩法，交 02 岗。禁止改实装值 |
