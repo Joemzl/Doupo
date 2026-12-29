@@ -6,6 +6,7 @@
 
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
+| PROP-03 | 试制 | 13 道具美术，03 主美审形 | 已核派 | 第一章跨关，自本地 `main` 的 `84da09b` 建 `feat/ch01/prop-03-xuanzhong-ruler`、`Saved/W/PROP-03/`。独写该树 `SourceArt/Props/PROP03/`、`Tools/Props/PROP03/`、`Handoff/PROP03/`，临时文件限 `Saved/PROP03/`。按主目录 `a29d942` 的[岗位配置](../../.codex/agents/prop-artist.toml)和本单，用本地 Blender、create-game-assets、camera-systems、performance-optimization 做三款原创玄重尺造型小样 | 主美统一投递。按[道具验收](../art/ART_PIPELINE.md#角色与道具概念图)交同尺度横排多视图、尺寸与握位、枢轴、握持和背负比例示意、越肩遮挡预判、可编辑源件及几何与材质统计。主美审形，制作人复核，用户选型。仅示意，未授权角色试装、背带或 UE 验证 |
 | ART-47 | 试制 | 03 主美 | 已核派 | `ff19b75` → `docs/ch01-lv01-s03/art-47-motion-review`。用 create-game-assets、camera-systems、ue-rendering-review 对照青衣 v01、ART-30 静态终审和[三版动作样板](#萧炎动作样板交接)，仅写审阅与退修记录 | 主美向以下五岗各派一次，安排一名只读监督。交同版原速横排、问题帧、各版结论和退回责任岗。制作人复核，用户定体验 |
 | TA-13 | P0 | 06 技术美术 | 已核派 | TA-12 `8419e33` → `feat/ch01-lv01-s03/ta-13-motion-rig`。独写青衣 `Rig/TA13/`、`Tools/TechArt/TA13/` 及本单导入包。用 Blender、create-game-assets、performance-optimization 制作控制器 | 先交 07 岗可编辑副本、骨映射、约束和导出协议。接回动作后验烘焙往返、纠正形态、手面及 63 段兼容，发布匹配的角色、动作和手面清单给 09 岗，04 岗验形 |
 | ANIM-06 | P0 | 07 动作设计 | 已核派 | ANIM-05 `48e51af` → `feat/ch01-lv01-s03/anim-06-motion-sample`。独写青衣 `Animation/ANIM06/`。用 Blender、game-feel、camera-systems 标注授权参考、承重脚与发力帧 | 只用 TA-13 已发布副本，交主动作、距离修正、可编辑关键帧、烘焙动作及接续表给 06 岗。主美审玩家原速和侧视剪影 |
@@ -132,7 +133,7 @@ GD-09、LD-01、BAL-01 按[分支规范](GIT_BRANCHES.md)从本地 `main` 的 `8
 | CL-05 | P1 | 客户端 | 待开始 | 串联祭坛、山道、Boss 战、炼化、重生和整局重开 | 接 CL-04，复核 [关卡事件](../design/LEVELS/MOUNTAIN_TRIAL.md) |
 | QA-01 | P1 | QA / 主策划 | 待开始 | 完整试玩并记录连续三局战斗时长、异火循环、招式可读性与尺度 | 接 CL-05，填写 [验收清单](../qa/ACCEPTANCE_LIST.md) |
 | GD-04 | P1 | 主策划 | 待开始 | 依据试玩反馈调整战斗数值和尺寸并记录复测结论 | 接 QA-01，回写 [数值配置](../../data/combat_params.json) 和对应规格 |
-| ART-03 | P1 | 美术 | 待开始 | 设计魔兽山脉历练装、玄重尺与背带，标明通用和替换部件 | 开工前评估新绑定，不复用白衣模型 |
+| ART-03 | P1 | 04 角色美术 | 待开始 | 负责魔兽山脉历练装、背带及玄重尺与角色的一体装配，标明通用和替换部件。独立造型先由 PROP-03 试制 | 待用户选型、另行派单后评估绑定，不复用白衣模型。现有角色与武器写权不转移 |
 | ART-04 | P1 | 美术 | 待开始 | 提供紫晶翼狮王常态和狂化轮廓、攻击朝向及动作参考 | 对照 [Boss 规格](../design/BOSS/AMETHYST_LION.md) |
 | ART-05 | P1 | 美术 | 待开始 | 设计祭坛至平台的场景分区、地标和战斗视野 | 依据 [场景需求](../art/ENVIRONMENTS/MOUNTAIN_TRIAL.md) |
 | TA-03 | P1 | TA | 待开始 | 验证持尺与背负挂点、越肩遮挡和动作关键帧 | 接 ART-03 及正式绑定，交付挂点说明与动作时序 |
