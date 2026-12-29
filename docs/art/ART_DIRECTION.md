@@ -17,6 +17,8 @@
 | 紫晶翼狮王 | 区分常态与狂化，头部与双翼应帮助玩家判断攻击方向。参照 [Boss 规格](../design/BOSS/AMETHYST_LION.md) | ART-04 |
 | 魔兽山脉 | [祭坛、山道与平台的场景需求](ENVIRONMENTS/MOUNTAIN_TRIAL.md) | ART-05 |
 | 开篇角色与道具 | 药老与古戒、纳兰嫣然等的出场和造型需求，参照 [章节规划](../narrative/WORLDBUILDING.md) | ART-06 |
+| 斗技卷轴、药瓶和丹药 | 四阶卷轴、双瓶及朱红丹药的三维初样已通过主美审形。独立分支 `a9c3e70` 的 `Handoff/PROP01/README.md` 含卷轴提案、横排原帧、尺寸及源件入口。实机待验 | [ART-41 / PROP-01](../project/TASKS.md#当前工作) |
+| 游戏启动主界面 | 「乌坦夜色」初稿待用户审核。独立分支 `8ecb21e` 的 `SourceArt/UI/ART42/Title-01.png` 仅供启动画面评审 | [ART-42](../project/TASKS.md#当前工作) |
 
 ## 重要角色的时期与服装
 

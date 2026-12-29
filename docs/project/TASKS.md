@@ -6,7 +6,8 @@
 
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
-| ART-41 / PROP-01 | 试制 | 主美监督、13 岗道具美术执行 | 已开工 | 用户指定独立试制。第一关 `5ebe75c` → `feat/ch01-lv01/prop-01-scroll-medicine`，`Saved/W/PROP-01/`。13 岗独占本树 `SourceArt/Props/PROP01/`、`Tools/Props/PROP01/` 和 `Handoff/PROP01/`。按 create-game-assets、ue-rendering-review、performance-optimization 做四阶通用卷轴、普通及高级药瓶和一颗丹药 | 主美核对 [分支和依赖](../art/ART_PIPELINE.md#美术资产分支与依赖)。独立新件，沿用卷轴提案 01，不改青衣、古戒、木桩、场景或共享材质。首版横排实物与小图交主美和用户审阅，暂不合入 |
+| ART-42 | 概念 | 主美 | 待用户审核 | 第一关 `c798a5f` → `feat/ch01-lv01/art-42-title-concept`，`Saved/W/ART-42/`。主美独写 `SourceArt/UI/ART42/`，用 imagegen 参考青衣 v01、ART-31 远眺稿设计启动主界面 | 初稿 `8ecb21e` 的 `Title-01.png`。仅评画面，用户通过后再派设计与实装。战斗 HUD、教学提示、暂停菜单和加载界面均已退回，不在此稿内 |
+| ART-41 / PROP-01 | 试制 | 主美监督、13 岗道具美术执行 | 三维初审通过 | 第一关 `5ebe75c` → `feat/ch01-lv01/prop-01-scroll-medicine`，`Saved/W/PROP-01/`。13 岗已释放本树 `SourceArt/Props/PROP01/`、`Tools/Props/PROP01/` 和 `Handoff/PROP01/`。按 create-game-assets、ue-rendering-review、performance-optimization 核对四阶通用卷轴、普通及高级药瓶和一颗丹药 | 主美已核对[分支和依赖](../art/ART_PIPELINE.md#美术资产分支与依赖)。`a9c3e70` 七件初版造型通过，不返修。审阅入口为本树 `Handoff/PROP01/index.html`。未验持握、游戏网格或 UE 性能，未合入 |
 | ART-39 | P0 | 主美 | 已派发 | 第一关 `e43fe83`，按 ue-rendering-review、camera-systems 和 create-game-assets 复审[树林样板](#art-39-树林样板)，调度渲染 TA，独占 `Saved/Handoff/ART39/` 的审阅材料 | 对照 ART-31 五图、用户红框与同版玩家视角，交制作人核对证据，用户确认样板后再推广 |
 | ENV-07 | P0 | 场景美术 | 已派发 | 续 ENV-06 `609231a`，按 ue-environment-production、create-game-assets、camera-systems 调研可复用植被，独占样板树干、枝叶几何与植被源件、独立环境地图和机位 | 保持原布局，交来源、许可、几何单项对照、复开证据与差量清单。只读接 RTA-03，交主美和 CL-16 |
 | RTA-03 | P0 | 渲染 TA | 主美调度 | 续 RTA-02 `57e5cf2`，按 ue-rendering-review、performance-optimization 独占独立试件内 `ENV05/M_Fan0`、`M_Fan1` 材质副本及所需派生贴图，诊断受光与成本 | 交单变量原帧、参数、依赖、性能分项及回退清单，主美审图，ENV-07、CL-16 只读装配 |
