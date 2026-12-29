@@ -6,9 +6,10 @@
 
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
-| GD-09 | P0 | 02 主策划 | 进行中 | [第一章策划](#第一章策划交接)总案与分关美术需求，独写 `CH01/README.md`。按 game-feel、camera-systems 核战斗、探索、教学、成长与进度闭环 | 核 LD-01、BAL-01，衔接 NAR-01、GD-05、ART-06。先向用户交地图与资产优先级，再交全案、验算与需拍板项 |
-| LD-01 | P0 | 14 关卡策划 | 进行中 | 独写 `CH01/Levels/`，用 camera-systems、game-feel 交世界节点图、六关区域逻辑图与 18 小节动线表 | 优先乌坦城、ART-44 对照和场景复用，交 02 岗验连通、黑雾、回访、重试与读档 |
-| BAL-01 | P0 | 15 数值策划 | 进行中 | 独写 `CH01/Balance/`，用 game-feel 和同版配置交六关成长、技能、敌人、奖励、难度曲线与复算样例 | 优先 1→2 继承和第 3 关双火，交 02 岗核资源收支、正常与失误表现。禁止改实装值 |
+| GD-09 | P0 | 02 主策划 | 返修中 | 续 `c8a7c40` [第一章总案](#第一章策划交接)，独写 `CH01/README.md`，用 game-feel、camera-systems 统一自由修炼、跨关判定及美术需求 | 修复 11 处跨树链接。核两岗新提交、GD-10 和预期合入目录，交制作人复核并直接向用户汇报 |
+| LD-01 | P0 | 14 关卡策划 | 返修中 | 续 `036ef34`，独写 `CH01/Levels/`，按 camera-systems、game-feel 修订地图、通关、恢复点及路线表 | 复核 18 小节、17 处交接和失败读档，核 ART-44 往返稿，交 02 岗 |
+| BAL-01 | P0 | 15 数值策划 | 返修中 | 续 `efde44a`，独写 `CH01/Balance/`，按 game-feel 与同版配置统一成长、首放和跨段资源收支 | 复算失误与重试边界，区分不使用药品的算例与玩法，交 02 岗。禁止改实装值 |
+| GD-10 | P0 | 02 主策划 | 进行中 | 第一关 `f615277` → `docs/ch01-lv01/gd-10-practice-acceptance`、`Saved/W/GD-10/`。按 game-feel、camera-systems 仅修订该树 `docs/project/ROADMAP.md`、`docs/qa/M1_ACCEPTANCE.md`、`docs/design/GD-06.md` | 分开自由修炼验收、内部五步回归与旧证据。交制作人核对 GD-09，未定条件不作放行要求 |
 | ART-43 | 概念 | 主美 | 设计已合入 | `0d22594` → `feat/ch01-lv01-s03/art-43-hud-concept`，独立树 `Saved/W/ART-43/`。按[战斗界面与教学调整](DECISIONS.md)、camera-systems、game-feel、imagegen 设计 | 第一关 `f615277` 仅接收 `eebacb0` 的[确认图](../../SourceArt/UI/ART43/HUD-02.png)与提示词。按[四向槽与背包约定](../art/ART_DIRECTION.md#战斗界面与背包)补充交互。未接入 UE，未改原试玩 |
 | ART-45 | 维护 | 主美与资产库维护子 Agent | 本地已更新 | 一名子 Agent 更新本机 `美术资产库/`，核对 ART-43、ART-42、CL-18、ART-44 与 PROP-01 既有交付。桌面入口不变，本地库不入 Git | 四个界面条目、七件道具初样已收录。HUD 可并排对照，启动页标明独立实拍，地图仍为提案。离线复测两版动作和场景、收藏批注及导入导出通过。回收任务树前按库内说明迁移引用 |
 | ART-44 | 概念 | 主美 | 往返交互待审 | `0d22594` → `feat/ch01-lv01/art-44-map-concepts`，独立树 `Saved/W/ART-44/`。沿用双层图 `526c996`，参照 LD-01 `95b4b42` 的乌坦城选中与定位规则 | `0cce5db` 的 `SourceArt/UI/ART44/MapFlow.html`。本地还需相邻 ART-43 的 HUD-02。乌坦城与萧家后山逐层往返，键位为提案，未派实装 |
@@ -48,7 +49,7 @@
 
 ## 第一章策划交接
 
-三岗按[分支规范](GIT_BRANCHES.md)从本地 `main` 的 `84da09b` 建独立 `Saved/W/<任务号>/`，分支依次为 `docs/ch01/gd-09-chapter-plan`、`docs/ch01/ld-01-chapter-maps`、`docs/ch01/bal-01-chapter-balance`。上表相对路径从各树 `docs/design/` 起算。主目录现行岗位与本单优先，设计依据为第一关 `7429f68` 的[路线](ROADMAP.md)、[决策](DECISIONS.md)、剧情与战斗资料。按 1-1 至 6-2 的小节编号关联，注明已定、建议和未验项。地图方案 C 已定，ART-43、44 仅为待审稿，沿用当前独立试玩与剧情串联两种进度口径。
+GD-09、LD-01、BAL-01 按[分支规范](GIT_BRANCHES.md)从本地 `main` 的 `84da09b` 建独立 `Saved/W/<任务号>/`，分支依次为 `docs/ch01/gd-09-chapter-plan`、`docs/ch01/ld-01-chapter-maps`、`docs/ch01/bal-01-chapter-balance`。上表 `CH01/` 路径从各树 `docs/design/` 起算。沿用第一关 `7429f68` 的剧情与战斗资料，返修以主目录[最新决策](DECISIONS.md)为准。ART-43 第二稿已确认，ART-44 往返交互待审。按 1-1 至 6-2 关联，分清独立试玩与剧情串联。
 
 02 岗按两岗提交号只读复核，统一给用户结果和可打开的入口。覆盖六关、18 小节，逐项关联场景、角色、道具、动作、特效和界面需求。各岗在原交付中附来源、验证、未验项及清理清单。局部冲突交制作人，继续独立部分。本轮仅策划，本地中文提交，不合入、不推送、不启动资产或功能制作。
 
