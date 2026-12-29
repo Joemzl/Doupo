@@ -19,7 +19,7 @@
 | 开篇角色与道具 | 药老与古戒、纳兰嫣然等的出场和造型需求，参照 [章节规划](../narrative/WORLDBUILDING.md) | ART-06 |
 | 斗技卷轴、药瓶和丹药 | 四阶卷轴、双瓶及朱红丹药的三维初样已通过主美审形。独立分支 `a9c3e70` 的 `Handoff/PROP01/README.md` 含卷轴提案、横排原帧、尺寸及源件入口。实机待验 | [ART-41 / PROP-01](../project/TASKS.md#当前工作) |
 | 游戏启动主界面 | 用户已确认「乌坦夜色」为前期视觉基准。独立分支 `feat/ch01-lv01/art-42-title-concept` 的 `8ecb21e`，本地 `Saved/W/ART-42/SourceArt/UI/ART42/Title-01.png`。保留青衣背影、乌坦城夜景、书法题字与四项纵排菜单。后续可随关卡迭代 | [ART-42、UX-02](../project/TASKS.md#当前工作) |
-| 战斗 HUD 与双层地图 | 主美首稿待用户审核。HUD `1109c66`、世界与区域地图 `526c996`。本地横排入口 `Saved/Handoff/ART43-44/index.html`。均未实装 | [ART-43、ART-44](../project/TASKS.md#当前工作) |
+| 战斗 HUD 与双层地图 | HUD 第二稿 `eebacb0`、双层地图 `526c996` 与交互图 `0cce5db`。本地横排入口 `Saved/Handoff/ART43-44/index.html`，可打开地图往返演示。按[战斗界面与教学调整](../project/DECISIONS.md)复审，未实装 | [ART-43、ART-44](../project/TASKS.md#当前工作) |
 
 ## 重要角色的时期与服装
 
