@@ -6,6 +6,10 @@
 
 | 编号 | 优先级 | 负责人 | 状态 | 任务与完成条件 | 依赖、下一步或交付 |
 | --- | --- | --- | --- | --- | --- |
+| ART-39 | P0 | 主美 | 已派发 | 第一关 `e43fe83`，按 ue-rendering-review、camera-systems 和 create-game-assets 复审[树林样板](#art-39-树林样板)，调度渲染 TA，独占 `Saved/Handoff/ART39/` 的审阅材料 | 对照 ART-31 五图、用户红框与同版玩家视角，交制作人核对证据，用户确认样板后再推广 |
+| ENV-07 | P0 | 场景美术 | 已派发 | 续 ENV-06 `609231a`，按 ue-environment-production、create-game-assets、camera-systems 调研可复用植被，独占样板树干、枝叶几何与植被源件、独立环境地图和机位 | 保持原布局，交来源、许可、几何单项对照、复开证据与差量清单。只读接 RTA-03，交主美和 CL-16 |
+| RTA-03 | P0 | 渲染 TA | 主美调度 | 续 RTA-02 `57e5cf2`，按 ue-rendering-review、performance-optimization 独占独立试件内 `ENV05/M_Fan0`、`M_Fan1` 材质副本及所需派生贴图，诊断受光与成本 | 交单变量原帧、参数、依赖、性能分项及回退清单，主美审图，ENV-07、CL-16 只读装配 |
+| CL-16 | P0 | 客户端 | 待调度 | 续 CL-15 `13c805c`，按 unreal-cpp-gameplay、camera-systems、performance-optimization 独占 Combined 独立验证副本、取证与性能测量 | 先验对照，再按 ENV-07、RTA-03 清单装配。交原速玩家画面、路径与帧耗、内存和 GC 证据，主美和制作人复核 |
 | ART-38 | P0 | 主美 | 已派发 | 独占本机 `美术资产库/`，按 CL-15 `13c805c` Combined 和 CL-14 Veil 更新角色、动作与场景，执行[两版规则](DECISIONS.md)及 [ue-rendering-review 交付与清理](../../.agents/skills/ue-rendering-review/SKILL.md#07-交付与清理) | 复验固定入口、预览、收藏与批注。交制作人核对清理清单、前后容量和未验项，本地库不入 Git |
 | ART-37 | P0 | 主美 | 已完成 | [UE 原生场景流程](../art/ENVIRONMENT_PIPELINE.md)及[场景技能](../../.agents/skills/ue-environment-production/SKILL.md)已接入，全项目停用旧场景工具链 | 主美 `561da7a` 本地合入第一关 `a5eca60`。制作人已复核入口、配置和归档。保留 `Saved/W/ART-37/` 待主美核对 |
 | ART-34 | P0 | 主美 | 复核中 | `1200158`，用 ue-rendering-review、camera-systems 审青衣 v01、静态终审、Veil 和同速新动作 | 汇总跑姿、形变及衔接的前后原帧和退修项，制作人复核，用户定体验 |
@@ -32,6 +36,14 @@
 | PM-25 | P0 | 制作人 | 已完成 | 明确制作人对话接手顺序及监督责任 | 制作人按[配置](../../.codex/agents/producer.toml)监督和放行，已通过八个原专业对话按岗接手。主对话只处理排期、验收与版本协调 |
 | PM-23 | P0 | 制作人 | 已完成 | 从 `4fe20e0` 整理九个岗位、八项技能、资料入口和验收顺序。原型 `709ebc1` 单独归档 | 本轮八个原专业对话均实读对应岗位配置并使用项目技能，有交接实物。自定义岗位是否自动出现在客户端菜单不在此结论内 |
 | PM-27 | P0 | 制作人 | 已完成 | 明确选关、概念审核、验收标准与一次 Persistent 的分界 | [关卡开工](../../AGENTS.md#关卡开工) · [制作人](../../.codex/agents/producer.toml)。[M1 验收标准与一次启动指令](../qa/M1_ACCEPTANCE.md)。用户已确认并启动 |
+
+## ART-39 树林样板
+
+本次只做独立 UE 样板。以[五图](../art/ENVIRONMENTS/XIAO_FAMILY_HILL.md)和用户截图 `codex-clipboard-62a0d596-9941-414b-9507-1d42f350f4f9.png` 的红框树冠、左侧灌木及相邻林缘为目标。对照 CL-15 Combined 的 201 包，含 TA-12 C + SM5、ENV-06 和 RTA-02。保留地貌、月夜光色、活动桩、训练净空、路线、碰撞和相机。
+
+1. 三个专业岗各从任务行所列的第一关专树版本续建 `Saved/W/<任务号>/`，按第一关主目录现行岗位和[场景流程](../art/ENVIRONMENT_PIPELINE.md)执行。只写各自新树，交接在各树 `Handoff/<去掉连字符的任务号>/`。不覆盖原件或存量入口。植被原始贴图归场景岗，渲染岗限本轮材质试件和新派生图，不移交共享母版。各自交路径、SHA256、增删替换与依赖，摘要不符先停对应装配。
+2. 核准红框所指网格和材质。先分开验证枝干到叶簇的自然连接、边缘透空和叶片明暗，再看合样。保留原曝光和玩家可达机位，标明不同机位或诊断设置。正侧、近远及移动转镜检查平片、悬浮、青白亮斑、重复和闪烁。主美直接比对确认稿与玩家原帧。
+3. 重型构建、GPU 测量和录制错峰。沿用 RTX 5060、D3D12 SM5、720p 同路线，分开原速录制与无截图交替三组计时。记录均值、P95、P99、峰值、样本数及 GPU 分项，重复探索和复位核内存、对象与 GC。分列与 Combined 的差值和相对 Veil 的目标差距，缺测项注明。各岗附本岗[清理清单](../../AGENTS.md#派单与交接)，保留必要证据与回退。
 
 ## Veil 双线优化交接
 
