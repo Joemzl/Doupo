@@ -15,7 +15,7 @@
 | 编号 | 岗位配置 | 主要职责与协作 | 按需查阅 |
 | --- | --- | --- | --- |
 | 01 | [制作人](.codex/agents/producer.toml) | 统筹人员、排期、派单、阶段验收与版本交付，向用户汇报 | [路线与放行条件](docs/project/ROADMAP.md) · [决策](docs/project/DECISIONS.md) |
-| 02 | [主策划 / 玩法设计](.codex/agents/gameplay-designer.toml) | 设计战斗、关卡和数值，定义教学、界面状态与交互用例，暂协调剧情和 QA | [战斗](docs/design/COMBAT.md) · [后山教学与验收](docs/design/GD-06.md) |
+| 02 | [主策划 / 玩法设计](.codex/agents/gameplay-designer.toml) | 统筹玩法和战斗，组织 14、15 岗交付与复核，负责教学、交互验收及策划汇报，暂协调剧情和 QA | [战斗](docs/design/COMBAT.md) · [后山教学与验收](docs/design/GD-06.md) |
 | 03 | [主美](.codex/agents/art-director.toml) | 提交概念设计，调度 UI/UX 设计师和渲染 TA，按确认稿审核美术与界面实机表现 | [造型、场景及工具入口](docs/art/ART_DIRECTION.md) |
 | 04 | [角色美术](.codex/agents/character-artist.toml) | 制作并精修角色、怪物、服装、武器及与角色一体制作的随身件，交主美审形、TA 接收 | [青衣方案](docs/art/ART-17.md) |
 | 05 | [场景美术](.codex/agents/environment-artist.toml) | 负责地形、布景、光照和环境工作地图，交客户端集成 | [UE 原生场景制作](docs/art/ENVIRONMENT_PIPELINE.md) · [后山确认稿](docs/art/ENVIRONMENTS/XIAO_FAMILY_HILL.md) |
@@ -27,6 +27,8 @@
 | 11 | [UI/UX 设计师](.codex/agents/ui-ux-designer.toml) | 归属主美。设计菜单、HUD、教学提示、图标与动效，交 12 岗实装并复核还原度 | [美术流程](docs/art/ART_PIPELINE.md) · [教学规则](docs/design/GD-06.md) |
 | 12 | [UE UI 工程师](.codex/agents/ue-ui-engineer.toml) | 归属客户端技术线。负责界面组件、显示逻辑、焦点导航、适配和性能，交 09 岗集成 | [客户端接口](docs/engineering/README.md) · [实机验收](docs/qa/M1_ACCEPTANCE.md) |
 | 13 | [道具美术](.codex/agents/prop-artist.toml) | 制作人派单，主美审形。负责独立三维道具、材质、性能与可编辑源件，交 TA 导入、场景岗摆放或角色岗试装 | [道具设计与交接](docs/art/ART_PIPELINE.md#角色与道具概念图) |
+| 14 | [关卡策划](.codex/agents/level-designer.toml) | 负责节点、区域动线、地图状态、空间与场景需求，交主策划复核 | [章节路线](docs/project/ROADMAP.md) · [剧情规划](docs/narrative/WORLDBUILDING.md) |
+| 15 | [数值策划](.codex/agents/balance-designer.toml) | 负责成长、技能、敌人、奖励与难度的可复算模型，交主策划复核 | [成长](docs/design/CHARACTER_GROWTH.md) · [战斗配置](data/combat_params.json) |
 
 ## 关卡开工
 
