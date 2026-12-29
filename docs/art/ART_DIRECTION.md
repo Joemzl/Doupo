@@ -18,6 +18,7 @@
 | 魔兽山脉 | [祭坛、山道与平台的场景需求](ENVIRONMENTS/MOUNTAIN_TRIAL.md) | ART-05 |
 | 开篇角色与道具 | 药老与古戒、纳兰嫣然等的出场和造型需求，参照 [章节规划](../narrative/WORLDBUILDING.md) | ART-06 |
 | 斗技卷轴、药瓶和丹药 | 四阶卷轴、双瓶及朱红丹药的三维初样已通过主美审形。独立分支 `a9c3e70` 的 `Handoff/PROP01/README.md` 含卷轴提案、横排原帧、尺寸及源件入口。实机待验 | [ART-41 / PROP-01](../project/TASKS.md#当前工作) |
+| 萧炎古戒与初级纳戒 | 独立分支 `52d11f4` 的 `Handoff/PROP02/index.html` 提供藏烬、束口、折锋、溪青四件初样、等比横排和指模试戴。主美三维初审通过。当前青衣仍沿用胸前挂件。名称为暂称，造型不决定储物容量 | [ART-46 / PROP-02](../project/TASKS.md#当前工作) |
 | 游戏启动主界面 | 用户已确认「乌坦夜色」为前期视觉基准。独立分支 `feat/ch01-lv01/art-42-title-concept` 的 `8ecb21e`，本地 `Saved/W/ART-42/SourceArt/UI/ART42/Title-01.png`。保留青衣背影、乌坦城夜景、书法题字与四项纵排菜单。后续可随关卡迭代 | [ART-42、UX-02](../project/TASKS.md#当前工作) |
 | 战斗 HUD | [第二稿](../../SourceArt/UI/ART43/HUD-02.png) 和[交互约定](#战斗界面与背包)已确认。第一关 `f615277` 收录 `eebacb0` 设计源件，[原稿说明](../../SourceArt/UI/ART43/HUD-02.prompt.txt)保留出稿时状态。首稿已退回。UE 尚未接入 | [ART-43](../project/TASKS.md#当前工作) |
 | 双层地图 | 世界和区域图 `526c996`，交互图 `0cce5db`。本地横排入口 `Saved/Handoff/ART43-44/index.html`，可试走地图往返，按键待定，未实装 | [ART-44](../project/TASKS.md#当前工作) |
