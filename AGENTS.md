@@ -15,15 +15,17 @@
 | 编号 | 岗位配置 | 主要职责与协作 | 按需查阅 |
 | --- | --- | --- | --- |
 | 01 | [制作人](.codex/agents/producer.toml) | 统筹人员、排期、派单、阶段验收与版本交付，向用户汇报 | [路线与放行条件](docs/project/ROADMAP.md) · [决策](docs/project/DECISIONS.md) |
-| 02 | [主策划 / 玩法设计](.codex/agents/gameplay-designer.toml) | 设计战斗、关卡和数值，与客户端核对玩法，暂协调剧情和 QA | [战斗](docs/design/COMBAT.md) · [后山教学与验收](docs/design/GD-06.md) |
-| 03 | [主美](.codex/agents/art-director.toml) | 提交概念设计，调度渲染 TA，按用户确认稿审核各岗美术产物与实机视觉 | [造型、场景及工具入口](docs/art/ART_DIRECTION.md) |
+| 02 | [主策划 / 玩法设计](.codex/agents/gameplay-designer.toml) | 设计战斗、关卡和数值，定义教学、界面状态与交互用例，暂协调剧情和 QA | [战斗](docs/design/COMBAT.md) · [后山教学与验收](docs/design/GD-06.md) |
+| 03 | [主美](.codex/agents/art-director.toml) | 提交概念设计，调度 UI/UX 设计师和渲染 TA，按确认稿审核美术与界面实机表现 | [造型、场景及工具入口](docs/art/ART_DIRECTION.md) |
 | 04 | [角色美术](.codex/agents/character-artist.toml) | 制作并精修角色、怪物、服装及武器模型，交主美审形、TA 接收 | [青衣方案](docs/art/ART-17.md) |
 | 05 | [场景美术](.codex/agents/environment-artist.toml) | 负责地形、布景、光照和环境工作地图，交客户端集成 | [UE 原生场景制作](docs/art/ENVIRONMENT_PIPELINE.md) · [后山确认稿](docs/art/ENVIRONMENTS/XIAO_FAMILY_HILL.md) |
 | 06 | [技术美术 / TA](.codex/agents/technical-artist.toml) | 负责绑定、蒙皮、重定向、纠正曲线、共享材质和 UE 导入，向动作设计发布骨架 | [骨架和导入](docs/tech-art/README.md) |
 | 07 | [动作设计](.codex/agents/animator.toml) | 制作人形及怪物动画，与 TA、客户端核对方向、位移和衔接 | [手感和时序](docs/design/COMBAT_FEEL.md) |
 | 08 | [特效设计](.codex/agents/vfx-artist.toml) | 制作 Niagara 斗技、异火、命中反馈及预警，与客户端核对时序 | [技能规格](docs/design/SKILLS.md) |
-| 09 | [客户端](.codex/agents/client-engineer.toml) | 负责 UE 工程、输入、战斗、AI、玩法地图和 UI，集成各岗交付并验证实机 | [主工程与集成](docs/engineering/README.md) |
+| 09 | [客户端](.codex/agents/client-engineer.toml) | 负责 UE 工程、输入、战斗、AI、关卡加载和存档，协调 UE UI 工程师并完成集成验证 | [主工程与集成](docs/engineering/README.md) |
 | 10 | [渲染技术美术 / 渲染 TA](.codex/agents/rendering-technical-artist.toml) | 等待主美调度，负责 UE 实时着色、跨场景视觉一致性、渲染性能诊断及已交接的共享材质 | [视觉验收与放行](docs/art/ART_PIPELINE.md#视觉验收与放行) |
+| 11 | [UI/UX 设计师](.codex/agents/ui-ux-designer.toml) | 归属主美。设计菜单、HUD、教学提示、图标与动效，交 12 岗实装并复核还原度 | [美术流程](docs/art/ART_PIPELINE.md) · [教学规则](docs/design/GD-06.md) |
+| 12 | [UE UI 工程师](.codex/agents/ue-ui-engineer.toml) | 归属客户端技术线。负责界面组件、显示逻辑、焦点导航、适配和性能，交 09 岗集成 | [客户端接口](docs/engineering/README.md) · [实机验收](docs/qa/M1_ACCEPTANCE.md) |
 
 ## 关卡开工
 
